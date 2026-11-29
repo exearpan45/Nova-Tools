@@ -140,6 +140,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   reducedMotion: false,
   highContrast: false,
   soundEffects: false,
+  ambientLighting: true,
 };
 
 const NovaContext = createContext<NovaContextType | undefined>(undefined);
@@ -332,6 +333,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     doc.classList.toggle('compact-mode', !!settings.compactMode);
     doc.classList.toggle('reduced-motion', !!settings.reducedMotion);
     doc.classList.toggle('high-contrast', !!settings.highContrast);
+    doc.classList.toggle('ambient-lighting', settings.ambientLighting !== false);
     doc.style.setProperty('--nova-accent', settings.accentColor);
     return () => media.removeEventListener('change', applyTheme);
   }, [settings]);
