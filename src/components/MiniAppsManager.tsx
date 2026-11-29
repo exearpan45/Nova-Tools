@@ -169,6 +169,7 @@ const MiniNotesBody: React.FC = () => {
       <textarea
         value={note}
         onChange={(e) => handleChange(e.target.value)}
+        aria-label="Quick notes text"
         placeholder="Jot down quick notes (automatically synced with NOVA Workspace)..."
         rows={6}
         className="w-full p-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 text-slate-800 dark:text-slate-200 resize-none focus:outline-none"
@@ -488,7 +489,6 @@ const MiniConverterBody: React.FC = () => {
         type="number"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        aria-label="Value to convert"
         className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 font-mono text-sm"
         aria-label="Value to convert"
       />
