@@ -137,7 +137,7 @@ const STATIC_PAGES = [
   }
 ];
 
-function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string): string {
+function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number]): string {
   let html = template;
 
   // Replace title
@@ -190,6 +190,54 @@ function injectSeoMetadata(template: string, title: string, description: string,
     /<meta\s+name="twitter:url"\s+content=".*?"\s*\/?>/i,
     `<meta name="twitter:url" content="${canonicalUrl}" />`
   );
+
+  if (tool) {
+    const schemas: Record<string, unknown>[] = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: \`${tool.name} - NOVA Tools\`,
+        alternateName: \`${tool.name} Online\`,
+        url: canonicalUrl,
+        description: tool.seoDescription || tool.description,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        browserRequirements: 'Requires a modern browser with JavaScript enabled.',
+        isAccessibleForFree: true,
+        author: { '@type': 'Person', name: 'Arpan Goswami' },
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        keywords: tool.keywords || [],
+        featureList: tool.whatItDoes || []
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
+          { '@type': 'ListItem', position: 2, name: 'All Tools', item: BASE_URL + '/tools' },
+          { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl }
+        ]
+      }
+    ];
+
+    if (tool.faqs?.length) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: tool.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer }
+        }))
+      });
+    }
+
+    const routeJsonLd = JSON.stringify(schemas).replace(/</g, '\\u003c');
+    html = html.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      \`<script type="application/ld+json">\${routeJsonLd}</script>\`
+    );
+  }
 
   return html;
 }
@@ -244,7 +292,7 @@ export function prerenderRoutes(): void {
     const description = tool.seoDescription || tool.description;
     const canonicalUrl = `${BASE_URL}/tools/${tool.slug}`;
 
-    const toolHtml = injectSeoMetadata(templateHtml, title, description, canonicalUrl);
+    const toolHtml = injectSeoMetadata(templateHtml, title, description, canonicalUrl, tool);
     fs.writeFileSync(path.resolve(toolDir, 'index.html'), toolHtml, 'utf-8');
   }
   console.log(`✓ Prerendered ${TOOLS_DATA.length} tool routes with unique SEO metadata`);
