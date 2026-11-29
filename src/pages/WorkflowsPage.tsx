@@ -35,6 +35,12 @@ export const WorkflowsPage: React.FC = () => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Local storage may contain workflows created by older app versions. Keep the
+  // route render-safe when those saved records are incomplete or have stale suites.
+  const safeWorkflows = Array.isArray(workflows)
+    ? workflows.filter((wf) => wf && typeof wf.id === 'string' && typeof wf.title === 'string' && Array.isArray(wf.steps))
+    : [];
+
   const [newTitle, setNewTitle] = useState<string>('');
   const [newDesc, setNewDesc] = useState<string>('');
   const [newSuite, setNewSuite] = useState<ToolSuite>('image');
@@ -628,8 +634,8 @@ export const WorkflowsPage: React.FC = () => {
 
       {/* Workflow Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        {workflows.map((wf) => {
-          const suite = SUITES_DATA[wf.category];
+        {safeWorkflows.map((wf) => {
+          const suite = SUITES_DATA[wf.category] || SUITES_DATA.utility;
           return (
             <div key={wf.id} className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 flex flex-col justify-between space-y-4">
               <div className="space-y-3">
