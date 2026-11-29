@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Search, Sun, Moon, Monitor, Download, Menu, AppWindow, Bell, Keyboard,
-  Calculator, StickyNote, Clock, Palette, ArrowLeftRight
+  Calculator, StickyNote, Clock, Palette, ArrowLeftRight, Timer, FileText
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
@@ -48,6 +48,8 @@ export const Navbar: React.FC = () => {
     { id: 'timer', label: 'Mini Timer', icon: Clock, color: 'text-pink-500' },
     { id: 'color', label: 'Color Inspector', icon: Palette, color: 'text-emerald-500' },
     { id: 'converter', label: 'Unit Converter', icon: ArrowLeftRight, color: 'text-amber-500' },
+    { id: 'stopwatch', label: 'Stopwatch', icon: Timer, color: 'text-sky-500' },
+    { id: 'scratchpad', label: 'Quick Scratchpad', icon: FileText, color: 'text-indigo-500' },
   ];
 
   return (
