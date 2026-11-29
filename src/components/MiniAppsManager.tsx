@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X, Minus, Maximize2, Minimize2, Calculator, StickyNote, Clock,
-  Palette, ArrowLeftRight, Copy, Check, Play, Pause, RotateCcw, Pipette
+  Palette, ArrowLeftRight, Copy, Check, Play, Pause, RotateCcw, Pipette, Timer, FileText
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { MiniAppId } from '../types';
@@ -21,6 +21,8 @@ const MINI_APP_META: Record<MiniAppId, { title: string; icon: React.ElementType;
   timer: { title: 'Mini Timer', icon: Clock, accent: '#ec4899' },
   color: { title: 'Color Inspector', icon: Palette, accent: '#10b981' },
   converter: { title: 'Unit Converter', icon: ArrowLeftRight, accent: '#f59e0b' },
+  stopwatch: { title: 'Mini Stopwatch', icon: Timer, accent: '#0ea5e9' },
+  scratchpad: { title: 'Quick Scratchpad', icon: FileText, accent: '#6366f1' },
 };
 
 const MiniCalculatorBody: React.FC = () => {
@@ -219,7 +221,18 @@ const MiniTimerBody: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3 text-center">
+    <div
+      className="space-y-3 text-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500"
+      role="group"
+      aria-label="Mini timer. Focus this panel and press Space to start or pause, R to reset, or 1 to 4 for presets."
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === ' ') { e.preventDefault(); if (remainingSec === 0) setRemainingSec(durationSec); setRunning((r) => !r); }
+        else if (e.key.toLowerCase() === 'r') selectPreset(durationSec);
+        else if (/^[1-4]$/.test(e.key)) selectPreset([60, 300, 600, 1500][Number(e.key) - 1]);
+      }}
+    >
       <div className="py-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70">
         <div className="text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
           {mins}:{secs}
@@ -482,6 +495,122 @@ const MiniConverterBody: React.FC = () => {
   );
 };
 
+
+const MiniStopwatchBody: React.FC = () => {
+  const [running, setRunning] = useState(false);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [laps, setLaps] = useState<number[]>([]);
+  const startAtRef = useRef<number | null>(null);
+  const elapsedRef = useRef(0);
+
+  useEffect(() => {
+    if (!running) return;
+    startAtRef.current = Date.now();
+    const id = window.setInterval(() => {
+      if (startAtRef.current !== null) setElapsedMs(elapsedRef.current + Date.now() - startAtRef.current);
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  const toggle = () => {
+    if (running) {
+      const next = elapsedRef.current + (startAtRef.current === null ? 0 : Date.now() - startAtRef.current);
+      elapsedRef.current = next;
+      setElapsedMs(next);
+      startAtRef.current = null;
+      setRunning(false);
+    } else {
+      startAtRef.current = Date.now();
+      setRunning(true);
+    }
+  };
+  const reset = () => {
+    setRunning(false);
+    startAtRef.current = null;
+    elapsedRef.current = 0;
+    setElapsedMs(0);
+    setLaps([]);
+  };
+  const lap = () => {
+    const now = running && startAtRef.current !== null
+      ? elapsedRef.current + Date.now() - startAtRef.current
+      : elapsedRef.current;
+    setLaps((prev) => [now, ...prev].slice(0, 8));
+  };
+  const format = (ms: number) => {
+    const total = Math.floor(ms / 10);
+    const centis = total % 100;
+    const seconds = Math.floor(total / 100) % 60;
+    const minutes = Math.floor(total / 6000) % 60;
+    const hours = Math.floor(total / 360000);
+    return String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0') + '.' + String(centis).padStart(2, '0');
+  };
+
+  return (
+    <div
+      className="space-y-3 text-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+      role="group"
+      aria-label="Stopwatch. Focus this panel and press Space to start or pause, L to record a lap, or R to reset."
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === ' ') { e.preventDefault(); toggle(); }
+        else if (e.key.toLowerCase() === 'r') reset();
+        else if (e.key.toLowerCase() === 'l' && running) lap();
+      }}
+    >
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 py-5">
+        <output aria-live="off" className="font-mono text-3xl font-black tabular-nums tracking-tight text-slate-900 dark:text-white">{format(elapsedMs)}</output>
+        <p className="mt-1 text-[11px] text-slate-400">{running ? 'Stopwatch running' : elapsedMs ? 'Paused' : 'Ready'}</p>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={toggle} className="flex-1 rounded-xl bg-sky-600 py-2 text-xs font-bold text-white hover:bg-sky-500">{running ? 'Pause' : 'Start'}</button>
+        <button type="button" onClick={lap} disabled={!running} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-800 dark:text-slate-200">Lap</button>
+        <button type="button" onClick={reset} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200">Reset</button>
+      </div>
+      <p className="text-[10px] text-slate-400">Keyboard: Space start/pause · L lap · R reset</p>
+      {laps.length > 0 && <ol className="max-h-28 space-y-1 overflow-auto text-left">{laps.map((lapMs, i) => <li key={i} className="flex justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] dark:bg-slate-950/60"><span className="text-slate-500">Lap {laps.length - i}</span><strong className="font-mono text-slate-800 dark:text-slate-200">{format(lapMs)}</strong></li>)}</ol>}
+    </div>
+  );
+};
+
+const MiniScratchpadBody: React.FC = () => {
+  const [textValue, setTextValue] = useState(() => {
+    try { return localStorage.getItem('nova_mini_scratchpad') || ''; } catch { return ''; }
+  });
+  const [saved, setSaved] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const save = (value: string) => {
+    setTextValue(value);
+    try { localStorage.setItem('nova_mini_scratchpad', value); setSaved(true); } catch { setSaved(false); }
+  };
+  const words = textValue.trim() ? textValue.trim().split(/\s+/).length : 0;
+  return (
+    <div className="space-y-2">
+      <textarea
+        value={textValue}
+        onChange={(e) => save(e.target.value)}
+        onKeyDown={async (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(textValue); }
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); const ok = await copyToClipboard(textValue); setCopied(ok); }
+        }}
+        rows={7}
+        placeholder="Capture an idea, command, or quick draft…"
+        aria-label="Quick scratchpad text"
+        className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-200"
+      />
+      <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+        <span>{words} words · {textValue.length} characters · {saved ? 'Saved on this device' : 'Storage unavailable'}</span>
+        <div className="flex gap-2">
+          <button type="button" onClick={async () => setCopied(await copyToClipboard(textValue))} className="font-semibold text-indigo-500">{copied ? 'Copied' : 'Copy'}</button>
+          <button type="button" onClick={() => save('')} className="font-semibold text-rose-500">Clear</button>
+        </div>
+      </div>
+      <p className="text-[10px] text-slate-400">Ctrl/⌘ + S saves · Ctrl/⌘ + Shift + C copies</p>
+    </div>
+  );
+};
+
 export const MiniAppsManager: React.FC = () => {
   const { openMiniApps, openMiniApp, closeMiniApp } = useNova();
   const [windows, setWindows] = useState<Partial<Record<MiniAppId, WindowState>>>({});
@@ -557,6 +686,10 @@ export const MiniAppsManager: React.FC = () => {
               return <MiniColorBody />;
             case 'converter':
               return <MiniConverterBody />;
+            case 'stopwatch':
+              return <MiniStopwatchBody />;
+            case 'scratchpad':
+              return <MiniScratchpadBody />;
           }
         };
 
