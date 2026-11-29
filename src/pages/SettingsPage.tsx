@@ -214,6 +214,14 @@ export const SettingsPage: React.FC = () => {
               className="rounded text-cyan-500 focus:ring-cyan-500"
             />
           </label>
+
+          <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-violet-300/40 dark:border-violet-400/20 bg-violet-50/60 dark:bg-violet-950/20 cursor-pointer sm:col-span-2">
+            <div>
+              <span className="font-bold text-slate-800 dark:text-slate-200 block">Ambient Lighting</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Soft violet, cyan and accent-color illumination across every workspace and tool</span>
+            </div>
+            <input type="checkbox" checked={settings.ambientLighting !== false} onChange={(e) => updateSettings({ ambientLighting: e.target.checked })} className="rounded text-violet-500 focus:ring-violet-500" />
+          </label>
         </div>
       </section>
 
