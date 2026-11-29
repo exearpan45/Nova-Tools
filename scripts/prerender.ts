@@ -76,6 +76,26 @@ const STATIC_PAGES = [
     description: 'Read the latest updates, release notes, and newly launched features in NOVA Tools 2.0.'
   },
   {
+    path: '/settings',
+    title: 'Settings & Preferences — NOVA Tools',
+    description: 'Customize the NOVA Tools appearance, ambient lighting, accessibility, privacy preferences, backups, and workspace behavior.'
+  },
+  {
+    path: '/favorites',
+    title: 'Favorite Tools — NOVA Tools',
+    description: 'Quickly open your pinned favorite utilities and manage your personal NOVA Tools collection.'
+  },
+  {
+    path: '/recent',
+    title: 'Recently Used Tools — NOVA Tools',
+    description: 'Return to recently opened NOVA Tools utilities and continue your latest browser-based tasks.'
+  },
+  {
+    path: '/whats-new',
+    title: "What's New — NOVA Tools",
+    description: 'Explore recent NOVA Tools updates, improvements, and newly available features.'
+  },
+  {
     path: '/tools',
     title: 'All Tools — NOVA Tools',
     description: 'Explore free browser-based calculators, converters, PDF and image utilities, text tools, developer helpers, and everyday productivity tools.'
