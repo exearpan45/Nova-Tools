@@ -142,7 +142,7 @@ export interface FocusSessionRecord {
   completedAt: number;
 }
 
-export type MiniAppId = 'calculator' | 'notes' | 'timer' | 'color' | 'converter';
+export type MiniAppId = 'calculator' | 'notes' | 'timer' | 'color' | 'converter' | 'stopwatch' | 'scratchpad';
 
 export interface NotificationItem {
   id: string;
