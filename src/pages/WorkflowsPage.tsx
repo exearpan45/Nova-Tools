@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { PDFDocument } from 'pdf-lib';
 import {
   Play, Plus, Trash2, Clock, Check, ChevronRight,
   Upload, Download, AlertCircle, RefreshCw, Copy, FileText, FileImage
@@ -191,6 +190,9 @@ export const WorkflowsPage: React.FC = () => {
         logs[0] = { stepIndex: 0, status: 'running', message: `Merging ${workflowPdfFiles.length} PDF documents...` };
         setStepLogs([...logs]);
 
+        // Load the PDF engine only when a PDF workflow is actually executed.
+        // This keeps the workflows route safe for static rendering and lighter to open.
+        const { PDFDocument } = await import('pdf-lib');
         const merged = await PDFDocument.create();
         for (const file of workflowPdfFiles) {
           const sourcePdf = await PDFDocument.load(await file.arrayBuffer());
