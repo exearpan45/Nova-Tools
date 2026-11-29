@@ -1,4 +1,4 @@
-/* NOVA 2.0 design system: shared, lightweight polish for every route and suite. */
+/* NOVA 3.0 shared design system: one coherent interface for every tool and studio. */
 :root {
   --nova-radius-sm: .75rem;
   --nova-radius-md: 1rem;
@@ -6,6 +6,7 @@
   --nova-ease: cubic-bezier(.2,.75,.25,1);
   --nova-shadow-soft: 0 18px 48px -34px rgba(40,48,90,.32);
   --nova-ring: color-mix(in srgb, var(--nova-accent, #7657ff) 24%, transparent);
+  --nova-surface-line: color-mix(in srgb, var(--nova-accent, #7657ff) 13%, transparent);
 }
 html { scrollbar-gutter: stable; }
 body { accent-color: var(--nova-accent, #7657ff); }
@@ -18,23 +19,37 @@ body { accent-color: var(--nova-accent, #7657ff); }
 :where(input,select,textarea) { min-width: 0; }
 :where(button):disabled { cursor: not-allowed; }
 html.dark {
-  --nova-panel-glass: rgba(15,22,40,.78);
-  --nova-panel-line: rgba(164,178,220,.14);
+  --nova-panel-glass: rgba(13,19,36,.78);
+  --nova-panel-line: rgba(164,178,220,.16);
 }
 html.light {
-  --nova-panel-glass: rgba(255,255,255,.82);
-  --nova-panel-line: rgba(40,55,90,.10);
+  --nova-panel-glass: rgba(255,255,255,.86);
+  --nova-panel-line: rgba(40,55,90,.12);
 }
+#root { isolation: isolate; min-height: 100vh; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--nova-accent, #7657ff) 15%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 18%, rgba(0,217,255,.10), transparent 34%),
+    radial-gradient(ellipse at 50% 100%, rgba(160,92,255,.08), transparent 42%);
+  transition: opacity 260ms ease;
+}
+html.ambient-lighting body::before { opacity: 1; }
+html.dark { --nova-card-surface: linear-gradient(145deg, rgba(19,27,49,.94), rgba(10,16,31,.92)); }
+html.light { --nova-card-surface: linear-gradient(145deg, rgba(255,255,255,.96), rgba(246,248,255,.9)); }
 @supports (backdrop-filter: blur(12px)) {
-  header, .nova-glass {
+  header, .nova-glass, .nova-tool-workbench {
     backdrop-filter: blur(14px) saturate(135%);
     -webkit-backdrop-filter: blur(14px) saturate(135%);
   }
 }
-main :where(h1) {
-  letter-spacing: -.04em;
-  text-wrap: balance;
-}
+main :where(h1) { letter-spacing: -.04em; text-wrap: balance; }
 main :where(h2,h3) { letter-spacing: -.025em; text-wrap: balance; }
 main :where(p) { text-wrap: pretty; }
 main :where(img,canvas,svg,video) { max-width: 100%; }
@@ -42,9 +57,47 @@ main :where(pre) { max-width: 100%; overflow-x: auto; }
 main :where(table) { max-width: 100%; }
 main :where(button:not(:disabled),a) { touch-action: manipulation; }
 .nova-suite-workspace, .nova-tool-page, .nova-tools-directory { min-width: 0; }
-.nova-suite-workspace :where(input,select,textarea) { max-width: 100%; }
-.nova-suite-workspace :where(button) { min-height: 2.35rem; }
-.nova-tool-page :where(button) { min-height: 2.4rem; }
+.nova-suite-workspace :where(input,select,textarea), .nova-tool-workbench :where(input,select,textarea) { max-width: 100%; }
+.nova-suite-workspace :where(button), .nova-tool-workbench :where(button) { min-height: 2.4rem; }
+.nova-tool-workbench {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--nova-panel-line, rgba(120,130,160,.16));
+  border-radius: 1.5rem;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  background: var(--nova-panel-glass, rgba(255,255,255,.7));
+  box-shadow: 0 18px 55px -42px rgba(40,50,90,.45), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.nova-tool-workbench::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 17rem;
+  height: 17rem;
+  right: -9rem;
+  top: -10rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--nova-accent, #7657ff) 18%, transparent), transparent 70%);
+  filter: blur(8px);
+}
+.nova-tool-workbench :where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea) {
+  border-radius: .85rem;
+  border-color: var(--nova-panel-line, rgba(120,130,160,.2));
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.nova-tool-workbench :where(input,select,textarea):focus {
+  border-color: var(--nova-accent, #7657ff) !important;
+  box-shadow: 0 0 0 3px var(--nova-ring);
+  outline: none;
+}
+.nova-tool-workbench :where(button:not(:disabled)) {
+  transition: transform 160ms var(--nova-ease), box-shadow 160ms ease, border-color 160ms ease, filter 160ms ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .nova-tool-workbench :where(button:not(:disabled)):hover { filter: brightness(1.045); }
+}
 .compact-mode main { --nova-compact-gap: .75rem; }
 .compact-mode main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
 .high-contrast :focus-visible { outline-width: 3px; }
@@ -52,11 +105,9 @@ main :where(button:not(:disabled),a) { touch-action: manipulation; }
   main { overflow-wrap: anywhere; }
   main :where(input,select,textarea) { font-size: 16px; }
   main :where(pre) { font-size: .78rem; }
-}
-@media (hover:hover) and (pointer:fine) {
-  main :where(button:not(:disabled),a) { transition: transform 160ms var(--nova-ease), border-color 160ms ease, box-shadow 160ms ease; }
-  main :where(button:not(:disabled),a):hover { border-color: color-mix(in srgb, var(--nova-accent, #7657ff) 34%, transparent); }
+  .nova-tool-workbench { border-radius: 1.15rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  body::before { transition: none; }
 }

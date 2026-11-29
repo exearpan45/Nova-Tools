@@ -99,6 +99,7 @@ export interface UserSettings {
   reducedMotion: boolean;
   highContrast: boolean;
   soundEffects?: boolean;
+  ambientLighting?: boolean;
 }
 
 export interface RecentToolItem {
