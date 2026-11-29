@@ -61,11 +61,11 @@ export const HomePage: React.FC = () => {
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.24em] text-cyan-200/80">Less switching. More making.</p>
             <h1 className="max-w-3xl text-[2.65rem] font-extrabold leading-[1.02] tracking-[-.055em] sm:text-6xl lg:text-[4.35rem]">
-              Your everyday
-              <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">tools, in orbit.</span>
+              NOVA Tools.
+              <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">Your tools, in orbit.</span>
             </h1>
             <p className="mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
-              A thoughtfully organised collection of free utilities for creating, converting, calculating and getting things done. No account required.
+              NOVA Tools brings 100+ free online utilities together for creating, converting, calculating and getting things done. No account required.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <button type="button" onClick={() => navigate('/tools')} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-cyan-50">
