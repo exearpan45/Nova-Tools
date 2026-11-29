@@ -44,10 +44,10 @@ if (!favicon.includes('<svg')) fail('The SVG brand favicon is missing or invalid
 let manifest;
 try { manifest = JSON.parse(manifestText); } catch { fail('manifest.json is not valid JSON.'); }
 for (const icon of manifest.icons || []) {
-  const iconPath = icon.src.replace(/^\\//, '');
+  const iconPath = icon.src.replace(/^\//, '');
   if (!fs.existsSync(path.join(dist, iconPath))) fail(`Manifest icon is missing: ${icon.src}`);
 }
-const jsonLdBlocks = [...indexHtml.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
+const jsonLdBlocks = [...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
 if (jsonLdBlocks.length < 2) fail('Expected WebApplication, Organization, and WebSite structured data.');
 for (const [, json] of jsonLdBlocks) {
   try { JSON.parse(json); } catch { fail('A JSON-LD structured data block is invalid JSON.'); }
