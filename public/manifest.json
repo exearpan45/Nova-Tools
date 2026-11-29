@@ -1,6 +1,6 @@
 {
   "name": "NOVA Tools",
-  "short_name": "NOVA Tools",
+  "short_name": "NOVA",
   "description": "A polished collection of fast, useful browser-based tools for everyday tasks.",
   "id": "/",
   "start_url": "/",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#080D1C",
-  "theme_color": "#00D9FF",
+  "theme_color": "#080D1C",
   "categories": [
     "utilities",
     "productivity",
@@ -24,7 +24,8 @@
     {
       "src": "/apple-touch-icon.png",
       "sizes": "180x180",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/pwa-192x192.png",
@@ -37,12 +38,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
