@@ -27,6 +27,32 @@ function walkHtml(directory, files = []) {
 const indexHtml = read('index.html');
 const sitemap = read('sitemap.xml');
 const robots = read('robots.txt');
+const adsTxt = read('ads.txt');
+const manifestText = read('manifest.json');
+const favicon = read('favicon.svg');
+
+if (!indexHtml.includes('name="google-site-verification"')) {
+  fail('Google Search Console verification meta tag is missing.');
+}
+if (!indexHtml.includes('ca-pub-3171742470969015')) {
+  fail('AdSense publisher ID is missing from the page head.');
+}
+if (!adsTxt.includes('google.com, pub-3171742470969015, DIRECT, f08c47fec0942fa0')) {
+  fail('ads.txt does not contain the configured AdSense publisher record.');
+}
+if (!favicon.includes('<svg')) fail('The SVG brand favicon is missing or invalid.');
+let manifest;
+try { manifest = JSON.parse(manifestText); } catch { fail('manifest.json is not valid JSON.'); }
+for (const icon of manifest.icons || []) {
+  const iconPath = icon.src.replace(/^\\//, '');
+  if (!fs.existsSync(path.join(dist, iconPath))) fail(`Manifest icon is missing: ${icon.src}`);
+}
+const jsonLdBlocks = [...indexHtml.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
+if (jsonLdBlocks.length < 2) fail('Expected WebApplication, Organization, and WebSite structured data.');
+for (const [, json] of jsonLdBlocks) {
+  try { JSON.parse(json); } catch { fail('A JSON-LD structured data block is invalid JSON.'); }
+}
+
 
 if (!indexHtml.includes(`<link rel="canonical" href="${BASE_URL}/"`)) {
   fail('dist/index.html does not have the expected production Vercel canonical.');
