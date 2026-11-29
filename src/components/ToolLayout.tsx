@@ -213,7 +213,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         />
       </div>
 
-      <div className="nova-tool-page w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8" data-suite={tool.suite}>
+      <div className="nova-tool-page w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8" data-suite={tool.suite} style={{ "--nova-accent": accentColor, "--nova-accent-soft": accentColor + "18" } as React.CSSProperties}>
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400 no-print">
         <button
@@ -239,7 +239,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
       <header className="space-y-3 tool-print-header">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 no-print">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 no-print shadow-sm" style={{ backgroundColor: accentColor + "20", color: accentColor, boxShadow: "inset 0 0 0 1px " + accentColor + "35" }}>
               <ToolIcon name={tool.icon} className="w-4 h-4" />
             </div>
             <div>
@@ -298,6 +298,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
           {tool.description}
         </p>
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold no-print"><span className="rounded-full px-2.5 py-1" style={{ backgroundColor: accentColor + "18", color: accentColor }}>{suite?.name || tool.suite}</span><span className="rounded-full border border-emerald-500/20 bg-emerald-500/5 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">Private browser processing</span><span className="rounded-full border border-neutral-200 dark:border-neutral-800 px-2.5 py-1 text-neutral-500">Free to use</span></div>
 
         {/* 5-Star Rating & Reading Time */}
         <div className="pt-0.5 flex flex-wrap items-center gap-2 sm:gap-3">
@@ -376,12 +377,14 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 
       {/* PRIMARY TOOL INTERFACE */}
       <main id={`tool-interface-${tool.slug}`} className="nova-tool-interface space-y-4">
-        <div className="nova-tool-workbench print-clean">
+        <div className="nova-tool-workbench print-clean rounded-2xl" style={{ borderColor: accentColor + "45", boxShadow: "0 0 0 1px " + accentColor + "12, 0 18px 50px -36px " + accentColor + "55" }}>
           <div key={tool.slug} className="animate-tool-enter">
             {children}
           </div>
         </div>
 
+        {/* Contextual tool help */}
+        <aside className="rounded-xl border px-3.5 py-3 no-print" style={{ borderColor: accentColor + "35", backgroundColor: accentColor + "08" }}><div className="flex items-start gap-2.5"><HelpCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: accentColor }} /><div><p className="text-xs font-bold text-neutral-800 dark:text-neutral-100">Quick help</p><p className="mt-1 text-xs leading-5 text-neutral-600 dark:text-neutral-400">Use the controls above to work with {tool.name}. Press Esc to reset where supported, Ctrl + Enter to run where supported, or use the guide below for step-by-step instructions.</p></div></div></aside>
         {/* Footer Meta & Keyboard Shortcuts */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 px-1 no-print">
           <span className="flex items-center gap-1.5">
