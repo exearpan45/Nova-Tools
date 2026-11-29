@@ -357,7 +357,7 @@ const MiniColorBody: React.FC = () => {
       <div className="flex items-center gap-3">
         <input
           type="color"
-          value={hex}
+          value={/^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#06b6d4'}
           onChange={(e) => setHex(e.target.value)}
           className="w-12 h-12 rounded-xl cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0"
           aria-label="Choose color"
@@ -466,7 +466,7 @@ const MiniConverterBody: React.FC = () => {
   }
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-3 text-xs" role="group" aria-label="Unit converter">
       <div className="flex gap-1">
         {(['length', 'weight', 'temp'] as const).map((g) => (
           <button
@@ -488,6 +488,7 @@ const MiniConverterBody: React.FC = () => {
         type="number"
         value={value}
         onChange={(e) => setValue(e.target.value)}
+        aria-label="Value to convert"
         className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 font-mono text-sm"
         aria-label="Value to convert"
       />
