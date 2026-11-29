@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import '../styles/nova-tool-redesign.css';
 import { ToolDefinition } from '../types';
 import { TOOLS_DATA } from '../data/toolsData';
+import { SUITES_DATA } from '../data/suitesData';
 import { AdSlot } from './AdSlot';
 import { ToolIcon } from './ToolIcon';
 import { ToolRating } from './ToolRating';
@@ -39,6 +40,8 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   children
 }) => {
   const { showToast } = useToast();
+  const suite = SUITES_DATA[tool.suite];
+  const accentColor = suite?.accentColor || '#8b5cf6';
   const [isFav, setIsFav] = useState<boolean>(() => isToolFavorite(tool.slug));
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [scratchpadList, setScratchpadList] = useState<ScratchpadItem[]>(() => getScratchpadItems(tool.slug));
