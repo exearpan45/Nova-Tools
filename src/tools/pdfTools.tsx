@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { PDFDocument, degrees } from 'pdf-lib';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {
   Upload, Download, FileText, Plus, Trash2, RotateCw, Check,
   Scissors, FileArchive, HardDrive, Fingerprint, FileSearch, RefreshCw
@@ -136,8 +135,11 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   const createRasterizedPdf = async (file: File, targetBytes: number) => {
     // PDF.js touches browser rendering globals during module initialization. Load it only
     // after a user explicitly chooses rasterized compression, never during SSR/prerender.
-    const pdfjsLib = await import('pdfjs-dist');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    const [pdfjsLib, workerAsset] = await Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
     const sourceBytes = new Uint8Array(await file.arrayBuffer());
     const loadingTask = pdfjsLib.getDocument({ data: sourceBytes });
     const sourcePdf = await loadingTask.promise;
