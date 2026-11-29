@@ -52,6 +52,21 @@ const MiniCalculatorBody: React.FC = () => {
           type="text"
           value={expr}
           onChange={(e) => evaluate(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const res = evaluateSafeMath(expr);
+              if (res.result !== undefined && Number.isFinite(res.result)) {
+                const formatted = Number.isInteger(res.result) ? String(res.result) : String(Number(res.result.toFixed(8)));
+                setExpr(formatted);
+                setResult(formatted);
+              }
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              evaluate('');
+            }
+          }}
+          aria-keyshortcuts="Enter Escape"
           placeholder="e.g. (128 * 1.18) + 40"
           className="w-full bg-transparent text-xs font-mono text-slate-600 dark:text-slate-300 focus:outline-none"
           aria-label="Calculator expression"
@@ -348,7 +363,19 @@ const MiniColorBody: React.FC = () => {
           aria-label="Choose color"
         />
         <div className="flex-1 space-y-1">
-          <div className="h-8 rounded-lg border border-slate-200 dark:border-slate-700" style={{ backgroundColor: hex }} />
+          <input
+            type="text"
+            value={hex}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (/^#[0-9a-fA-F]{0,6}$/.test(next)) setHex(next);
+            }}
+            onBlur={() => { if (!/^#[0-9a-fA-F]{6}$/.test(hex)) setHex('#06b6d4'); }}
+            aria-label="HEX color value"
+            placeholder="#06b6d4"
+            className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs uppercase dark:border-slate-800 dark:bg-slate-950"
+          />
+          <div className="h-8 rounded-lg border border-slate-200 dark:border-slate-700" style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#06b6d4' }} />
           {eyeDropperSupported && (
             <button
               type="button"
