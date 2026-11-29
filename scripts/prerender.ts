@@ -185,6 +185,12 @@ function injectSeoMetadata(template: string, title: string, description: string,
     `<meta name="twitter:description" content="${description.replace(/"/g, '&quot;')}" />`
   );
 
+  // Keep each prerendered page's Twitter URL aligned with its canonical.
+  html = html.replace(
+    /<meta\s+name="twitter:url"\s+content=".*?"\s*\/?>/i,
+    `<meta name="twitter:url" content="${canonicalUrl}" />`
+  );
+
   return html;
 }
 
