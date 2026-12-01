@@ -105,7 +105,7 @@ for (const privateRoute of ['/dashboard', '/workspace', '/clipboard-vault', '/se
 for (const toolDir of fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true })) {
   if (!toolDir.isDirectory()) continue;
   const toolHtml = read(path.join('tools', toolDir.name, 'index.html'));
-  const relatedCount = (toolHtml.match(/href="\/tools\//g) || []).length;
+  const relatedCount = toolHtml.split('href="/tools/').length - 1;
   if (relatedCount < 4) fail(`Tool page /tools/${toolDir.name} has only ${relatedCount} crawlable tool links.`);
 }
 
