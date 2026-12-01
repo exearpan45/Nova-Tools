@@ -4,6 +4,7 @@
   "requestFramePermissions": [],
   "majorCapabilities": [
     "CLIENT_SIDE_BROWSER_TOOLS",
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+    "STATIC_PRERENDERED_SEO",
+    "OFFLINE_PWA_CACHING"
   ]
 }
