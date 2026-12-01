@@ -9,6 +9,11 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist');
 const BASE_URL = 'https://nova-tools-dun.vercel.app';
 
+const CATEGORY_HUB_PATHS: Record<string, string> = {
+  'Calculators': '/calculators', 'Converters': '/converters', 'Generators': '/generators',
+  'Text Tools': '/text-tools', 'Developer Tools': '/developer-tools'
+};
+
 const STATIC_PAGES = [
   {
     path: '/dashboard',
@@ -222,6 +227,8 @@ function injectSeoMetadata(template: string, title: string, description: string,
   );
 
   if (tool) {
+    const category = tool.category || 'Tools';
+    const categoryPath = CATEGORY_HUB_PATHS[category] || '/categories';
     const schemas: Record<string, unknown>[] = [
       {
         '@context': 'https://schema.org',
@@ -244,7 +251,7 @@ function injectSeoMetadata(template: string, title: string, description: string,
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
-          { '@type': 'ListItem', position: 2, name: 'All Tools', item: BASE_URL + '/tools' },
+          { '@type': 'ListItem', position: 2, name: category, item: BASE_URL + categoryPath },
           { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl }
         ]
       }
@@ -284,7 +291,7 @@ const NOINDEX_ROUTES = new Set([
 ]);
 
 function withSeoFallback(template: string, content: string): string {
-  return template.replace('<div id="root"></div>', '<div id="root">' + content + '</div>');
+  return template.replace('<div id="root"></div>', '<div id="root" data-prerendered="true" aria-busy="true">' + content + '</div>');
 }
 
 function withNoindex(template: string): string {
@@ -338,6 +345,8 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const faqs = (tool.faqs || []).map((faq) =>
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
   ).join('');
+  const category = tool.category || 'Tools';
+  const categoryPath = CATEGORY_HUB_PATHS[category] || '/categories';
   const relatedCandidates = [
     ...(tool.relatedSlugs || []).map((slug) => TOOLS_DATA.find((candidate) => candidate.slug === slug)),
     ...TOOLS_DATA.filter((candidate) => candidate.category === tool.category),
@@ -347,7 +356,7 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const uniqueRelated = [...new Map(relatedCandidates.map((candidate) => [candidate.slug, candidate])).values()].slice(0, 6);
   const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
   const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li>' + (tool.privacyInfo ? '<li>' + escapeHtml(tool.privacyInfo) + '</li>' : '') + '</ul>';
-  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">All tools</a> / ' + escapeHtml(tool.name) + '</nav>' +
+  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="' + categoryPath + '">' + escapeHtml(category) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
     '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
     (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
@@ -370,8 +379,14 @@ export function prerenderRoutes(): void {
 
   const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
 
-  // Ship meaningful HTML in the initial response instead of an empty React mount.
-  // React replaces this fallback after hydration; crawlers can also read it directly.
+  // Copy crawler and PWA assets explicitly into the final Vercel output.
+  for (const asset of ['robots.txt', 'sitemap.xml', 'ads.txt', 'sw.js']) {
+    const sourcePath = path.resolve(ROOT_DIR, 'public', asset);
+    if (!fs.existsSync(sourcePath)) throw new Error('Required public asset is missing: ' + asset);
+    fs.copyFileSync(sourcePath, path.resolve(DIST_DIR, asset));
+  }
+
+  // Keep semantic SEO HTML in the response, hidden only until React commits.
   fs.writeFileSync(indexHtmlPath, withSeoFallback(templateHtml, renderHomeSeoFallback()), 'utf-8');
 
   // 1. Preserve the dedicated SPA fallback when one exists.
@@ -408,7 +423,7 @@ export function prerenderRoutes(): void {
     const toolDir = path.resolve(toolsBaseDir, tool.slug);
     fs.mkdirSync(toolDir, { recursive: true });
 
-    const title = tool.seoTitle || `${tool.name} — NOVA Tools`;
+    const title = tool.seoTitle || `Free Online ${tool.name} | NOVA Tools`;
     const description = tool.seoDescription || tool.description;
     const canonicalUrl = `${BASE_URL}/tools/${tool.slug}`;
 
