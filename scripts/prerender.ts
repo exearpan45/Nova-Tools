@@ -242,6 +242,72 @@ function injectSeoMetadata(template: string, title: string, description: string,
   return html;
 }
 
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character] || character);
+}
+
+const NOINDEX_ROUTES = new Set([
+  '/dashboard', '/workspace', '/clipboard-vault', '/settings', '/favorites', '/recent'
+]);
+
+function withSeoFallback(template: string, content: string): string {
+  return template.replace('<div id="root"></div>', '<div id="root">' + content + '</div>');
+}
+
+function withNoindex(template: string): string {
+  if (/<meta\s+name="robots"/i.test(template)) {
+    return template.replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, follow" />');
+  }
+  return template.replace('</head>', '  <meta name="robots" content="noindex, follow" />\n  </head>');
+}
+
+function renderHomeSeoFallback(): string {
+  const popular = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 12);
+  const links = popular.map((tool) =>
+    '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
+  ).join('');
+  const categories = [...new Set(TOOLS_DATA.map((tool) => tool.category))];
+  return '<main><article><h1>NOVA Tools — Free Online Tools, Calculators and Converters</h1>' +
+    '<p>Use free browser-based calculators, converters, PDF and image utilities, text tools, QR tools and developer helpers. NOVA Tools is designed for quick everyday tasks without requiring an account.</p>' +
+    '<h2>Explore free online tools</h2><ul>' + links + '</ul>' +
+    '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="/tools">' + escapeHtml(category) + ' tools</a></li>').join('') + '</ul>' +
+    '<p><a href="/tools">Browse all ' + TOOLS_DATA.length + ' tools</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
+  '</article></main>';
+}
+
+function renderStaticSeoFallback(title: string, description: string): string {
+  const popular = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 8);
+  return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
+    '<p>' + escapeHtml(description) + '</p><h2>Explore NOVA Tools</h2><ul>' +
+    popular.map((tool) => '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>').join('') +
+    '</ul><p><a href="/tools">View all tools</a></p></article></main>';
+}
+
+function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
+  const paragraphs = (tool.whatItDoes || []).map((paragraph) => '<p>' + escapeHtml(paragraph) + '</p>').join('');
+  const steps = (tool.howToUse || []).map((step) => '<li>' + escapeHtml(step) + '</li>').join('');
+  const example = tool.example ? '<section><h2>Example</h2><p><strong>Input:</strong> ' + escapeHtml(tool.example.input) +
+    '</p><p><strong>Output:</strong> ' + escapeHtml(tool.example.output) + '</p><p>' + escapeHtml(tool.example.note) + '</p></section>' : '';
+  const howItWorks = tool.howItWorks ? '<section><h2>How it works</h2><p>' + escapeHtml(tool.howItWorks) + '</p></section>' : '';
+  const faqs = (tool.faqs || []).map((faq) =>
+    '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
+  ).join('');
+  const related = (tool.relatedSlugs || []).map((slug) => {
+    const relatedTool = TOOLS_DATA.find((candidate) => candidate.slug === slug);
+    return relatedTool ? '<li><a href="/tools/' + escapeHtml(relatedTool.slug) + '">' + escapeHtml(relatedTool.name) + '</a></li>' : '';
+  }).join('');
+  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">All tools</a> / ' + escapeHtml(tool.name) + '</nav>' +
+    '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
+    '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
+    (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
+    example + howItWorks + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
+    (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul></section>' : '') +
+  '</article></main>';
+}
+
 export function prerenderRoutes(): void {
   if (!fs.existsSync(DIST_DIR)) {
     console.error('dist directory does not exist. Run vite build first.');
@@ -255,6 +321,10 @@ export function prerenderRoutes(): void {
   }
 
   const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+
+  // Ship meaningful HTML in the initial response instead of an empty React mount.
+  // React replaces this fallback after hydration; crawlers can also read it directly.
+  fs.writeFileSync(indexHtmlPath, withSeoFallback(templateHtml, renderHomeSeoFallback()), 'utf-8');
 
   // 1. Preserve the dedicated SPA fallback when one exists.
   // This file is intentionally different from the prerendered app shell: it
@@ -275,7 +345,9 @@ export function prerenderRoutes(): void {
     const routeDir = path.resolve(DIST_DIR, page.path.replace(/^\//, ''));
     fs.mkdirSync(routeDir, { recursive: true });
     const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
-    const pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl);
+    let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl);
+    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description));
+    if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);
     fs.writeFileSync(path.resolve(routeDir, 'index.html'), pageHtml, 'utf-8');
   }
   console.log(`✓ Prerendered ${STATIC_PAGES.length} static page routes`);
@@ -292,7 +364,8 @@ export function prerenderRoutes(): void {
     const description = tool.seoDescription || tool.description;
     const canonicalUrl = `${BASE_URL}/tools/${tool.slug}`;
 
-    const toolHtml = injectSeoMetadata(templateHtml, title, description, canonicalUrl, tool);
+    let toolHtml = injectSeoMetadata(templateHtml, title, description, canonicalUrl, tool);
+    toolHtml = withSeoFallback(toolHtml, renderToolSeoFallback(tool));
     fs.writeFileSync(path.resolve(toolDir, 'index.html'), toolHtml, 'utf-8');
   }
   console.log(`✓ Prerendered ${TOOLS_DATA.length} tool routes with unique SEO metadata`);
