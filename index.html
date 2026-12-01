@@ -48,6 +48,7 @@
       .no-transitions,.no-transitions *, .no-transitions *::before,.no-transitions *::after { transition:none !important; }
       html.dark,html.dark body { background-color:#080D1C !important; color:#F5F7FF !important; color-scheme:dark !important; }
       html.light,html.light body { background-color:#f8fafc !important; color:#0f172a !important; color-scheme:light !important; }
+      #root[data-prerendered="true"] { opacity: 0; pointer-events: none; }
     </style>
     <meta name="author" content="Arpan Goswami" />
     <meta name="robots" content="index, follow" />
@@ -66,18 +67,42 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400..700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- Google tag — NOVA Tools -->
-    <!-- Main Google tag ID: G-X5PB7K7H9N; GA4 destination: G-JVN75PL5JS -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5PB7K7H9N"></script>
+    <!-- Analytics and advertising are queued after the first page load to protect initial rendering. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-X5PB7K7H9N');
+      (function() {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-X5PB7K7H9N');
+        function afterInitialPaint(callback) {
+          var schedule = function() {
+            var run = function() { try { callback(); } catch (error) {} };
+            if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+            else window.setTimeout(run, 1800);
+          };
+          if (document.readyState === 'complete') schedule();
+          else window.addEventListener('load', schedule, { once: true });
+        }
+        afterInitialPaint(function() {
+          if (document.querySelector('script[data-nova-ga]')) return;
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-X5PB7K7H9N';
+          script.setAttribute('data-nova-ga', 'true');
+          document.head.appendChild(script);
+        });
+        afterInitialPaint(function() {
+          if (document.querySelector('script[data-nova-adsense]')) return;
+          window.adsbygoogle = window.adsbygoogle || [];
+          var script = document.createElement('script');
+          script.async = true;
+          script.crossOrigin = 'anonymous';
+          script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3171742470969015';
+          script.setAttribute('data-nova-adsense', 'true');
+          document.head.appendChild(script);
+        });
+      })();
     </script>
-
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3171742470969015" crossorigin="anonymous"></script>
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
