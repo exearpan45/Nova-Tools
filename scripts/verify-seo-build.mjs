@@ -101,6 +101,14 @@ for (const privateRoute of ['/dashboard', '/workspace', '/clipboard-vault', '/se
   if (locs.includes(BASE_URL + privateRoute)) fail('Private route must not appear in sitemap: ' + privateRoute);
 }
 
+// Every tool page should expose at least four crawlable related-tool links.
+for (const toolDir of fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true })) {
+  if (!toolDir.isDirectory()) continue;
+  const toolHtml = read(path.join('tools', toolDir.name, 'index.html'));
+  const relatedCount = toolHtml.split('href="/tools/').length - 1;
+  if (relatedCount < 4) fail(`Tool page /tools/${toolDir.name} has only ${relatedCount} crawlable tool links.`);
+}
+
 // Catch stale custom-domain references anywhere in the generated HTML, not only the homepage.
 const htmlFiles = walkHtml(dist);
 for (const file of htmlFiles) {
