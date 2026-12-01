@@ -83,6 +83,24 @@ for (const url of locs) {
   }
 }
 
+
+// Verify that the initial HTML contains useful, route-specific content rather than an empty SPA mount.
+const homeHtml = read('index.html');
+if (!homeHtml.includes('<h1>NOVA Tools') || !homeHtml.includes('/tools/calculator')) {
+  fail('Homepage SEO fallback content is missing from the initial HTML.');
+}
+const calculatorHtml = read('tools/calculator/index.html');
+if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes('How to use the Calculator')) {
+  fail('Tool-page SEO fallback content is missing or not route-specific.');
+}
+const dashboardHtml = read('dashboard/index.html');
+if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
+  fail('Private dashboard route must be marked noindex, follow.');
+}
+for (const privateRoute of ['/dashboard', '/workspace', '/clipboard-vault', '/settings', '/favorites', '/recent']) {
+  if (locs.includes(BASE_URL + privateRoute)) fail('Private route must not appear in sitemap: ' + privateRoute);
+}
+
 // Catch stale custom-domain references anywhere in the generated HTML, not only the homepage.
 const htmlFiles = walkHtml(dist);
 for (const file of htmlFiles) {
