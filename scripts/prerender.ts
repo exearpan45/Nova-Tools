@@ -338,12 +338,14 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const faqs = (tool.faqs || []).map((faq) =>
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
   ).join('');
-  const requestedRelated = (tool.relatedSlugs || []).map((slug) => {
-    const relatedTool = TOOLS_DATA.find((candidate) => candidate.slug === slug);
-    return relatedTool ? '<li><a href="/tools/' + escapeHtml(relatedTool.slug) + '">' + escapeHtml(relatedTool.name) + '</a></li>' : '';
-  }).join('');
-  const fallbackRelated = TOOLS_DATA.filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug).slice(0, 6);
-  const related = requestedRelated || fallbackRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
+  const relatedCandidates = [
+    ...(tool.relatedSlugs || []).map((slug) => TOOLS_DATA.find((candidate) => candidate.slug === slug)),
+    ...TOOLS_DATA.filter((candidate) => candidate.category === tool.category),
+    ...TOOLS_DATA.filter((candidate) => candidate.suite === tool.suite),
+    ...TOOLS_DATA.filter((candidate) => candidate.popular)
+  ].filter((candidate): candidate is (typeof TOOLS_DATA)[number] => Boolean(candidate) && candidate.slug !== tool.slug);
+  const uniqueRelated = [...new Map(relatedCandidates.map((candidate) => [candidate.slug, candidate])).values()].slice(0, 6);
+  const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
   const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li>' + (tool.privacyInfo ? '<li>' + escapeHtml(tool.privacyInfo) + '</li>' : '') + '</ul>';
   return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">All tools</a> / ' + escapeHtml(tool.name) + '</nav>' +
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
