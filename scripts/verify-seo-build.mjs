@@ -198,7 +198,7 @@ const toolsSource = fs.readFileSync(path.join(root, 'src/data/toolsData.ts'), 'u
 const quickActionBlock = homeSource.match(/const quickActions = \[([\s\S]*?)\];/);
 if (!quickActionBlock) fail('Could not locate the homepage quick actions list.');
 const shortcutSlugs = [...quickActionBlock[1].matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
-const registeredSlugs = new Set(fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+const registeredSlugs = new Set(fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
 const brokenShortcuts = shortcutSlugs.filter((slug) => !registeredSlugs.has(slug));
 if (shortcutSlugs.length === 0) fail('Homepage quick actions list is empty.');
 if (brokenShortcuts.length > 0) fail(`Homepage shortcuts point to missing tools: ${brokenShortcuts.join(', ')}`);
