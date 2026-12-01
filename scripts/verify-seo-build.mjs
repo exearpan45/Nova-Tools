@@ -30,6 +30,13 @@ const robots = read('robots.txt');
 const adsTxt = read('ads.txt');
 const manifestText = read('manifest.json');
 const favicon = read('favicon.svg');
+const privacyHtml = read('privacy-policy/index.html');
+const toolsDirectoryHtml = read('tools/index.html');
+const ogImagePath = path.join(dist, 'og-image.png');
+if (!fs.existsSync(ogImagePath)) fail('Open Graph image is missing from dist/og-image.png.');
+const ogImage = fs.readFileSync(ogImagePath);
+if (ogImage.length < 24 || ogImage.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') fail('Open Graph image is not a valid PNG.');
+if (ogImage.readUInt32BE(16) !== 1200 || ogImage.readUInt32BE(20) !== 630) fail('Open Graph PNG must be exactly 1200x630 pixels.');
 const serviceWorker = read('sw.js');
 const notFoundHtml = read('404.html');
 const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
@@ -67,6 +74,33 @@ if (!adsTxt.includes('google.com, pub-3171742470969015, DIRECT, f08c47fec0942fa0
   fail('ads.txt does not contain the configured AdSense publisher record.');
 }
 if (!favicon.includes('<svg')) fail('The SVG brand favicon is missing or invalid.');
+const globalHeaders = vercelConfig.headers?.find((rule) => rule.source === '/(.*)')?.headers || [];
+const headerValue = (headers, key) => headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+for (const [key, value] of [
+  ['X-Content-Type-Options', 'nosniff'],
+  ['X-Frame-Options', 'SAMEORIGIN'],
+  ['Referrer-Policy', 'strict-origin-when-cross-origin'],
+  ['Permissions-Policy', 'camera=(), microphone=(), geolocation=()']
+]) {
+  if (headerValue(globalHeaders, key) !== value) fail('Missing or incorrect global security header: ' + key);
+}
+const assetCache = vercelConfig.headers?.find((rule) => rule.source === '/assets/(.*)');
+if (headerValue(assetCache?.headers || [], 'Cache-Control') !== 'public, max-age=31536000, immutable') fail('Hashed Vite assets must use a one-year immutable cache policy.');
+for (const route of ['/', '/(.*).html', '/sitemap.xml', '/robots.txt']) {
+  const rule = vercelConfig.headers?.find((item) => item.source === route);
+  if (headerValue(rule?.headers || [], 'Cache-Control') !== 'public, max-age=0, must-revalidate') fail('Missing revalidation cache policy for ' + route);
+}
+if (!privacyHtml.includes('Google Analytics') || !privacyHtml.includes('Google AdSense') ||
+    !privacyHtml.includes('adssettings.google.com') || !privacyHtml.includes('tools.google.com/dlpage/gaoptout')) {
+  fail('Prerendered Privacy Policy must disclose Google Analytics/AdSense and link to opt-out controls.');
+}
+const seoSource = fs.readFileSync(path.join(root, 'src/utils/seo.ts'), 'utf8');
+if (!seoSource.includes("querySelectorAll('link[rel=\"canonical\"]')") ||
+    !seoSource.includes('querySelectorAll(selector)') ||
+    !seoSource.includes("querySelectorAll('title')")) {
+  fail('Client-side SEO must update existing head elements and remove duplicates.');
+}
+
 let manifest;
 try { manifest = JSON.parse(manifestText); } catch { fail('manifest.json is not valid JSON.'); }
 for (const icon of manifest.icons || []) {
@@ -164,9 +198,20 @@ const toolsSource = fs.readFileSync(path.join(root, 'src/data/toolsData.ts'), 'u
 const quickActionBlock = homeSource.match(/const quickActions = \[([\s\S]*?)\];/);
 if (!quickActionBlock) fail('Could not locate the homepage quick actions list.');
 const shortcutSlugs = [...quickActionBlock[1].matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
-const registeredSlugs = new Set([...toolsSource.matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]));
+const registeredSlugs = new Set(fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
 const brokenShortcuts = shortcutSlugs.filter((slug) => !registeredSlugs.has(slug));
 if (shortcutSlugs.length === 0) fail('Homepage quick actions list is empty.');
 if (brokenShortcuts.length > 0) fail(`Homepage shortcuts point to missing tools: ${brokenShortcuts.join(', ')}`);
+if (registeredSlugs.size !== 107) fail('Expected 107 registered tools; found ' + registeredSlugs.size + '.');
+for (const [label, html] of [['homepage', homeHtml], ['tools directory', toolsDirectoryHtml]]) {
+  const linkedSlugs = new Set([...html.matchAll(/href="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((href) => href.startsWith('/tools/'))
+    .map((href) => href.slice('/tools/'.length)));
+  const missing = [...registeredSlugs].filter((slug) => !linkedSlugs.has(slug));
+  if (missing.length) fail(label + ' is missing crawlable links to ' + missing.length + ' registered tools: ' + missing.slice(0, 8).join(', '));
+  if (linkedSlugs.size < 107) fail(label + ' does not expose all 107 tools as semantic anchors.');
+}
+
 
 console.log(`[SEO VERIFY] PASS: ${locs.length} sitemap URLs have matching prerendered pages and canonicals; robots, sitemap XML, origin, and ${htmlFiles.length} HTML files verified.`);

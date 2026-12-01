@@ -302,8 +302,7 @@ function withNoindex(template: string): string {
 }
 
 function renderHomeSeoFallback(): string {
-  const popular = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 12);
-  const links = popular.map((tool) =>
+  const links = TOOLS_DATA.map((tool) =>
     '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
   ).join('');
   const categories = [
@@ -315,19 +314,33 @@ function renderHomeSeoFallback(): string {
   ];
   return '<main><article><h1>NOVA Tools — Free Online Tools, Calculators and Converters</h1>' +
     '<p>Use free browser-based calculators, converters, PDF and image utilities, text tools, QR tools and developer helpers. NOVA Tools is designed for quick everyday tasks without requiring an account.</p>' +
-    '<h2>Explore free online tools</h2><ul>' + links + '</ul>' +
+    '<h2>Explore all ' + TOOLS_DATA.length + ' free online tools</h2><ul>' + links + '</ul>' +
     '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="' + category.path + '">' + escapeHtml(category.label) + '</a></li>').join('') + '</ul>' +
     '<p><a href="/tools">Browse all ' + TOOLS_DATA.length + ' tools</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
   '</article></main>';
 }
 
-function renderStaticSeoFallback(title: string, description: string, category?: string): string {
+function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string): string {
   if (category) {
     const categoryTools = TOOLS_DATA.filter((tool) => tool.category === category);
     return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
       '<p>' + escapeHtml(description) + '</p><h2>Browse ' + escapeHtml(category) + '</h2><ul>' +
       categoryTools.map((tool) => '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>').join('') +
       '</ul><p><a href="/tools">View all NOVA Tools</a></p></article></main>';
+  }
+  if (pagePath === '/privacy-policy' || pagePath === '/privacy') {
+    return '<main><article><h1>Privacy Policy</h1><p>' + escapeHtml(description) + '</p>' +
+      '<h2>Browser-based tools and information you enter</h2><p>Many NOVA Tools utilities process calculations, text, and supported files directly in your browser. The site and its hosting provider still receive ordinary network requests needed to deliver pages and assets.</p>' +
+      '<h2>Google Analytics and Google AdSense</h2><p>NOVA Tools loads Google Analytics and Google AdSense. These third-party services may use cookies, device identifiers, and similar technologies to measure visits, deliver ads, limit repeated advertising, detect invalid traffic, and report performance. Depending on settings, consent requirements, and your region, they may process browser and device information, page activity, approximate location derived from network information, and advertising interactions. Google and its partners handle information under their own policies.</p>' +
+      '<p>Review or change personalized advertising choices in <a href="https://adssettings.google.com/">Google Ads Settings</a>. Learn how Google uses information from sites and apps at <a href="https://policies.google.com/technologies/partner-sites">Google’s partner-sites policy</a>. You can also install the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a> where supported.</p>' +
+      '<h2>Cookies and local storage</h2><p>NOVA Tools uses browser local storage for preferences such as theme, favourites, and recently used tools. Google Analytics, Google AdSense, and related third-party services may use cookies or similar technologies subject to provider configuration, browser controls, and applicable consent requirements. Clearing browser site data removes locally stored preferences and may clear cookies.</p>' +
+      '<h2>Choices and contact</h2><p>You can manage cookies and site data in your browser settings, block third-party cookies, and use Google’s advertising controls. Blocking scripts may affect analytics or advertising functionality. For privacy questions, contact <a href="mailto:exe.arpan45@gmail.com">exe.arpan45@gmail.com</a>.</p>' +
+      '<p><a href="/cookie-policy">Read the Cookie Policy</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
+      '</article></main>';
+  }
+  const allTools = TOOLS_DATA.map((tool) => '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>').join('');
+  if (pagePath === '/tools') {
+    return '<main><article><h1>All Free Online Tools</h1><p>' + escapeHtml(description) + '</p><h2>Browse all ' + TOOLS_DATA.length + ' tools</h2><ul>' + allTools + '</ul></article></main>';
   }
   const popular = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 8);
   return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
@@ -409,7 +422,7 @@ export function prerenderRoutes(): void {
     fs.mkdirSync(routeDir, { recursive: true });
     const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
     let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl);
-    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, (page as typeof page & { category?: string }).category));
+    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, (page as typeof page & { category?: string }).category, page.path));
     if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);
     fs.writeFileSync(path.resolve(routeDir, 'index.html'), pageHtml, 'utf-8');
   }

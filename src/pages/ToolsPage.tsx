@@ -103,6 +103,7 @@ export const ToolsPage: React.FC = () => {
                   : 'text-slate-400 hover:text-slate-600'
               }`}
               title="Grid view"
+              aria-label="Grid view"
             >
               <Grid className="w-4 h-4" />
             </button>
@@ -114,6 +115,7 @@ export const ToolsPage: React.FC = () => {
                   : 'text-slate-400 hover:text-slate-600'
               }`}
               title="List view"
+              aria-label="List view"
             >
               <List className="w-4 h-4" />
             </button>
@@ -289,6 +291,9 @@ export const ToolsPage: React.FC = () => {
                       {suite.name}
                     </span>
                     <button
+                      type="button"
+                      aria-label={isFav ? "Remove " + tool.name + " from favorites" : "Add " + tool.name + " to favorites"}
+                      title={isFav ? "Remove from favorites" : "Add to favorites"}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleFavorite(tool.slug);
