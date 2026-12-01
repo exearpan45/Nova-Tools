@@ -34,6 +34,7 @@ import {
   AboutPage, ContactPage, PrivacyPage, TermsPage, DisclaimerPage, CookiePolicyPage
 } from './pages/StaticPages';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { CategoryHubPage } from './pages/CategoryHubPage';
 
 // Data
 import { TOOLS_BY_SLUG } from './data/toolsData';
@@ -97,6 +98,16 @@ const AppContent: React.FC = () => {
         return <ChangelogPage />;
       case '/tools':
         return <ToolsPage />;
+      case '/calculators':
+        return <CategoryHubPage category="Calculators" title="Free Online Calculators" description="Free online calculators for percentages, dates, BMI, discounts, grades, scientific maths and everyday calculations." />;
+      case '/converters':
+        return <CategoryHubPage category="Converters" title="Free Online Converters" description="Free online unit, temperature, time, data and text converters with quick browser-based results." />;
+      case '/generators':
+        return <CategoryHubPage category="Generators" title="Free Online Generators" description="Free online generators for QR codes, passwords, UUIDs, random values, gradients and useful content." />;
+      case '/text-tools':
+        return <CategoryHubPage category="Text Tools" title="Free Online Text Tools" description="Free online text utilities to count, clean, compare, sort, transform and format text." />;
+      case '/developer-tools':
+        return <CategoryHubPage category="Developer Tools" title="Free Online Developer Tools" description="Free online developer utilities for JSON, Base64, URLs, JWTs, regex, hashes and web development." />;
       case '/workflows':
         return <WorkflowsPage />;
       case '/favorites':
