@@ -10,9 +10,6 @@ const BASE_URL = 'https://nova-tools-dun.vercel.app';
 
 const STATIC_ROUTES = [
   '/',
-  '/dashboard',
-  '/workspace',
-  '/clipboard-vault',
   '/categories',
   '/file-studio',
   '/developer-lab',
@@ -23,9 +20,6 @@ const STATIC_ROUTES = [
   '/browser-utilities',
   '/workflows',
   '/changelog',
-  '/settings',
-  '/favorites',
-  '/recent',
   '/whats-new',
   '/tools',
   '/about',
