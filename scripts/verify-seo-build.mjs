@@ -204,7 +204,10 @@ if (shortcutSlugs.length === 0) fail('Homepage quick actions list is empty.');
 if (brokenShortcuts.length > 0) fail(`Homepage shortcuts point to missing tools: ${brokenShortcuts.join(', ')}`);
 if (registeredSlugs.size !== 107) fail('Expected 107 registered tools; found ' + registeredSlugs.size + '.');
 for (const [label, html] of [['homepage', homeHtml], ['tools directory', toolsDirectoryHtml]]) {
-  const linkedSlugs = new Set([...html.matchAll(/href="\\/tools\\/([^"]+)"/g)].map((match) => match[1]));
+  const linkedSlugs = new Set([...html.matchAll(/href="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((href) => href.startsWith('/tools/'))
+    .map((href) => href.slice('/tools/'.length)));
   const missing = [...registeredSlugs].filter((slug) => !linkedSlugs.has(slug));
   if (missing.length) fail(label + ' is missing crawlable links to ' + missing.length + ' registered tools: ' + missing.slice(0, 8).join(', '));
   if (linkedSlugs.size < 107) fail(label + ' does not expose all 107 tools as semantic anchors.');
