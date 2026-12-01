@@ -243,7 +243,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
                 </a>
               </li>
             ))}
-          </ul>>
+          </ul>
         </div>
       )}
     </div>
