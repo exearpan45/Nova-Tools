@@ -343,7 +343,7 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
     ...TOOLS_DATA.filter((candidate) => candidate.category === tool.category),
     ...TOOLS_DATA.filter((candidate) => candidate.suite === tool.suite),
     ...TOOLS_DATA.filter((candidate) => candidate.popular)
-  ].filter((candidate): candidate is (typeof TOOLS_DATA)[number] => Boolean(candidate) && candidate.slug !== tool.slug);
+  ].filter((candidate): candidate is (typeof TOOLS_DATA)[number] => candidate !== undefined && candidate.slug !== tool.slug);
   const uniqueRelated = [...new Map(relatedCandidates.map((candidate) => [candidate.slug, candidate])).values()].slice(0, 6);
   const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
   const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li>' + (tool.privacyInfo ? '<li>' + escapeHtml(tool.privacyInfo) + '</li>' : '') + '</ul>';
