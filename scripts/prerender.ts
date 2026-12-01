@@ -299,11 +299,17 @@ function renderHomeSeoFallback(): string {
   const links = popular.map((tool) =>
     '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
   ).join('');
-  const categories = [...new Set(TOOLS_DATA.map((tool) => tool.category))];
+  const categories = [
+    { label: 'Calculators', path: '/calculators' },
+    { label: 'Converters', path: '/converters' },
+    { label: 'Generators', path: '/generators' },
+    { label: 'Text Tools', path: '/text-tools' },
+    { label: 'Developer Tools', path: '/developer-tools' }
+  ];
   return '<main><article><h1>NOVA Tools — Free Online Tools, Calculators and Converters</h1>' +
     '<p>Use free browser-based calculators, converters, PDF and image utilities, text tools, QR tools and developer helpers. NOVA Tools is designed for quick everyday tasks without requiring an account.</p>' +
     '<h2>Explore free online tools</h2><ul>' + links + '</ul>' +
-    '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="/tools">' + escapeHtml(category) + ' tools</a></li>').join('') + '</ul>' +
+    '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="' + category.path + '">' + escapeHtml(category.label) + '</a></li>').join('') + '</ul>' +
     '<p><a href="/tools">Browse all ' + TOOLS_DATA.length + ' tools</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
   '</article></main>';
 }
