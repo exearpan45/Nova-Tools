@@ -25,7 +25,6 @@ function walkHtml(directory, files = []) {
 }
 
 const indexHtml = read('index.html');
-const indexSource = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sitemap = read('sitemap.xml');
 const robots = read('robots.txt');
 const adsTxt = read('ads.txt');
@@ -49,7 +48,7 @@ if (!indexHtml.includes('name="google-site-verification"')) {
 if (!indexHtml.includes('ca-pub-3171742470969015')) {
   fail('AdSense publisher ID is missing from the page head.');
 }
-if (!indexSource.includes('requestIdleCallback') || !indexSource.includes('data-nova-adsense') || !indexSource.includes('data-nova-ga')) {
+if (!indexHtml.includes('requestIdleCallback') || !indexHtml.includes('data-nova-adsense') || !indexHtml.includes('data-nova-ga')) {
   fail('Analytics and AdSense must be scheduled after the initial page load.');
 }
 if (indexHtml.includes('<script async src="https://www.googletagmanager.com/gtag/js') || indexHtml.includes('<script async src="https://pagead.googlesyndication.com/adsbygoogle.js')) {

@@ -1,11 +1,26 @@
-import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import App from './App.tsx';
 import './index.css';
 import './styles/nova-design-system.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('NOVA Tools root element is missing.');
+}
+
+const root = createRoot(rootElement);
+
+// Commit the interactive app before revealing the prerendered mount point.
+// This prevents the SEO snapshot from flashing briefly before React replaces it.
+flushSync(() => {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});
+
+rootElement.removeAttribute('data-prerendered');
+rootElement.removeAttribute('aria-busy');
