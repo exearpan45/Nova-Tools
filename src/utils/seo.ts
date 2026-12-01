@@ -15,12 +15,18 @@ const BASE_URL = 'https://nova-tools-dun.vercel.app';
 export function updatePageSeo(options: RouteSeoOptions): void {
   const { title, description, canonicalPath, tool } = options;
 
-  // 1. Update Title
-  document.title = title;
+  // Keep exactly one title element and update it in place.
+  const titleElements = document.head.querySelectorAll('title');
+  const titleElement = titleElements[0] || document.createElement('title');
+  titleElement.textContent = title;
+  if (!titleElement.parentElement) document.head.appendChild(titleElement);
+  titleElements.forEach((element, index) => { if (index > 0) element.remove(); });
 
   // 2. Helper to set or create meta tag
   const setMeta = (selector: string, attr: string, value: string) => {
-    let el = document.querySelector(selector);
+    const matches = document.querySelectorAll(selector);
+    let el = matches[0] as HTMLMetaElement | null;
+    matches.forEach((element, index) => { if (index > 0) element.remove(); });
     if (!el) {
       el = document.createElement('meta');
       const isProperty = selector.includes('property=');
@@ -36,7 +42,9 @@ export function updatePageSeo(options: RouteSeoOptions): void {
   setMeta('meta[name="description"]', 'content', description);
 
   // 4. Canonical URL
-  let canonicalEl = document.querySelector('link[rel="canonical"]');
+  const canonicalMatches = document.head.querySelectorAll('link[rel="canonical"]');
+  let canonicalEl = canonicalMatches[0] as HTMLLinkElement | undefined;
+  canonicalMatches.forEach((element, index) => { if (index > 0) element.remove(); });
   const fullCanonicalUrl = `${BASE_URL}${canonicalPath === '/' ? '/' : canonicalPath.replace(/\/$/, '')}`;
   if (!canonicalEl) {
     canonicalEl = document.createElement('link');
@@ -55,6 +63,8 @@ export function updatePageSeo(options: RouteSeoOptions): void {
   setMeta('meta[property="og:image:type"]', 'content', 'image/png');
   setMeta('meta[property="og:image:secure_url"]', 'content', `${BASE_URL}/og-image.png`);
   setMeta('meta[property="og:image:alt"]', 'content', 'NOVA Tools — Simple tools. Done well.');
+  setMeta('meta[property="og:image:width"]', 'content', '1200');
+  setMeta('meta[property="og:image:height"]', 'content', '630');
 
   // 6. Twitter Card Tags
   setMeta('meta[name="twitter:card"]', 'content', 'summary_large_image');

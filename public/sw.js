@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nova-tools-v2.2';
+const CACHE_NAME = 'nova-tools-v2.1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

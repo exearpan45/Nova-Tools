@@ -21,7 +21,7 @@ NOVA Tools is a clean, modern collection of browser-based utilities. All tools e
 * **Bundler & Dev Server:** Vite 8
 * **Styling:** Tailwind CSS (modern `@import "tailwindcss";`)
 * **Icons:** Lucide React
-* **Web app:** Web App Manifest plus an active lightweight service worker (`public/sw.js`) for static-asset caching and network-first navigation fallback.
+* **Web app:** Web App Manifest for installable browser-app behavior; no active service worker is currently registered.
 
 ---
 
@@ -123,10 +123,9 @@ Once registered, the tool automatically appears in:
 
 * **Canonical URLs:** All routes have dynamic canonical tags pointing to `https://nova-tools-dun.vercel.app/` or `https://nova-tools-dun.vercel.app/tools/{slug}`.
 * **Open Graph & Twitter Cards:** Complete `og:title`, `og:description`, `og:image` (1200x630 banner), and `twitter:card`.
-* **Structured Data:** The homepage includes `WebApplication`, `Organization`, and `WebSite` JSON-LD. Each prerendered tool page receives its own `WebApplication`, `BreadcrumbList`, and (when FAQs exist) `FAQPage` JSON-LD.
+* **Structured Data:** Schema.org `WebApplication` structured data embedded in `index.html`.
 * **Robots.txt:** Clean `public/robots.txt` allowing all legitimate crawlers and pointing to `https://nova-tools-dun.vercel.app/sitemap.xml`.
-* **Sitemap:** Generated into `public/sitemap.xml` before Vite builds, then explicitly copied into `dist/sitemap.xml` by the prerender step. The build verifier checks every sitemap URL against its generated HTML and canonical URL.
-* **Vercel routing:** `vercel.json` uses `cleanUrls: true` and `trailingSlash: false` with no catch-all rewrite, so Vercel serves prerendered route files directly.
+* **Sitemap:** Automated generation via `generate-sitemap.ts` (`npm run sitemap`).
 
 ### Google Search Console Verification
 1. Add `nova-tools-dun.vercel.app` as a Domain or URL-prefix property in Google Search Console.
@@ -155,7 +154,7 @@ Once registered, the tool automatically appears in:
 ## 8. Troubleshooting & FAQ
 
 * **Q: Route returns 404 when refreshed on Vercel?**  
-  *A:* Confirm the route has a generated `dist/<route>/index.html` file and that Vercel's output directory is `dist`. Do not add a catch-all rewrite: it would hide prerendered route files.
+  *A:* Ensure `public/_redirects` is deployed with `/* /index.html 200`.
 * **Q: A calculation produces weird decimals like 0.30000000000000004?**  
   *A:* Tools use `Math.round((val + Number.EPSILON) * 1e8) / 1e8` for standard float precision normalization.
 * **Q: How to clear saved user data?**  
