@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nova-tools-dun.vercel.app/</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/dashboard</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/workspace</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/clipboard-vault</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/categories</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/calculators</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/converters</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/generators</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/text-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/developer-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/file-studio</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/developer-lab</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/design-studio</loc></url>
@@ -14,6 +16,7 @@
   <url><loc>https://nova-tools-dun.vercel.app/browser-utilities</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/workflows</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/changelog</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/whats-new</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/about</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/contact</loc></url>

@@ -26,6 +26,36 @@ const STATIC_PAGES = [
     description: 'Save, categorize, edit, search, and export reusable code snippets, links, and templates directly in browser storage.'
   },
   {
+    path: '/calculators',
+    title: 'Free Online Calculators | NOVA Tools',
+    description: 'Free online calculators for percentages, dates, BMI, discounts, grades, scientific maths and everyday calculations.',
+    category: 'Calculators'
+  },
+  {
+    path: '/converters',
+    title: 'Free Online Converters | NOVA Tools',
+    description: 'Free online unit, temperature, time, data and text converters with quick browser-based results.',
+    category: 'Converters'
+  },
+  {
+    path: '/generators',
+    title: 'Free Online Generators | NOVA Tools',
+    description: 'Free online generators for QR codes, passwords, UUIDs, random values, gradients and useful content.',
+    category: 'Generators'
+  },
+  {
+    path: '/text-tools',
+    title: 'Free Online Text Tools | NOVA Tools',
+    description: 'Free online text utilities to count, clean, compare, sort, transform and format text.',
+    category: 'Text Tools'
+  },
+  {
+    path: '/developer-tools',
+    title: 'Free Online Developer Tools | NOVA Tools',
+    description: 'Free online developer utilities for JSON, Base64, URLs, JWTs, regex, hashes and web development.',
+    category: 'Developer Tools'
+  },
+  {
     path: '/categories',
     title: 'Categories Explorer — NOVA Tools',
     description: 'Browse all 12 curated utility suites covering images, PDFs, developer tools, calculators, security, data, design, and writing.'
@@ -269,16 +299,29 @@ function renderHomeSeoFallback(): string {
   const links = popular.map((tool) =>
     '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
   ).join('');
-  const categories = [...new Set(TOOLS_DATA.map((tool) => tool.category))];
+  const categories = [
+    { label: 'Calculators', path: '/calculators' },
+    { label: 'Converters', path: '/converters' },
+    { label: 'Generators', path: '/generators' },
+    { label: 'Text Tools', path: '/text-tools' },
+    { label: 'Developer Tools', path: '/developer-tools' }
+  ];
   return '<main><article><h1>NOVA Tools — Free Online Tools, Calculators and Converters</h1>' +
     '<p>Use free browser-based calculators, converters, PDF and image utilities, text tools, QR tools and developer helpers. NOVA Tools is designed for quick everyday tasks without requiring an account.</p>' +
     '<h2>Explore free online tools</h2><ul>' + links + '</ul>' +
-    '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="/tools">' + escapeHtml(category) + ' tools</a></li>').join('') + '</ul>' +
+    '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="' + category.path + '">' + escapeHtml(category.label) + '</a></li>').join('') + '</ul>' +
     '<p><a href="/tools">Browse all ' + TOOLS_DATA.length + ' tools</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
   '</article></main>';
 }
 
-function renderStaticSeoFallback(title: string, description: string): string {
+function renderStaticSeoFallback(title: string, description: string, category?: string): string {
+  if (category) {
+    const categoryTools = TOOLS_DATA.filter((tool) => tool.category === category);
+    return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
+      '<p>' + escapeHtml(description) + '</p><h2>Browse ' + escapeHtml(category) + '</h2><ul>' +
+      categoryTools.map((tool) => '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>').join('') +
+      '</ul><p><a href="/tools">View all NOVA Tools</a></p></article></main>';
+  }
   const popular = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 8);
   return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
     '<p>' + escapeHtml(description) + '</p><h2>Explore NOVA Tools</h2><ul>' +
@@ -295,15 +338,18 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const faqs = (tool.faqs || []).map((faq) =>
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
   ).join('');
-  const related = (tool.relatedSlugs || []).map((slug) => {
+  const requestedRelated = (tool.relatedSlugs || []).map((slug) => {
     const relatedTool = TOOLS_DATA.find((candidate) => candidate.slug === slug);
     return relatedTool ? '<li><a href="/tools/' + escapeHtml(relatedTool.slug) + '">' + escapeHtml(relatedTool.name) + '</a></li>' : '';
   }).join('');
+  const fallbackRelated = TOOLS_DATA.filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug).slice(0, 6);
+  const related = requestedRelated || fallbackRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
+  const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li>' + (tool.privacyInfo ? '<li>' + escapeHtml(tool.privacyInfo) + '</li>' : '') + '</ul>';
   return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">All tools</a> / ' + escapeHtml(tool.name) + '</nav>' +
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
     '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
     (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
-    example + howItWorks + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
+    '<section><h2>Key features</h2>' + features + '</section>' + example + howItWorks + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
     (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul></section>' : '') +
   '</article></main>';
 }
@@ -346,7 +392,7 @@ export function prerenderRoutes(): void {
     fs.mkdirSync(routeDir, { recursive: true });
     const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
     let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl);
-    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description));
+    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, (page as typeof page & { category?: string }).category));
     if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);
     fs.writeFileSync(path.resolve(routeDir, 'index.html'), pageHtml, 'utf-8');
   }

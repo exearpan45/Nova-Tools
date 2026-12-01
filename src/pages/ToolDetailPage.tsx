@@ -234,22 +234,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          <ul className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {relatedTools.map((rt) => (
-              <div
-                key={rt.slug}
-                onClick={() => navigate(`/tools/${rt.slug}`)}
-                className="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-cyan-500/40 cursor-pointer transition-all active:scale-[0.98] group"
-              >
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 transition-colors line-clamp-1">
-                  {rt.name}
-                </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">
-                  {rt.description}
-                </p>
-              </div>
+              <li key={rt.slug}>
+                <a href={'/tools/' + rt.slug} onClick={(event) => { event.preventDefault(); navigate('/tools/' + rt.slug); }} className="block h-full p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-cyan-500/40 transition-all group">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 transition-colors line-clamp-1">{rt.name}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">{rt.description}</p>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
     </div>
