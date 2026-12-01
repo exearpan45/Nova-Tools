@@ -47,7 +47,7 @@ if (!indexHtml.includes('requestIdleCallback') || !indexHtml.includes('data-nova
 if (indexHtml.includes('<script async src="https://www.googletagmanager.com/gtag/js') || indexHtml.includes('<script async src="https://pagead.googlesyndication.com/adsbygoogle.js')) {
   fail('Analytics or advertising is loading directly in the initial HTML head.');
 }
-if (!indexHtml.includes('#root[data-prerendered="true"]') || !indexHtml.includes('data-prerendered="true"')) {
+if (!indexHtml.includes('data-prerendered="true"') || !/opacity\s*:\s*0/.test(indexHtml)) {
   fail('The prerendered HTML anti-flash marker or critical CSS is missing.');
 }
 if (!serviceWorker.includes('self.addEventListener')) fail('The registered service worker is missing or invalid.');
