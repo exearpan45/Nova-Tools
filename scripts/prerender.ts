@@ -329,6 +329,9 @@ function renderHomeSeoFallback(): string {
   const suiteLinks = suites.map((suite) =>
     '<li><a href="' + suite.path + '">' + escapeHtml(suite.label) + '</a> — ' + escapeHtml(suite.description) + '</li>'
   ).join('');
+  const allTools = TOOLS_DATA.map((tool) =>
+    '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
+  ).join('');
   return '<div class="min-h-screen w-full"><div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">' +
     '<header aria-hidden="true" style="height:64px"></header>' +
     '<main class="space-y-10 pb-8">' +
@@ -340,6 +343,7 @@ function renderHomeSeoFallback(): string {
       '<section><h2>Explore the NOVA ecosystem</h2><ul>' + suiteLinks + '</ul></section>' +
       '<section><h2>Popular tools</h2><ul>' + toolLinks(popularTools) + '</ul></section>' +
       '<section><h2>More ways to work</h2><p><a href="/workflows">NOVA Flow</a> connects supported steps into repeatable workflows. <a href="/learning-hub">Learning Hub</a> provides quick references for common study and development topics.</p></section>' +
+      '<details><summary>Browse all ' + TOOLS_DATA.length + ' online tools</summary><ul>' + allTools + '</ul></details>' +
     '</main>' +
     '<footer aria-hidden="true" class="w-full border-t border-neutral-200/80 dark:border-neutral-800" style="min-height:184px"></footer>' +
     '</div></div>';
