@@ -94,6 +94,11 @@ if (!privacyHtml.includes('Google Analytics') || !privacyHtml.includes('Google A
     !privacyHtml.includes('adssettings.google.com') || !privacyHtml.includes('tools.google.com/dlpage/gaoptout')) {
   fail('Prerendered Privacy Policy must disclose Google Analytics/AdSense and link to opt-out controls.');
 }
+const writingToolsSource = fs.readFileSync(path.join(root, 'src/tools/writingTools.tsx'), 'utf8');
+if (writingToolsSource.includes("'<h1 class=")) {
+  fail('Markdown preview must not introduce a second page-level H1 heading.');
+}
+
 const seoSource = fs.readFileSync(path.join(root, 'src/utils/seo.ts'), 'utf8');
 if (!seoSource.includes("querySelectorAll('link[rel=\"canonical\"]')") ||
     !seoSource.includes('querySelectorAll(selector)') ||

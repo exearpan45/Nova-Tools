@@ -56,7 +56,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['percentage', 'percent', 'discount', 'increase', 'decrease', 'fraction', 'ratio', 'markup'],
     icon: 'Percent',
     popular: false,
-    seoTitle: 'Free Percentage Calculator - Percentage Increase, Decrease & Difference',
+    seoTitle: 'Percentage Calculator | Increase & Decrease',
     seoDescription: 'Calculate percentages, percentage increases, decreases, and differences quickly with this free browser-based percentage calculator.',
     whatItDoes: [
       'The Percentage Calculator provides instant answers for common everyday percentage calculations without requiring manual formula setups.',
@@ -281,7 +281,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['data', 'bytes', 'kilobytes', 'megabytes', 'gigabytes', 'terabytes', 'storage', 'ram', 'file size', 'binary', 'decimal'],
     icon: 'HardDrive',
     popular: false,
-    seoTitle: 'Data Unit Converter - Bytes, KB, MB, GB, TB (Binary & Decimal)',
+    seoTitle: 'Data Unit Converter | Bytes to TB',
     seoDescription: 'Convert digital storage and file sizes between Bytes, KB, MB, GB, TB, and PB. Toggle between binary (1024) and decimal (1000) prefixes.',
     whatItDoes: [
       'The Data Converter transforms digital file sizes and memory amounts across all standard storage units from single Bytes up to Petabytes (PB).',
@@ -372,7 +372,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['password', 'generator', 'security', 'secure', 'random', 'credentials', 'passcode', 'entropy'],
     icon: 'KeyRound',
     popular: true,
-    seoTitle: 'Strong Password Generator - Secure & Client-Side Random Passwords',
+    seoTitle: 'Secure Password Generator | Local & Random',
     seoDescription: 'Generate strong, cryptographically secure passwords locally in your browser using the Web Crypto API. Never logged, stored, or transmitted.',
     whatItDoes: [
       'The Password Generator creates strong, high-entropy passwords tailored to your exact security requirements directly in your browser.',
@@ -552,7 +552,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['case', 'uppercase', 'lowercase', 'title case', 'sentence case', 'camelcase', 'snake_case', 'kebab-case', 'constant_case'],
     icon: 'CaseSensitive',
     popular: false,
-    seoTitle: 'Case Converter - UPPERCASE, lowercase, Title Case & Code Formats',
+    seoTitle: 'Case Converter | Upper, Lower & Title Case',
     seoDescription: 'Convert text between UPPERCASE, lowercase, Title Case, Sentence case, camelCase, snake_case, kebab-case, and CONSTANT_CASE instantly.',
     whatItDoes: [
       'The Case Converter transforms text strings between standard linguistic capitalization formats and developer programming conventions with a single click.',
@@ -599,7 +599,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['json', 'formatter', 'beautifier', 'validator', 'minify', 'prettify', 'syntax', 'developer', 'parse'],
     icon: 'Braces',
     popular: false,
-    seoTitle: 'JSON Formatter & Validator - Format, Beautify, and Minify JSON',
+    seoTitle: 'JSON Formatter & Validator | Beautify JSON',
     seoDescription: 'Validate, format, and minify JSON strings safely in your browser. Inspect syntax errors with exact line and column locations. Never sent to a server.',
     whatItDoes: [
       'The JSON Formatter validates, prettifies, and minifies JavaScript Object Notation (JSON) payloads quickly and safely.',
@@ -691,7 +691,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['discount', 'sale', 'percentage off', 'price calculator', 'tax', 'savings', 'clearance'],
     icon: 'Tag',
     popular: true,
-    seoTitle: 'Free Discount Calculator - Calculate Sale Price & Money Saved',
+    seoTitle: 'Discount Calculator | Sale Price & Savings',
     seoDescription: 'Calculate final discounted prices, fixed dollar savings, and sales tax adjustments quickly in your browser. 100% private with instant calculation.',
     whatItDoes: [
       'Computes the exact final price of an item after applying a percentage discount (e.g. 25% off) or a fixed dollar discount (e.g. $10 off).',
@@ -814,7 +814,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['sort', 'text sorter', 'alphabetize', 'remove duplicates', 'deduplicate', 'sort lines', 'natural sort'],
     icon: 'ListFilter',
     popular: false,
-    seoTitle: 'Free Text Sorter & Line Cleaner - Alphabetize & Remove Duplicates',
+    seoTitle: 'Text Sorter | Alphabetize & Remove Duplicates',
     seoDescription: 'Sort lists of text alphabetically (A-Z, Z-A), by character length, or natural numerical order. Remove duplicate and blank lines in one click.',
     whatItDoes: [
       'Sorts multi-line text lists alphabetically (A to Z, Z to A), by line length, or in natural numerical order (1, 2, 10).',
@@ -856,7 +856,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['url encode', 'url decode', 'uri encoder', 'uricomponent', 'percent encoding', 'query string', 'developer'],
     icon: 'Link2',
     popular: false,
-    seoTitle: 'Free URL Encoder & Decoder - Percent-Encoding & Query Inspector',
+    seoTitle: 'URL Encoder & Decoder | Percent Encoding',
     seoDescription: 'Encode and decode URLs and URI components with full Unicode support. Includes interactive query parameter breakdown table. 100% client-side.',
     whatItDoes: [
       'Converts special characters into percent-encoded equivalents (%20, %2F, etc.) and decodes percent-encoded URLs back into readable text.',
@@ -889,106 +889,220 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     relatedSlugs: ['base64', 'json-formatter', 'uuid-generator']
   },
   {
-    id: 'image-compressor',
+      id: 'image-compressor',
     slug: 'image-compressor',
     name: 'Image Compressor',
-    description: 'Compress images in your browser and compare the output before saving.',
+    description: 'Compress JPG, PNG, and WebP images in your browser, compare original and optimized file sizes, and download a smaller copy.',
     category: 'Converters',
-    keywords: ["image","compress","photo","jpg","png"],
+    keywords: ['image', 'compress', 'photo', 'jpg', 'png', 'webp', 'reduce image size'],
     icon: 'Image',
     popular: false,
-    seoTitle: 'Image Compressor - Free Online Tool',
-    seoDescription: 'Compress images in your browser and compare the output before saving.',
-    whatItDoes: ['Compress images in your browser and compare the output before saving.'],
-    howToUse: ['Open the tool interface.', 'Enter or select the required input.', 'Review the result and use the available copy or download action.'],
-    howItWorks: 'Runs in the browser using the supported NOVA Tools interface for this tool.',
-    privacyInfo: 'Processing is performed in the browser where supported. Avoid entering sensitive information into any online tool.',
-    relatedSlugs: []
+    seoTitle: 'Image Compressor | Reduce Image File Size',
+    seoDescription: 'Compress JPG, PNG, and WebP images in your browser. Adjust quality, compare file sizes, and download an optimized copy without uploading it to a NOVA application server.',
+    whatItDoes: [
+      'The Image Compressor creates a smaller copy of a supported image so it is easier to store, share, or use on a website. Your original file remains unchanged.',
+      'Adjust output quality and, where available, a target file size. The tool compares the generated result with the source so you can review the trade-off before saving.',
+      'The final size depends on the original image, dimensions, output format, and selected quality. Smaller files may have visible quality differences, so preview the result before using it.'
+    ],
+    howToUse: [
+      'Choose an image file from your device and wait for its preview and original file details to appear.',
+      'Select the output format and adjust the quality or target-size controls available in the tool.',
+      'Run compression and compare the processed file size with the original.',
+      'If the result looks acceptable, download the optimized image. Keep the original if you may need to compare or reprocess it later.'
+    ],
+    example: {
+      input: 'A 2.4 MB JPEG photograph with the default quality setting.',
+      output: 'A smaller JPEG copy whose exact size depends on the image content and selected settings.',
+      note: 'Compression is image-dependent; the tool does not promise a fixed percentage reduction or identical visual quality.'
+    },
+    howItWorks: 'The browser decodes the selected image, draws it to an HTML canvas, and exports candidate blobs with the Canvas API. For target-size compression it tests several quality and scale settings, then keeps the best candidate produced by the browser.',
+    privacyInfo: 'The selected image is processed in your browser using canvas operations. The image is not intentionally uploaded to a NOVA Tools application server.',
+    faqs: [
+      { question: 'Will compression always reduce the file size?', answer: 'No. Some images or output settings may not produce a smaller file. Compare the resulting size before downloading.' },
+      { question: 'Does the tool overwrite my original image?', answer: 'No. It creates a separate downloadable result; your source file on the device is left unchanged.' },
+      { question: 'Can I choose the quality?', answer: 'Use the quality and output controls shown by the tool. Lower quality can reduce file size but may also make visual artefacts more noticeable.' }
+    ],
+    relatedSlugs: ['image-resizer', 'image-base64']
   },
   {
-    id: 'image-resizer',
+      id: 'image-resizer',
     slug: 'image-resizer',
     name: 'Image Resizer',
-    description: 'Resize images to custom dimensions with a simple local workflow.',
+    description: 'Resize images to exact pixel dimensions, preserve the aspect ratio, and export a resized copy directly in your browser.',
     category: 'Converters',
-    keywords: ["image","resize","dimensions","photo"],
+    keywords: ['image', 'resize', 'dimensions', 'photo', 'width', 'height', 'aspect ratio'],
     icon: 'Image',
     popular: false,
-    seoTitle: 'Image Resizer - Free Online Tool',
-    seoDescription: 'Resize images to custom dimensions with a simple local workflow.',
-    whatItDoes: ['Resize images to custom dimensions with a simple local workflow.'],
-    howToUse: ['Open the tool interface.', 'Enter or select the required input.', 'Review the result and use the available copy or download action.'],
-    howItWorks: 'Runs in the browser using the supported NOVA Tools interface for this tool.',
-    privacyInfo: 'Processing is performed in the browser where supported. Avoid entering sensitive information into any online tool.',
-    relatedSlugs: []
+    seoTitle: 'Image Resizer | Resize Photos to Exact Dimensions',
+    seoDescription: 'Resize images to custom width and height in your browser. Keep the aspect ratio, preview the result, and download a resized copy without a server upload.',
+    whatItDoes: [
+      'The Image Resizer changes the pixel dimensions of an image for a website, document, profile image, presentation, or other layout.',
+      'Set a custom width and height. When the aspect-ratio lock is enabled, changing one dimension updates the other to preserve the source proportions.',
+      'Preview the resized image and export a new file. Resizing changes dimensions and may affect output file size or image detail.'
+    ],
+    howToUse: [
+      'Select an image file from your device and check the original width and height.',
+      'Enter the required pixel width and height. Keep the aspect-ratio lock enabled if you do not want the image stretched.',
+      'Choose the available output settings and process the image.',
+      'Review the preview and download the resized copy when it meets your requirements.'
+    ],
+    example: {
+      input: 'A 1600 × 1200 pixel image resized to 800 pixels wide with its aspect ratio locked.',
+      output: 'An 800 × 600 pixel image.',
+      note: 'The output dimensions follow the selected width and the original 4:3 aspect ratio.'
+    },
+    howItWorks: 'The browser decodes the source image, calculates the requested dimensions, draws the image onto an HTML canvas, and exports the canvas as a new image blob in the selected format.',
+    privacyInfo: 'Image resizing is performed locally in the browser using the Canvas API. The source image is not intentionally uploaded to a NOVA Tools application server.',
+    faqs: [
+      { question: 'Can I resize an image without stretching it?', answer: 'Yes. Enable the aspect-ratio lock so the other dimension updates proportionally when you change width or height.' },
+      { question: 'Does resizing replace the original file?', answer: 'No. The tool creates a separate output file for download and does not overwrite the source file on your device.' },
+      { question: 'Does resizing increase image quality?', answer: 'No. Increasing dimensions cannot recreate detail that was not present in the source. Use dimensions appropriate for the intended display size.' }
+    ],
+    relatedSlugs: ['image-compressor', 'image-rotate']
   },
   {
-    id: 'pdf-merger',
+      id: 'pdf-merger',
     slug: 'pdf-merger',
     name: 'PDF Merger',
-    description: 'Combine PDF documents into one file directly in your browser.',
+    description: 'Combine multiple PDF documents into one file in your browser and download the merged document.',
     category: 'Converters',
-    keywords: ["pdf","merge","combine","documents"],
+    keywords: ['pdf', 'merge', 'combine', 'documents', 'join pdf files'],
     icon: 'FileText',
     popular: false,
-    seoTitle: 'PDF Merger - Free Online Tool',
-    seoDescription: 'Combine PDF documents into one file directly in your browser.',
-    whatItDoes: ['Combine PDF documents into one file directly in your browser.'],
-    howToUse: ['Open the tool interface.', 'Enter or select the required input.', 'Review the result and use the available copy or download action.'],
-    howItWorks: 'Runs in the browser using the supported NOVA Tools interface for this tool.',
-    privacyInfo: 'Processing is performed in the browser where supported. Avoid entering sensitive information into any online tool.',
-    relatedSlugs: []
+    seoTitle: 'PDF Merger | Combine Multiple PDF Files',
+    seoDescription: 'Merge multiple PDF documents into one file in your browser. Select your PDFs, combine their pages, and download the result without uploading documents to a NOVA server.',
+    whatItDoes: [
+      'PDF Merger combines pages from multiple PDF files into a single PDF document. It is useful when you need to collect related reports, notes, forms, or scanned documents in one file.',
+      'Choose the source PDF files and run the merge operation. The resulting document is created as a new file that you can review and download.',
+      'The tool works with readable PDF files supported by the browser library. Password-protected, damaged, or unusual PDFs may fail to load.'
+    ],
+    howToUse: [
+      'Select the PDF documents you want to combine using the file picker.',
+      'Check that you selected the intended source files before starting the operation.',
+      'Choose the merge action and wait while the pages are copied into a new PDF.',
+      'Download the merged document and open it to confirm that the pages are present.'
+    ],
+    example: {
+      input: 'Three PDF files containing 2, 4, and 3 pages.',
+      output: 'One merged PDF containing 9 pages.',
+      note: 'The example assumes all three source files load successfully.'
+    },
+    howItWorks: 'The browser reads each selected file as an ArrayBuffer. PDF-lib loads the source documents, copies their pages into a new PDFDocument, and saves the resulting PDF as a downloadable Blob.',
+    privacyInfo: 'PDF processing is performed in the browser with PDF-lib. The selected documents are not intentionally uploaded to a NOVA Tools application server.',
+    faqs: [
+      { question: 'Can I merge more than two PDF files?', answer: 'Yes. Select the PDF files you want to combine; the tool processes the selected documents into one output.' },
+      { question: 'Are the original PDFs changed?', answer: 'No. The merger creates a new output document and leaves the source files on your device unchanged.' },
+      { question: 'Why might a PDF fail to merge?', answer: 'A file may be damaged, password-protected, or use features the PDF parser cannot read. Try opening the source file in a PDF reader first.' }
+    ],
+    relatedSlugs: ['pdf-splitter', 'pdf-page-extractor']
   },
   {
-    id: 'pdf-splitter',
+      id: 'pdf-splitter',
     slug: 'pdf-splitter',
     name: 'PDF Splitter',
-    description: 'Extract selected pages from a PDF into a separate document.',
+    description: 'Extract selected pages or page ranges from a PDF and save them as a separate document in your browser.',
     category: 'Converters',
-    keywords: ["pdf","split","pages","extract"],
+    keywords: ['pdf', 'split', 'pages', 'extract', 'page range'],
     icon: 'FileText',
     popular: false,
-    seoTitle: 'PDF Splitter - Free Online Tool',
-    seoDescription: 'Extract selected pages from a PDF into a separate document.',
-    whatItDoes: ['Extract selected pages from a PDF into a separate document.'],
-    howToUse: ['Open the tool interface.', 'Enter or select the required input.', 'Review the result and use the available copy or download action.'],
-    howItWorks: 'Runs in the browser using the supported NOVA Tools interface for this tool.',
-    privacyInfo: 'Processing is performed in the browser where supported. Avoid entering sensitive information into any online tool.',
-    relatedSlugs: []
+    seoTitle: 'PDF Splitter | Extract Pages from a PDF',
+    seoDescription: 'Extract specific pages from a PDF using page numbers or ranges. Create a separate PDF in your browser and download it without uploading the source document.',
+    whatItDoes: [
+      'PDF Splitter creates a new PDF containing only the pages you select from a source document. It is useful for separating chapters, forms, receipts, or a small group of pages from a larger file.',
+      'Enter individual page numbers or ranges, such as 1, 3, 5-7. The tool validates the requested pages against the document before creating the output.',
+      'The original PDF is not modified. The extracted pages are saved as a separate document for download.'
+    ],
+    howToUse: [
+      'Select one PDF file from your device and wait for it to load.',
+      'Enter the page numbers or ranges you want to keep, using commas to separate selections.',
+      'Run the extraction and check that the requested page numbers are valid for the source document.',
+      'Download the extracted PDF and review the resulting pages.'
+    ],
+    example: {
+      input: 'A 12-page PDF with the requested range 1, 3, 5-7.',
+      output: 'A new PDF containing source pages 1, 3, 5, 6, and 7.',
+      note: 'Page numbers are entered starting at 1, matching the numbering people normally see in a PDF reader.'
+    },
+    howItWorks: 'The browser reads the PDF file, PDF-lib loads the source document, and the requested 1-based page numbers are converted to zero-based page indices. Those pages are copied into a new PDFDocument and saved as a downloadable Blob.',
+    privacyInfo: 'Page extraction is performed locally in the browser with PDF-lib. The source document is not intentionally uploaded to a NOVA Tools application server.',
+    faqs: [
+      { question: 'Can I extract a range of pages?', answer: 'Yes. Use a range such as 5-8, or combine individual pages and ranges with commas.' },
+      { question: 'Does the tool delete pages from my original PDF?', answer: 'No. It creates a separate PDF containing the pages you requested. Your original file remains unchanged.' },
+      { question: 'What if I enter a page number that is not in the PDF?', answer: 'Only valid page numbers within the document can be extracted. Check the page count and correct the range if no valid pages are selected.' }
+    ],
+    relatedSlugs: ['pdf-merger', 'pdf-page-extractor']
   },
   {
-    id: 'text-diff',
+      id: 'text-diff',
     slug: 'text-diff',
     name: 'Text Diff Checker',
-    description: 'Compare two text blocks and spot additions or differences quickly.',
+    description: 'Compare an original text with an edited version to review changes, additions, and removed content side by side.',
     category: 'Text Tools',
-    keywords: ["text","diff","compare","difference"],
+    keywords: ['text', 'diff', 'compare', 'difference', 'changes', 'revision'],
     icon: 'Type',
     popular: false,
-    seoTitle: 'Text Diff Checker - Free Online Tool',
-    seoDescription: 'Compare two text blocks and spot additions or differences quickly.',
-    whatItDoes: ['Compare two text blocks and spot additions or differences quickly.'],
-    howToUse: ['Open the tool interface.', 'Enter or select the required input.', 'Review the result and use the available copy or download action.'],
-    howItWorks: 'Runs in the browser using the supported NOVA Tools interface for this tool.',
-    privacyInfo: 'Processing is performed in the browser where supported. Avoid entering sensitive information into any online tool.',
-    relatedSlugs: []
+    seoTitle: 'Text Diff Checker | Compare Two Text Versions',
+    seoDescription: 'Compare two text versions side by side to review edits and differences. Paste the original and modified text, inspect the comparison, and refine your changes in the browser.',
+    whatItDoes: [
+      'Text Diff Checker helps you review two versions of text and identify what changed between them. It is useful for editing notes, checking copied content, reviewing configuration snippets, and comparing drafts.',
+      'Place the original text in one field and the modified version in the other. The comparison view helps you inspect differences without manually reading both versions line by line.',
+      'The tool compares text you provide in the browser. For important code or documents, review the full context before accepting a change.'
+    ],
+    howToUse: [
+      'Paste or type the first version into the Original Text field.',
+      'Paste the revised version into the Modified Text field.',
+      'Review the comparison output and locate the changed sections.',
+      'Edit either input and compare again until the differences are understood.'
+    ],
+    example: {
+      input: 'Original: “The report is ready.” Modified: “The final report is ready.”',
+      output: 'The comparison identifies the added word “final”.',
+      note: 'The example illustrates a simple text change; the tool can also compare longer text blocks.'
+    },
+    howItWorks: 'Both text inputs are held in browser state and passed to the tool comparison logic. The interface presents the original and modified versions together so changes can be inspected without sending the text to a remote processing service.',
+    privacyInfo: 'Text comparison runs in the browser. The text you enter is not intentionally uploaded to a NOVA Tools application server.',
+    faqs: [
+      { question: 'Can I compare two long text blocks?', answer: 'Yes. Paste the two versions into their respective fields and inspect the comparison workspace.' },
+      { question: 'Does the tool change either source text?', answer: 'No. The inputs remain available for editing and the comparison does not overwrite your original files.' },
+      { question: 'Is the comparison a substitute for reviewing code?', answer: 'No. A diff helps locate changes, but you should still inspect context and test important code or configuration edits.' }
+    ],
+    relatedSlugs: ['text-sorter', 'case-converter']
   },
   {
-    id: 'lorem-ipsum-generator',
+      id: 'lorem-ipsum-generator',
     slug: 'lorem-ipsum-generator',
     name: 'Lorem Ipsum Generator',
-    description: 'Generate placeholder text for mockups, layouts, and design previews.',
+    description: 'Generate placeholder paragraphs, sentences, or words for website mockups, interface layouts, and design prototypes.',
     category: 'Generators',
-    keywords: ["lorem","ipsum","placeholder","dummy text"],
+    keywords: ['lorem', 'ipsum', 'placeholder', 'dummy text', 'sample copy'],
     icon: 'Type',
     popular: false,
-    seoTitle: 'Lorem Ipsum Generator - Free Online Tool',
-    seoDescription: 'Generate placeholder text for mockups, layouts, and design previews.',
-    whatItDoes: ['Generate placeholder text for mockups, layouts, and design previews.'],
-    howToUse: ['Open the tool interface.', 'Enter or select the required input.', 'Review the result and use the available copy or download action.'],
-    howItWorks: 'Runs in the browser using the supported NOVA Tools interface for this tool.',
-    privacyInfo: 'Processing is performed in the browser where supported. Avoid entering sensitive information into any online tool.',
-    relatedSlugs: []
+    seoTitle: 'Lorem Ipsum Generator | Create Placeholder Text',
+    seoDescription: 'Generate Lorem Ipsum placeholder paragraphs, sentences, or words for mockups and prototypes. Choose the output type and amount, then copy the sample text.',
+    whatItDoes: [
+      'Lorem Ipsum Generator creates temporary sample text for website layouts, app interfaces, graphic designs, presentations, and other prototypes that need realistic-looking text before final copy is ready.',
+      'Choose whether to generate paragraphs, sentences, or individual words, then set the amount to produce. The output is intended as placeholder content rather than finished writing.',
+      'Use generated text to test spacing, typography, line wrapping, and content density. Replace it with accurate, accessible copy before publishing a finished page.'
+    ],
+    howToUse: [
+      'Choose the output type: paragraphs, sentences, or words.',
+      'Set the amount using the count control.',
+      'Select Generate Lorem to create a new sample.',
+      'Copy the generated placeholder text into your mockup or design and replace it with final content before launch.'
+    ],
+    example: {
+      input: 'Output type: 2 paragraphs.',
+      output: 'Two blocks of generated placeholder text ready to paste into a layout.',
+      note: 'The exact text is generated by the tool and may differ each time.'
+    },
+    howItWorks: 'The generator selects words and sentence fragments from its built-in placeholder-text vocabulary, then assembles them into the requested number of paragraphs, sentences, or words locally in the browser.',
+    privacyInfo: 'Text generation runs locally in the browser and does not require you to upload a document or provide an account.',
+    faqs: [
+      { question: 'Is Lorem Ipsum suitable for published website copy?', answer: 'No. It is placeholder text for design and layout testing. Replace it with accurate, meaningful content before publishing.' },
+      { question: 'Can I generate words instead of paragraphs?', answer: 'Yes. Choose the words option and set the amount with the count control.' },
+      { question: 'Can I use the generated text in a mockup?', answer: 'Yes. It is intended for temporary layouts, prototypes, and visual testing.' }
+    ],
+    relatedSlugs: ['word-counter', 'readability-checker']
   },
   {
     id: 'regex-tester',
@@ -3602,7 +3716,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   keywords: ['periodic table', 'chemistry', 'elements', 'atomic number', 'electron configuration', 'atomic mass', 'science'],
   icon: 'Atom',
   popular: true,
-  seoTitle: 'Interactive Periodic Table of All 118 Elements - Chemistry Reference',
+  seoTitle: 'Periodic Table of 118 Elements | Chemistry Reference',
   seoDescription: 'Search and inspect all 118 chemical elements by symbol, atomic number, category, electron configuration, standard phase, and electronegativity.',
   whatItDoes: [
     'Displays the complete 18-column Periodic Table including Lanthanides and Actinides for all 118 known chemical elements.',

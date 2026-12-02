@@ -320,7 +320,172 @@ function renderHomeSeoFallback(): string {
   '</article></main>';
 }
 
+
+const STATIC_SEO_CONTENT: Record<string, {
+  intro: string;
+  sections: { title: string; body: string }[];
+  links?: { label: string; path: string }[];
+}> = {
+  '/about': {
+    intro: 'NOVA Tools is an independent collection of browser-based utilities for everyday calculations, file tasks, text editing, design work, and developer workflows. The project focuses on clear interfaces, practical explanations, and tools that are easy to open without creating an account.',
+    sections: [
+      { title: 'A practical collection of utilities', body: 'The library brings together calculators, converters, text tools, image and PDF utilities, QR features, and developer helpers. Browse the catalogue by category or open an individual tool page to read its purpose, instructions, examples, and available frequently asked questions.' },
+      { title: 'Browser-first processing', body: 'Many tools perform their calculations and file or text transformations directly in the browser. This can reduce the need to send working data to an application server, but it does not mean the website makes no network requests: hosting, analytics, advertising, and browser services may still be involved. Read the Privacy Policy for the site-wide details.' },
+      { title: 'Continuous improvement', body: 'NOVA Tools is maintained as an evolving project. Feedback about confusing instructions, accessibility, mobile layouts, and reproducible bugs helps guide future improvements.' }
+    ],
+    links: [{ label: 'Browse all tools', path: '/tools' }, { label: 'Privacy Policy', path: '/privacy-policy' }, { label: 'Contact', path: '/contact' }]
+  },
+  '/browser-utilities': {
+    intro: 'Browser Utilities collects small diagnostics and inspection features that help you understand the browser environment you are currently using. These tools are intended for troubleshooting and learning, not for changing system settings.',
+    sections: [
+      { title: 'Inspect your browser environment', body: 'Check viewport dimensions and other browser-visible details while testing responsive layouts. The information can help explain why a page looks different on a phone, tablet, or desktop display.' },
+      { title: 'Test input events', body: 'Use the keyboard and mouse event utilities to observe supported browser events and understand how interactive pages respond to common input. These checks can help when debugging event handlers or testing a user interface.' },
+      { title: 'Review browser storage', body: 'The storage inspector can help you examine localStorage and sessionStorage for the current site. Treat stored values as potentially sensitive and avoid sharing tokens, personal data, or private content from your browser.' }
+    ],
+    links: [{ label: 'Developer Lab', path: '/developer-lab' }, { label: 'All tools', path: '/tools' }]
+  },
+  '/categories': {
+    intro: 'The NOVA Tools category explorer groups utilities by the kind of task they help complete. Use categories to narrow a large collection into a more useful starting point instead of searching through every tool individually.',
+    sections: [
+      { title: 'Find tools by task', body: 'Browse suites for calculators, converters, generators, text editing, developer workflows, images, PDFs, design, data, security, writing, and student or academic tasks. Each category page links to its individual tools.' },
+      { title: 'Choose a dedicated tool page', body: 'A tool page provides a direct route to its interactive workspace. Where available, it also includes an explanation of what the tool does, instructions, an example, technical notes, privacy information, and frequently asked questions.' },
+      { title: 'Use search when you know the task', body: 'If you already know what you want to do, open the full tools directory or use the site search to locate a matching utility by name or keyword.' }
+    ],
+    links: [{ label: 'All tools', path: '/tools' }, { label: 'Calculators', path: '/calculators' }, { label: 'Converters', path: '/converters' }, { label: 'Text tools', path: '/text-tools' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  '/changelog': {
+    intro: 'The NOVA Tools changelog records project updates as features, fixes, and interface improvements are released. It is the place to review what has changed rather than assuming that every tool has remained the same.',
+    sections: [
+      { title: 'What release notes cover', body: 'Entries may describe new utilities, improvements to existing workflows, accessibility and responsive-layout changes, performance work, and corrections to reported issues.' },
+      { title: 'How to use the changelog', body: 'Read the latest entries to understand recent changes, then open the linked tool or section to try the updated experience. If you notice a regression, include the page URL, browser, steps to reproduce it, and the expected result in a bug report.' },
+      { title: 'Release information', body: 'Only changes listed in the published release notes should be treated as confirmed updates. The changelog is maintained as the project evolves.' }
+    ],
+    links: [{ label: 'Explore tools', path: '/tools' }, { label: 'Report a bug', path: '/contact' }]
+  },
+  '/whats-new': {
+    intro: 'What’s New highlights published NOVA Tools updates so visitors can discover recently added utilities and improvements without searching the entire catalogue.',
+    sections: [
+      { title: 'New tools and features', body: 'Updates may include new calculators, converters, file utilities, text helpers, design features, or changes to existing tool interfaces. Open an individual tool page for its current instructions and limitations.' },
+      { title: 'Fixes and refinements', body: 'The project may also update accessibility, mobile usability, navigation, reliability, and performance. The changelog provides the ongoing record of published changes.' },
+      { title: 'Share useful feedback', body: 'If a feature behaves unexpectedly, report the page address, the steps you followed, your browser, and the result you expected so the issue can be investigated.' }
+    ],
+    links: [{ label: 'Read the changelog', path: '/changelog' }, { label: 'Browse all tools', path: '/tools' }, { label: 'Contact', path: '/contact' }]
+  },
+  '/contact': {
+    intro: 'Use the NOVA Tools contact page to report a reproducible bug, suggest a useful utility, share accessibility feedback, or ask a general question about the website.',
+    sections: [
+      { title: 'Report a bug', body: 'Include the name and URL of the affected tool, the steps that led to the problem, what you expected to happen, what happened instead, and any visible error message. Browser and device details can help reproduce the issue.' },
+      { title: 'Suggest a tool', body: 'Describe the task you want to complete, the information a visitor would provide, and the result the tool should produce. Specific examples make suggestions easier to evaluate.' },
+      { title: 'Email contact', body: 'For project enquiries, use exe.arpan45@gmail.com. Do not include passwords, private documents, payment details, or other sensitive information in a support message. Responses are reviewed as time permits and are not guaranteed.' }
+    ],
+    links: [{ label: 'About NOVA Tools', path: '/about' }, { label: 'Browse tools', path: '/tools' }]
+  },
+  '/cookie-policy': {
+    intro: 'This Cookie Policy explains the difference between browser cookies, local storage, and third-party scripts that may be used while visiting NOVA Tools.',
+    sections: [
+      { title: 'Cookies and similar technologies', body: 'Cookies are small pieces of data that a website or third-party service may store in a browser. They can support site functionality, analytics, advertising, or preference settings. Third-party services may use similar identifiers depending on their configuration and applicable consent choices.' },
+      { title: 'Local storage', body: 'NOVA Tools uses browser local storage for selected preferences such as theme, favourites, recently used tools, and local ratings. Local storage is separate from cookies and normally remains in the browser profile until it is cleared.' },
+      { title: 'Managing your choices', body: 'Use your browser privacy settings to clear cookies and site data or manage third-party cookie behaviour. Google also provides separate advertising and analytics controls. Blocking scripts or clearing storage may change how parts of the website behave.' }
+    ],
+    links: [{ label: 'Privacy Policy', path: '/privacy-policy' }, { label: 'Contact', path: '/contact' }]
+  },
+  '/design-studio': {
+    intro: 'Design Studio brings visual styling helpers together for people creating web interfaces, prototypes, and reusable design assets. The tools provide interactive previews so you can adjust values before copying or exporting the result.',
+    sections: [
+      { title: 'CSS styling helpers', body: 'Create CSS gradients, box shadows, border-radius values, and glassmorphism effects. Adjust the available controls and inspect the live preview to see how the styles affect a sample component.' },
+      { title: 'Colour and accessibility', body: 'Use palette and contrast utilities to explore colour combinations and check text/background contrast. Treat automated contrast results as a guide and verify the final design in its real context.' },
+      { title: 'Export and reuse', body: 'Copy generated CSS or use the available SVG and favicon utilities to prepare assets for a project. Review generated code before adding it to a production website.' }
+    ],
+    links: [{ label: 'CSS Gradient Generator', path: '/tools/gradient-generator' }, { label: 'Box Shadow Generator', path: '/tools/box-shadow-generator' }, { label: 'Colour Palette Generator', path: '/tools/color-palette-generator' }]
+  },
+  '/developer-lab': {
+    intro: 'Developer Lab is a browser-based workbench for common web development and debugging tasks. It brings several focused utilities into one place so you can inspect data, test snippets, and move between related tasks.',
+    sections: [
+      { title: 'Code and data utilities', body: 'The workbench includes a sandboxed code playground and developer helpers such as JSON formatting, regular-expression testing, JWT inspection, and file inspection. Each utility is intended for a specific development task.' },
+      { title: 'Review output before use', body: 'Formatted data, decoded token contents, generated code, and file metadata should be checked before being copied into a project. Do not paste live secrets, production credentials, or private customer data into an online page.' },
+      { title: 'Continue with individual tools', body: 'Open a dedicated tool page when you need its focused interface and usage guidance. The tools directory also includes URL, Base64, hash, and other developer utilities.' }
+    ],
+    links: [{ label: 'JSON Formatter', path: '/tools/json-formatter' }, { label: 'Regex Tester', path: '/tools/regex-tester' }, { label: 'Code Playground', path: '/tools/code-playground' }, { label: 'All developer tools', path: '/developer-tools' }]
+  },
+  '/disclaimer': {
+    intro: 'NOVA Tools provides general-purpose calculators, converters, file utilities, and technical helpers. Outputs are intended to assist with routine tasks and should be checked before being used for consequential decisions.',
+    sections: [
+      { title: 'Accuracy and verification', body: 'Although the project aims to provide dependable results, no tool output is guaranteed to be complete, current, or suitable for every situation. Verify important calculations, units, generated files, and code independently.' },
+      { title: 'Health and financial topics', body: 'Wellness or body-mass-index tools are informational and do not diagnose a condition or replace qualified healthcare advice. Financial, tax, and business calculations are not professional financial, accounting, investment, or tax advice.' },
+      { title: 'Technical and security work', body: 'Check generated code and security-related outputs before using them in production. Keep backups of important files before editing or converting them, and do not treat a password or hash utility as a complete security system.' }
+    ],
+    links: [{ label: 'Terms of Service', path: '/terms' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
+  },
+  '/file-studio': {
+    intro: 'File Studio groups browser-based file inspection and batch-processing utilities. It is designed for common file tasks where you want to inspect local files and prepare outputs without sending the selected content to a NOVA application server.',
+    sections: [
+      { title: 'Inspect file information', body: 'File utilities can examine names, sizes, MIME information, and binary signatures to help identify what a file contains. A filename extension alone is not proof of a file’s true format.' },
+      { title: 'Process supported files', body: 'The studio includes workflows for supported image and JSON processing, along with tools that can package selected outputs into downloadable ZIP archives. Available operations depend on the selected file type.' },
+      { title: 'Keep original files safe', body: 'Review the generated output before replacing or sharing anything. Browser processing does not remove the need to keep backups of important source files.' }
+    ],
+    links: [{ label: 'Image Compressor', path: '/tools/image-compressor' }, { label: 'PDF Merger', path: '/tools/pdf-merger' }, { label: 'File Inspector', path: '/tools/file-inspector' }]
+  },
+  '/focus': {
+    intro: 'Focus Studio collects lightweight time and productivity utilities for study sessions, work intervals, and simple time tracking. The tools run in the browser and are intended to support a routine rather than enforce one.',
+    sections: [
+      { title: 'Pomodoro focus sessions', body: 'Use configurable work and break intervals to divide a task into manageable sessions. A timer can help you notice elapsed time, while the length of each session should suit the task and your own needs.' },
+      { title: 'Countdown and stopwatch', body: 'Countdown presets help track a chosen time period, and the stopwatch provides elapsed-time measurement with start, pause, and reset controls.' },
+      { title: 'Session history and Zen mode', body: 'Where available, local session tracking and a simplified Zen view can reduce interface distractions. Review browser storage settings if you want to clear locally saved preferences or history.' }
+    ],
+    links: [{ label: 'Pomodoro Timer', path: '/tools/pomodoro-timer' }, { label: 'Stopwatch', path: '/tools/stopwatch' }, { label: 'All tools', path: '/tools' }]
+  },
+  '/learning-hub': {
+    intro: 'Learning Hub is a searchable reference area for common web, programming, mathematics, and computer-use topics. It is designed as a quick lookup companion rather than a replacement for full lessons or official documentation.',
+    sections: [
+      { title: 'Web and programming references', body: 'Browse concise references for HTML, CSS, JavaScript, and Python. Use them to recall syntax, terminology, and common patterns while working on a project or learning a new concept.' },
+      { title: 'Math and unit references', body: 'The hub also brings together mathematical formulas, unit constants, and related reference material that can help with everyday study and technical work.' },
+      { title: 'Keyboard shortcuts', body: 'Searchable shortcut references help you discover common browser and application key combinations. Shortcuts may vary by operating system, browser, or application version, so check the context in which you use them.' }
+    ],
+    links: [{ label: 'Calculator', path: '/tools/calculator' }, { label: 'Unit Converter', path: '/tools/unit-converter' }, { label: 'Scientific Calculator', path: '/tools/scientific-calculator' }]
+  },
+  '/qr-studio': {
+    intro: 'QR and Barcode Studio provides browser-based tools for creating and reading common QR and barcode formats. It brings together code creation, basic styling, and print-oriented workflows.',
+    sections: [
+      { title: 'Create QR codes', body: 'Generate QR codes for supported content such as URLs, Wi-Fi details, and contact cards. Review the encoded information carefully before sharing or printing a code.' },
+      { title: 'Style and print', body: 'Where available, add a logo, adjust the appearance, or prepare printable sheets. Keep sufficient contrast and a clear margin around the code so scanners can read it reliably.' },
+      { title: 'Barcode and scanning tools', body: 'The studio also includes Code 128 barcode generation and local scanning features. Test the final code with a real scanner before using it on labels or printed materials.' }
+    ],
+    links: [{ label: 'QR Generator', path: '/tools/qr-generator' }, { label: 'All tools', path: '/tools' }]
+  },
+  '/terms': {
+    intro: 'These Terms of Service describe the basic conditions for accessing and using the free browser utilities provided by NOVA Tools. By using the website, you remain responsible for how you use the tools and their outputs.',
+    sections: [
+      { title: 'Use of tools', body: 'Use the utilities for lawful, appropriate purposes and respect the rights of other people and third-party services. You are responsible for checking that your use of generated content, files, and code is permitted.' },
+      { title: 'Accuracy and availability', body: 'Features may change, become temporarily unavailable, or contain errors. Verify results before relying on them for important, professional, production, or safety-critical work.' },
+      { title: 'Intellectual property and limitations', body: 'Unless otherwise stated, NOVA Tools branding, original content, interface design, and original software are maintained by the project creator. Third-party libraries and assets remain subject to their own licences. The website is provided on an as-available basis to the extent permitted by applicable law.' }
+    ],
+    links: [{ label: 'Disclaimer', path: '/disclaimer' }, { label: 'Privacy Policy', path: '/privacy-policy' }, { label: 'Contact', path: '/contact' }]
+  },
+  '/workflows': {
+    intro: 'NOVA Flow Workflows lets you connect supported browser-based file and data operations into a multi-step process. It is intended to reduce repetitive manual steps when handling compatible files.',
+    sections: [
+      { title: 'Build a multi-step pipeline', body: 'Create workflows using supported operations for files, PDFs, images, JSON, and CSV. A workflow can pass an output from one compatible step into the next, depending on the available operation types.' },
+      { title: 'Run and inspect results', body: 'Review the configured steps before running a workflow, then inspect each result and the final output. Different input formats may require different operations, and unsupported combinations should be adjusted.' },
+      { title: 'Share workflow definitions', body: 'Portable JSON workflow sharing makes it possible to export or import a workflow configuration. Review imported definitions before running them and keep copies of important source files.' }
+    ],
+    links: [{ label: 'File Studio', path: '/file-studio' }, { label: 'PDF Merger', path: '/tools/pdf-merger' }, { label: 'All tools', path: '/tools' }]
+  }
+};
+
 function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string): string {
+  const curatedPage = pagePath ? STATIC_SEO_CONTENT[pagePath] : undefined;
+  if (curatedPage) {
+    const sections = curatedPage.sections.map((section) =>
+      '<section><h2>' + escapeHtml(section.title) + '</h2><p>' + escapeHtml(section.body) + '</p></section>'
+    ).join('');
+    const links = (curatedPage.links || []).map((link) =>
+      '<li><a href="' + escapeHtml(link.path) + '">' + escapeHtml(link.label) + '</a></li>'
+    ).join('');
+    return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
+      '<p>' + escapeHtml(curatedPage.intro) + '</p>' + sections +
+      (links ? '<section><h2>Related pages and tools</h2><ul>' + links + '</ul></section>' : '') +
+      '</article></main>';
+  }
   if (category) {
     const categoryTools = TOOLS_DATA.filter((tool) => tool.category === category);
     return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
