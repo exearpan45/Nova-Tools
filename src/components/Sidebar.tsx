@@ -71,7 +71,7 @@ export const Sidebar: React.FC = () => {
       >
         <Icon
           className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-            isActive ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-400 dark:text-slate-500'
+            isActive ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-600 dark:text-slate-400'
           }`}
         />
         {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -116,7 +116,7 @@ export const Sidebar: React.FC = () => {
 
         <div className="space-y-1">
           {!sidebarCollapsed && (
-            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
               Studios & Hubs
             </span>
           )}
@@ -125,7 +125,7 @@ export const Sidebar: React.FC = () => {
 
         <div className="space-y-1">
           {!sidebarCollapsed && (
-            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
               Library & System
             </span>
           )}
@@ -135,7 +135,7 @@ export const Sidebar: React.FC = () => {
         {/* Suites Section */}
         <div className="space-y-1">
           {!sidebarCollapsed && (
-            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
               12 Tool Suites
             </span>
           )}
@@ -169,12 +169,12 @@ export const Sidebar: React.FC = () => {
 
       {/* Footer Info in Sidebar */}
       {!sidebarCollapsed && (
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 shrink-0">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 shrink-0">
           <div className="flex items-center gap-2 mb-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span className="font-medium text-slate-600 dark:text-slate-300">100% Local Processing</span>
           </div>
-          <p className="text-[10px] leading-tight text-slate-400 dark:text-slate-500">
+          <p className="text-[10px] leading-tight text-slate-600 dark:text-slate-400">
             One Space. Infinite Possibilities.
           </p>
         </div>
