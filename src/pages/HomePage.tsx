@@ -130,7 +130,7 @@ export const HomePage: React.FC = () => {
 
       <section className="space-y-5">
         <div className="flex items-end justify-between gap-4">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-800 dark:text-cyan-300">Purpose-built spaces</p><h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Explore the NOVA ecosystem</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-600">A dedicated space for every kind of work.</p></div>
+          <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-800 dark:text-cyan-300">Purpose-built spaces</p><h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Explore the NOVA ecosystem</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-300">A dedicated space for every kind of work.</p></div>
           <button type="button" onClick={() => navigate('/categories')} className="hidden items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300 sm:inline-flex">Explore categories <ArrowRight className="h-3.5 w-3.5" /></button>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -140,9 +140,9 @@ export const HomePage: React.FC = () => {
               <div aria-hidden="true" className="absolute -right-10 -top-12 h-32 w-32 rounded-full opacity-[.12] blur-2xl transition group-hover:opacity-25" style={{ backgroundColor: studio.tint }} />
               <div className="relative flex items-center justify-between">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: studio.tint + '1A', color: studio.tint }}><Icon className="h-5 w-5" /></span>
-                <span className="text-[9px] font-extrabold tracking-[.2em] text-slate-600">{studio.tag}</span>
+                <span className="text-[9px] font-extrabold tracking-[.2em] text-slate-600 dark:text-slate-300">{studio.tag}</span>
               </div>
-              <div className="relative mt-6"><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{studio.title}</h3><p className="mt-1.5 max-w-[17rem] text-xs leading-5 text-slate-500 dark:text-slate-600">{studio.description}</p></div>
+              <div className="relative mt-6"><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{studio.title}</h3><p className="mt-1.5 max-w-[17rem] text-xs leading-5 text-slate-500 dark:text-slate-300">{studio.description}</p></div>
               <ArrowUpRight className="absolute bottom-5 right-5 h-4 w-4 text-slate-300 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-violet-700" />
               <span className="absolute bottom-5 left-5 h-px w-8 origin-left scale-x-0 transition duration-300 group-hover:scale-x-100" style={{ backgroundColor: studio.tint }} />
               <span className="sr-only">Open {studio.title}</span>
@@ -167,7 +167,7 @@ export const HomePage: React.FC = () => {
             const favorite = isFavorite(tool.slug);
             return <div key={tool.slug} className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg dark:border-white/10 dark:bg-[#111827]">
               <div className="flex items-center justify-between"><span className="rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200" style={{ backgroundColor: suite.accentColor + '18' }}>{suite.name}</span><button type="button" onClick={() => toggleFavorite(tool.slug)} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'} title={favorite ? 'Remove from favorites' : 'Add to favorites'} className="rounded-lg p-1.5 text-slate-600 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-400/10"><Star className={favorite ? 'h-4 w-4 fill-amber-400 text-amber-400' : 'h-4 w-4'} /></button></div>
-              <button type="button" onClick={() => navigate('/tools/' + tool.slug)} className="mt-4 block w-full text-left"><h3 className="text-sm font-extrabold text-slate-900 transition group-hover:text-violet-600 dark:text-white dark:group-hover:text-violet-300">{tool.name}</h3><p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500 dark:text-slate-600">{tool.description}</p><span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-300">Open tool <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" /></span></button>
+              <button type="button" onClick={() => navigate('/tools/' + tool.slug)} className="mt-4 block w-full text-left"><h3 className="text-sm font-extrabold text-slate-900 transition group-hover:text-violet-600 dark:text-white dark:group-hover:text-violet-300">{tool.name}</h3><p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500 dark:text-slate-300">{tool.description}</p><span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-300">Open tool <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" /></span></button>
             </div>;
           })}
         </div>
@@ -179,25 +179,25 @@ export const HomePage: React.FC = () => {
           <div className="relative"><span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200"><GitBranch className="h-4 w-4" /> NOVA Flow</span><h3 className="mt-5 max-w-md text-2xl font-extrabold tracking-tight sm:text-3xl">Make repeat tasks flow.</h3><p className="mt-3 max-w-md text-sm leading-6 text-indigo-100/75">Connect supported steps into a repeatable workflow and keep processing close to your browser.</p><span className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900">Explore workflows <ArrowUpRight className="h-4 w-4" /></span></div>
         </button>
         <div className="flex flex-col justify-between rounded-3xl border border-emerald-500/20 bg-emerald-50/70 p-6 dark:bg-emerald-400/[.06] sm:p-8">
-          <div><span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300"><ShieldCheck className="h-4 w-4" /> Privacy by design</span><h3 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Your files stay yours.</h3><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-600">Core utilities are designed to process data in your browser. Each tool should clearly explain when an external service is involved.</p></div>
+          <div><span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300"><ShieldCheck className="h-4 w-4" /> Privacy by design</span><h3 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Your files stay yours.</h3><p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Core utilities are designed to process data in your browser. Each tool should clearly explain when an external service is involved.</p></div>
           <button type="button" onClick={() => navigate('/settings')} className="mt-6 inline-flex items-center gap-2 self-start text-xs font-extrabold text-emerald-700 dark:text-emerald-300">Review privacy settings <ArrowRight className="h-4 w-4" /></button>
         </div>
       </section>
 
       <section className="rounded-3xl border border-slate-200/80 bg-white/70 p-5 dark:border-white/10 dark:bg-slate-900/50 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-slate-600">Find your lane</p><h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Browse by category</h2></div>
-          <span className="text-xs text-slate-500 dark:text-slate-600">{favorites.length} saved favorites</span>
+          <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-slate-600 dark:text-slate-300">Find your lane</p><h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Browse by category</h2></div>
+          <span className="text-xs text-slate-500 dark:text-slate-300">{favorites.length} saved favorites</span>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {SUITE_LIST.map((suite) => {
             const count = TOOLS_DATA.filter((tool) => tool.suite === suite.id).length;
-            return <button key={suite.id} type="button" onClick={() => navigate('/tools?suite=' + suite.id)} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white px-3 py-3 text-left transition hover:border-violet-300 hover:bg-violet-50/50 dark:border-white/10 dark:bg-white/[.03] dark:hover:bg-violet-400/[.08]"><span className="min-w-0"><span className="block truncate text-xs font-bold text-slate-800 dark:text-slate-200">{suite.name}</span><span className="mt-0.5 block text-[10px] text-slate-600">{count} tools</span></span><ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600" /></button>;
+            return <button key={suite.id} type="button" onClick={() => navigate('/tools?suite=' + suite.id)} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white px-3 py-3 text-left transition hover:border-violet-300 hover:bg-violet-50/50 dark:border-white/10 dark:bg-white/[.03] dark:hover:bg-violet-400/[.08]"><span className="min-w-0"><span className="block truncate text-xs font-bold text-slate-800 dark:text-slate-200">{suite.name}</span><span className="mt-0.5 block text-[10px] text-slate-600 dark:text-slate-300">{count} tools</span></span><ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600" /></button>;
           })}
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-slate-600">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-slate-600 dark:text-slate-300">
         <span className="inline-flex items-center gap-1.5"><LockKeyhole className="h-3 w-3" /> No account needed</span>
         <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3" /> Free to use</span>
         <span className="inline-flex items-center gap-1.5"><WandSparkles className="h-3 w-3" /> Made for everyday work</span>
