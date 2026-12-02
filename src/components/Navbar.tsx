@@ -118,7 +118,6 @@ export const Navbar: React.FC = () => {
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <ClerkAuthActions />}
-          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <ClerkAuthActions />}
           {/* Floating Mini Apps Launcher */}
           <div className="relative hidden sm:block" ref={menuRef}>
             <button
@@ -172,7 +171,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
             aria-label={settings.theme === 'dark' ? 'Use light mode' : 'Use dark mode'}
             title={settings.theme === 'dark' ? 'Use light mode' : settings.theme === 'system' ? 'System theme active · choose dark mode' : 'Use dark mode'}
           >
