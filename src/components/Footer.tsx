@@ -16,10 +16,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm tracking-tight text-neutral-900 dark:text-neutral-100">
-                NOVA <span className="text-blue-600 dark:text-blue-400 font-medium">Tools</span>
+                NOVA <span className="text-blue-700 dark:text-blue-300 font-medium">Tools</span>
               </span>
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+            <p className="text-xs text-neutral-700 dark:text-neutral-300 mt-1">
               Simple tools. Done well.
             </p>
           </div>
@@ -99,7 +99,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </nav>
         </div>
 
-        <div className="mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-neutral-400 dark:text-neutral-500">
+        <div className="mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-neutral-700 dark:text-neutral-300">
           <p>Created by Arpan Goswami</p>
           <p>© 2026 Copyright Arpan Goswami. All rights reserved.</p>
         </div>
