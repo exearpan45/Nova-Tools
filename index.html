@@ -2,37 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      (function() {
-        function applyInitialTheme() {
-          try {
-            var stored = localStorage.getItem('nova_v2_settings');
-            var settings = stored ? JSON.parse(stored) : null;
-            var preference = settings && settings.theme ? settings.theme : localStorage.getItem('novatools_theme');
-            var isDark = preference === 'system' || !preference
-              ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-              : preference === 'dark';
-            var doc = document.documentElement;
-            doc.classList.add('no-transitions');
-            doc.classList.toggle('dark', isDark);
-            doc.classList.toggle('light', !isDark);
-            doc.style.setProperty('background-color', isDark ? '#080D1C' : '#f8fafc', 'important');
-            doc.style.setProperty('color-scheme', isDark ? 'dark' : 'light', 'important');
-            var themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) themeMeta.setAttribute('content', isDark ? '#080D1C' : '#f8fafc');
-          } catch(e) {}
-        }
-        applyInitialTheme();
-        var releaseTransitions = function() {
-          setTimeout(function() {
-            if (document.documentElement) document.documentElement.classList.remove('no-transitions');
-          }, 80);
-        };
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', releaseTransitions, { once: true });
-        else releaseTransitions();
-      })();
-    </script>
-    <script>
+    <script src="/js/early-theme.js"></script>
+<script>
       (function(l) {
         if (l.search[1] === '/') {
           var decoded = l.search.slice(1).split('&').map(function(s) { return s.replace(/~and~/g, '&'); }).join('?');
@@ -65,48 +36,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#080D1C" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400..700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- Analytics and advertising are queued after the first page load to protect initial rendering. -->
-    <script>
-      (function() {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
-        window.gtag('js', new Date());
-        window.gtag('config', 'G-X5PB7K7H9N');
-        function afterInitialPaint(callback) {
-          var schedule = function() {
-            var run = function() { try { callback(); } catch (error) {} };
-            if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
-            else window.setTimeout(run, 1800);
-          };
-          if (document.readyState === 'complete') schedule();
-          else window.addEventListener('load', schedule, { once: true });
-        }
-        afterInitialPaint(function() {
-          if (document.querySelector('script[data-nova-ga]')) return;
-          var script = document.createElement('script');
-          script.async = true;
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-X5PB7K7H9N';
-          script.setAttribute('data-nova-ga', 'true');
-          document.head.appendChild(script);
-        });
-        afterInitialPaint(function() {
-          if (document.querySelector('script[data-nova-adsense]')) return;
-          window.adsbygoogle = window.adsbygoogle || [];
-          var script = document.createElement('script');
-          script.async = true;
-          script.crossOrigin = 'anonymous';
-          script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3171742470969015';
-          script.setAttribute('data-nova-adsense', 'true');
-          document.head.appendChild(script);
-        });
-      })();
-    </script>
 
-    <meta property="og:type" content="website" />
+    <script src="/js/third-party-loader.js" defer></script>
+<meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://nova-tools-dun.vercel.app/" />
     <meta property="og:site_name" content="NOVA Tools" />
@@ -156,13 +89,7 @@
   </head>
   <body class="text-neutral-900 dark:text-neutral-100 antialiased" style="background-color:inherit;color:inherit;">
     <div id="root"></div>
-    <script>
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js').catch(function() {});
-        });
-      }
-    </script>
+    <script src="/js/register-sw.js" defer></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -172,7 +172,7 @@ export const WritingTools: React.FC<WritingProps> = ({ toolSlug }) => {
 
           <div
             className="w-full h-96 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 overflow-y-auto text-xs font-sans shadow-inner"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderedHtml) }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderedHtml, { RETURN_TRUSTED_TYPE: true }) as unknown as string }}
           />
         </div>
       </div>
