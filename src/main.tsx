@@ -24,3 +24,12 @@ flushSync(() => {
 
 rootElement.removeAttribute('data-prerendered');
 rootElement.removeAttribute('aria-busy');
+
+// Keep the footer hidden during the first committed layout. The root can change
+// height as the interactive shell replaces the crawler snapshot; revealing the
+// footer after two frames prevents that transition from registering as CLS.
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    rootElement.setAttribute('data-layout-ready', 'true');
+  });
+});
