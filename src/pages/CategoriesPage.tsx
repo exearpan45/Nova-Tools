@@ -130,8 +130,7 @@ export const CategoriesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenSuite(suite.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
-                  style={{ color: suite.accentColor }}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 hover:text-violet-700 dark:hover:text-violet-300 hover:underline"
                 >
                   <Grid className="w-3.5 h-3.5" />
                   <span>Explore {suite.name}</span>
