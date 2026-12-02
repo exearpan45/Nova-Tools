@@ -100,8 +100,9 @@ transition: all 0.2s ease;`;
 
             {gradType === 'linear' && (
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Angle: {gradAngle}°</label>
+                <label htmlFor="gradient-angle" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Angle: {gradAngle}°</label>
                 <input
+                  id="gradient-angle"
                   type="range"
                   min="0"
                   max="360"
@@ -114,8 +115,9 @@ transition: all 0.2s ease;`;
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Color 1</label>
+                <label htmlFor="gradient-color-1" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Color 1</label>
                 <input
+                  id="gradient-color-1"
                   type="color"
                   value={gradColor1}
                   onChange={(e) => setGradColor1(e.target.value)}
@@ -123,8 +125,9 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Color 2</label>
+                <label htmlFor="gradient-color-2" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Color 2</label>
                 <input
+                  id="gradient-color-2"
                   type="color"
                   value={gradColor2}
                   onChange={(e) => setGradColor2(e.target.value)}
@@ -132,8 +135,9 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Color 3</label>
+                <label htmlFor="gradient-color-3" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Color 3</label>
                 <input
+                  id="gradient-color-3"
                   type="color"
                   value={gradColor3}
                   onChange={(e) => setGradColor3(e.target.value)}
@@ -144,7 +148,7 @@ transition: all 0.2s ease;`;
 
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">CSS Code</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
                   onClick={() => handleCopy(gradientCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
@@ -153,6 +157,8 @@ transition: all 0.2s ease;`;
                 </button>
               </div>
               <textarea
+                id="gradient-css-output"
+                aria-label="Generated CSS code"
                 readOnly
                 value={gradientCss}
                 className="w-full h-20 p-2 font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
@@ -179,7 +185,7 @@ transition: all 0.2s ease;`;
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Backdrop Blur ({glassBlur}px)</label>
+              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Backdrop Blur ({glassBlur}px)</label>
               <input
                 type="range"
                 min="0"
@@ -190,7 +196,7 @@ transition: all 0.2s ease;`;
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Background Opacity ({glassOpacity}%)</label>
+              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Background Opacity ({glassOpacity}%)</label>
               <input
                 type="range"
                 min="5"
@@ -201,7 +207,7 @@ transition: all 0.2s ease;`;
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Border Opacity ({glassBorderOpacity}%)</label>
+              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Border Opacity ({glassBorderOpacity}%)</label>
               <input
                 type="range"
                 min="0"
@@ -213,7 +219,7 @@ transition: all 0.2s ease;`;
             </div>
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">CSS Code</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
                   onClick={() => handleCopy(glassCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
@@ -257,7 +263,7 @@ transition: all 0.2s ease;`;
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Offset X ({shadowX}px)</label>
+                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Offset X ({shadowX}px)</label>
                 <input
                   type="range"
                   min="-50"
@@ -268,7 +274,7 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Offset Y ({shadowY}px)</label>
+                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Offset Y ({shadowY}px)</label>
                 <input
                   type="range"
                   min="-50"
@@ -279,7 +285,7 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Blur Radius ({shadowBlur}px)</label>
+                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Blur Radius ({shadowBlur}px)</label>
                 <input
                   type="range"
                   min="0"
@@ -290,7 +296,7 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Spread Radius ({shadowSpread}px)</label>
+                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Spread Radius ({shadowSpread}px)</label>
                 <input
                   type="range"
                   min="-30"
@@ -303,7 +309,7 @@ transition: all 0.2s ease;`;
             </div>
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">CSS Code</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
                   onClick={() => handleCopy(shadowCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
@@ -337,7 +343,7 @@ transition: all 0.2s ease;`;
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Button Label</label>
+              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Button Label</label>
               <input
                 type="text"
                 value={btnText}
@@ -347,7 +353,7 @@ transition: all 0.2s ease;`;
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Background Color</label>
+                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Background Color</label>
                 <input
                   type="color"
                   value={btnBg}
@@ -356,7 +362,7 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Text Color</label>
+                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Text Color</label>
                 <input
                   type="color"
                   value={btnTextColor}
@@ -366,7 +372,7 @@ transition: all 0.2s ease;`;
               </div>
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Border Radius ({btnRadius}px)</label>
+              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Border Radius ({btnRadius}px)</label>
               <input
                 type="range"
                 min="0"
@@ -378,7 +384,7 @@ transition: all 0.2s ease;`;
             </div>
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">CSS Code</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
                   onClick={() => handleCopy(buttonCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
