@@ -7,6 +7,7 @@ import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react';
 
 export const Navbar: React.FC = () => {
   const {
@@ -91,6 +92,25 @@ export const Navbar: React.FC = () => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && (
+            <div className="flex items-center gap-1.5">
+              <Show when="signed-out">
+                <SignInButton mode="modal">
+                  <button type="button" className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-cyan-500/60 transition-colors">
+                    Sign in
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button type="button" className="h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-semibold shadow-xs hover:from-cyan-400 hover:to-blue-500 transition-colors">
+                    Sign up
+                  </button>
+                </SignUpButton>
+              </Show>
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
+            </div>
+          )}
           {/* PWA Install Button (desktop/tablet) */}
           {pwaInstallPrompt && (
             <button
