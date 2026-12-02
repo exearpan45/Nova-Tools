@@ -7,7 +7,30 @@ import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
-import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react';
+import { useAuth, SignInButton, SignUpButton, UserButton } from '@clerk/react';
+
+const ClerkAuthActions: React.FC = () => {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (isLoaded && isSignedIn) {
+    return <UserButton />;
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 shrink-0" aria-label="Account">
+      <SignInButton mode="modal">
+        <button type="button" className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap">
+          Log in
+        </button>
+      </SignInButton>
+      <SignUpButton mode="modal">
+        <button type="button" className="h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap">
+          Sign up
+        </button>
+      </SignUpButton>
+    </div>
+  );
+};
 
 export const Navbar: React.FC = () => {
   const {
@@ -92,25 +115,7 @@ export const Navbar: React.FC = () => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && (
-            <div className="flex items-center gap-1.5">
-              <Show when="signed-out">
-                <SignInButton mode="modal">
-                  <button type="button" className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-cyan-500/60 transition-colors">
-                    Sign in
-                  </button>
-                </SignInButton>
-                <SignUpButton mode="modal">
-                  <button type="button" className="h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-semibold shadow-xs hover:from-cyan-400 hover:to-blue-500 transition-colors">
-                    Sign up
-                  </button>
-                </SignUpButton>
-              </Show>
-              <Show when="signed-in">
-                <UserButton />
-              </Show>
-            </div>
-          )}
+          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <ClerkAuthActions />}
           {/* PWA Install Button (desktop/tablet) */}
           {pwaInstallPrompt && (
             <button
