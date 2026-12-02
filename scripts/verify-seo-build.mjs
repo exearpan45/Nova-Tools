@@ -48,8 +48,9 @@ if (!indexHtml.includes('name="google-site-verification"')) {
 if (!indexHtml.includes('ca-pub-3171742470969015')) {
   fail('AdSense publisher ID is missing from the page head.');
 }
-if (!indexHtml.includes('requestIdleCallback') || !indexHtml.includes('data-nova-adsense') || !indexHtml.includes('data-nova-ga')) {
-  fail('Analytics and AdSense must be scheduled after the initial page load.');
+const thirdPartyLoader = read('js/third-party-loader.js');
+if (!indexHtml.includes('/js/third-party-loader.js') || !thirdPartyLoader.includes('requestIdleCallback') || !thirdPartyLoader.includes('data-nova-adsense') || !thirdPartyLoader.includes('data-nova-ga')) {
+  fail('Analytics and AdSense must be scheduled after the initial page load by the deferred loader.');
 }
 if (indexHtml.includes('<script async src="https://www.googletagmanager.com/gtag/js') || indexHtml.includes('<script async src="https://pagead.googlesyndication.com/adsbygoogle.js')) {
   fail('Analytics or advertising is loading directly in the initial HTML head.');
