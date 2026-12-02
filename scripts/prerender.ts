@@ -340,7 +340,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Inspect your browser environment', body: 'Check viewport dimensions and other browser-visible details while testing responsive layouts. The information can help explain why a page looks different on a phone, tablet, or desktop display.' },
       { title: 'Test input events', body: 'Use the keyboard and mouse event utilities to observe supported browser events and understand how interactive pages respond to common input. These checks can help when debugging event handlers or testing a user interface.' },
-      { title: 'Review browser storage', body: 'The storage inspector can help you examine localStorage and sessionStorage for the current site. Treat stored values as potentially sensitive and avoid sharing tokens, personal data, or private content from your browser.' }
+      { title: 'Review browser storage', body: 'The storage inspector can help you examine localStorage and sessionStorage for the current site. Treat stored values as potentially sensitive and avoid sharing tokens, personal data, or private content from your browser.' },
+      { title: 'Browser compatibility and safe testing', body: 'Browser diagnostics reflect the permissions and capabilities exposed by the current browser, so results can differ between browsers, private windows, and devices. Run tests on the page you are investigating and compare results across screen sizes when checking responsive behaviour. Storage inspection should be limited to data you understand; do not copy authentication tokens or private values into messages or screenshots.' }
     ],
     links: [{ label: 'Developer Lab', path: '/developer-lab' }, { label: 'All tools', path: '/tools' }]
   },
@@ -358,7 +359,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'What release notes cover', body: 'Entries may describe new utilities, improvements to existing workflows, accessibility and responsive-layout changes, performance work, and corrections to reported issues.' },
       { title: 'How to use the changelog', body: 'Read the latest entries to understand recent changes, then open the linked tool or section to try the updated experience. If you notice a regression, include the page URL, browser, steps to reproduce it, and the expected result in a bug report.' },
-      { title: 'Release information', body: 'Only changes listed in the published release notes should be treated as confirmed updates. The changelog is maintained as the project evolves.' }
+      { title: 'Release information', body: 'Only changes listed in the published release notes should be treated as confirmed updates. The changelog is maintained as the project evolves.' },
+      { title: 'How to read an update entry', body: 'A useful release note identifies the affected page or tool and describes the change in plain language. When checking whether an issue has been fixed, open the current tool page and repeat the same steps that originally caused the problem. If the behaviour still differs from the note, send a concise report with the page URL and reproducible steps.' }
     ],
     links: [{ label: 'Explore tools', path: '/tools' }, { label: 'Report a bug', path: '/contact' }]
   },
@@ -367,7 +369,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'New tools and features', body: 'Updates may include new calculators, converters, file utilities, text helpers, design features, or changes to existing tool interfaces. Open an individual tool page for its current instructions and limitations.' },
       { title: 'Fixes and refinements', body: 'The project may also update accessibility, mobile usability, navigation, reliability, and performance. The changelog provides the ongoing record of published changes.' },
-      { title: 'Share useful feedback', body: 'If a feature behaves unexpectedly, report the page address, the steps you followed, your browser, and the result you expected so the issue can be investigated.' }
+      { title: 'Share useful feedback', body: 'If a feature behaves unexpectedly, report the page address, the steps you followed, your browser, and the result you expected so the issue can be investigated.' },
+      { title: 'Find the details behind a change', body: 'A feature announcement is a starting point, not a substitute for the instructions on the tool itself. Open the relevant page to see its current controls and examples. If an update changes a workflow you use regularly, test it with a non-sensitive sample first and report any unexpected behaviour with the browser and steps needed to reproduce it.' }
     ],
     links: [{ label: 'Read the changelog', path: '/changelog' }, { label: 'Browse all tools', path: '/tools' }, { label: 'Contact', path: '/contact' }]
   },
@@ -376,7 +379,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Report a bug', body: 'Include the name and URL of the affected tool, the steps that led to the problem, what you expected to happen, what happened instead, and any visible error message. Browser and device details can help reproduce the issue.' },
       { title: 'Suggest a tool', body: 'Describe the task you want to complete, the information a visitor would provide, and the result the tool should produce. Specific examples make suggestions easier to evaluate.' },
-      { title: 'Email contact', body: 'For project enquiries, use exe.arpan45@gmail.com. Do not include passwords, private documents, payment details, or other sensitive information in a support message. Responses are reviewed as time permits and are not guaranteed.' }
+      { title: 'Email contact', body: 'For project enquiries, use exe.arpan45@gmail.com. Do not include passwords, private documents, payment details, or other sensitive information in a support message. Responses are reviewed as time permits and are not guaranteed.' },
+      { title: 'What happens after you send feedback', body: 'A clear report makes it easier to reproduce and prioritise an issue. Include only the minimum details needed to explain the problem, and remove private information from screenshots or examples. Suggestions are considered against usefulness, accessibility, reliability, and whether a feature can be maintained without introducing unnecessary complexity. The contact page does not promise an immediate response or a fixed support schedule.' }
     ],
     links: [{ label: 'About NOVA Tools', path: '/about' }, { label: 'Browse tools', path: '/tools' }]
   },
@@ -394,7 +398,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'CSS styling helpers', body: 'Create CSS gradients, box shadows, border-radius values, and glassmorphism effects. Adjust the available controls and inspect the live preview to see how the styles affect a sample component.' },
       { title: 'Colour and accessibility', body: 'Use palette and contrast utilities to explore colour combinations and check text/background contrast. Treat automated contrast results as a guide and verify the final design in its real context.' },
-      { title: 'Export and reuse', body: 'Copy generated CSS or use the available SVG and favicon utilities to prepare assets for a project. Review generated code before adding it to a production website.' }
+      { title: 'Export and reuse', body: 'Copy generated CSS or use the available SVG and favicon utilities to prepare assets for a project. Review generated code before adding it to a production website.' },
+      { title: 'A simple design workflow', body: 'Start with the visual goal, adjust one property at a time, and compare the preview against the surrounding interface. Check colour contrast and readability at the sizes where people will actually use the design. Copy the generated CSS or exportable asset only after reviewing it, then test it in your own project because fonts, layout constraints, and browser rendering can affect the final appearance.' }
     ],
     links: [{ label: 'CSS Gradient Generator', path: '/tools/gradient-generator' }, { label: 'Box Shadow Generator', path: '/tools/box-shadow-generator' }, { label: 'Colour Palette Generator', path: '/tools/color-palette-generator' }]
   },
@@ -412,7 +417,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Accuracy and verification', body: 'Although the project aims to provide dependable results, no tool output is guaranteed to be complete, current, or suitable for every situation. Verify important calculations, units, generated files, and code independently.' },
       { title: 'Health and financial topics', body: 'Wellness or body-mass-index tools are informational and do not diagnose a condition or replace qualified healthcare advice. Financial, tax, and business calculations are not professional financial, accounting, investment, or tax advice.' },
-      { title: 'Technical and security work', body: 'Check generated code and security-related outputs before using them in production. Keep backups of important files before editing or converting them, and do not treat a password or hash utility as a complete security system.' }
+      { title: 'Technical and security work', body: 'Check generated code and security-related outputs before using them in production. Keep backups of important files before editing or converting them, and do not treat a password or hash utility as a complete security system.' },
+      { title: 'Use outputs with the right level of care', body: 'For everyday tasks, a calculator or converter can provide a convenient starting point. For important work, check the inputs, units, rounding rules, assumptions, and result using a trusted independent source. File conversions can also change formatting or metadata, so open the exported file before deleting or replacing the original. The person using a tool remains responsible for deciding whether its output is appropriate.' }
     ],
     links: [{ label: 'Terms of Service', path: '/terms' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
   },
@@ -421,7 +427,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Inspect file information', body: 'File utilities can examine names, sizes, MIME information, and binary signatures to help identify what a file contains. A filename extension alone is not proof of a file’s true format.' },
       { title: 'Process supported files', body: 'The studio includes workflows for supported image and JSON processing, along with tools that can package selected outputs into downloadable ZIP archives. Available operations depend on the selected file type.' },
-      { title: 'Keep original files safe', body: 'Review the generated output before replacing or sharing anything. Browser processing does not remove the need to keep backups of important source files.' }
+      { title: 'Keep original files safe', body: 'Review the generated output before replacing or sharing anything. Browser processing does not remove the need to keep backups of important source files.' },
+      { title: 'File size, browser memory, and compatibility', body: 'Large files can require substantial memory while they are read, transformed, or packaged. If a task fails, try a smaller sample, check that the file is supported by the selected operation, and make sure the browser has enough available memory. A file extension is only a label; use the file inspection result and a trusted application to confirm an important document\'s actual format.' }
     ],
     links: [{ label: 'Image Compressor', path: '/tools/image-compressor' }, { label: 'PDF Merger', path: '/tools/pdf-merger' }, { label: 'File Inspector', path: '/tools/file-inspector' }]
   },
@@ -430,7 +437,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Pomodoro focus sessions', body: 'Use configurable work and break intervals to divide a task into manageable sessions. A timer can help you notice elapsed time, while the length of each session should suit the task and your own needs.' },
       { title: 'Countdown and stopwatch', body: 'Countdown presets help track a chosen time period, and the stopwatch provides elapsed-time measurement with start, pause, and reset controls.' },
-      { title: 'Session history and Zen mode', body: 'Where available, local session tracking and a simplified Zen view can reduce interface distractions. Review browser storage settings if you want to clear locally saved preferences or history.' }
+      { title: 'Session history and Zen mode', body: 'Where available, local session tracking and a simplified Zen view can reduce interface distractions. Review browser storage settings if you want to clear locally saved preferences or history.' },
+      { title: 'Make the timer fit the task', body: 'A timer is a flexible planning aid, not a measure of how much work someone should complete. Choose an interval that suits the activity, pause when needed, and adjust the next session if the task changes. Stopwatch and countdown features are useful for elapsed-time checks, while local session history can help you review how you organised a work period.' }
     ],
     links: [{ label: 'Pomodoro Timer', path: '/tools/pomodoro-timer' }, { label: 'Stopwatch', path: '/tools/stopwatch' }, { label: 'All tools', path: '/tools' }]
   },
@@ -439,7 +447,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Web and programming references', body: 'Browse concise references for HTML, CSS, JavaScript, and Python. Use them to recall syntax, terminology, and common patterns while working on a project or learning a new concept.' },
       { title: 'Math and unit references', body: 'The hub also brings together mathematical formulas, unit constants, and related reference material that can help with everyday study and technical work.' },
-      { title: 'Keyboard shortcuts', body: 'Searchable shortcut references help you discover common browser and application key combinations. Shortcuts may vary by operating system, browser, or application version, so check the context in which you use them.' }
+      { title: 'Keyboard shortcuts', body: 'Searchable shortcut references help you discover common browser and application key combinations. Shortcuts may vary by operating system, browser, or application version, so check the context in which you use them.' },
+      { title: 'Use references alongside full explanations', body: 'Short reference notes are useful for recalling a definition, syntax pattern, formula, or shortcut, but they cannot cover every exception or version difference. When learning a new topic, use the hub to identify the term you need and then consult the relevant lesson, specification, or official documentation for complete explanations and examples.' }
     ],
     links: [{ label: 'Calculator', path: '/tools/calculator' }, { label: 'Unit Converter', path: '/tools/unit-converter' }, { label: 'Scientific Calculator', path: '/tools/scientific-calculator' }]
   },
@@ -448,7 +457,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Create QR codes', body: 'Generate QR codes for supported content such as URLs, Wi-Fi details, and contact cards. Review the encoded information carefully before sharing or printing a code.' },
       { title: 'Style and print', body: 'Where available, add a logo, adjust the appearance, or prepare printable sheets. Keep sufficient contrast and a clear margin around the code so scanners can read it reliably.' },
-      { title: 'Barcode and scanning tools', body: 'The studio also includes Code 128 barcode generation and local scanning features. Test the final code with a real scanner before using it on labels or printed materials.' }
+      { title: 'Barcode and scanning tools', body: 'The studio also includes Code 128 barcode generation and local scanning features. Test the final code with a real scanner before using it on labels or printed materials.' },
+      { title: 'Check a code before sharing it', body: 'A QR code should be tested with a phone or scanner after it is generated, especially when it contains a long URL, contact details, or network information. Use strong foreground/background contrast and leave a clear quiet zone around the code. Do not place a logo or decoration over the data modules, and avoid printing sensitive connection details where unintended people could scan them.' }
     ],
     links: [{ label: 'QR Generator', path: '/tools/qr-generator' }, { label: 'All tools', path: '/tools' }]
   },
@@ -466,7 +476,8 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'Build a multi-step pipeline', body: 'Create workflows using supported operations for files, PDFs, images, JSON, and CSV. A workflow can pass an output from one compatible step into the next, depending on the available operation types.' },
       { title: 'Run and inspect results', body: 'Review the configured steps before running a workflow, then inspect each result and the final output. Different input formats may require different operations, and unsupported combinations should be adjusted.' },
-      { title: 'Share workflow definitions', body: 'Portable JSON workflow sharing makes it possible to export or import a workflow configuration. Review imported definitions before running them and keep copies of important source files.' }
+      { title: 'Share workflow definitions', body: 'Portable JSON workflow sharing makes it possible to export or import a workflow configuration. Review imported definitions before running them and keep copies of important source files.' },
+      { title: 'Validate inputs and each processing step', body: 'A workflow is only as reliable as the input files and the operations selected for them. Confirm that each step accepts the previous step\'s output, inspect intermediate results when available, and verify the final file before sharing it. Keep an untouched copy of important source documents so you can recover if an operation produces an unexpected result.' }
     ],
     links: [{ label: 'File Studio', path: '/file-studio' }, { label: 'PDF Merger', path: '/tools/pdf-merger' }, { label: 'All tools', path: '/tools' }]
   }
