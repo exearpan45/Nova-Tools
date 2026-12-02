@@ -40,8 +40,8 @@ export const MobileNav: React.FC = () => {
             onClick={item.action}
             className={`flex flex-col items-center justify-center min-w-[54px] h-[52px] rounded-xl text-[10px] font-medium transition-all active:scale-90 relative ${
               isActive
-                ? 'text-cyan-600 dark:text-cyan-400 font-bold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'text-cyan-700 dark:text-cyan-300 font-bold'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
             <div className="relative">
