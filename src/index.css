@@ -553,3 +553,6 @@ html.light .nova-home-v2 .text-emerald-600 { color: #047857 !important; }
 html.light footer .text-neutral-400,
 html.light footer .text-neutral-500 { color: #525252 !important; }
 footer { min-height: 11.5rem; }
+
+/* Reveal the footer only after the hydrated page has completed its first layout. */
+#root:not([data-layout-ready="true"]) footer { visibility: hidden; }
