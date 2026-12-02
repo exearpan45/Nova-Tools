@@ -7,10 +7,11 @@ import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
-import { useAuth, SignInButton, SignUpButton, UserButton } from '@clerk/react';
+import { useAuth, useClerk, UserButton } from '@clerk/react';
 
 const ClerkAuthActions: React.FC = () => {
   const { isLoaded, isSignedIn } = useAuth();
+  const clerk = useClerk();
 
   if (isLoaded && isSignedIn) {
     return <UserButton />;
@@ -18,16 +19,24 @@ const ClerkAuthActions: React.FC = () => {
 
   return (
     <div className="flex items-center gap-1.5 shrink-0" aria-label="Account">
-      <SignInButton mode="modal">
-        <button type="button" className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap">
-          Log in
-        </button>
-      </SignInButton>
-      <SignUpButton mode="modal">
-        <button type="button" className="h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap">
-          Sign up
-        </button>
-      </SignUpButton>
+      <button
+        type="button"
+        disabled={!isLoaded}
+        onClick={() => clerk.openSignIn({})}
+        className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap disabled:opacity-60"
+        aria-label="Log in to NOVA Tools"
+      >
+        Log in
+      </button>
+      <button
+        type="button"
+        disabled={!isLoaded}
+        onClick={() => clerk.openSignUp({})}
+        className="h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap disabled:opacity-60"
+        aria-label="Create a NOVA Tools account"
+      >
+        Sign up
+      </button>
     </div>
   );
 };
