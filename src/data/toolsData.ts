@@ -923,7 +923,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       { question: 'Can I choose the quality?', answer: 'Use the quality and output controls shown by the tool. Lower quality can reduce file size but may also make visual artefacts more noticeable.' }
     ],
     relatedSlugs: ['image-resizer', 'image-base64']
-  }
+  },
   {
       id: 'image-resizer',
     slug: 'image-resizer',
@@ -959,7 +959,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       { question: 'Does resizing increase image quality?', answer: 'No. Increasing dimensions cannot recreate detail that was not present in the source. Use dimensions appropriate for the intended display size.' }
     ],
     relatedSlugs: ['image-compressor', 'image-rotate']
-  }
+  },
   {
       id: 'pdf-merger',
     slug: 'pdf-merger',
@@ -995,7 +995,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       { question: 'Why might a PDF fail to merge?', answer: 'A file may be damaged, password-protected, or use features the PDF parser cannot read. Try opening the source file in a PDF reader first.' }
     ],
     relatedSlugs: ['pdf-splitter', 'pdf-page-extractor']
-  }
+  },
   {
       id: 'pdf-splitter',
     slug: 'pdf-splitter',
@@ -1031,7 +1031,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       { question: 'What if I enter a page number that is not in the PDF?', answer: 'Only valid page numbers within the document can be extracted. Check the page count and correct the range if no valid pages are selected.' }
     ],
     relatedSlugs: ['pdf-merger', 'pdf-page-extractor']
-  }
+  },
   {
       id: 'text-diff',
     slug: 'text-diff',
@@ -1067,7 +1067,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       { question: 'Is the comparison a substitute for reviewing code?', answer: 'No. A diff helps locate changes, but you should still inspect context and test important code or configuration edits.' }
     ],
     relatedSlugs: ['text-sorter', 'case-converter']
-  }
+  },
   {
       id: 'lorem-ipsum-generator',
     slug: 'lorem-ipsum-generator',
@@ -1103,7 +1103,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       { question: 'Can I use the generated text in a mockup?', answer: 'Yes. It is intended for temporary layouts, prototypes, and visual testing.' }
     ],
     relatedSlugs: ['word-counter', 'readability-checker']
-  }
+  },
   {
     id: 'regex-tester',
     slug: 'regex-tester',
