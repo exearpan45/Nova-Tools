@@ -85,16 +85,16 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="flex flex-wrap gap-2 px-1 pb-1 pt-3">
               {['Compress an image', 'Format JSON', 'Create a QR code'].map((hint) => (
-                <span key={hint} className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-slate-600 transition group-hover:border-cyan-200/20 group-hover:text-slate-200">{hint}</span>
+                <span key={hint} className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-white/80 transition group-hover:border-cyan-200/20 group-hover:text-white">{hint}</span>
               ))}
             </div>
           </button>
         </div>
 
         <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 sm:max-w-xl">
-          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{totalTools}+</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-600">Utilities</div></div>
-          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{SUITE_LIST.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-600">Tool suites</div></div>
-          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-600">Studios</div></div>
+          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{totalTools}+</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-white/75">Utilities</div></div>
+          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{SUITE_LIST.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-white/75">Tool suites</div></div>
+          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-white/75">Studios</div></div>
         </div>
       </section>
 
