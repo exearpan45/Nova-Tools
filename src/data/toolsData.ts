@@ -898,7 +898,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     icon: 'Image',
     popular: false,
     seoTitle: 'Image Compressor | Reduce Image File Size',
-    seoDescription: 'Compress JPG, PNG, and WebP images in your browser. Adjust quality, compare file sizes, and download an optimized copy without uploading it to a NOVA application server.',
+    seoDescription: 'Compress JPG, PNG, and WebP images in your browser. Adjust quality, compare sizes, and download an optimized copy locally.',
     whatItDoes: [
       'The Image Compressor creates a smaller copy of a supported image so it is easier to store, share, or use on a website. Your original file remains unchanged.',
       'Adjust output quality and, where available, a target file size. The tool compares the generated result with the source so you can review the trade-off before saving.',
@@ -970,7 +970,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     icon: 'FileText',
     popular: false,
     seoTitle: 'PDF Merger | Combine Multiple PDF Files',
-    seoDescription: 'Merge multiple PDF documents into one file in your browser. Select your PDFs, combine their pages, and download the result without uploading documents to a NOVA server.',
+    seoDescription: 'Merge multiple PDF files into one document in your browser. Download the combined PDF without uploading the source files.',
     whatItDoes: [
       'PDF Merger combines pages from multiple PDF files into a single PDF document. It is useful when you need to collect related reports, notes, forms, or scanned documents in one file.',
       'Choose the source PDF files and run the merge operation. The resulting document is created as a new file that you can review and download.',
@@ -1042,7 +1042,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     icon: 'Type',
     popular: false,
     seoTitle: 'Text Diff Checker | Compare Two Text Versions',
-    seoDescription: 'Compare two text versions side by side to review edits and differences. Paste the original and modified text, inspect the comparison, and refine your changes in the browser.',
+    seoDescription: 'Compare two text versions side by side, review edits and changed content, and refine your text directly in the browser.',
     whatItDoes: [
       'Text Diff Checker helps you review two versions of text and identify what changed between them. It is useful for editing notes, checking copied content, reviewing configuration snippets, and comparing drafts.',
       'Place the original text in one field and the modified version in the other. The comparison view helps you inspect differences without manually reading both versions line by line.',
