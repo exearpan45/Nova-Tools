@@ -57,7 +57,7 @@ export const WritingTools: React.FC<WritingProps> = ({ toolSlug }) => {
     let html = docText
       .replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-slate-900 dark:text-white mt-4 mb-2">$1</h3>')
       .replace(/^## (.*$)/gim, '<h2 class="text-lg font-bold text-slate-900 dark:text-white mt-6 mb-3">$1</h2>')
-      .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-black text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">$1</h1>')
+      .replace(/^# (.*$)/gim, '<h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">$1</h2>')
       .replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-sky-500 pl-4 py-1 italic my-4 text-slate-600 dark:text-slate-300">$1</blockquote>')
       .replace(/\*\*(.*)\*\*/gim, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
       .replace(/\*(.*)\*/gim, '<em class="italic">$1</em>')
