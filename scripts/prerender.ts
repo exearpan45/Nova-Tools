@@ -302,9 +302,20 @@ function withNoindex(template: string): string {
 }
 
 function renderHomeSeoFallback(): string {
-  const links = TOOLS_DATA.map((tool) =>
-    '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
-  ).join('');
+  const quickTools = ['calculator', 'image-compressor', 'json-formatter', 'word-counter', 'qr-generator', 'unit-converter']
+    .map((slug) => TOOLS_DATA.find((tool) => tool.slug === slug))
+    .filter((tool): tool is (typeof TOOLS_DATA)[number] => Boolean(tool));
+  const popularTools = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 8);
+  const suites = [
+    { label: 'File Studio', path: '/file-studio', description: 'Inspect and process supported files in your browser.' },
+    { label: 'Developer Lab', path: '/developer-lab', description: 'Format data, inspect code, and test developer utilities.' },
+    { label: 'Design Studio', path: '/design-studio', description: 'Create gradients, palettes, and reusable visual assets.' },
+    { label: 'QR Studio', path: '/qr-studio', description: 'Generate and scan QR codes and barcodes.' },
+    { label: 'Focus Studio', path: '/focus', description: 'Use timers and simple tools to organise a work session.' },
+    { label: 'Learning Hub', path: '/learning-hub', description: 'Browse practical programming and study references.' },
+    { label: 'NOVA Flow', path: '/workflows', description: 'Connect supported browser-based file operations.' },
+    { label: 'Browser Utilities', path: '/browser-utilities', description: 'Inspect browser capabilities and storage.' }
+  ];
   const categories = [
     { label: 'Calculators', path: '/calculators' },
     { label: 'Converters', path: '/converters' },
@@ -312,14 +323,27 @@ function renderHomeSeoFallback(): string {
     { label: 'Text Tools', path: '/text-tools' },
     { label: 'Developer Tools', path: '/developer-tools' }
   ];
-  return '<main><article><h1>NOVA Tools — Free Online Tools, Calculators and Converters</h1>' +
-    '<p>Use free browser-based calculators, converters, PDF and image utilities, text tools, QR tools and developer helpers. NOVA Tools is designed for quick everyday tasks without requiring an account.</p>' +
-    '<h2>Explore all ' + TOOLS_DATA.length + ' free online tools</h2><ul>' + links + '</ul>' +
-    '<h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="' + category.path + '">' + escapeHtml(category.label) + '</a></li>').join('') + '</ul>' +
-    '<p><a href="/tools">Browse all ' + TOOLS_DATA.length + ' tools</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
-  '</article></main>';
+  const toolLinks = (items: typeof TOOLS_DATA) => items.map((tool) =>
+    '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>'
+  ).join('');
+  const suiteLinks = suites.map((suite) =>
+    '<li><a href="' + suite.path + '">' + escapeHtml(suite.label) + '</a> — ' + escapeHtml(suite.description) + '</li>'
+  ).join('');
+  return '<div class="min-h-screen w-full"><div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">' +
+    '<header aria-hidden="true" style="height:64px"></header>' +
+    '<main class="space-y-10 pb-8">' +
+      '<section><h1>NOVA Tools — Free Online Tools, Calculators and Converters</h1>' +
+        '<p>Use free browser-based calculators, converters, PDF and image utilities, text tools, QR tools and developer helpers. NOVA Tools is designed for quick everyday tasks without requiring an account.</p>' +
+        '<p><a href="/tools">Explore all ' + TOOLS_DATA.length + ' tools</a> · <a href="/workspace">Open workspace</a></p></section>' +
+      '<section><h2>Start in one click</h2><ul>' + toolLinks(quickTools) + '</ul></section>' +
+      '<section><h2>Browse tools by category</h2><ul>' + categories.map((item) => '<li><a href="' + item.path + '">' + escapeHtml(item.label) + '</a></li>').join('') + '</ul></section>' +
+      '<section><h2>Explore the NOVA ecosystem</h2><ul>' + suiteLinks + '</ul></section>' +
+      '<section><h2>Popular tools</h2><ul>' + toolLinks(popularTools) + '</ul></section>' +
+      '<section><h2>More ways to work</h2><p><a href="/workflows">NOVA Flow</a> connects supported steps into repeatable workflows. <a href="/learning-hub">Learning Hub</a> provides quick references for common study and development topics.</p></section>' +
+    '</main>' +
+    '<footer aria-hidden="true" class="w-full border-t border-neutral-200/80 dark:border-neutral-800" style="min-height:184px"></footer>' +
+    '</div></div>';
 }
-
 
 const STATIC_SEO_CONTENT: Record<string, {
   intro: string;
