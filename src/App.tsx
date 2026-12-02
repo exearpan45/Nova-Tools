@@ -6,10 +6,11 @@ import { Sidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
 import { MobileNav } from './components/MobileNav';
 import { Footer } from './components/Footer';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
+// Defer optional workspace overlays until the visitor opens them.
+const GlobalSearchModal = React.lazy(() => import('./components/GlobalSearchModal').then((module) => ({ default: module.GlobalSearchModal })));
+const MiniAppsManager = React.lazy(() => import('./components/MiniAppsManager').then((module) => ({ default: module.MiniAppsManager })));
+const ExperienceModals = React.lazy(() => import('./components/ExperienceModals').then((module) => ({ default: module.ExperienceModals })));
 import { SmartDropZone } from './components/SmartDropZone';
-import { MiniAppsManager } from './components/MiniAppsManager';
-import { ExperienceModals } from './components/ExperienceModals';
 
 // Route-level code splitting keeps the initial workspace small on slower devices.
 const HomePage = React.lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
@@ -50,7 +51,16 @@ const RouteLoadingFallback: React.FC = () => (
 );
 
 const AppContent: React.FC = () => {
-  const { currentPath, navigate, sidebarCollapsed } = useNova();
+  const {
+    currentPath,
+    navigate,
+    sidebarCollapsed,
+    searchOpen,
+    openMiniApps,
+    tourOpen,
+    shortcutsOpen,
+    notificationsOpen,
+  } = useNova();
 
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
@@ -160,14 +170,12 @@ const AppContent: React.FC = () => {
       {/* Phone Bottom Navigation */}
       <MobileNav />
 
-      {/* Global Command Center Search */}
-      <GlobalSearchModal />
-
-      {/* Floating Draggable Mini Apps */}
-      <MiniAppsManager />
-
-      {/* Notifications, Shortcuts & Guided Tour Modals */}
-      <ExperienceModals />
+      {/* Optional overlays are downloaded only when the visitor opens them. */}
+      <React.Suspense fallback={null}>
+        {searchOpen && <GlobalSearchModal />}
+        {openMiniApps.length > 0 && <MiniAppsManager />}
+        {(tourOpen || shortcutsOpen || notificationsOpen) && <ExperienceModals />}
+      </React.Suspense>
 
       {/* Global Drag & Drop File Detection */}
       <SmartDropZone />
