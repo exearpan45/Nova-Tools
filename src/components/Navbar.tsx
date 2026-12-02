@@ -64,7 +64,7 @@ export const Navbar: React.FC = () => {
             type="button"
             onClick={() => navigate('/')}
             className="focus:outline-none flex items-center text-left"
-            aria-label="NOVA Tools Home"
+            aria-label="NOVA Tools"
           >
             <NovaLogo size="xs" showText={true} />
           </button>
