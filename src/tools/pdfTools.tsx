@@ -52,8 +52,9 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     if (selected.length === 0) return;
     if (toolSlug === 'jpg-to-pdf') {
       const unsupported = selected.find((file) => {
-        const name = file.name.toLowerCase();
-        return !(file.type === 'image/jpeg' || file.type === 'image/png' || /\.(jpe?g|png)$/i.test(name));
+        const mime = file.type.toLowerCase().split(';')[0].trim();
+        const hasSupportedExtension = /\.(jpe?g|png)$/i.test(file.name);
+        return file.size <= 0 || !(mime === 'image/jpeg' || mime === 'image/png' || hasSupportedExtension);
       });
       if (unsupported) {
         setErrorMsg('Please select only JPG, JPEG, or PNG images. WebP and other formats are not supported by this converter yet.');
@@ -221,7 +222,10 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         for (const file of files) {
           const buffer = await file.arrayBuffer();
           let img;
-          if (file.type === 'image/png' || file.name.endsWith('.png')) {
+          // Extensions are case-insensitive; browsers may provide empty MIME types.
+          const mime = file.type.toLowerCase().split(';')[0].trim();
+          const isPng = mime === 'image/png' || /\.png$/i.test(file.name);
+          if (isPng) {
             img = await pdfDoc.embedPng(buffer);
           } else {
             img = await pdfDoc.embedJpg(buffer);
@@ -389,6 +393,10 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               <button
                 onClick={() => {
                   setFiles([]);
+                  // Reset the native picker so the same image can be selected again.
+                  if (fileInputRef.current) fileInputRef.current.value = '';
+                  setErrorMsg(null);
+                  setStatusMessage('');
                   setResultUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return null; });
                   setSourcePdfUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return null; });
                   setImagePreviewUrls((previous) => { previous.forEach((url) => URL.revokeObjectURL(url)); return []; });
