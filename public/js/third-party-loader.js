@@ -4,18 +4,40 @@
   window.gtag('js', new Date());
   window.gtag('config', 'G-X5PB7K7H9N');
 
-  function afterDelayAndIdle(delay, callback) {
-    var start = function () {
-      var run = function () { try { callback(); } catch (error) {} };
-      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
-      else window.setTimeout(run, 1000);
-    };
-    if (document.readyState === 'complete') window.setTimeout(start, delay);
-    else window.addEventListener('load', function () { window.setTimeout(start, delay); }, { once: true });
+  // Keep analytics and advertising off the critical rendering path. Load on
+  // genuine visitor intent, with a delayed fallback for visitors who only read.
+  function afterUserIntentOrDelay(delay, callback) {
+    var completed = false;
+    var events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    var timer = window.setTimeout(run, delay);
+
+    function cleanup() {
+      window.clearTimeout(timer);
+      events.forEach(function (eventName) {
+        window.removeEventListener(eventName, run, true);
+      });
+    }
+
+    function run() {
+      if (completed) return;
+      completed = true;
+      cleanup();
+      var execute = function () {
+        try { callback(); } catch (error) {}
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(execute, { timeout: 1000 });
+      } else {
+        window.setTimeout(execute, 0);
+      }
+    }
+
+    events.forEach(function (eventName) {
+      window.addEventListener(eventName, run, { once: true, passive: true, capture: true });
+    });
   }
 
-  // Analytics is deliberately delayed so it does not compete with the first render.
-  afterDelayAndIdle(10000, function () {
+  afterUserIntentOrDelay(30000, function () {
     if (document.querySelector('script[data-nova-ga]')) return;
     var script = document.createElement('script');
     script.async = true;
@@ -24,8 +46,7 @@
     document.head.appendChild(script);
   });
 
-  // Ads are loaded after the initial experience, rather than during the first viewport.
-  afterDelayAndIdle(16000, function () {
+  afterUserIntentOrDelay(45000, function () {
     if (document.querySelector('script[data-nova-adsense]')) return;
     window.adsbygoogle = window.adsbygoogle || [];
     var script = document.createElement('script');
