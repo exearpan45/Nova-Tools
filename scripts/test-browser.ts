@@ -5,6 +5,7 @@ import { PDFDocument, degrees } from 'pdf-lib';
 import sharp from 'sharp';
 import { chromium, type Browser, type Page } from 'playwright';
 import { TOOLS_DATA } from '../src/data/toolsData';
+import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
 
 const baseUrl = 'http://127.0.0.1:4173';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
@@ -96,6 +97,17 @@ async function run() {
     assert.equal((await page.locator('h1').first().innerText()).trim(), tool.name, `Wrong page heading for ${tool.slug}`);
   }
   console.log(`Browser route smoke passed: ${TOOLS_DATA.length} registered tool routes.`);
+
+  // Every curated suite should have a crawlable landing page with its own tools.
+  for (const suitePage of SUITE_LANDING_PAGES) {
+    const response = await page.goto(`${baseUrl}${suitePage.path}`, { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), `Suite landing page failed: ${suitePage.path}`);
+    const heading = page.locator('h1').first();
+    await heading.waitFor({ state: 'visible', timeout: 8000 });
+    assert.equal((await heading.innerText()).trim(), suitePage.name, `Incorrect suite heading for ${suitePage.path}`);
+    assert.ok(await page.locator('a[href^="/tools/"]').count() > 0, `Suite page has no crawlable tool links: ${suitePage.path}`);
+  }
+  console.log(`Suite landing page smoke passed: ${SUITE_LANDING_PAGES.length} categories.`);
 
   // The visible brand mark and PWA assets must use the cache-busted current logo.
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
