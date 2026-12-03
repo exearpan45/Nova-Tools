@@ -39,7 +39,7 @@ const STATIC_PAGES: StaticPage[] = [
   {
     path: '/calculators',
     title: 'Free Online Calculators | NOVA Tools',
-    description: 'Free online calculators for percentages, dates, BMI, discounts, grades, scientific maths and everyday calculations.',
+    description: 'Free online calculators for percentages, dates, discounts, grades, scientific maths and everyday calculations.',
     suite: 'calculators'
   },
   {
@@ -610,6 +610,22 @@ const STATIC_SEO_CONTENT: Record<string, {
 };
 
 function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string, suite?: ToolSuite, guideSlug?: string): string {
+  if (suite) {
+    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
+    const suiteName = suitePage?.name || SUITES_DATA[suite].name;
+    const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite);
+    const toolLinks = suiteTools.map((tool) =>
+      '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
+    ).join('');
+    const faqHtml = (suitePage?.faqs || []).map((faq) =>
+      '<section><h2>' + escapeHtml(faq.question) + '</h2><p>' + escapeHtml(faq.answer) + '</p></section>'
+    ).join('');
+    return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">All categories</a> / ' + escapeHtml(suiteName) + '</nav>' +
+      '<h1>' + escapeHtml(suiteName) + '</h1><p>' + escapeHtml(description) + '</p>' +
+      '<h2>Explore ' + escapeHtml(suiteName) + ' tools</h2><ul>' + toolLinks + '</ul>' +
+      (faqHtml ? '<section><h2>Frequently asked questions</h2>' + faqHtml + '</section>' : '') +
+      '<p><a href="/tools">Browse all NOVA Tools</a></p></article></main>';
+  }
   const curatedPage = pagePath ? STATIC_SEO_CONTENT[pagePath] : undefined;
   if (curatedPage) {
     const sections = curatedPage.sections.map((section) =>
@@ -630,22 +646,6 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
     return '<main><article><h1>Guides & tutorials</h1><p>' + escapeHtml(description) + '</p>' +
       '<h2>Browse ' + GUIDES.length + ' practical guides</h2><ul>' + guideLinks + '</ul>' +
       '<p><a href="/tools">Explore all NOVA Tools</a></p></article></main>';
-  }
-  if (suite) {
-    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
-    const suiteName = suitePage?.name || SUITES_DATA[suite].name;
-    const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite);
-    const toolLinks = suiteTools.map((tool) =>
-      '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
-    ).join('');
-    const faqHtml = (suitePage?.faqs || []).map((faq) =>
-      '<section><h2>' + escapeHtml(faq.question) + '</h2><p>' + escapeHtml(faq.answer) + '</p></section>'
-    ).join('');
-    return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">All categories</a> / ' + escapeHtml(suiteName) + '</nav>' +
-      '<h1>' + escapeHtml(suiteName) + '</h1><p>' + escapeHtml(description) + '</p>' +
-      '<h2>Explore ' + escapeHtml(suiteName) + ' tools</h2><ul>' + toolLinks + '</ul>' +
-      (faqHtml ? '<section><h2>Frequently asked questions</h2>' + faqHtml + '</section>' : '') +
-      '<p><a href="/tools">Browse all NOVA Tools</a></p></article></main>';
   }
   if (guideSlug) {
     const guide = GUIDES.find((item) => item.slug === guideSlug);
