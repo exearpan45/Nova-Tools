@@ -43,6 +43,9 @@ jobs:
       - name: Route regression tests
         run: npm run test:routing
 
+      - name: Search scoring regression tests
+        run: npm run test:search
+
       - name: PDF page-range regression tests
         run: npm run test:pdf-ranges
 
