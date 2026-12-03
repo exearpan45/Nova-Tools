@@ -121,7 +121,7 @@ async function run() {
     const heading = page.locator('h1').first();
     await heading.waitFor({ state: 'visible', timeout: 8000 });
     assert.equal((await heading.innerText()).trim(), guide.title, `Incorrect guide title for ${guide.slug}`);
-    assert.ok(await page.locator('a[href^="/tools/"], a[href^="/image-tools"], a[href^="/pdf-tools"]').count() > 0,
+    assert.ok(await page.locator('section[aria-labelledby="related-tools-heading"] a').count() > 0,
       `Guide has no related tool links: ${guide.slug}`);
   }
   console.log(`Guide browser smoke passed: ${GUIDES.length} articles.`);
