@@ -167,24 +167,21 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   };
 
   // Generate memorable passphrase
-  const generatePassphrase = () => {
+  const generatePassphrase = (count = wordCount, joiner = separator) => {
     const dictionary = [
       'apple', 'beacon', 'breeze', 'canvas', 'castle', 'clover', 'cosmic', 'dragon',
       'echo', 'falcon', 'galaxy', 'harbor', 'island', 'jungle', 'knight', 'legend',
       'matrix', 'nebula', 'ocean', 'planet', 'quantum', 'river', 'shadow', 'timber',
       'voyage', 'whisper', 'zenith', 'autumn', 'horizon', 'glacier', 'meteor', 'spark'
     ];
-    const chosen = Array.from({ length: wordCount }, () => dictionary[secureRandomIndex(dictionary.length)]);
-    setPassphrase(chosen.join(separator));
+    const chosen = Array.from({ length: count }, () => dictionary[secureRandomIndex(dictionary.length)]);
+    setPassphrase(chosen.join(joiner));
   };
 
   React.useEffect(() => {
     generateNewPassword();
-  }, []);
-
-  React.useEffect(() => {
     generatePassphrase();
-  }, [wordCount, separator]);
+  }, []);
 
   // Compute checksum for checksum-generator
   React.useEffect(() => {
@@ -351,7 +348,11 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 min="3"
                 max="8"
                 value={wordCount}
-                onChange={(e) => setWordCount(Number(e.target.value))}
+                onChange={(e) => {
+                  const nextCount = Number(e.target.value);
+                  setWordCount(nextCount);
+                  generatePassphrase(nextCount, separator);
+                }}
                 className="w-full accent-red-500"
               />
             </div>
@@ -361,7 +362,10 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 {['-', '.', '_', ' '].map((sep) => (
                   <button
                     key={sep}
-                    onClick={() => setSeparator(sep)}
+                    onClick={() => {
+                      setSeparator(sep);
+                      generatePassphrase(wordCount, sep);
+                    }}
                     className={`px-4 py-1.5 rounded-lg text-xs font-mono font-bold ${
                       separator === sep ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
                     }`}
