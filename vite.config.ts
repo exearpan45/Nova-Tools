@@ -13,8 +13,6 @@ export default defineConfig({
     },
   },
   build: {
-    // Temporary diagnostic: keep PDF parser function names readable in browser QA.
-    minify: false,
     rolldownOptions: {
       output: {
         codeSplitting: {
