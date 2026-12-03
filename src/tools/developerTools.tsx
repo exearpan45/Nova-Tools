@@ -39,6 +39,65 @@ const decodeBase64Url = (segment: string): string => {
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
+function parseCsvRows(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+  let afterClosingQuote = false;
+
+  for (let index = 0; index < csv.length; index += 1) {
+    const char = csv[index];
+    if (inQuotes) {
+      if (char === '"' && csv[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else if (char === '"') {
+        inQuotes = false;
+        afterClosingQuote = true;
+      } else {
+        field += char;
+      }
+      continue;
+    }
+
+    if (char === '"' && field.length === 0 && !afterClosingQuote) {
+      inQuotes = true;
+    } else if (char === ',') {
+      row.push(field);
+      field = '';
+      afterClosingQuote = false;
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && csv[index + 1] === '\n') index += 1;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+      afterClosingQuote = false;
+    } else if (afterClosingQuote && char !== ' ' && char !== '\t') {
+      throw new Error('Unexpected character after a quoted CSV field.');
+    } else if (!afterClosingQuote) {
+      field += char;
+    }
+  }
+
+  if (inQuotes) throw new Error('CSV contains an unterminated quoted field.');
+  if (row.length > 0 || field.length > 0 || csv.endsWith(',')) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function escapeCsvField(value: unknown): string {
+  const text = value == null
+    ? ''
+    : typeof value === 'object'
+      ? JSON.stringify(value)
+      : String(value);
+  return /[",\r\n]/.test(text) ? \`"\${text.replace(/"/g, '""')}"\` : text;
+}
+
 
 export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [inputVal, setInputVal] = useState<string>(() => getDefaultDevInput(toolSlug));
@@ -311,23 +370,26 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           const parsed = JSON.parse(inputVal);
           const arr = Array.isArray(parsed) ? parsed : [parsed];
           if (arr.length === 0) return { outputText: '', error: null };
+          if (!arr[0] || typeof arr[0] !== 'object' || Array.isArray(arr[0])) {
+            throw new Error('JSON to CSV expects an object or an array of objects.');
+          }
           const keys = Object.keys(arr[0]);
           const csvLines = [
-            keys.join(','),
-            ...arr.map((row) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(',')),
+            keys.map(escapeCsvField).join(','),
+            ...arr.map((row) => keys.map((key) => escapeCsvField(row?.[key])).join(',')),
           ];
           return { outputText: csvLines.join('\n'), error: null };
         }
         case 'csv-to-json': {
-          const lines = inputVal.trim().split('\n');
-          if (lines.length === 0) return { outputText: '[]', error: null };
-          const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
-          const rows = lines.slice(1).map((line) => {
-            const values = line.split(',').map((v) => v.trim().replace(/^"|"$/g, ''));
-            const obj: Record<string, any> = {};
-            headers.forEach((h, i) => {
-              const val = values[i];
-              obj[h] = !isNaN(Number(val)) && val !== '' ? Number(val) : val;
+          const parsedRows = parseCsvRows(inputVal);
+          if (parsedRows.length === 0) return { outputText: '[]', error: null };
+          const headers = parsedRows[0].map((header) => header.trim());
+          if (headers.some((header) => !header)) throw new Error('CSV column headers cannot be empty.');
+          const rows = parsedRows.slice(1).filter((values) => values.some((value) => value !== '')).map((values) => {
+            const obj: Record<string, unknown> = {};
+            headers.forEach((header, index) => {
+              const value = values[index] ?? '';
+              obj[header] = value !== '' && Number.isFinite(Number(value)) ? Number(value) : value;
             });
             return obj;
           });
