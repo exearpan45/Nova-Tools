@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { PDFDocument, degrees } from 'pdf-lib';
 import {
   Upload, Download, FileText, Plus, Trash2, RotateCw, Check, ArrowUp, ArrowDown,
   Scissors, FileArchive, HardDrive, Fingerprint, FileSearch, RefreshCw
@@ -110,6 +109,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
 
     if (first.type === 'application/pdf' || first.name.endsWith('.pdf')) {
       try {
+        const { PDFDocument } = await import('pdf-lib');
         const buffer = await first.arrayBuffer();
         const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
         setTotalPages(doc.getPageCount());
@@ -177,6 +177,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     let bestBytes: Uint8Array | null = null;
 
     try {
+      const { PDFDocument } = await import('pdf-lib');
       for (const attempt of attempts) {
         const outputPdf = await PDFDocument.create();
         for (let pageNumber = 1; pageNumber <= sourcePdf.numPages; pageNumber += 1) {
@@ -221,6 +222,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     setErrorMsg(null);
 
     try {
+      const { PDFDocument, degrees } = await import('pdf-lib');
       if (toolSlug === 'pdf-merger') {
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
