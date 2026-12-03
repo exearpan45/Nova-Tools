@@ -200,7 +200,7 @@ const guideRoutes = [
 ];
 if (!locs.includes(BASE_URL + '/guides')) fail('Guides index is missing from the sitemap.');
 const guidesIndexHtml = read(path.join('guides', 'index.html'));
-if (!guidesIndexHtml.includes('data-prerendered="true"') || (guidesIndexHtml.match(/href="\\/guides\\//g) || []).length < 20) {
+if (!guidesIndexHtml.includes('data-prerendered="true"') || (guidesIndexHtml.split('href="/guides/').length - 1) < 20) {
   fail('Guides index is missing prerendered links to the complete guide library.');
 }
 for (const route of guideRoutes) {
