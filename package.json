@@ -18,7 +18,8 @@
     "test:routing": "tsx scripts/test-routing.ts",
     "test:theme": "tsx scripts/test-theme.ts",
     "test:pdf-ranges": "tsx scripts/test-pdf-page-ranges.ts",
-    "inventory:refresh": "tsx scripts/update-inventory.ts"
+    "inventory:refresh": "tsx scripts/update-inventory.ts",
+    "test:file-order": "tsx scripts/test-file-order.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
