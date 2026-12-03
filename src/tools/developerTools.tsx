@@ -380,10 +380,10 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           const parsed = JSON.parse(inputVal);
           const arr = Array.isArray(parsed) ? parsed : [parsed];
           if (arr.length === 0) return { outputText: '', error: null };
-          if (!arr[0] || typeof arr[0] !== 'object' || Array.isArray(arr[0])) {
+          if (arr.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
             throw new Error('JSON to CSV expects an object or an array of objects.');
           }
-          const keys = Object.keys(arr[0]);
+          const keys = Array.from(new Set(arr.flatMap((row) => Object.keys(row))));
           const csvLines = [
             keys.map(escapeCsvField).join(','),
             ...arr.map((row) => keys.map((key) => escapeCsvField(row?.[key])).join(',')),
@@ -395,6 +395,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           if (parsedRows.length === 0) return { outputText: '[]', error: null };
           const headers = parsedRows[0].map((header) => header.trim());
           if (headers.some((header) => !header)) throw new Error('CSV column headers cannot be empty.');
+          if (new Set(headers).size !== headers.length) throw new Error('CSV column headers must be unique.');
           const rows = parsedRows.slice(1).filter((values) => values.some((value) => value !== '')).map((values) => {
             const obj: Record<string, unknown> = {};
             headers.forEach((header, index) => {
