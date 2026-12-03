@@ -51,13 +51,23 @@ async function run() {
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
   page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
 
   // Route smoke test: every registered tool must render its own workspace directly.
   for (const tool of TOOLS_DATA) {
     const response = await page.goto(`${baseUrl}/tools/${tool.slug}`, { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), `HTTP response failed for ${tool.slug}`);
     const workspace = page.locator(`[data-tool-slug="${tool.slug}"]`);
-    await workspace.waitFor({ state: 'visible', timeout: 12000 });
+    try {
+      await workspace.waitFor({ state: 'visible', timeout: 12000 });
+    } catch (error) {
+      const bodyText = (await page.locator('body').innerText()).slice(0, 2500);
+      console.error(`ROUTE WORKSPACE FAILURE: ${tool.slug} (${tool.name})`);
+      console.error(`URL: ${page.url()}`);
+      console.error(`BODY: ${bodyText}`);
+      console.error(`BROWSER ERRORS: ${pageErrors.join(' | ')}`);
+      throw error;
+    }
     assert.equal(await workspace.getAttribute('data-tool-slug'), tool.slug);
     assert.equal((await page.locator('h1').first().innerText()).trim(), tool.name, `Wrong page heading for ${tool.slug}`);
   }
