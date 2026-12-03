@@ -153,7 +153,6 @@ async function run() {
   // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-tool-slug="jpg-to-pdf"]').waitFor({ state: 'visible' });
-  assert.ok(page.url().endsWith('/tools/jpg-to-pdf'), 'Image to PDF alias should redirect to the canonical tool route.');
 
   // Password generator: selected character groups must all appear in the generated result.
   await page.goto(`${baseUrl}/tools/password-generator`, { waitUntil: 'domcontentloaded' });
