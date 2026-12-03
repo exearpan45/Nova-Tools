@@ -40,7 +40,14 @@ async function createPdf(rotations: number[]) {
 async function saveDownloadedPdf(page: Page, buttonName: string) {
   await page.getByRole('button', { name: buttonName }).click();
   const downloadLink = page.getByRole('link', { name: 'Download Result PDF' });
-  await downloadLink.waitFor({ state: 'visible', timeout: 20000 });
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-tool-slug]');
+    return Boolean(root?.querySelector('a[download]') || root?.innerText.includes('Error processing document') || root?.innerText.includes('Invalid page'));
+  }, undefined, { timeout: 12000 });
+  if (!(await downloadLink.isVisible())) {
+    const details = await page.locator('[data-tool-slug]').innerText();
+    throw new Error(`PDF operation did not produce a download link. Workspace output: ${details.slice(-1800)}`);
+  }
   const downloadPromise = page.waitForEvent('download');
   await downloadLink.click();
   const download = await downloadPromise;
