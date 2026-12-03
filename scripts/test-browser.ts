@@ -14,6 +14,7 @@ const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'previe
 
 let browser: Browser | undefined;
 const pageErrors: string[] = [];
+const pageDiagnostics: string[] = [];
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 45; attempt += 1) {
@@ -45,7 +46,7 @@ async function saveDownloadedPdf(page: Page, buttonName: string) {
   }, undefined, { timeout: 30000 });
   if (!(await downloadLink.isVisible())) {
     const details = await page.locator('[data-tool-slug]').innerText();
-    throw new Error(`PDF operation did not produce a download link. Workspace output: ${details.slice(-1800)}. Browser errors: ${pageErrors.slice(-8).join(' | ')}`);
+    throw new Error(`PDF operation did not produce a download link. Workspace output: ${details.slice(-1800)}. Browser errors: ${pageErrors.slice(-8).join(' | ')}. Diagnostics: ${pageDiagnostics.slice(-12).join(' | ')}`);
   }
   const downloadPromise = page.waitForEvent('download');
   await downloadLink.click();
@@ -61,7 +62,7 @@ async function run() {
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text());
-    if (message.text().includes('[NOVA IMAGE]')) pageErrors.push(message.text()); });
+    if (message.text().includes('[NOVA IMAGE]')) pageDiagnostics.push(message.text()); });
 
   // Route smoke test: every registered tool must render its own workspace directly.
   for (const tool of TOOLS_DATA) {
