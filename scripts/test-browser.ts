@@ -395,6 +395,82 @@ async function run() {
   await romanInput.fill('XIV');
   assert.equal(await roman.locator('span.text-3xl').innerText(), '14', 'Roman numeral converter should convert Roman numerals to integers.');
 
+  // Developer tools suite: validate real data transformations and browser-generated values.
+  const assertDeveloperOutput = async (slug: string, source: string, expected: string) => {
+    const workspace = await openTool(slug);
+    const input = workspace.locator('textarea[placeholder="Paste code or data here..."]');
+    await input.fill(source);
+    const output = workspace.locator('textarea[readonly]').first();
+    await page.waitForFunction(
+      ({ selector, expectedValue }) => (document.querySelector(selector) as HTMLTextAreaElement | null)?.value === expectedValue,
+      { selector: `[data-tool-slug="${slug}"] textarea[readonly]`, expectedValue: expected },
+      { timeout: 3000 }
+    ).catch(() => undefined);
+    assert.equal(await output.inputValue(), expected, `${slug} should produce the expected output.`);
+  };
+
+  const jsonFormatter = await openTool('json-formatter');
+  await jsonFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('{"name":"NOVA","count":2}');
+  assert.deepEqual(JSON.parse(await jsonFormatter.locator('textarea[readonly]').inputValue()), { name: 'NOVA', count: 2 },
+    'JSON formatter should preserve valid JSON data.');
+  const jsonMinifier = await openTool('json-minifier');
+  await jsonMinifier.locator('textarea[placeholder="Paste code or data here..."]').fill('{ "name" : "NOVA", "count" : 2 }');
+  assert.equal(await jsonMinifier.locator('textarea[readonly]').inputValue(), '{"name":"NOVA","count":2}',
+    'JSON minifier should remove unnecessary whitespace.');
+  const jsonValidator = await openTool('json-validator');
+  await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{"ok":true}');
+  assert.deepEqual(JSON.parse(await jsonValidator.locator('textarea[readonly]').inputValue()), { ok: true },
+    'JSON validator should accept valid JSON.');
+  await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{bad json');
+  assert.match(await jsonValidator.innerText(), /Validation Error/i, 'JSON validator should report malformed JSON.');
+
+  await assertDeveloperOutput('base64-encoder', 'hello', 'aGVsbG8=');
+  await assertDeveloperOutput('base64-decoder', 'aGVsbG8=', 'hello');
+  await assertDeveloperOutput('url-encoder', 'hello world', 'hello%20world');
+  await assertDeveloperOutput('url-decoder', 'hello%20world', 'hello world');
+  await assertDeveloperOutput('html-entity-encoder', '<b>NOVA</b>', '&lt;b&gt;NOVA&lt;/b&gt;');
+  await assertDeveloperOutput('html-entity-decoder', '&lt;b&gt;NOVA&lt;/b&gt;', '<b>NOVA</b>');
+  await assertDeveloperOutput('json-to-csv', '[{"name":"Arpan","note":"Hello, \\"NOVA\\""}]', 'name,note\\nArpan,"Hello, ""NOVA"""');
+  await assertDeveloperOutput('csv-to-json', 'name,city,note\\n"Arpan","Durgapur","Hello, ""NOVA"""',
+    '[\\n  {\\n    "name": "Arpan",\\n    "city": "Durgapur",\\n    "note": "Hello, \\"NOVA\\""}\\n]');
+
+  const uuidGenerator = await openTool('uuid-generator');
+  const uuidOutput = await uuidGenerator.locator('textarea[readonly]').inputValue();
+  const uuidLines = uuidOutput.split(/\\r?\\n/).filter(Boolean);
+  assert.equal(uuidLines.length, 5, 'UUID generator should generate its default batch of five UUIDs.');
+  assert.ok(uuidLines.every(value => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)),
+    'UUID generator should produce valid version-4 UUIDs.');
+
+  const randomString = await openTool('random-string-generator');
+  const randomStringValue = await randomString.locator('textarea[readonly]').inputValue();
+  assert.equal(randomStringValue.length, 32, 'Random string generator should honor its default length.');
+  assert.match(randomStringValue, /[A-Z]/, 'Random string should include uppercase characters by default.');
+  assert.match(randomStringValue, /[a-z]/, 'Random string should include lowercase characters by default.');
+  assert.match(randomStringValue, /[0-9]/, 'Random string should include numeric characters by default.');
+
+  const regexTester = await openTool('regex-tester');
+  await regexTester.locator('input[placeholder="Enter regex pattern..."]').fill('\\d+');
+  await regexTester.locator('textarea[placeholder="Paste text to test against regex..."]').fill('A12 B34');
+  assert.match(await regexTester.innerText(), /2 matches/, 'Regex tester should identify both numeric matches.');
+
+  const hashGenerator = await openTool('hash-generator');
+  await hashGenerator.locator('input[type="text"]').first().fill('abc');
+  await page.waitForFunction(() => {
+    const label = Array.from(document.querySelectorAll('span')).find(node => node.textContent?.trim() === 'SHA256');
+    return label?.parentElement?.querySelectorAll('span')[1]?.textContent?.trim() === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  }, { timeout: 3000 }).catch(() => undefined);
+  assert.ok((await hashGenerator.innerText()).includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    'Hash generator should produce the standard SHA-256 abc test vector.');
+
+  const timestamp = await openTool('timestamp-converter');
+  await timestamp.locator('input[type="number"]').fill('0');
+  assert.match(await timestamp.innerText(), /Thu, 01 Jan 1970 00:00:00 GMT/,
+    'Timestamp converter should translate Unix epoch zero to UTC correctly.');
+
+  const statusCodes = await openTool('http-status-codes');
+  await statusCodes.locator('input[placeholder*="Search by code"]').fill('404');
+  assert.match(await statusCodes.innerText(), /Not Found/, 'HTTP status search should find 404 Not Found.');
+
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   for (const tool of TOOLS_DATA) {
