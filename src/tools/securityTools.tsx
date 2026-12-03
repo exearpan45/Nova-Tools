@@ -332,7 +332,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               </button>
               <button
-                onClick={generatePassphrase}
+                onClick={() => generatePassphrase()}
                 className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
               >
                 <RefreshCw className="w-4 h-4" />
