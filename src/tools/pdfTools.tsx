@@ -242,7 +242,6 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       } else if (toolSlug === 'jpg-to-pdf') {
         const pdfDoc = await PDFDocument.create();
         for (const file of files) {
-          console.info(`[NOVA IMAGE] Processing ${file.name} (${file.type}).`);
           const buffer = await file.arrayBuffer();
           let img;
           // Extensions are case-insensitive; browsers may provide empty MIME types.
@@ -267,7 +266,6 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               });
               image.src = objectUrl;
               await imageLoaded;
-              console.info(`[NOVA IMAGE] Decoded ${file.name} (${image.naturalWidth}x${image.naturalHeight}).`);
               if (!image.naturalWidth || !image.naturalHeight) {
                 throw new Error(`Image has invalid dimensions: ${file.name}`);
               }
@@ -277,7 +275,6 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               const context = canvas.getContext('2d');
               if (!context) throw new Error(`Could not prepare image: ${file.name}`);
               context.drawImage(image, 0, 0);
-              console.info(`[NOVA IMAGE] Canvas rendered ${file.name}.`);
               const pngDataUrl = canvas.toDataURL('image/png');
               const encodedPng = pngDataUrl.split(',')[1];
               if (!encodedPng) throw new Error(`Could not encode image: ${file.name}`);
@@ -286,9 +283,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               for (let index = 0; index < binaryPng.length; index += 1) {
                 pngBytes[index] = binaryPng.charCodeAt(index);
               }
-              console.info(`[NOVA IMAGE] Encoded PNG ${file.name} (${pngBytes.length} bytes).`);
               img = await pdfDoc.embedPng(pngBytes);
-              console.info(`[NOVA IMAGE] Embedded ${file.name}.`);
             } finally {
               URL.revokeObjectURL(objectUrl);
             }
@@ -296,9 +291,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
         }
-        console.info('[NOVA IMAGE] Saving converted PDF.');
         const bytes = await pdfDoc.save();
-        console.info(`[NOVA IMAGE] Saved converted PDF (${bytes.length} bytes).`);
         const blob = new Blob([bytes as any], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('converted-images.pdf');
