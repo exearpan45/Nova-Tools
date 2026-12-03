@@ -20,7 +20,8 @@
     "test:pdf-ranges": "tsx scripts/test-pdf-page-ranges.ts",
     "inventory:refresh": "tsx scripts/update-inventory.ts",
     "test:file-order": "tsx scripts/test-file-order.ts",
-    "test:browser": "tsx scripts/test-browser.ts"
+    "test:browser": "tsx scripts/test-browser.ts",
+    "test:search": "tsx scripts/test-search-scoring.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
