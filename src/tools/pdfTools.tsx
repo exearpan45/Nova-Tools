@@ -111,7 +111,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     if (first.type === 'application/pdf' || first.name.endsWith('.pdf')) {
       try {
         const { PDFDocument } = await import('pdf-lib');
-        const buffer = await first.arrayBuffer();
+        const buffer = new Uint8Array(await first.arrayBuffer());
         const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
         setTotalPages(doc.getPageCount());
         setPdfMeta({
@@ -227,7 +227,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       if (toolSlug === 'pdf-merger') {
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
-          const buffer = await file.arrayBuffer();
+          const buffer = new Uint8Array(await file.arrayBuffer());
           const doc = await PDFDocument.load(buffer);
           const copiedPages = await mergedDoc.copyPages(doc, doc.getPageIndices());
           copiedPages.forEach((page) => mergedDoc.addPage(page));
@@ -267,7 +267,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
             const pngBlob = await new Promise<Blob>((resolve, reject) => {
               canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Could not convert image: ${file.name}`)), 'image/png');
             });
-            img = await pdfDoc.embedPng(await pngBlob.arrayBuffer());
+            img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
           }
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
@@ -278,7 +278,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         setResultFileName('converted-images.pdf');
         setStatusMessage(`Converted ${files.length} images into a clean PDF.`);
       } else if (toolSlug === 'pdf-page-rotator') {
-        const buffer = await files[0].arrayBuffer();
+        const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
         const pages = doc.getPages();
         const selectedPages = parsePdfPageRanges(pageRange, pages.length);
@@ -292,7 +292,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         setResultFileName('rotated-document.pdf');
         setStatusMessage(`Rotated ${selectedPages.length} selected page(s) by ${rotationAngle}°.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
-        const buffer = await files[0].arrayBuffer();
+        const buffer = new Uint8Array(await files[0].arrayBuffer());
         const sourceDoc = await PDFDocument.load(buffer);
         const targetDoc = await PDFDocument.create();
 
@@ -316,7 +316,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           bytes = compressed.bytes;
           targetReached = compressed.targetReached;
         } else {
-          const buffer = await files[0].arrayBuffer();
+          const buffer = new Uint8Array(await files[0].arrayBuffer());
           const doc = await PDFDocument.load(buffer);
           // Preserve selectable text and vector content in the default safe mode.
           bytes = await doc.save({ useObjectStreams: true });
