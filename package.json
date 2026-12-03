@@ -22,7 +22,8 @@
     "test:file-order": "tsx scripts/test-file-order.ts",
     "test:browser": "tsx scripts/test-browser.ts",
     "test:search": "tsx scripts/test-search-scoring.ts",
-    "lint:browser": "tsc --noEmit -p tsconfig.browser-tests.json"
+    "lint:browser": "tsc --noEmit -p tsconfig.browser-tests.json",
+    "test:camera-errors": "tsx scripts/test-camera-errors.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
