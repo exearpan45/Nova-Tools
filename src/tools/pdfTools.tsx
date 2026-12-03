@@ -225,14 +225,21 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     try {
       const { PDFDocument, RotationTypes } = await import('pdf-lib');
       if (toolSlug === 'pdf-merger') {
+        console.info(`[NOVA PDF] Merge started with ${files.length} files.`);
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
+          console.info(`[NOVA PDF] Reading ${file.name}.`);
           const buffer = new Uint8Array(await file.arrayBuffer());
           const doc = await PDFDocument.load(buffer, { updateMetadata: false });
-          const copiedPages = await mergedDoc.copyPages(doc, doc.getPageIndices());
+          const pageIndices = doc.getPageIndices();
+          console.info(`[NOVA PDF] Parsed ${file.name}: ${pageIndices.length} page(s).`);
+          const copiedPages = await mergedDoc.copyPages(doc, pageIndices);
+          console.info(`[NOVA PDF] Copied ${copiedPages.length} page(s) from ${file.name}.`);
           copiedPages.forEach((page) => mergedDoc.addPage(page));
         }
+        console.info('[NOVA PDF] Saving merged document.');
         const pdfBytes = await mergedDoc.save();
+        console.info(`[NOVA PDF] Merge saved: ${pdfBytes.length} bytes.`);
         const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('merged-document.pdf');
@@ -279,7 +286,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         setStatusMessage(`Converted ${files.length} images into a clean PDF.`);
       } else if (toolSlug === 'pdf-page-rotator') {
         const buffer = new Uint8Array(await files[0].arrayBuffer());
-        const doc = await PDFDocument.load(buffer);
+        const doc = await PDFDocument.load(buffer, { updateMetadata: false });
         const pages = doc.getPages();
         const selectedPages = parsePdfPageRanges(pageRange, pages.length);
         for (const pageIndex of selectedPages) {
@@ -293,7 +300,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         setStatusMessage(`Rotated ${selectedPages.length} selected page(s) by ${rotationAngle}°.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
         const buffer = new Uint8Array(await files[0].arrayBuffer());
-        const sourceDoc = await PDFDocument.load(buffer);
+        const sourceDoc = await PDFDocument.load(buffer, { updateMetadata: false });
         const targetDoc = await PDFDocument.create();
 
         // Validate every 1-based page number/range before creating output.
@@ -317,7 +324,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           targetReached = compressed.targetReached;
         } else {
           const buffer = new Uint8Array(await files[0].arrayBuffer());
-          const doc = await PDFDocument.load(buffer);
+          const doc = await PDFDocument.load(buffer, { updateMetadata: false });
           // Preserve selectable text and vector content in the default safe mode.
           bytes = await doc.save({ useObjectStreams: true });
           targetReached = bytes.byteLength <= targetBytes;
@@ -333,8 +340,8 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           ? `Target reached: ${formatBytes(blob.size)} (target ${targetSizeValue} ${targetSizeUnit}). Size change: ${reduction}%. ${rasterizeForCompression ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`
           : `Best result: ${formatBytes(blob.size)}; target was ${targetSizeValue} ${targetSizeUnit}. ${rasterizeForCompression ? 'Even the lowest tested page quality did not reach the target.' : 'Try enabling rasterized compression to shrink image-heavy PDFs; this turns each page into an image and removes selectable text.'} Size change: ${reduction}%.`);
       } else if (toolSlug === 'pdf-page-deleter') {
-        const buffer = await files[0].arrayBuffer();
-        const doc = await PDFDocument.load(buffer);
+        const buffer = new Uint8Array(await files[0].arrayBuffer());
+        const doc = await PDFDocument.load(buffer, { updateMetadata: false });
         if (doc.getPageCount() <= 1) {
           throw new Error('This PDF has only one page. Deleting it would create an invalid empty PDF, so the page was kept.');
         }
