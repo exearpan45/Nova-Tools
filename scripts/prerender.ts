@@ -419,6 +419,7 @@ function renderHomeSeoFallback(): string {
     { label: 'Browser Utilities', path: '/browser-utilities', description: 'Inspect browser capabilities and storage.' }
   ];
   const categories = SUITE_LANDING_PAGES.map((page) => ({ label: page.name, path: page.path }));
+  const guideLinks = GUIDES.map((guide) => '<li><a href="/guides/' + escapeHtml(guide.slug) + '">' + escapeHtml(guide.title) + '</a></li>').join('');
   const toolLinks = (items: typeof TOOLS_DATA) => items.map((tool) =>
     '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>'
   ).join('');
@@ -436,6 +437,7 @@ function renderHomeSeoFallback(): string {
         '<p><a href="/tools">Explore all ' + TOOLS_DATA.length + ' tools</a> · <a href="/workspace">Open workspace</a></p></section>' +
       '<section><h2>Start in one click</h2><ul>' + toolLinks(quickTools) + '</ul></section>' +
       '<section><h2>Browse tools by category</h2><ul>' + categories.map((item) => '<li><a href="' + item.path + '">' + escapeHtml(item.label) + '</a></li>').join('') + '</ul></section>' +
+      '<section><h2>Guides & tutorials</h2><ul>' + guideLinks + '</ul></section>' +
       '<section><h2>Explore the NOVA ecosystem</h2><ul>' + suiteLinks + '</ul></section>' +
       '<section><h2>Popular tools</h2><ul>' + toolLinks(popularTools) + '</ul></section>' +
       '<section><h2>More ways to work</h2><p><a href="/workflows">NOVA Flow</a> connects supported steps into repeatable workflows. <a href="/learning-hub">Learning Hub</a> provides quick references for common study and development topics.</p></section>' +
@@ -765,8 +767,8 @@ export function prerenderRoutes(): void {
     const routeDir = path.resolve(DIST_DIR, page.path.replace(/^\//, ''));
     fs.mkdirSync(routeDir, { recursive: true });
     const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
-    let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl, undefined, page.suite);
-    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, page.category, page.path, page.suite));
+    let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl, undefined, page.suite, page.guideSlug);
+    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, page.category, page.path, page.suite, page.guideSlug));
     if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);
     fs.writeFileSync(path.resolve(routeDir, 'index.html'), pageHtml, 'utf-8');
   }
