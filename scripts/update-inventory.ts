@@ -66,7 +66,7 @@ const inventory = TOOLS_DATA.map((tool, index) => {
   };
 });
 
-writeFileSync(resolve('inventory.json'), JSON.stringify(inventory, null, 2), 'utf8');
+writeFileSync(resolve('inventory.json'), `${JSON.stringify(inventory, null, 2)}\n`, 'utf8');
 const browserVerifiedCount = inventory.filter((item) => item.status === 'VERIFIED — BROWSER TESTED').length;
 const awaiting = inventory.filter((item) => item.status === 'FIXED — AWAITING BROWSER TEST').length;
 const routeVerified = inventory.filter((item) => item.status === 'ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING').length;
