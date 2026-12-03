@@ -123,9 +123,9 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     path: '/data-table-tools',
     name: 'Data & Tables',
     title: 'Free Data & Table Tools — CSV, JSON & Format Conversion | NOVA Tools',
-    description: 'Inspect tabular data, convert between supported data formats, extract columns and prepare CSV or JSON content with browser-based data utilities.',
+    description: 'Inspect CSV tables and review rows, columns and values with a browser-based viewer. Related format-conversion utilities are available in the Everyday Utility suite.',
     faqs: [
-      { question: 'Can I convert CSV data to JSON?', answer: 'Use the CSV-to-JSON workflow, check how headers and quoted values are interpreted, and validate the output before using it in an application.' },
+      { question: 'Can I convert CSV data to JSON?', answer: 'Use the CSV viewer to inspect rows and columns. For CSV-to-JSON conversion, open the data-conversion utilities in the Everyday Utility suite and validate the output before using it in an application.' },
       { question: 'What happens when CSV fields contain commas?', answer: 'A CSV parser should respect quoted fields. If a file uses unusual delimiters or malformed quotes, inspect the output and correct the source before importing it elsewhere.' },
       { question: 'Can I process private datasets?', answer: 'Use non-sensitive samples whenever possible. Browser-side processing reduces the need to upload file contents, but you should still review the privacy notes for the selected tool.' }
     ]
