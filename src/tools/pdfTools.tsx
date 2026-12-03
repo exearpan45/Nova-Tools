@@ -112,7 +112,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       try {
         const { PDFDocument } = await import('pdf-lib');
         const buffer = new Uint8Array(await first.arrayBuffer());
-        const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+        const doc = await PDFDocument.load(buffer, { ignoreEncryption: true, updateMetadata: false });
         setTotalPages(doc.getPageCount());
         setPdfMeta({
           title: doc.getTitle() || '',
@@ -228,7 +228,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
           const buffer = new Uint8Array(await file.arrayBuffer());
-          const doc = await PDFDocument.load(buffer);
+          const doc = await PDFDocument.load(buffer, { updateMetadata: false });
           const copiedPages = await mergedDoc.copyPages(doc, doc.getPageIndices());
           copiedPages.forEach((page) => mergedDoc.addPage(page));
         }
