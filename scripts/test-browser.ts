@@ -174,12 +174,14 @@ async function run() {
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  for (const route of ['/tools/calculator', '/tools/pdf-merger', '/tools/image-to-pdf', '/tools/password-generator']) {
+  for (const tool of TOOLS_DATA) {
+    const route = `/tools/${tool.slug}`;
     await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
-    await mobile.waitForSelector('[data-tool-slug]');
+    await mobile.waitForSelector(`[data-tool-slug="${tool.slug}"]`);
     const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 2, `Horizontal overflow of ${overflow}px on ${route}`);
   }
+  console.log(`Mobile layout smoke passed: all ${TOOLS_DATA.length} tool routes at 390px width.`);
 
   assert.deepEqual(pageErrors, [], `Unexpected browser runtime errors: ${pageErrors.join(' | ')}`);
   console.log('Browser functional tests passed: password generation, encryption round-trip, file hash, PDF rotation, PDF merge order, image-to-PDF, and mobile layout.');
