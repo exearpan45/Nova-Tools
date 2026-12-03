@@ -60,7 +60,8 @@ async function run() {
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
+  page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text());
+    if (message.text().includes('[NOVA IMAGE]')) pageErrors.push(message.text()); });
 
   // Route smoke test: every registered tool must render its own workspace directly.
   for (const tool of TOOLS_DATA) {
