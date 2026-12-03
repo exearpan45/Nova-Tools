@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
+import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { FEATURED_TOOLS, TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
 
 const quickActions = [
@@ -118,13 +119,7 @@ export const HomePage: React.FC = () => {
       <section className="space-y-4">
         <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-700">Find the right utility</p><h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Browse tools by category</h2></div>
         <nav aria-label="Tool categories" className="flex flex-wrap gap-2">
-          {[
-            { label: 'Calculators', href: '/calculators' },
-            { label: 'Converters', href: '/converters' },
-            { label: 'Generators', href: '/generators' },
-            { label: 'Text tools', href: '/text-tools' },
-            { label: 'Developer tools', href: '/developer-tools' },
-          ].map((item) => <a key={item.href} href={item.href} onClick={(event) => { event.preventDefault(); navigate(item.href); }} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:text-violet-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:text-violet-300">{item.label}</a>)}
+          {SUITE_LANDING_PAGES.map((item) => <a key={item.path} href={item.path} onClick={(event) => { event.preventDefault(); navigate(item.path); }} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:text-violet-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:text-violet-300">{item.name}</a>)}
         </nav>
       </section>
 
