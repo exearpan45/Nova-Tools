@@ -121,7 +121,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           creator: doc.getCreator() || '',
         });
       } catch (err: any) {
-        console.warn('Could not parse PDF metadata:', err);
+        console.warn('Could not parse PDF metadata:', err?.stack || err);
       }
     }
   };
@@ -351,6 +351,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         }
       }
     } catch (err: any) {
+      console.error('PDF operation failed:', err?.stack || err);
       setErrorMsg(err.message || 'Error processing document. Ensure file is not password-protected.');
     } finally {
       setIsProcessing(false);
