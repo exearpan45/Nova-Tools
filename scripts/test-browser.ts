@@ -305,7 +305,7 @@ async function run() {
   const dataConverter = await openTool('data-converter');
   await dataConverter.locator('input[type="number"]').first().fill('1');
   await dataConverter.locator('select').first().selectOption('MB');
-  const mbResult = await dataConverter.getByRole('button').filter({ hasText: 'MB' }).last().innerText();
+  const mbResult = await dataConverter.getByRole('button').filter({ hasText: /^MB/ }).first().innerText();
   assert.match(mbResult, /1\\s+Tap to copy/, 'Data converter should preserve one MB in its MB result.');
   assert.match(await dataConverter.innerText(), /1,048,576/, 'Binary data converter should calculate bytes using 1024-based units.');
 
