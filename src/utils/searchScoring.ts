@@ -13,7 +13,7 @@ export function computeSearchScore(query: string, fields: string[]): number {
     let best = 0;
     normalizedFields.forEach((field, index) => {
       if (!field) return;
-      const fieldWeight = Math.max(0, 12 - index * 3);
+      const fieldWeight = Math.max(0, 16 - index * 4);
       const words = field.split(/[^a-z0-9]+/).filter(Boolean);
       if (words.some((word) => word === token)) {
         best = Math.max(best, 32 + fieldWeight);
