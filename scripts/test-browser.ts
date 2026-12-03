@@ -95,7 +95,7 @@ async function run() {
   const manifestResponse = await page.request.get(`${baseUrl}/manifest.json`);
   assert.ok(manifestResponse.ok(), 'PWA manifest should be served.');
   const manifest = await manifestResponse.json();
-  assert.ok(manifest.icons.every((icon: { src: string }) => icon.src.includes('v=orbital-n-20261203')), 'PWA icons should use the current cache-busted brand assets.');
+  assert.ok(manifest.icons.some((icon: { src: string }) => icon.src === '/pwa-192x192.png') && manifest.icons.some((icon: { src: string }) => icon.src === '/pwa-512x512.png'), 'PWA manifest should reference the generated current-brand icons.');
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
   assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.4/, 'Service worker cache version should be bumped for the logo refresh.');
 
