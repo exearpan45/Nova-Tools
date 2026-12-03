@@ -64,7 +64,7 @@ async function run() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') pageErrors.push(message.text());
-    if (message.type() === 'warning' || message.type() === 'error') pageDiagnostics.push(`${message.type()}: ${message.text()}`);
+    if (message.text().includes('[NOVA PDF]')) pageDiagnostics.push(`${message.type()}: ${message.text()}`);
   });
 
   // Route smoke test: every registered tool must render its own workspace directly.
