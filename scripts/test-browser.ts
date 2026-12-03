@@ -87,6 +87,18 @@ async function run() {
   }
   console.log(`Browser route smoke passed: ${TOOLS_DATA.length} registered tool routes.`);
 
+  // The visible brand mark and PWA assets must use the cache-busted current logo.
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  const brandLogo = page.locator('img[src^="/nova-brand.svg"]').first();
+  await brandLogo.waitFor({ state: 'visible' });
+  assert.match((await brandLogo.getAttribute('src')) || '', /v=orbital-n-20261203/);
+  const manifestResponse = await page.request.get(`${baseUrl}/manifest.json`);
+  assert.ok(manifestResponse.ok(), 'PWA manifest should be served.');
+  const manifest = await manifestResponse.json();
+  assert.ok(manifest.icons.every((icon: { src: string }) => icon.src.includes('v=orbital-n-20261203')), 'PWA icons should use the current cache-busted brand assets.');
+  const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
+  assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.4/, 'Service worker cache version should be bumped for the logo refresh.');
+
   // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-tool-slug="jpg-to-pdf"]').waitFor({ state: 'visible' });
