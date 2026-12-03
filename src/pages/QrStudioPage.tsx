@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import QRCode from 'qrcode';
 import {
   QrCode, Wifi, Mail, Phone, User, MapPin, Link2, Type,
@@ -10,9 +10,11 @@ import { useToast } from '../context/ToastContext';
 import { copyToClipboard } from '../utils/clipboard';
 import { generateCode128Svg } from '../utils/barcode';
 import { buildZipBlob } from '../utils/zipBuilder';
+import { getCameraErrorMessage } from '../utils/cameraErrors';
 
 type QrMode = 'url' | 'text' | 'wifi' | 'email' | 'phone' | 'vcard' | 'geo';
 type StudioSection = 'single' | 'batch' | 'barcode' | 'scanner';
+
 
 export const QrStudioPage: React.FC = () => {
   const { triggerSound, pushNotification } = useNova();
@@ -61,6 +63,7 @@ export const QrStudioPage: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanTimerRef = useRef<number | null>(null);
+  const scanInProgressRef = useRef<boolean>(false);
   const [cameraActive, setCameraActive] = useState<boolean>(false);
   const [scanResult, setScanResult] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -191,12 +194,13 @@ export const QrStudioPage: React.FC = () => {
     [barcodeText, fgColor, bgColor]
   );
 
-  // Stop camera helper & unmount cleanup
-  const stopCamera = () => {
+  // Stop camera helper & unmount cleanup.
+  const stopCamera = useCallback(() => {
     if (scanTimerRef.current !== null) {
       window.clearInterval(scanTimerRef.current);
       scanTimerRef.current = null;
     }
+    scanInProgressRef.current = false;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -205,57 +209,68 @@ export const QrStudioPage: React.FC = () => {
       videoRef.current.srcObject = null;
     }
     setCameraActive(false);
-  };
-
-  useEffect(() => {
-    return () => stopCamera();
   }, []);
+
+  useEffect(() => () => stopCamera(), [stopCamera]);
+  useEffect(() => {
+    if (section !== 'scanner') stopCamera();
+  }, [section, stopCamera]);
 
   const startCameraScan = async () => {
     setScanError(null);
     setScanResult(null);
 
+    if (!hasBarcodeDetector) {
+      setScanError('Live QR and barcode scanning requires a browser with the BarcodeDetector API, such as a recent version of Chrome or Edge. Your camera was not opened.');
+      return;
+    }
+
     if (!navigator.mediaDevices?.getUserMedia) {
-      setScanError('Camera access is not supported in this browser context (requires HTTPS or localhost).');
+      setScanError('Camera access is unavailable. Open NOVA Tools over HTTPS and use a browser that supports camera access.');
       return;
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      // Ideal rear camera preference still allows a front-facing webcam fallback.
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
       streamRef.current = stream;
       setCameraActive(true);
 
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => {});
+      window.setTimeout(async () => {
+        const video = videoRef.current;
+        if (!video || streamRef.current !== stream) return;
+        video.srcObject = stream;
+        try {
+          await video.play();
+        } catch {
+          setScanError('The camera started, but its preview could not play. Close other camera apps and try again.');
+          stopCamera();
         }
       }, 60);
 
-      if (hasBarcodeDetector) {
-        const DetectorClass = (window as any).BarcodeDetector;
-        const detector = new DetectorClass({ formats: ['qr_code', 'code_128', 'ean_13', 'ean_8'] });
+      const DetectorClass = (window as any).BarcodeDetector;
+      const detector = new DetectorClass({ formats: ['qr_code', 'code_128', 'ean_13', 'ean_8'] });
 
-        scanTimerRef.current = window.setInterval(async () => {
-          if (!videoRef.current || videoRef.current.readyState < 2) return;
-          try {
-            const codes = await detector.detect(videoRef.current);
-            if (codes && codes.length > 0) {
-              const raw = codes[0].rawValue;
-              setScanResult(raw);
-              triggerSound('success');
-              showToast('QR / Barcode detected!', 'success');
-              stopCamera();
-            }
-          } catch {
-            // Frame not ready
+      scanTimerRef.current = window.setInterval(async () => {
+        if (scanInProgressRef.current || !videoRef.current || videoRef.current.readyState < 2) return;
+        scanInProgressRef.current = true;
+        try {
+          const codes = await detector.detect(videoRef.current);
+          if (codes && codes.length > 0) {
+            const raw = codes[0].rawValue;
+            setScanResult(raw);
+            triggerSound('success');
+            showToast('QR / Barcode detected!', 'success');
+            stopCamera();
           }
-        }, 350);
-      } else {
-        setScanError('Live camera feed opened, but your browser lacks the native BarcodeDetector API. Use Chromium/Chrome/Edge or paste/scan directly on mobile.');
-      }
-    } catch (err: any) {
-      setScanError(err?.message || 'Camera permission was denied or unavailable.');
+        } catch {
+          // Ignore frames that are not ready for decoding.
+        } finally {
+          scanInProgressRef.current = false;
+        }
+      }, 350);
+    } catch (error) {
+      setScanError(getCameraErrorMessage(error));
       stopCamera();
     }
   };
@@ -719,7 +734,7 @@ export const QrStudioPage: React.FC = () => {
 
           {!hasBarcodeDetector && (
             <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs">
-              Note: Native in-browser <code className="font-mono">BarcodeDetector</code> is supported on Chrome/Edge/Android WebView; other browsers may preview video without automatic frame decoding.
+              Live camera decoding requires the native <code className="font-mono">BarcodeDetector</code> API, available in recent Chrome and Edge versions. Unsupported browsers will not open the camera.
             </div>
           )}
 
@@ -730,7 +745,7 @@ export const QrStudioPage: React.FC = () => {
           )}
 
           {scanError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs">
+            <div role="alert" aria-live="polite" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs">
               {scanError}
             </div>
           )}

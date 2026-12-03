@@ -60,6 +60,9 @@ jobs:
       - name: PDF merge file-order regression tests
         run: npm run test:file-order
 
+      - name: QR camera error regression tests
+        run: npm run test:camera-errors
+
       - name: TypeScript type check
         run: npm run lint
 
