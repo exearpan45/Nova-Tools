@@ -5,6 +5,7 @@ import {
   Scissors, FileArchive, HardDrive, Fingerprint, FileSearch, RefreshCw
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { parsePdfPageRanges } from '../utils/pdfPageRanges';
 
 interface PdfProps {
   toolSlug: string;
@@ -242,19 +243,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         const buffer = await files[0].arrayBuffer();
         const doc = await PDFDocument.load(buffer);
         const pages = doc.getPages();
-        const selectedPages = new Set<number>();
-        const parts = pageRange.split(',').map((part) => part.trim()).filter(Boolean);
-        if (parts.length === 0) throw new Error('Enter at least one page number or range.');
-        for (const part of parts) {
-          const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-          if (!match) throw new Error('Use page numbers or ranges such as 1, 3, 5-8.');
-          const start = Number(match[1]);
-          const end = Number(match[2] || match[1]);
-          if (start < 1 || end < start || end > pages.length) {
-            throw new Error(`Page range ${part} is outside the document (1-${pages.length}).`);
-          }
-          for (let page = start; page <= end; page += 1) selectedPages.add(page - 1);
-        }
+        const selectedPages = parsePdfPageRanges(pageRange, pages.length);
         for (const pageIndex of selectedPages) {
           const page = pages[pageIndex];
           page.setRotation(degrees((page.getRotation().angle + rotationAngle) % 360));
@@ -263,35 +252,14 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         const blob = new Blob([bytes as any], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('rotated-document.pdf');
-        setStatusMessage(`Rotated ${selectedPages.size} selected page(s) by ${rotationAngle}°.`);
+        setStatusMessage(`Rotated ${selectedPages.length} selected page(s) by ${rotationAngle}°.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
         const buffer = await files[0].arrayBuffer();
         const sourceDoc = await PDFDocument.load(buffer);
         const targetDoc = await PDFDocument.create();
 
-        // Parse 1-based page ranges like "1, 3, 5-7"
-        const requestedIndices = new Set<number>();
-        const parts = pageRange.split(',').map((s) => s.trim());
-        for (const part of parts) {
-          if (part.includes('-')) {
-            const [start, end] = part.split('-').map(Number);
-            if (!isNaN(start) && !isNaN(end)) {
-              for (let i = start; i <= end; i++) {
-                if (i >= 1 && i <= sourceDoc.getPageCount()) requestedIndices.add(i - 1);
-              }
-            }
-          } else {
-            const num = Number(part);
-            if (!isNaN(num) && num >= 1 && num <= sourceDoc.getPageCount()) {
-              requestedIndices.add(num - 1);
-            }
-          }
-        }
-
-        const indicesArray = Array.from(requestedIndices).sort((a, b) => a - b);
-        if (indicesArray.length === 0) {
-          throw new Error('Please specify valid page numbers within the document range.');
-        }
+        // Validate every 1-based page number/range before creating output.
+        const indicesArray = parsePdfPageRanges(pageRange, sourceDoc.getPageCount());
 
         const pages = await targetDoc.copyPages(sourceDoc, indicesArray);
         pages.forEach((p) => targetDoc.addPage(p));
