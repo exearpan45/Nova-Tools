@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { TOOLS_DATA } from '../src/data/toolsData';
 import { SUITES_DATA } from '../src/data/suitesData';
 import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
+import { GUIDES } from '../src/data/guidesData';
 import type { ToolSuite } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,7 +18,7 @@ const CATEGORY_HUB_PATHS: Record<string, string> = {
   'Text Tools': '/text-tools', 'Developer Tools': '/developer-tools'
 };
 
-type StaticPage = { path: string; title: string; description: string; category?: string; suite?: ToolSuite };
+type StaticPage = { path: string; title: string; description: string; category?: string; suite?: ToolSuite; guideSlug?: string };
 
 const STATIC_PAGES: StaticPage[] = [
   {
@@ -101,6 +102,11 @@ const STATIC_PAGES: StaticPage[] = [
     description: 'Searchable interactive references for HTML, CSS, JavaScript, Python, math formulas, unit constants, and keyboard shortcuts.'
   },
   {
+    path: '/guides',
+    title: 'Guides & Tutorials | NOVA Tools',
+    description: 'Practical walkthroughs for PDFs, images, text, data, QR codes and everyday web tasks.'
+  },
+  {
     path: '/browser-utilities',
     title: 'Browser & Device Utilities — NOVA Tools',
     description: 'Inspect live viewport dimensions, test keyboard and mouse events, and audit browser localStorage and sessionStorage safely.'
@@ -177,7 +183,13 @@ const STATIC_PAGES: StaticPage[] = [
   },
   ...SUITE_LANDING_PAGES
     .filter((page) => page.path !== '/calculators' && page.path !== '/developer-tools')
-    .map((page) => ({ path: page.path, title: page.title, description: page.description, suite: page.suite }))
+    .map((page) => ({ path: page.path, title: page.title, description: page.description, suite: page.suite })),
+  ...GUIDES.map((guide) => ({
+    path: '/guides/' + guide.slug,
+    title: guide.title + ' | NOVA Tools',
+    description: guide.description,
+    guideSlug: guide.slug
+  }))
 ];
 
 function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite): string {
