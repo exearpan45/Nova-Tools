@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from 'pdf-lib';
+import sharp from 'sharp';
 import { chromium, type Browser, type Page } from 'playwright';
 import { TOOLS_DATA } from '../src/data/toolsData';
 
 const baseUrl = 'http://127.0.0.1:4173';
-const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
   stdio: 'ignore',
   shell: process.platform === 'win32',
 });
@@ -97,7 +98,7 @@ async function run() {
     const root = document.querySelector('[data-tool-slug="text-encrypt-decrypt"]');
     const output = root?.querySelector('textarea[readonly]') as HTMLTextAreaElement | null;
     return output?.value === 'NOVA browser encryption regression';
-  }, { timeout: 20000 });
+  }, undefined, { timeout: 20000 });
 
   // File Hash Checker: SHA-256 of "abc" must match the standard known digest.
   await page.goto(`${baseUrl}/tools/file-hash-checker`, { waitUntil: 'domcontentloaded' });
@@ -131,10 +132,9 @@ async function run() {
   assert.deepEqual(mergedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [180, 90]);
 
   // Image-to-PDF: a valid PNG must produce a one-page PDF download.
-  const onePixelPng = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=',
-    'base64'
-  );
+  const onePixelPng = await sharp({
+    create: { width: 1, height: 1, channels: 3, background: { r: 24, g: 48, b: 72 } },
+  }).png().toBuffer();
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-tool-slug="jpg-to-pdf"] input[type="file"]').setInputFiles({
     name: 'pixel.png',
