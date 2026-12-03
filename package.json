@@ -16,7 +16,9 @@
     "audit:registry": "node scripts/audit-tool-registry.mjs",
     "test:math": "tsx scripts/test-math-expression.ts",
     "test:routing": "tsx scripts/test-routing.ts",
-    "test:theme": "tsx scripts/test-theme.ts"
+    "test:theme": "tsx scripts/test-theme.ts",
+    "test:pdf-ranges": "tsx scripts/test-pdf-page-ranges.ts",
+    "inventory:refresh": "tsx scripts/update-inventory.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
