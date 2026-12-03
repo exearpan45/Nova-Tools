@@ -9,6 +9,56 @@ interface TextProps {
   toolSlug: string;
 }
 
+type DiffLine = { kind: 'unchanged' | 'added' | 'removed'; text: string };
+
+function createLineDiff(originalText: string, modifiedText: string) {
+  const original = originalText ? originalText.split(/\\r\\n|\\r|\\n/) : [];
+  const modified = modifiedText ? modifiedText.split(/\\r\\n|\\r|\\n/) : [];
+  const columns = modified.length + 1;
+  const cells = (original.length + 1) * columns;
+
+  // Keep the diff predictable and memory-safe for very large pasted documents.
+  if (cells > 2_000_000) {
+    return { lines: [] as DiffLine[], added: 0, removed: 0, error: 'This comparison is too large for the browser diff limit. Try comparing fewer lines at a time.' };
+  }
+
+  const table = new Uint32Array(cells);
+  for (let i = original.length - 1; i >= 0; i -= 1) {
+    for (let j = modified.length - 1; j >= 0; j -= 1) {
+      const index = i * columns + j;
+      table[index] = original[i] === modified[j]
+        ? table[(i + 1) * columns + j + 1] + 1
+        : Math.max(table[(i + 1) * columns + j], table[i * columns + j + 1]);
+    }
+  }
+
+  const lines: DiffLine[] = [];
+  let added = 0;
+  let removed = 0;
+  let i = 0;
+  let j = 0;
+  while (i < original.length || j < modified.length) {
+    if (i < original.length && j < modified.length && original[i] === modified[j]) {
+      lines.push({ kind: 'unchanged', text: original[i] });
+      i += 1;
+      j += 1;
+    } else if (j < modified.length && (
+      i === original.length ||
+      table[i * columns + j + 1] >= table[(i + 1) * columns + j]
+    )) {
+      lines.push({ kind: 'added', text: modified[j] });
+      added += 1;
+      j += 1;
+    } else {
+      lines.push({ kind: 'removed', text: original[i] });
+      removed += 1;
+      i += 1;
+    }
+  }
+
+  return { lines, added, removed, error: null as string | null };
+}
+
 export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
   const [inputText, setInputText] = useState<string>(
     'NOVA TOOLS is an all-in-one productivity suite engineered for speed, privacy, and precision.'
@@ -56,6 +106,11 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
       speakingTimeMinutes,
     };
   }, [inputText]);
+
+  const diffResult = useMemo(
+    () => toolSlug === 'text-diff' ? createLineDiff(inputText, secondaryText) : null,
+    [toolSlug, inputText, secondaryText]
+  );
 
   // Derived output text based on toolSlug
   const transformedText = useMemo(() => {
@@ -329,6 +384,37 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
               onChange={(e) => setSecondaryText(e.target.value)}
               className="w-full h-80 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500"
             />
+          </div>
+          <div className="lg:col-span-2 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Line-by-line differences</span>
+              <span data-diff-summary="true" className="text-xs font-semibold text-slate-500">
+                {diffResult?.added ?? 0} added · {diffResult?.removed ?? 0} removed
+              </span>
+            </div>
+            {diffResult?.error ? (
+              <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">{diffResult.error}</p>
+            ) : (
+              <div role="list" aria-label="Text differences" className="max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-2 font-mono text-xs">
+                {diffResult?.lines.length ? diffResult.lines.map((line, index) => (
+                  <div
+                    key={index}
+                    role="listitem"
+                    data-diff-kind={line.kind}
+                    className={`flex gap-3 whitespace-pre-wrap break-words rounded px-2 py-1 ${
+                      line.kind === 'added'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : line.kind === 'removed'
+                          ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                          : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <span className="w-4 shrink-0 select-none text-center">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ' '}</span>
+                    <span>{line.text || ' '}</span>
+                  </div>
+                )) : <p className="p-3 text-slate-500">No differences found.</p>}
+              </div>
+            )}
           </div>
         </div>
       ) : (
