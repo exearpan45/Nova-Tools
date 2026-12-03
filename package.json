@@ -49,5 +49,8 @@
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
   },
-  "description": "Fast, lightweight browser-based utilities for everyday tasks."
+  "description": "Fast, lightweight browser-based utilities for everyday tasks.",
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  }
 }
