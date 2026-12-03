@@ -162,7 +162,7 @@ if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes(
 for (const route of ['/about', '/privacy-policy', '/contact', '/changelog']) {
   if (!locs.includes(BASE_URL + route)) fail('Trust/content route is missing from the sitemap: ' + route);
 }
-if (!serviceWorker.includes('nova-tools-v2.2')) fail('Service worker cache version was not refreshed.');
+if (!serviceWorker.includes('nova-tools-v2.3')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
   fail('Private dashboard route must be marked noindex, follow.');
