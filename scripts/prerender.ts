@@ -328,7 +328,7 @@ function injectSeoMetadata(template: string, title: string, description: string,
     }
     const routeJsonLd = JSON.stringify(schemas).replace(/</g, '\\u003c');
     html = html.replace(
-      /<script type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/,
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       `<script type="application/ld+json">${routeJsonLd}</script>`
     );
   }
