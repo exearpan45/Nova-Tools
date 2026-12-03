@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { chromium, type Browser, type Page } from 'playwright';
 import { TOOLS_DATA } from '../src/data/toolsData';
 import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
+import { GUIDES } from '../src/data/guidesData';
 
 const baseUrl = 'http://127.0.0.1:4173';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
@@ -108,6 +109,22 @@ async function run() {
     assert.ok(await page.locator('a[href^="/tools/"]').count() > 0, `Suite page has no crawlable tool links: ${suitePage.path}`);
   }
   console.log(`Suite landing page smoke passed: ${SUITE_LANDING_PAGES.length} categories.`);
+
+  // The guide library and every original article must render as a real route.
+  const guidesIndexResponse = await page.goto(`${baseUrl}/guides`, { waitUntil: 'domcontentloaded' });
+  assert.ok(guidesIndexResponse && guidesIndexResponse.ok(), 'Guides index failed to load.');
+  await page.getByRole('heading', { name: 'Guides & tutorials', exact: true }).waitFor({ state: 'visible' });
+  assert.ok(await page.locator('a[href^="/guides/"]').count() >= GUIDES.length, 'Guides index is missing article links.');
+  for (const guide of GUIDES) {
+    const response = await page.goto(`${baseUrl}/guides/${guide.slug}`, { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), `Guide failed to load: ${guide.slug}`);
+    const heading = page.locator('h1').first();
+    await heading.waitFor({ state: 'visible', timeout: 8000 });
+    assert.equal((await heading.innerText()).trim(), guide.title, `Incorrect guide title for ${guide.slug}`);
+    assert.ok(await page.locator('a[href^="/tools/"], a[href^="/image-tools"], a[href^="/pdf-tools"]').count() > 0,
+      `Guide has no related tool links: ${guide.slug}`);
+  }
+  console.log(`Guide browser smoke passed: ${GUIDES.length} articles.`);
 
   // The visible brand mark and PWA assets must use the cache-busted current logo.
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
