@@ -431,7 +431,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       'Click "Download PNG" to save the high-resolution image file to your device.'
     ],
     example: {
-      input: 'https://nova-tools2.pages.dev',
+      input: 'https://nova-tools-dun.vercel.app',
       output: 'High-contrast 256x256 pixel QR code matrix with Reed-Solomon error correction.',
       note: 'Can be scanned instantly by any iOS, Android, or dedicated optical barcode reader.'
     },
@@ -870,8 +870,8 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       'View the processed output instantly, inspect parsed query parameters below, and copy with one click.'
     ],
     example: {
-      input: 'https://nova-tools2.pages.dev/search?query=hello world&category=tools',
-      output: 'https://nova-tools2.pages.dev/search?query=hello%20world&category=tools',
+      input: 'https://nova-tools-dun.vercel.app/search?query=hello world&category=tools',
+      output: 'https://nova-tools-dun.vercel.app/search?query=hello%20world&category=tools',
       note: 'Spaces percent-encoded to %20 while structural URL components are preserved.'
     },
     howItWorks: 'Uses browser-native encodeURIComponent, decodeURIComponent, encodeURI, and decodeURI functions along with standard URLSearchParams for query string decomposition.',
