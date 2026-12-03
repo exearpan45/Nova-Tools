@@ -191,7 +191,7 @@ export const GlobalSearchModal: React.FC = () => {
 
       // Suites
       SUITE_LIST.forEach((suite) => {
-        const score = computeScore(q, [suite.name, suite.description, suite.id]);
+        const score = computeSearchScore(q, [suite.name, suite.description, suite.id]);
         if (score > 0) {
           entries.push({
             id: `suite-${suite.id}`,
@@ -208,7 +208,7 @@ export const GlobalSearchModal: React.FC = () => {
 
       // Workflows
       workflows.forEach((wf) => {
-        const score = computeScore(q, [wf.title, wf.description, wf.category]);
+        const score = computeSearchScore(q, [wf.title, wf.description, wf.category]);
         if (score > 0) {
           entries.push({
             id: `wf-${wf.id}`,
@@ -229,7 +229,7 @@ export const GlobalSearchModal: React.FC = () => {
       const pool = selectedFilter === 'all' ? TOOLS_DATA : TOOLS_DATA.filter((t) => t.suite === selectedFilter);
       pool.forEach((tool) => {
         const suite = SUITES_DATA[tool.suite] || SUITES_DATA.developer;
-        const score = computeScore(q, [tool.name, tool.keywords.join(' '), tool.description, suite.name]);
+        const score = computeSearchScore(q, [tool.name, tool.keywords.join(' '), tool.description, suite.name]);
         if (score > 0) {
           entries.push({
             id: `tool-${tool.slug}`,
