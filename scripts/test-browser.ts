@@ -136,10 +136,12 @@ async function run() {
 
   // PDF page rotation: only page 2 should rotate; pages 1 and 3 remain unchanged.
   await page.goto(`${baseUrl}/tools/pdf-page-rotator`, { waitUntil: 'domcontentloaded' });
+  const threePagePdf = await createPdf([0, 0, 0]);
+  assert.equal((await PDFDocument.load(threePagePdf)).getPageCount(), 3, 'PDF rotation fixture must contain three pages.');
   await page.locator('[data-tool-slug="pdf-page-rotator"] input[type="file"]').setInputFiles({
     name: 'three-page.pdf',
     mimeType: 'application/pdf',
-    buffer: await createPdf([0, 0, 0]),
+    buffer: threePagePdf,
   });
   await page.locator('[aria-label="Pages to rotate"]').fill('2');
   const rotatedPdf = await saveDownloadedPdf(page, 'Run Operation');
