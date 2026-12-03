@@ -565,6 +565,10 @@ async function run() {
   assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('-').length, 6,
     'Memorable password should honor the selected word count.');
   await memorablePassword.getByRole('button', { name: '.', exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-tool-slug="random-password"] span.font-mono.text-lg')?.textContent?.split('.').length === 6,
+    { timeout: 3000 }
+  );
   assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('.').length, 6,
     'Memorable password should regenerate when the separator changes.');
 
