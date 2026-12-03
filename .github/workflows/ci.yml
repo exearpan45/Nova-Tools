@@ -29,8 +29,21 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 
+      - name: Install Playwright Chromium for browser QA
+        run: |
+          npm install --no-save --package-lock=false playwright --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Browser test TypeScript check
+        run: npm run lint:browser
+
       - name: Audit tool registry
         run: npm run audit:registry
+
+      - name: Verify tool audit inventory
+        run: |
+          npm run inventory:refresh
+          git diff --exit-code -- inventory.json
 
       - name: Calculator regression tests
         run: npm run test:math
@@ -38,11 +51,23 @@ jobs:
       - name: Route regression tests
         run: npm run test:routing
 
+      - name: Search scoring regression tests
+        run: npm run test:search
+
+      - name: PDF page-range regression tests
+        run: npm run test:pdf-ranges
+
+      - name: PDF merge file-order regression tests
+        run: npm run test:file-order
+
       - name: TypeScript type check
         run: npm run lint
 
       - name: Build
         run: npm run build
+
+      - name: Browser route and functional regression tests
+        run: npm run test:browser
 
       - name: Verify production build
         run: |

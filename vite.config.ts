@@ -18,6 +18,15 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // Keep pdf-lib and its parser dependencies together. Splitting
+              // these CommonJS/ESM interop modules into the generic vendor
+              // chunk can break browser-side PDFDocument.load at runtime.
+              name: 'pdf-vendor',
+              test: /node_modules[\\/](?:pdf-lib|pako|@pdf-lib)[\\/]/,
+              minSize: 1,
+              priority: 20,
+            },
+            {
               name: 'vendor',
               test: /node_modules[\\/]/,
               minSize: 20000,

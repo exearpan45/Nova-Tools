@@ -7,6 +7,8 @@ const cases: Array<[string, string]> = [
   ['/about/', '/about'],
   ['/about/?source=footer', '/about'],
   ['/tools/calculator/', '/tools/calculator'],
+  ['/tools/image-to-pdf', '/tools/jpg-to-pdf'],
+  ['/tools/image-to-pdf/?source=home', '/tools/jpg-to-pdf'],
   ['/tools/calculator/?mode=basic#history', '/tools/calculator'],
   ['/privacy-policy///', '/privacy-policy'],
   ['?q=calculator', '/'],

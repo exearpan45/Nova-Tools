@@ -6,6 +6,7 @@ import { useNova } from '../context/NovaContext';
 import { TOOLS_DATA } from '../data/toolsData';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { trackSearchPerformed } from '../utils/analytics';
+import { computeSearchScore } from '../utils/searchScoring';
 
 interface SearchEntry {
   id: string;
@@ -34,33 +35,6 @@ const STUDIO_ITEMS = [
   { id: 'studio-categories', title: 'Categories Explorer', subtitle: 'Browse all 12 curated tool suites & platform capabilities', path: '/categories', badge: 'Directory', color: '#a855f7', keywords: 'categories suites directory explore' },
 ];
 
-function computeScore(query: string, fields: string[]): number {
-  const q = query.trim().toLowerCase();
-  if (!q) return 1;
-  let best = 0;
-
-  for (let i = 0; i < fields.length; i++) {
-    const f = fields[i].toLowerCase();
-    if (!f) continue;
-    if (f === q) {
-      best = Math.max(best, i === 0 ? 120 : 90);
-    } else if (f.startsWith(q)) {
-      best = Math.max(best, i === 0 ? 95 : 70);
-    } else if (f.includes(q)) {
-      best = Math.max(best, i === 0 ? 75 : 50);
-    } else if (q.length >= 3) {
-      // Ordered character subsequence match for mild typos
-      let qi = 0;
-      for (let fi = 0; fi < f.length && qi < q.length; fi++) {
-        if (f[fi] === q[qi]) qi++;
-      }
-      if (qi === q.length) {
-        best = Math.max(best, i === 0 ? 30 : 18);
-      }
-    }
-  }
-  return best;
-}
 
 export const GlobalSearchModal: React.FC = () => {
   const {
@@ -200,7 +174,7 @@ export const GlobalSearchModal: React.FC = () => {
     // 1. Studios
     if (selectedFilter === 'all' || selectedFilter === 'studios') {
       STUDIO_ITEMS.forEach((s) => {
-        const score = computeScore(q, [s.title, s.subtitle, s.keywords, s.badge]);
+        const score = computeSearchScore(q, [s.title, s.subtitle, s.keywords, s.badge]);
         if (score > 0) {
           entries.push({
             id: s.id,
@@ -217,7 +191,7 @@ export const GlobalSearchModal: React.FC = () => {
 
       // Suites
       SUITE_LIST.forEach((suite) => {
-        const score = computeScore(q, [suite.name, suite.description, suite.id]);
+        const score = computeSearchScore(q, [suite.name, suite.description, suite.id]);
         if (score > 0) {
           entries.push({
             id: `suite-${suite.id}`,
@@ -234,7 +208,7 @@ export const GlobalSearchModal: React.FC = () => {
 
       // Workflows
       workflows.forEach((wf) => {
-        const score = computeScore(q, [wf.title, wf.description, wf.category]);
+        const score = computeSearchScore(q, [wf.title, wf.description, wf.category]);
         if (score > 0) {
           entries.push({
             id: `wf-${wf.id}`,
@@ -255,7 +229,7 @@ export const GlobalSearchModal: React.FC = () => {
       const pool = selectedFilter === 'all' ? TOOLS_DATA : TOOLS_DATA.filter((t) => t.suite === selectedFilter);
       pool.forEach((tool) => {
         const suite = SUITES_DATA[tool.suite] || SUITES_DATA.developer;
-        const score = computeScore(q, [tool.name, tool.keywords.join(' '), tool.description, suite.name]);
+        const score = computeSearchScore(q, [tool.name, tool.keywords.join(' '), tool.description, suite.name]);
         if (score > 0) {
           entries.push({
             id: `tool-${tool.slug}`,

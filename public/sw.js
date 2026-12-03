@@ -1,17 +1,17 @@
-const CACHE_NAME = 'nova-tools-v2.3';
+const CACHE_NAME = 'nova-tools-v2.4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/favicon.svg',
-  '/favicon.ico',
-  '/favicon-48x48.png',
-  '/favicon-96x96.png',
-  '/apple-touch-icon.png',
+  '/favicon.svg?v=orbital-n-20261203',
+  '/favicon.ico?v=orbital-n-20261203',
+  '/favicon-48x48.png?v=orbital-n-20261203',
+  '/favicon-96x96.png?v=orbital-n-20261203',
+  '/apple-touch-icon.png?v=orbital-n-20261203',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
-  '/nova-brand.svg',
-  '/og-image.png',
+  '/nova-brand.svg?v=orbital-n-20261203',
+  '/og-image.png?v=orbital-n-20261203',
   '/robots.txt'
 ];
 

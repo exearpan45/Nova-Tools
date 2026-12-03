@@ -128,7 +128,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   };
 
   const handleShare = async () => {
-    const toolUrl = window.location.href || `https://nova-tools-arpan-9160.vercel.app/tools/${tool.slug}`;
+    const toolUrl = window.location.href;
     if (navigator.share) {
       try {
         await navigator.share({

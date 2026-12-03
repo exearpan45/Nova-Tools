@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { PDFDocument, degrees } from 'pdf-lib';
 import {
-  Upload, Download, FileText, Plus, Trash2, RotateCw, Check,
+  Upload, Download, FileText, Plus, Trash2, RotateCw, Check, ArrowUp, ArrowDown,
   Scissors, FileArchive, HardDrive, Fingerprint, FileSearch, RefreshCw
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { parsePdfPageRanges } from '../utils/pdfPageRanges';
+import { moveArrayItem } from '../utils/moveArrayItem';
 
 interface PdfProps {
   toolSlug: string;
@@ -43,6 +44,21 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const moveSelectedFile = (index: number, direction: -1 | 1) => {
+    const nextFiles = moveArrayItem(files, index, direction);
+    setFiles(nextFiles);
+    if (toolSlug === 'jpg-to-pdf') {
+      setImagePreviewUrls(moveArrayItem(imagePreviewUrls, index, direction));
+    }
+    if (toolSlug === 'pdf-merger') {
+      const firstPdf = nextFiles.find((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+      setSourcePdfUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return firstPdf ? URL.createObjectURL(firstPdf) : null;
+      });
+    }
+  };
+
   useEffect(() => () => { if (sourcePdfUrl) URL.revokeObjectURL(sourcePdfUrl); }, [sourcePdfUrl]);
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
   useEffect(() => () => { imagePreviewUrls.forEach((url) => URL.revokeObjectURL(url)); }, [imagePreviewUrls]);
@@ -51,13 +67,14 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     const selected = Array.from(e.target.files || []);
     if (selected.length === 0) return;
     if (toolSlug === 'jpg-to-pdf') {
+      const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
       const unsupported = selected.find((file) => {
         const mime = file.type.toLowerCase().split(';')[0].trim();
-        const hasSupportedExtension = /\.(jpe?g|png)$/i.test(file.name);
-        return file.size <= 0 || !(mime === 'image/jpeg' || mime === 'image/png' || hasSupportedExtension);
+        const hasSupportedExtension = /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name);
+        return file.size <= 0 || !(supportedImageTypes.has(mime) || hasSupportedExtension);
       });
       if (unsupported) {
-        setErrorMsg('Please select only JPG, JPEG, or PNG images. WebP and other formats are not supported by this converter yet.');
+        setErrorMsg('Please select JPG, PNG, WebP, GIF, BMP, or AVIF images. Animated GIFs are converted using their first frame.');
         e.target.value = '';
         return;
       }
@@ -93,7 +110,8 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
 
     if (first.type === 'application/pdf' || first.name.endsWith('.pdf')) {
       try {
-        const buffer = await first.arrayBuffer();
+        const { PDFDocument } = await import('pdf-lib');
+        const buffer = new Uint8Array(await first.arrayBuffer());
         const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
         setTotalPages(doc.getPageCount());
         setPdfMeta({
@@ -103,7 +121,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           creator: doc.getCreator() || '',
         });
       } catch (err: any) {
-        console.warn('Could not parse PDF metadata:', err);
+        console.warn('Could not parse PDF metadata:', err?.stack || err);
       }
     }
   };
@@ -160,6 +178,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     let bestBytes: Uint8Array | null = null;
 
     try {
+      const { PDFDocument } = await import('pdf-lib');
       for (const attempt of attempts) {
         const outputPdf = await PDFDocument.create();
         for (let pageNumber = 1; pageNumber <= sourcePdf.numPages; pageNumber += 1) {
@@ -204,17 +223,20 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     setErrorMsg(null);
 
     try {
+      const { PDFDocument, RotationTypes } = await import('pdf-lib');
       if (toolSlug === 'pdf-merger') {
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
-          const buffer = await file.arrayBuffer();
+          const buffer = new Uint8Array(await file.arrayBuffer());
           const doc = await PDFDocument.load(buffer);
-          const copiedPages = await mergedDoc.copyPages(doc, doc.getPageIndices());
+          const pageIndices = doc.getPageIndices();
+          const copiedPages = await mergedDoc.copyPages(doc, pageIndices);
           copiedPages.forEach((page) => mergedDoc.addPage(page));
         }
         const pdfBytes = await mergedDoc.save();
         const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
-        setResultUrl(URL.createObjectURL(blob));
+        const mergedUrl = URL.createObjectURL(blob);
+        setResultUrl(mergedUrl);
         setResultFileName('merged-document.pdf');
         setStatusMessage(`Successfully combined ${files.length} PDF files.`);
       } else if (toolSlug === 'jpg-to-pdf') {
@@ -225,10 +247,46 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           // Extensions are case-insensitive; browsers may provide empty MIME types.
           const mime = file.type.toLowerCase().split(';')[0].trim();
           const isPng = mime === 'image/png' || /\.png$/i.test(file.name);
+          const isJpeg = mime === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
           if (isPng) {
             img = await pdfDoc.embedPng(buffer);
-          } else {
+          } else if (isJpeg) {
             img = await pdfDoc.embedJpg(buffer);
+          } else {
+            // Decode browser-supported formats (WebP, GIF, BMP, AVIF) with
+            // the standard Image element, then embed a lossless PNG snapshot.
+            // Animated GIFs use their first frame.
+            const objectUrl = URL.createObjectURL(file);
+            try {
+              const image = new Image();
+              image.decoding = 'async';
+              const imageLoaded = new Promise<void>((resolve, reject) => {
+                image.onload = () => resolve();
+                image.onerror = () => reject(new Error(`Browser could not decode image: ${file.name}`));
+              });
+              image.src = objectUrl;
+              await imageLoaded;
+              if (!image.naturalWidth || !image.naturalHeight) {
+                throw new Error(`Image has invalid dimensions: ${file.name}`);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = image.naturalWidth;
+              canvas.height = image.naturalHeight;
+              const context = canvas.getContext('2d');
+              if (!context) throw new Error(`Could not prepare image: ${file.name}`);
+              context.drawImage(image, 0, 0);
+              const pngDataUrl = canvas.toDataURL('image/png');
+              const encodedPng = pngDataUrl.split(',')[1];
+              if (!encodedPng) throw new Error(`Could not encode image: ${file.name}`);
+              const binaryPng = atob(encodedPng);
+              const pngBytes = new Uint8Array(binaryPng.length);
+              for (let index = 0; index < binaryPng.length; index += 1) {
+                pngBytes[index] = binaryPng.charCodeAt(index);
+              }
+              img = await pdfDoc.embedPng(pngBytes);
+            } finally {
+              URL.revokeObjectURL(objectUrl);
+            }
           }
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
@@ -239,59 +297,26 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         setResultFileName('converted-images.pdf');
         setStatusMessage(`Converted ${files.length} images into a clean PDF.`);
       } else if (toolSlug === 'pdf-page-rotator') {
-        const buffer = await files[0].arrayBuffer();
+        const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
         const pages = doc.getPages();
-        const selectedPages = new Set<number>();
-        const parts = pageRange.split(',').map((part) => part.trim()).filter(Boolean);
-        if (parts.length === 0) throw new Error('Enter at least one page number or range.');
-        for (const part of parts) {
-          const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-          if (!match) throw new Error('Use page numbers or ranges such as 1, 3, 5-8.');
-          const start = Number(match[1]);
-          const end = Number(match[2] || match[1]);
-          if (start < 1 || end < start || end > pages.length) {
-            throw new Error(`Page range ${part} is outside the document (1-${pages.length}).`);
-          }
-          for (let page = start; page <= end; page += 1) selectedPages.add(page - 1);
-        }
+        const selectedPages = parsePdfPageRanges(pageRange, pages.length);
         for (const pageIndex of selectedPages) {
           const page = pages[pageIndex];
-          page.setRotation(degrees((page.getRotation().angle + rotationAngle) % 360));
+          page.setRotation({ type: RotationTypes.Degrees, angle: (page.getRotation().angle + rotationAngle) % 360 });
         }
         const bytes = await doc.save();
         const blob = new Blob([bytes as any], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('rotated-document.pdf');
-        setStatusMessage(`Rotated ${selectedPages.size} selected page(s) by ${rotationAngle}°.`);
+        setStatusMessage(`Rotated ${selectedPages.length} selected page(s) by ${rotationAngle}°.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
-        const buffer = await files[0].arrayBuffer();
+        const buffer = new Uint8Array(await files[0].arrayBuffer());
         const sourceDoc = await PDFDocument.load(buffer);
         const targetDoc = await PDFDocument.create();
 
-        // Parse 1-based page ranges like "1, 3, 5-7"
-        const requestedIndices = new Set<number>();
-        const parts = pageRange.split(',').map((s) => s.trim());
-        for (const part of parts) {
-          if (part.includes('-')) {
-            const [start, end] = part.split('-').map(Number);
-            if (!isNaN(start) && !isNaN(end)) {
-              for (let i = start; i <= end; i++) {
-                if (i >= 1 && i <= sourceDoc.getPageCount()) requestedIndices.add(i - 1);
-              }
-            }
-          } else {
-            const num = Number(part);
-            if (!isNaN(num) && num >= 1 && num <= sourceDoc.getPageCount()) {
-              requestedIndices.add(num - 1);
-            }
-          }
-        }
-
-        const indicesArray = Array.from(requestedIndices).sort((a, b) => a - b);
-        if (indicesArray.length === 0) {
-          throw new Error('Please specify valid page numbers within the document range.');
-        }
+        // Validate every 1-based page number/range before creating output.
+        const indicesArray = parsePdfPageRanges(pageRange, sourceDoc.getPageCount());
 
         const pages = await targetDoc.copyPages(sourceDoc, indicesArray);
         pages.forEach((p) => targetDoc.addPage(p));
@@ -310,7 +335,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           bytes = compressed.bytes;
           targetReached = compressed.targetReached;
         } else {
-          const buffer = await files[0].arrayBuffer();
+          const buffer = new Uint8Array(await files[0].arrayBuffer());
           const doc = await PDFDocument.load(buffer);
           // Preserve selectable text and vector content in the default safe mode.
           bytes = await doc.save({ useObjectStreams: true });
@@ -327,7 +352,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           ? `Target reached: ${formatBytes(blob.size)} (target ${targetSizeValue} ${targetSizeUnit}). Size change: ${reduction}%. ${rasterizeForCompression ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`
           : `Best result: ${formatBytes(blob.size)}; target was ${targetSizeValue} ${targetSizeUnit}. ${rasterizeForCompression ? 'Even the lowest tested page quality did not reach the target.' : 'Try enabling rasterized compression to shrink image-heavy PDFs; this turns each page into an image and removes selectable text.'} Size change: ${reduction}%.`);
       } else if (toolSlug === 'pdf-page-deleter') {
-        const buffer = await files[0].arrayBuffer();
+        const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
         if (doc.getPageCount() <= 1) {
           throw new Error('This PDF has only one page. Deleting it would create an invalid empty PDF, so the page was kept.');
@@ -345,6 +370,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         }
       }
     } catch (err: any) {
+      console.error('PDF operation failed:', err?.stack || err);
       setErrorMsg(err.message || 'Error processing document. Ensure file is not password-protected.');
     } finally {
       setIsProcessing(false);
@@ -373,7 +399,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
             multiple={toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf'}
             accept={
               toolSlug.includes('jpg-to-pdf')
-                ? 'image/jpeg,image/png,.jpg,.jpeg,.png'
+                ? 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif'
                 : toolSlug.includes('file-')
                 ? '*/*'
                 : 'application/pdf'
@@ -431,7 +457,33 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                     <FileText className="w-4 h-4 text-rose-500 shrink-0" />
                     <span className="font-medium text-slate-900 dark:text-white truncate">{f.name}</span>
                   </div>
-                  <span className="text-slate-500 font-mono shrink-0 ml-2">{formatBytes(f.size)}</span>
+                  <div className="flex items-center gap-2 shrink-0 ml-2">
+                    <span className="text-slate-500 font-mono">{formatBytes(f.size)}</span>
+                    {(toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf') && files.length > 1 && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => moveSelectedFile(i, -1)}
+                          disabled={i === 0}
+                          aria-label={`Move ${f.name} up`}
+                          title="Move up"
+                          className="rounded-md p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveSelectedFile(i, 1)}
+                          disabled={i === files.length - 1}
+                          aria-label={`Move ${f.name} down`}
+                          title="Move down"
+                          className="rounded-md p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
