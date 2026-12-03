@@ -22,7 +22,7 @@ export const QrStudioPage: React.FC = () => {
   const [qrMode, setQrMode] = useState<QrMode>('url');
 
   // QR Field States
-  const [urlVal, setUrlVal] = useState('https://nova-tools2.pages.dev');
+  const [urlVal, setUrlVal] = useState('https://nova-tools-dun.vercel.app');
   const [textVal, setTextVal] = useState('Hello from NOVA Tools 2.0');
   const [wifiSsid, setWifiSsid] = useState('Office_Guest');
   const [wifiPass, setWifiPass] = useState('secure-pass-2026');
@@ -50,7 +50,7 @@ export const QrStudioPage: React.FC = () => {
 
   // Batch QR State
   const [batchLines, setBatchLines] = useState<string>(
-    'https://nova-tools2.pages.dev\nhttps://nova-tools2.pages.dev/workspace\nhttps://nova-tools2.pages.dev/file-studio'
+    'https://nova-tools-dun.vercel.app\nhttps://nova-tools-dun.vercel.app/workspace\nhttps://nova-tools-dun.vercel.app/file-studio'
   );
   const [batchItems, setBatchItems] = useState<{ text: string; dataUrl: string }[]>([]);
 
