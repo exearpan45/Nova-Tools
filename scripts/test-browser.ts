@@ -14,7 +14,6 @@ const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'previe
 
 let browser: Browser | undefined;
 const pageErrors: string[] = [];
-const pageDiagnostics: string[] = [];
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 45; attempt += 1) {
@@ -45,7 +44,7 @@ async function saveDownloadedPdf(page: Page, buttonName: string) {
     await downloadLink.waitFor({ state: 'visible', timeout: 30000 });
   } catch {
     const details = await page.locator('[data-tool-slug]').innerText();
-    throw new Error(`PDF operation did not produce a visible download link. Workspace output: ${details.slice(-1800)}. Browser errors: ${pageErrors.slice(-8).join(' | ')}. Diagnostics: ${pageDiagnostics.slice(-12).join(' | ')}`);
+    throw new Error(`PDF operation did not produce a visible download link. Workspace output: ${details.slice(-1800)}. Browser errors: ${pageErrors.slice(-8).join(' | ')}`);
   }
   const downloadPromise = page.waitForEvent('download');
   await downloadLink.click();
