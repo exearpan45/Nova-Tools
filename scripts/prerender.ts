@@ -2,6 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { TOOLS_DATA } from '../src/data/toolsData';
+import { SUITES_DATA } from '../src/data/suitesData';
+import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
+import type { ToolSuite } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +17,9 @@ const CATEGORY_HUB_PATHS: Record<string, string> = {
   'Text Tools': '/text-tools', 'Developer Tools': '/developer-tools'
 };
 
-const STATIC_PAGES = [
+type StaticPage = { path: string; title: string; description: string; category?: string; suite?: ToolSuite };
+
+const STATIC_PAGES: StaticPage[] = [
   {
     path: '/dashboard',
     title: 'Command Dashboard — NOVA Tools',
@@ -34,7 +39,7 @@ const STATIC_PAGES = [
     path: '/calculators',
     title: 'Free Online Calculators | NOVA Tools',
     description: 'Free online calculators for percentages, dates, BMI, discounts, grades, scientific maths and everyday calculations.',
-    category: 'Calculators'
+    suite: 'calculators'
   },
   {
     path: '/converters',
@@ -58,7 +63,7 @@ const STATIC_PAGES = [
     path: '/developer-tools',
     title: 'Free Online Developer Tools | NOVA Tools',
     description: 'Free online developer utilities for JSON, Base64, URLs, JWTs, regex, hashes and web development.',
-    category: 'Developer Tools'
+    suite: 'developer'
   },
   {
     path: '/categories',
@@ -169,10 +174,13 @@ const STATIC_PAGES = [
     path: '/disclaimer',
     title: 'Disclaimer — NOVA Tools',
     description: 'Read important limitations for NOVA Tools calculators, converters, file utilities, technical outputs, and general-purpose information.'
-  }
+  },
+  ...SUITE_LANDING_PAGES
+    .filter((page) => page.path !== '/calculators' && page.path !== '/developer-tools')
+    .map((page) => ({ path: page.path, title: page.title, description: page.description, suite: page.suite }))
 ];
 
-function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number]): string {
+function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite): string {
   let html = template;
 
   // Replace title
@@ -228,7 +236,9 @@ function injectSeoMetadata(template: string, title: string, description: string,
 
   if (tool) {
     const category = tool.category || 'Tools';
-    const categoryPath = CATEGORY_HUB_PATHS[category] || '/categories';
+    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite);
+    const categoryPath = suitePage?.path || CATEGORY_HUB_PATHS[category] || '/categories';
+    const breadcrumbName = suitePage?.name || category;
     const schemas: Record<string, unknown>[] = [
       {
         '@context': 'https://schema.org',
@@ -251,7 +261,7 @@ function injectSeoMetadata(template: string, title: string, description: string,
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
-          { '@type': 'ListItem', position: 2, name: category, item: BASE_URL + categoryPath },
+          { '@type': 'ListItem', position: 2, name: breadcrumbName, item: BASE_URL + categoryPath },
           { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl }
         ]
       }
@@ -272,6 +282,53 @@ function injectSeoMetadata(template: string, title: string, description: string,
     const routeJsonLd = JSON.stringify(schemas).replace(/</g, '\\u003c');
     html = html.replace(
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json">${routeJsonLd}</script>`
+    );
+  } else if (suite) {
+    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
+    const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite);
+    const suiteName = suitePage?.name || SUITES_DATA[suite].name;
+    const schemas: Record<string, unknown>[] = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: suiteName,
+        url: canonicalUrl,
+        description,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: suiteTools.map((tool, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: tool.name,
+            url: BASE_URL + '/tools/' + tool.slug
+          }))
+        }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
+          { '@type': 'ListItem', position: 2, name: 'Categories', item: BASE_URL + '/categories' },
+          { '@type': 'ListItem', position: 3, name: suiteName, item: canonicalUrl }
+        ]
+      }
+    ];
+    if (suitePage?.faqs.length) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: suitePage.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer }
+        }))
+      });
+    }
+    const routeJsonLd = JSON.stringify(schemas).replace(/</g, '\\u003c');
+    html = html.replace(
+      /<script type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/,
       `<script type="application/ld+json">${routeJsonLd}</script>`
     );
   }
@@ -316,13 +373,7 @@ function renderHomeSeoFallback(): string {
     { label: 'NOVA Flow', path: '/workflows', description: 'Connect supported browser-based file operations.' },
     { label: 'Browser Utilities', path: '/browser-utilities', description: 'Inspect browser capabilities and storage.' }
   ];
-  const categories = [
-    { label: 'Calculators', path: '/calculators' },
-    { label: 'Converters', path: '/converters' },
-    { label: 'Generators', path: '/generators' },
-    { label: 'Text Tools', path: '/text-tools' },
-    { label: 'Developer Tools', path: '/developer-tools' }
-  ];
+  const categories = SUITE_LANDING_PAGES.map((page) => ({ label: page.name, path: page.path }));
   const toolLinks = (items: typeof TOOLS_DATA) => items.map((tool) =>
     '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>'
   ).join('');
@@ -511,7 +562,7 @@ const STATIC_SEO_CONTENT: Record<string, {
   }
 };
 
-function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string): string {
+function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string, suite?: ToolSuite): string {
   const curatedPage = pagePath ? STATIC_SEO_CONTENT[pagePath] : undefined;
   if (curatedPage) {
     const sections = curatedPage.sections.map((section) =>
@@ -524,6 +575,22 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
       '<p>' + escapeHtml(curatedPage.intro) + '</p>' + sections +
       (links ? '<section><h2>Related pages and tools</h2><ul>' + links + '</ul></section>' : '') +
       '</article></main>';
+  }
+  if (suite) {
+    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
+    const suiteName = suitePage?.name || SUITES_DATA[suite].name;
+    const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite);
+    const toolLinks = suiteTools.map((tool) =>
+      '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
+    ).join('');
+    const faqHtml = (suitePage?.faqs || []).map((faq) =>
+      '<section><h2>' + escapeHtml(faq.question) + '</h2><p>' + escapeHtml(faq.answer) + '</p></section>'
+    ).join('');
+    return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">All categories</a> / ' + escapeHtml(suiteName) + '</nav>' +
+      '<h1>' + escapeHtml(suiteName) + '</h1><p>' + escapeHtml(description) + '</p>' +
+      '<h2>Explore ' + escapeHtml(suiteName) + ' tools</h2><ul>' + toolLinks + '</ul>' +
+      (faqHtml ? '<section><h2>Frequently asked questions</h2>' + faqHtml + '</section>' : '') +
+      '<p><a href="/tools">Browse all NOVA Tools</a></p></article></main>';
   }
   if (category) {
     const categoryTools = TOOLS_DATA.filter((tool) => tool.category === category);
@@ -563,7 +630,9 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
   ).join('');
   const category = tool.category || 'Tools';
-  const categoryPath = CATEGORY_HUB_PATHS[category] || '/categories';
+  const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite);
+  const categoryPath = suitePage?.path || CATEGORY_HUB_PATHS[category] || '/categories';
+  const breadcrumbName = suitePage?.name || category;
   const relatedCandidates = [
     ...(tool.relatedSlugs || []).map((slug) => TOOLS_DATA.find((candidate) => candidate.slug === slug)),
     ...TOOLS_DATA.filter((candidate) => candidate.category === tool.category),
@@ -573,7 +642,7 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const uniqueRelated = [...new Map(relatedCandidates.map((candidate) => [candidate.slug, candidate])).values()].slice(0, 6);
   const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
   const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li>' + (tool.privacyInfo ? '<li>' + escapeHtml(tool.privacyInfo) + '</li>' : '') + '</ul>';
-  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="' + categoryPath + '">' + escapeHtml(category) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
+  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="' + categoryPath + '">' + escapeHtml(breadcrumbName) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
     '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
     (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
@@ -625,7 +694,7 @@ export function prerenderRoutes(): void {
     const routeDir = path.resolve(DIST_DIR, page.path.replace(/^\//, ''));
     fs.mkdirSync(routeDir, { recursive: true });
     const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
-    let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl);
+    let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl, undefined, page.suite);
     pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, (page as typeof page & { category?: string }).category, page.path));
     if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);
     fs.writeFileSync(path.resolve(routeDir, 'index.html'), pageHtml, 'utf-8');
