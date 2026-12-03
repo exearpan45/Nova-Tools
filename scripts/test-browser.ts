@@ -471,6 +471,62 @@ async function run() {
   await statusCodes.locator('input[placeholder*="Search by code"]').fill('404');
   assert.match(await statusCodes.innerText(), /Not Found/, 'HTTP status search should find 404 Not Found.');
 
+  const base64 = await openTool('base64');
+  const base64Input = base64.locator('textarea[placeholder="Paste code or data here..."]');
+  await base64Input.fill('hello');
+  await base64.getByRole('button', { name: 'Encode to Base64' }).click();
+  assert.equal(await base64.locator('textarea[readonly]').inputValue(), 'aGVsbG8=', 'Combined Base64 tool should encode text.');
+  await base64.getByRole('button', { name: 'Decode Base64' }).click();
+  await base64Input.fill('aGVsbG8=');
+  assert.equal(await base64.locator('textarea[readonly]').inputValue(), 'hello', 'Combined Base64 tool should decode Base64 text.');
+
+  const jwt = await openTool('jwt-decoder');
+  assert.match(await jwt.innerText(), /HS256/, 'JWT decoder should display the token header algorithm.');
+  assert.match(await jwt.innerText(), /NOVA Demo/, 'JWT decoder should display the demo payload.');
+  assert.match(await jwt.innerText(), /verify HMAC\/RSA keys server-side/i,
+    'JWT decoder should clearly state that decoding does not verify the signature.');
+
+  const htmlFormatter = await openTool('html-formatter');
+  await htmlFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('<div><p>NOVA</p></div>');
+  const htmlFormatted = await htmlFormatter.locator('textarea[readonly]').inputValue();
+  assert.match(htmlFormatted, /<div>[\s\S]*<p>[\s\S]*NOVA[\s\S]*<\/p>[\s\S]*<\/div>/,
+    'HTML formatter should indent nested elements into separate lines.');
+
+  const cssFormatter = await openTool('css-formatter');
+  await cssFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('.card{color:red;}');
+  const cssFormatted = await cssFormatter.locator('textarea[readonly]').inputValue();
+  assert.match(cssFormatted, /\.card\s*\{/);
+  assert.match(cssFormatted, /color:red;/, 'CSS formatter should retain declarations.');
+
+  const sqlFormatter = await openTool('sql-formatter');
+  await sqlFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('select id from users where id = 1;');
+  const sqlFormatted = await sqlFormatter.locator('textarea[readonly]').inputValue();
+  assert.match(sqlFormatted, /SELECT[\s\S]*FROM[\s\S]*WHERE/i, 'SQL formatter should normalize clauses and retain query order.');
+
+  const userAgent = await openTool('user-agent-parser');
+  const userAgentInfo = JSON.parse(await userAgent.locator('textarea[readonly]').inputValue());
+  assert.ok(userAgentInfo.userAgent && userAgentInfo.language && userAgentInfo.platform,
+    'User-agent parser should report the active browser environment.');
+
+  const playground = await openTool('code-playground');
+  const playgroundFrame = playground.frameLocator('iframe[title="NOVA Code Playground Preview"]');
+  await playgroundFrame.getByRole('button', { name: 'Clicks: 0' }).click();
+  await playgroundFrame.getByRole('button', { name: 'Clicks: 1' }).waitFor({ state: 'visible' });
+
+  const fileInspector = await openTool('file-inspector');
+  await fileInspector.locator('#file-inspector-input').setInputFiles({
+    name: 'nova-test.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('abc')
+  });
+  await page.waitForFunction(
+    () => document.body.innerText.includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    { timeout: 5000 }
+  ).catch(() => undefined);
+  assert.match(await fileInspector.innerText(), /nova-test\.txt/, 'File inspector should display the uploaded filename.');
+  assert.ok((await fileInspector.innerText()).includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    'File inspector should compute the correct SHA-256 hash for the uploaded file.');
+
   // Security utilities: verify generated output, local hashing and strength feedback.
   const memorablePassword = await openTool('random-password');
   const passphraseText = await memorablePassword.locator('span.font-mono.text-lg').innerText();
