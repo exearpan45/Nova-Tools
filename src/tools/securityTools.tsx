@@ -51,9 +51,9 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
       const dec = new TextDecoder();
       const header = new Uint8Array([78, 79, 86, 65, 49]); // NOVA1
       const legacySalt = new Uint8Array([110, 111, 118, 97, 95, 115, 101, 99, 117, 114, 101, 95, 115, 97, 108, 116]);
-      let salt: Uint8Array;
-      let iv: Uint8Array;
-      let encryptedBytes: Uint8Array;
+      let salt: Uint8Array<ArrayBuffer>;
+      let iv: Uint8Array<ArrayBuffer>;
+      let encryptedBytes: Uint8Array<ArrayBuffer> = new Uint8Array(0);
       let iterations = 310000;
 
       if (cryptoMode === 'encrypt') {
