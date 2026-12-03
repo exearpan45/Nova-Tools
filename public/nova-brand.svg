@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+<rect width="512" height="512" rx="138" fill="#101426"/>
+<defs><linearGradient id="nova" x1="86" y1="75" x2="416" y2="447" gradientUnits="userSpaceOnUse"><stop stop-color="#72f0f2"/><stop offset=".48" stop-color="#8b83ff"/><stop offset="1" stop-color="#d99bff"/></linearGradient><linearGradient id="orbit" x1="96" y1="384" x2="416" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#42d8e8"/><stop offset="1" stop-color="#b99aff"/></linearGradient></defs>
+<path d="M117 384V133c0-20 25-29 38-14l202 231c14 15 39 6 39-14V128" stroke="url(#nova)" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M96 421C188 443 328 400 416 91" stroke="url(#orbit)" stroke-width="19" stroke-linecap="round"/>
+<circle cx="411" cy="91" r="31" fill="#b9f7ff"/><circle cx="411" cy="91" r="57" stroke="#72eaf4" stroke-opacity=".28" stroke-width="8"/>
+</svg>
