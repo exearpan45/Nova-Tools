@@ -677,6 +677,9 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
                 {bmiCalc.category}
               </span>
             </div>
+            <p role="note" className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              BMI is a rough screening measure, not a diagnosis. These adult BMI categories are not suitable for anyone under 18; children and teens require age- and sex-specific assessment by a qualified health professional.
+            </p>
           </div>
         </div>
       )}
