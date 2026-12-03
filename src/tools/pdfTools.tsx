@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { PDFDocument, degrees } from 'pdf-lib';
 import {
-  Upload, Download, FileText, Plus, Trash2, RotateCw, Check,
+  Upload, Download, FileText, Plus, Trash2, RotateCw, Check, ArrowUp, ArrowDown,
   Scissors, FileArchive, HardDrive, Fingerprint, FileSearch, RefreshCw
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { parsePdfPageRanges } from '../utils/pdfPageRanges';
+import { moveArrayItem } from '../utils/moveArrayItem';
 
 interface PdfProps {
   toolSlug: string;
@@ -43,6 +44,13 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   const [renameCase, setRenameCase] = useState<'none' | 'lower' | 'upper'>('none');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const moveSelectedFile = (index: number, direction: -1 | 1) => {
+    setFiles((current) => moveArrayItem(current, index, direction));
+    if (toolSlug === 'jpg-to-pdf') {
+      setImagePreviewUrls((current) => moveArrayItem(current, index, direction));
+    }
+  };
 
   useEffect(() => () => { if (sourcePdfUrl) URL.revokeObjectURL(sourcePdfUrl); }, [sourcePdfUrl]);
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
@@ -399,7 +407,33 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                     <FileText className="w-4 h-4 text-rose-500 shrink-0" />
                     <span className="font-medium text-slate-900 dark:text-white truncate">{f.name}</span>
                   </div>
-                  <span className="text-slate-500 font-mono shrink-0 ml-2">{formatBytes(f.size)}</span>
+                  <div className="flex items-center gap-2 shrink-0 ml-2">
+                    <span className="text-slate-500 font-mono">{formatBytes(f.size)}</span>
+                    {(toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf') && files.length > 1 && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => moveSelectedFile(i, -1)}
+                          disabled={i === 0}
+                          aria-label={`Move ${f.name} up`}
+                          title="Move up"
+                          className="rounded-md p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveSelectedFile(i, 1)}
+                          disabled={i === files.length - 1}
+                          aria-label={`Move ${f.name} down`}
+                          title="Move down"
+                          className="rounded-md p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
