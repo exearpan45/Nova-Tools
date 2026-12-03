@@ -64,7 +64,7 @@ export const ToolsPage: React.FC = () => {
   const filteredTools = useMemo(() => {
     return TOOLS_DATA.filter((tool) => {
       const matchSuite = selectedSuite === 'all' || tool.suite === selectedSuite;
-      const tokens = searchQuery.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+      const tokens = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
       const searchable = [tool.name, tool.description, tool.slug, ...tool.keywords].join(' ').toLowerCase();
       const matchSearch = tokens.length === 0 || tokens.every((token) => searchable.includes(token));
       const matchFavorite = !favoritesOnly || isFavorite(tool.slug);

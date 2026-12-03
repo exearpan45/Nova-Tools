@@ -81,7 +81,7 @@ for (const [key, value] of [
   ['X-Content-Type-Options', 'nosniff'],
   ['X-Frame-Options', 'SAMEORIGIN'],
   ['Referrer-Policy', 'strict-origin-when-cross-origin'],
-  ['Permissions-Policy', 'camera=(), microphone=(), geolocation=()']
+  ['Permissions-Policy', 'camera=(self), microphone=(), geolocation=()']
 ]) {
   if (headerValue(globalHeaders, key) !== value) fail('Missing or incorrect global security header: ' + key);
 }

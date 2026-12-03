@@ -26,7 +26,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [passphrase, setPassphrase] = useState<string>('');
 
   // Password Strength Checker input
-  const [testPassword, setTestPassword] = useState<string>('P@ssw0rd!2026Secure');
+  const [testPassword, setTestPassword] = useState<string>('');
 
   // Checksum comparison
   const [expectedHash, setExpectedHash] = useState<string>('');
@@ -35,7 +35,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
 
   // Text Encryption / Decryption states
   const [cryptoText, setCryptoText] = useState<string>('Confidential NOVA notes and keys');
-  const [cryptoPassword, setCryptoPassword] = useState<string>('SuperSecretPass123!');
+  const [cryptoPassword, setCryptoPassword] = useState<string>('');
   const [cryptoMode, setCryptoMode] = useState<'encrypt' | 'decrypt'>('encrypt');
   const [cryptoResult, setCryptoResult] = useState<string>('');
   const [cryptoError, setCryptoError] = useState<string>('');
@@ -49,6 +49,35 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
     try {
       const enc = new TextEncoder();
       const dec = new TextDecoder();
+      const header = new Uint8Array([78, 79, 86, 65, 49]); // NOVA1
+      const legacySalt = new Uint8Array([110, 111, 118, 97, 95, 115, 101, 99, 117, 114, 101, 95, 115, 97, 108, 116]);
+      let salt: Uint8Array<ArrayBuffer>;
+      let iv: Uint8Array<ArrayBuffer>;
+      let encryptedBytes: Uint8Array<ArrayBuffer> = new Uint8Array(0);
+      let iterations = 310000;
+
+      if (cryptoMode === 'encrypt') {
+        salt = crypto.getRandomValues(new Uint8Array(16));
+        iv = crypto.getRandomValues(new Uint8Array(12));
+      } else {
+        const raw = atob(cryptoText.trim());
+        const combined = Uint8Array.from(raw, (char) => char.charCodeAt(0));
+        const isVersioned = combined.length >= 5 + 16 + 12 + 16 &&
+          header.every((byte, index) => combined[index] === byte);
+        if (isVersioned) {
+          salt = combined.slice(5, 21);
+          iv = combined.slice(21, 33);
+          encryptedBytes = combined.slice(33);
+        } else {
+          // Backward compatibility for ciphertext created by the previous fixed-salt format.
+          if (combined.length < 13) throw new Error('Ciphertext is too short or malformed.');
+          salt = legacySalt;
+          iv = combined.slice(0, 12);
+          encryptedBytes = combined.slice(12);
+          iterations = 100000;
+        }
+      }
+
       const passKey = await crypto.subtle.importKey(
         'raw',
         enc.encode(cryptoPassword),
@@ -56,9 +85,8 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
         false,
         ['deriveKey']
       );
-      const salt = new Uint8Array([110, 111, 118, 97, 95, 115, 101, 99, 117, 114, 101, 95, 115, 97, 108, 116]);
       const key = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
         passKey,
         { name: 'AES-GCM', length: 256 },
         false,
@@ -66,28 +94,23 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
       );
 
       if (cryptoMode === 'encrypt') {
-        const iv = crypto.getRandomValues(new Uint8Array(12));
         const encrypted = await crypto.subtle.encrypt(
           { name: 'AES-GCM', iv },
           key,
           enc.encode(cryptoText)
         );
-        const combined = new Uint8Array(iv.length + encrypted.byteLength);
-        combined.set(iv, 0);
-        combined.set(new Uint8Array(encrypted), iv.length);
-        const b64 = btoa(String.fromCharCode(...combined));
-        setCryptoResult(b64);
+        const payload = new Uint8Array(header.length + salt.length + iv.length + encrypted.byteLength);
+        payload.set(header, 0);
+        payload.set(salt, header.length);
+        payload.set(iv, header.length + salt.length);
+        payload.set(new Uint8Array(encrypted), header.length + salt.length + iv.length);
+        const binary = Array.from(payload, (byte) => String.fromCharCode(byte)).join('');
+        setCryptoResult(btoa(binary));
       } else {
-        const raw = atob(cryptoText.trim());
-        const combined = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) combined[i] = raw.charCodeAt(i);
-        if (combined.length < 13) throw new Error('Ciphertext is too short or malformed.');
-        const iv = combined.slice(0, 12);
-        const data = combined.slice(12);
         const decrypted = await crypto.subtle.decrypt(
           { name: 'AES-GCM', iv },
           key,
-          data
+          encryptedBytes
         );
         setCryptoResult(dec.decode(decrypted));
       }
