@@ -246,7 +246,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         const parts = pageRange.split(',').map((part) => part.trim()).filter(Boolean);
         if (parts.length === 0) throw new Error('Enter at least one page number or range.');
         for (const part of parts) {
-          const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+          const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
           if (!match) throw new Error('Use page numbers or ranges such as 1, 3, 5-8.');
           const start = Number(match[1]);
           const end = Number(match[2] || match[1]);
