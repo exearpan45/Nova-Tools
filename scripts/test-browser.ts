@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { PDFDocument, degrees } from 'pdf-lib';
+import { chromium, type Browser, type Page } from 'playwright';
+import { TOOLS_DATA } from '../src/data/toolsData';
+
+const baseUrl = 'http://127.0.0.1:4173';
+const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
+  stdio: 'ignore',
+  shell: process.platform === 'win32',
+});
+
+let browser: Browser | undefined;
+const pageErrors: string[] = [];
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 45; attempt += 1) {
+    try {
+      const response = await fetch(baseUrl);
+      if (response.ok) return;
+    } catch {
+      // Preview server is still starting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error('Vite preview server did not become ready within 45 seconds.');
+}
+
+async function createPdf(rotations: number[]) {
+  const document = await PDFDocument.create();
+  for (const rotation of rotations) {
+    const page = document.addPage([300, 400]);
+    page.setRotation(degrees(rotation));
+  }
+  return Buffer.from(await document.save());
+}
+
+async function saveDownloadedPdf(page: Page, buttonName: string) {
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: buttonName }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  assert.ok(path, 'Browser download should produce a file path.');
+  return PDFDocument.load(await readFile(path));
+}
+
+async function run() {
+  await waitForServer();
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  // Route smoke test: every registered tool must render its own workspace directly.
+  for (const tool of TOOLS_DATA) {
+    const response = await page.goto(`${baseUrl}/tools/${tool.slug}`, { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), `HTTP response failed for ${tool.slug}`);
+    const workspace = page.locator(`[data-tool-slug="${tool.slug}"]`);
+    await workspace.waitFor({ state: 'visible', timeout: 12000 });
+    assert.equal(await workspace.getAttribute('data-tool-slug'), tool.slug);
+    assert.equal((await page.locator('h1').first().innerText()).trim(), tool.name, `Wrong page heading for ${tool.slug}`);
+  }
+  console.log(`Browser route smoke passed: ${TOOLS_DATA.length} registered tool routes.`);
+
+  // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
+  await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-tool-slug="jpg-to-pdf"]').waitFor({ state: 'visible' });
+
+  // Password generator: selected character groups must all appear in the generated result.
+  await page.goto(`${baseUrl}/tools/password-generator`, { waitUntil: 'domcontentloaded' });
+  const passwordOutput = page.locator('[data-tool-slug="password-generator"] span.font-mono.text-lg.font-bold').first();
+  await passwordOutput.waitFor({ state: 'visible' });
+  const generatedPassword = (await passwordOutput.innerText()).trim();
+  assert.equal(generatedPassword.length, 18, 'Default generated password should contain 18 characters.');
+  assert.match(generatedPassword, /[A-Z]/, 'Generated password should include uppercase characters.');
+  assert.match(generatedPassword, /[a-z]/, 'Generated password should include lowercase characters.');
+  assert.match(generatedPassword, /[0-9]/, 'Generated password should include numbers.');
+  assert.match(generatedPassword, /[^A-Za-z0-9]/, 'Generated password should include symbols.');
+
+  // Text encryption round-trip using a fresh salt and IV.
+  await page.goto(`${baseUrl}/tools/text-encrypt-decrypt`, { waitUntil: 'domcontentloaded' });
+  const cryptoWorkspace = page.locator('[data-tool-slug="text-encrypt-decrypt"]');
+  const plaintext = 'NOVA browser encryption regression';
+  const cryptoText = cryptoWorkspace.locator('textarea').first();
+  const cryptoPassword = cryptoWorkspace.locator('input[type="password"]');
+  await cryptoText.fill(plaintext);
+  await cryptoPassword.fill('qa-only-passphrase-2026');
+  await cryptoWorkspace.getByRole('button', { name: 'Encrypt Text Locally' }).click();
+  const encryptedOutput = cryptoWorkspace.locator('textarea[readonly]');
+  await encryptedOutput.waitFor({ state: 'visible', timeout: 20000 });
+  const ciphertext = await encryptedOutput.inputValue();
+  assert.ok(ciphertext.length > 40 && ciphertext !== plaintext, 'Encryption should produce encoded ciphertext.');
+  await cryptoWorkspace.getByRole('button', { name: 'Decrypt', exact: true }).click();
+  await cryptoText.fill(ciphertext);
+  await cryptoWorkspace.getByRole('button', { name: 'Decrypt Ciphertext' }).click();
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-tool-slug="text-encrypt-decrypt"]');
+    const output = root?.querySelector('textarea[readonly]') as HTMLTextAreaElement | null;
+    return output?.value === 'NOVA browser encryption regression';
+  }, { timeout: 20000 });
+
+  // File Hash Checker: SHA-256 of "abc" must match the standard known digest.
+  await page.goto(`${baseUrl}/tools/file-hash-checker`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-tool-slug="file-hash-checker"] input[type="file"]').setInputFiles({
+    name: 'abc.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('abc'),
+  });
+  await page.getByText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', { exact: true })
+    .waitFor({ state: 'visible', timeout: 12000 });
+
+  // PDF page rotation: only page 2 should rotate; pages 1 and 3 remain unchanged.
+  await page.goto(`${baseUrl}/tools/pdf-page-rotator`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-tool-slug="pdf-page-rotator"] input[type="file"]').setInputFiles({
+    name: 'three-page.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createPdf([0, 0, 0]),
+  });
+  await page.locator('[aria-label="Pages to rotate"]').fill('2');
+  const rotatedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  assert.deepEqual(rotatedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [0, 90, 0]);
+
+  // PDF merger: reordering the selected files must change the output page order.
+  await page.goto(`${baseUrl}/tools/pdf-merger`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-tool-slug="pdf-merger"] input[type="file"]').setInputFiles([
+    { name: 'first.pdf', mimeType: 'application/pdf', buffer: await createPdf([90]) },
+    { name: 'second.pdf', mimeType: 'application/pdf', buffer: await createPdf([180]) },
+  ]);
+  await page.getByRole('button', { name: 'Move second.pdf up' }).click();
+  const mergedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  assert.deepEqual(mergedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [180, 90]);
+
+  // Image-to-PDF: a valid PNG must produce a one-page PDF download.
+  const onePixelPng = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=',
+    'base64'
+  );
+  await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-tool-slug="jpg-to-pdf"] input[type="file"]').setInputFiles({
+    name: 'pixel.png',
+    mimeType: 'image/png',
+    buffer: onePixelPng,
+  });
+  const imagePdf = await saveDownloadedPdf(page, 'Run Operation');
+  assert.equal(imagePdf.getPageCount(), 1);
+
+  // Mobile smoke: key workspaces must not create horizontal document overflow.
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  for (const route of ['/tools/calculator', '/tools/pdf-merger', '/tools/image-to-pdf', '/tools/password-generator']) {
+    await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
+    await mobile.waitForSelector('[data-tool-slug]');
+    const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 2, `Horizontal overflow of ${overflow}px on ${route}`);
+  }
+
+  assert.deepEqual(pageErrors, [], `Unexpected browser runtime errors: ${pageErrors.join(' | ')}`);
+  console.log('Browser functional tests passed: password generation, encryption round-trip, file hash, PDF rotation, PDF merge order, image-to-PDF, and mobile layout.');
+}
+
+try {
+  await run();
+} finally {
+  await browser?.close();
+  server.kill('SIGTERM');
+}
