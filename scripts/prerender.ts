@@ -607,7 +607,7 @@ const STATIC_SEO_CONTENT: Record<string, {
   }
 };
 
-function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string, suite?: ToolSuite): string {
+function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string, suite?: ToolSuite, guideSlug?: string): string {
   const curatedPage = pagePath ? STATIC_SEO_CONTENT[pagePath] : undefined;
   if (curatedPage) {
     const sections = curatedPage.sections.map((section) =>
@@ -620,6 +620,14 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
       '<p>' + escapeHtml(curatedPage.intro) + '</p>' + sections +
       (links ? '<section><h2>Related pages and tools</h2><ul>' + links + '</ul></section>' : '') +
       '</article></main>';
+  }
+  if (pagePath === '/guides') {
+    const guideLinks = GUIDES.map((guide) =>
+      '<li><a href="/guides/' + escapeHtml(guide.slug) + '">' + escapeHtml(guide.title) + '</a> — ' + escapeHtml(guide.description) + '</li>'
+    ).join('');
+    return '<main><article><h1>Guides & tutorials</h1><p>' + escapeHtml(description) + '</p>' +
+      '<h2>Browse ' + GUIDES.length + ' practical guides</h2><ul>' + guideLinks + '</ul>' +
+      '<p><a href="/tools">Explore all NOVA Tools</a></p></article></main>';
   }
   if (suite) {
     const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
@@ -636,6 +644,24 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
       '<h2>Explore ' + escapeHtml(suiteName) + ' tools</h2><ul>' + toolLinks + '</ul>' +
       (faqHtml ? '<section><h2>Frequently asked questions</h2>' + faqHtml + '</section>' : '') +
       '<p><a href="/tools">Browse all NOVA Tools</a></p></article></main>';
+  }
+  if (guideSlug) {
+    const guide = GUIDES.find((item) => item.slug === guideSlug);
+    if (guide) {
+      const sections = guide.sections.map((section) =>
+        '<section><h2>' + escapeHtml(section.heading) + '</h2>' +
+        section.paragraphs.map((paragraph) => '<p>' + escapeHtml(paragraph) + '</p>').join('') +
+        (section.bullets?.length ? '<ul>' + section.bullets.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>' : '') +
+        (section.code ? '<pre><code>' + escapeHtml(section.code) + '</code></pre>' : '') + '</section>'
+      ).join('');
+      const related = guide.relatedLinks.map((link) =>
+        '<li><a href="' + escapeHtml(link.path) + '">' + escapeHtml(link.label) + '</a></li>'
+      ).join('');
+      return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides">Guides</a> / ' + escapeHtml(guide.category) + '</nav>' +
+        '<h1>' + escapeHtml(guide.title) + '</h1><p>' + escapeHtml(guide.description) + '</p>' +
+        '<p>' + escapeHtml(guide.category) + ' · ' + escapeHtml(guide.readingTime) + '</p>' +
+        sections + '<section><h2>Related NOVA Tools</h2><ul>' + related + '</ul></section></article></main>';
+    }
   }
   if (category) {
     const categoryTools = TOOLS_DATA.filter((tool) => tool.category === category);
