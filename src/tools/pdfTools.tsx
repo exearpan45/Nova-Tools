@@ -253,23 +253,31 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           } else if (isJpeg) {
             img = await pdfDoc.embedJpg(buffer);
           } else {
-            // Decode browser-supported formats (WebP, GIF, BMP, AVIF) and
-            // embed a lossless PNG snapshot. Animated GIFs use their first frame.
-            const bitmap = await createImageBitmap(file);
-            const canvas = document.createElement('canvas');
-            canvas.width = bitmap.width;
-            canvas.height = bitmap.height;
-            const context = canvas.getContext('2d');
-            if (!context) {
-              bitmap.close();
-              throw new Error(`Could not prepare image: ${file.name}`);
+            // Decode browser-supported formats (WebP, GIF, BMP, AVIF) with
+            // the standard Image element, then embed a lossless PNG snapshot.
+            // Animated GIFs use their first frame.
+            const objectUrl = URL.createObjectURL(file);
+            try {
+              const image = new Image();
+              image.decoding = 'async';
+              image.src = objectUrl;
+              await image.decode();
+              if (!image.naturalWidth || !image.naturalHeight) {
+                throw new Error(`Image has invalid dimensions: ${file.name}`);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = image.naturalWidth;
+              canvas.height = image.naturalHeight;
+              const context = canvas.getContext('2d');
+              if (!context) throw new Error(`Could not prepare image: ${file.name}`);
+              context.drawImage(image, 0, 0);
+              const pngBlob = await new Promise<Blob>((resolve, reject) => {
+                canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Could not convert image: ${file.name}`)), 'image/png');
+              });
+              img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
+            } finally {
+              URL.revokeObjectURL(objectUrl);
             }
-            context.drawImage(bitmap, 0, 0);
-            bitmap.close();
-            const pngBlob = await new Promise<Blob>((resolve, reject) => {
-              canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Could not convert image: ${file.name}`)), 'image/png');
-            });
-            img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
           }
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
