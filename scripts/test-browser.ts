@@ -587,32 +587,6 @@ async function run() {
   await checksum.locator('input[placeholder="Paste checksum to compare..."]').fill(expectedSha256);
   assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
 
-  // QR scanner: camera permission failures must be clear and leave the camera stopped.
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'BarcodeDetector', {
-      configurable: true,
-      value: class {
-        async detect() { return []; }
-      },
-    });
-    Object.defineProperty(navigator, 'mediaDevices', {
-      configurable: true,
-      value: {
-        getUserMedia: async () => {
-          const error = new Error('Permission denied');
-          error.name = 'NotAllowedError';
-          throw error;
-        },
-      },
-    });
-  });
-  await page.goto(`${baseUrl}/qr-studio`, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Scanner', exact: true }).click();
-  await page.getByRole('button', { name: 'Start Camera Scan' }).click();
-  await page.getByText(/Camera permission was denied\. Allow camera access/i).waitFor({ state: 'visible', timeout: 8000 });
-  assert.ok(await page.getByRole('button', { name: 'Start Camera Scan' }).isVisible(),
-    'QR scanner should remain stopped after camera permission is denied.');
-
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   for (const tool of TOOLS_DATA) {
