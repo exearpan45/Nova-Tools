@@ -148,7 +148,6 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       setErrorMsg('Failed to compute cryptographic hashes.');
     } finally {
       setIsProcessing(false);
-      console.info('[NOVA PDF] Processing state cleared.');
     }
   };
 
@@ -226,28 +225,20 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     try {
       const { PDFDocument, RotationTypes } = await import('pdf-lib');
       if (toolSlug === 'pdf-merger') {
-        console.info(`[NOVA PDF] Merge started with ${files.length} files.`);
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
-          console.info(`[NOVA PDF] Reading ${file.name}.`);
           const buffer = new Uint8Array(await file.arrayBuffer());
           const doc = await PDFDocument.load(buffer);
           const pageIndices = doc.getPageIndices();
-          console.info(`[NOVA PDF] Parsed ${file.name}: ${pageIndices.length} page(s).`);
           const copiedPages = await mergedDoc.copyPages(doc, pageIndices);
-          console.info(`[NOVA PDF] Copied ${copiedPages.length} page(s) from ${file.name}.`);
           copiedPages.forEach((page) => mergedDoc.addPage(page));
         }
-        console.info('[NOVA PDF] Saving merged document.');
         const pdfBytes = await mergedDoc.save();
-        console.info(`[NOVA PDF] Merge saved: ${pdfBytes.length} bytes.`);
         const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
         const mergedUrl = URL.createObjectURL(blob);
-        console.info('[NOVA PDF] Result object URL created.');
         setResultUrl(mergedUrl);
         setResultFileName('merged-document.pdf');
         setStatusMessage(`Successfully combined ${files.length} PDF files.`);
-        console.info('[NOVA PDF] Result state updates queued.');
       } else if (toolSlug === 'jpg-to-pdf') {
         const pdfDoc = await PDFDocument.create();
         for (const file of files) {
