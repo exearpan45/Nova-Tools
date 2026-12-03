@@ -12,8 +12,8 @@ interface TextProps {
 type DiffLine = { kind: 'unchanged' | 'added' | 'removed'; text: string };
 
 function createLineDiff(originalText: string, modifiedText: string) {
-  const original = originalText ? originalText.split(/\\r\\n|\\r|\\n/) : [];
-  const modified = modifiedText ? modifiedText.split(/\\r\\n|\\r|\\n/) : [];
+  const original = originalText ? originalText.split(/\r\n|\r|\n/) : [];
+  const modified = modifiedText ? modifiedText.split(/\r\n|\r|\n/) : [];
   const columns = modified.length + 1;
   const cells = (original.length + 1) * columns;
 
