@@ -25,7 +25,7 @@ const invalidCases: Array<[string, number]> = [
 ];
 
 for (const [input, pageCount] of invalidCases) {
-  assert.throws(() => parsePdfPageRanges(input, pageCount), undefined, `invalid range: ${input}`);
+  assert.throws(() => parsePdfPageRanges(input, pageCount), /.+/, `invalid range: ${input}`);
 }
 
 assert.throws(() => parsePdfPageRanges('1', 0), /does not contain any pages/);
