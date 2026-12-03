@@ -430,13 +430,13 @@ async function run() {
   await assertDeveloperOutput('url-decoder', 'hello%20world', 'hello world');
   await assertDeveloperOutput('html-entity-encoder', '<b>NOVA</b>', '&lt;b&gt;NOVA&lt;/b&gt;');
   await assertDeveloperOutput('html-entity-decoder', '&lt;b&gt;NOVA&lt;/b&gt;', '<b>NOVA</b>');
-  await assertDeveloperOutput('json-to-csv', '[{"name":"Arpan","note":"Hello, \\"NOVA\\""}]', 'name,note\\nArpan,"Hello, ""NOVA"""');
-  await assertDeveloperOutput('csv-to-json', 'name,city,note\\n"Arpan","Durgapur","Hello, ""NOVA"""',
-    '[\\n  {\\n    "name": "Arpan",\\n    "city": "Durgapur",\\n    "note": "Hello, \\"NOVA\\""}\\n]');
+  await assertDeveloperOutput('json-to-csv', '[{"name":"Arpan","note":"Hello, \\"NOVA\\""}]', 'name,note\nArpan,"Hello, ""NOVA"""');
+  await assertDeveloperOutput('csv-to-json', 'name,city,note\n"Arpan","Durgapur","Hello, ""NOVA"""',
+    '[\n  {\n    "name": "Arpan",\n    "city": "Durgapur",\n    "note": "Hello, \\"NOVA\\""}\n]');
 
   const uuidGenerator = await openTool('uuid-generator');
   const uuidOutput = await uuidGenerator.locator('textarea[readonly]').inputValue();
-  const uuidLines = uuidOutput.split(/\\r?\\n/).filter(Boolean);
+  const uuidLines = uuidOutput.split(/\r?\n/).filter(Boolean);
   assert.equal(uuidLines.length, 5, 'UUID generator should generate its default batch of five UUIDs.');
   assert.ok(uuidLines.every(value => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)),
     'UUID generator should produce valid version-4 UUIDs.');
