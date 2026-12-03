@@ -15,7 +15,7 @@ const getDefaultDevInput = (slug: string): string => {
     return '{"name":"NOVA TOOLS","type":"Productivity Suite","features":["100+ Tools","Client-Side","Zero-Upload"]}';
   }
   if (slug.includes('jwt')) {
-    return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFycGFuIEdvc3dhbWkiLCJyb2xlIjoiY3JlYXRvciIsImlhdCI6MTUxNjIzOTAyMiwiZXhwIjoxOTAwMDAwMDAwfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+    return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJub3ZhLWRlbW8iLCJuYW1lIjoiTk9WQSBEZW1vIiwicm9sZSI6ImV4YW1wbGUiLCJpYXQiOjE1MTYyMzkwMjIsImV4cCI6MTkwMDAwMDAwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
   }
   if (slug.includes('regex')) {
     return 'Contact us at nova@example.com or support@nova-tools.dev for updates on v2.1!';
@@ -63,6 +63,8 @@ function parseCsvRows(csv: string): string[][] {
 
     if (char === '"' && field.length === 0 && !afterClosingQuote) {
       inQuotes = true;
+    } else if (char === '"') {
+      throw new Error('Unexpected quote inside an unquoted CSV field.');
     } else if (char === ',') {
       row.push(field);
       field = '';
@@ -93,11 +95,19 @@ function escapeCsvField(value: unknown): string {
   const text = value == null
     ? ''
     : typeof value === 'object'
-      ? JSON.stringify(value)
+      ? (JSON.stringify(value) ?? '')
       : String(value);
   return /[",\r\n]/.test(text) ? \`"\${text.replace(/"/g, '""')}"\` : text;
 }
 
+function secureRandomIndex(max: number): number {
+  if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) throw new Error('Invalid random selection range.');
+  const range = 0x100000000;
+  const limit = Math.floor(range / max) * max;
+  const value = new Uint32Array(1);
+  do { crypto.getRandomValues(value); } while (value[0] >= limit);
+  return value[0] % max;
+}
 
 export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [inputVal, setInputVal] = useState<string>(() => getDefaultDevInput(toolSlug));
@@ -444,12 +454,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           if (charSet.numbers) pool += '0123456789';
           if (charSet.symbols) pool += '!@#$%^&*()_+-=[]{}|;:,.<>?';
           if (!pool) pool = 'abcdefghijklmnopqrstuvwxyz';
-          const randomVals = new Uint32Array(strLength);
-          crypto.getRandomValues(randomVals);
-          let res = '';
-          for (let i = 0; i < strLength; i++) {
-            res += pool[randomVals[i] % pool.length];
-          }
+          const res = Array.from({ length: strLength }, () => pool[secureRandomIndex(pool.length)]).join('');
           return { outputText: res, error: null };
         }
         case 'user-agent-parser': {
