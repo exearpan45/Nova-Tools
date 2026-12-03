@@ -223,7 +223,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     setErrorMsg(null);
 
     try {
-      const { PDFDocument } = await import('pdf-lib');
+      const { PDFDocument, RotationTypes } = await import('pdf-lib');
       if (toolSlug === 'pdf-merger') {
         const mergedDoc = await PDFDocument.create();
         for (const file of files) {
@@ -284,7 +284,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         const selectedPages = parsePdfPageRanges(pageRange, pages.length);
         for (const pageIndex of selectedPages) {
           const page = pages[pageIndex];
-          page.setRotation({ type: 'degrees', angle: (page.getRotation().angle + rotationAngle) % 360 });
+          page.setRotation({ type: RotationTypes.Degrees, angle: (page.getRotation().angle + rotationAngle) % 360 });
         }
         const bytes = await doc.save();
         const blob = new Blob([bytes as any], { type: 'application/pdf' });
