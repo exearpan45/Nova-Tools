@@ -64,7 +64,7 @@ export const HomePage: React.FC = () => {
               NOVA Tools.
               <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">Your tools, in orbit.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+            <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
               NOVA Tools brings 100+ free online utilities together for creating, converting, calculating and getting things done. No account required.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -167,7 +167,7 @@ export const HomePage: React.FC = () => {
             const favorite = isFavorite(tool.slug);
             return <div key={tool.slug} className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg dark:border-white/10 dark:bg-[#111827]">
               <div className="flex items-center justify-between"><span className="rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200" style={{ backgroundColor: suite.accentColor + '18' }}>{suite.name}</span><button type="button" onClick={() => toggleFavorite(tool.slug)} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'} title={favorite ? 'Remove from favorites' : 'Add to favorites'} className="rounded-lg p-1.5 text-slate-600 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-400/10"><Star className={favorite ? 'h-4 w-4 fill-amber-400 text-amber-400' : 'h-4 w-4'} /></button></div>
-              <button type="button" onClick={() => navigate('/tools/' + tool.slug)} className="mt-4 block w-full text-left"><h3 className="text-sm font-extrabold text-slate-900 transition group-hover:text-violet-600 dark:text-white dark:group-hover:text-violet-300">{tool.name}</h3><p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500 dark:text-slate-300">{tool.description}</p><span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-300">Open tool <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" /></span></button>
+              <button type="button" onClick={() => navigate('/tools/' + tool.slug)} className="mt-4 block w-full text-left"><h3 className="text-sm font-extrabold text-slate-900 transition group-hover:text-violet-600 dark:text-white dark:group-hover:text-violet-300">{tool.name}</h3><p className="mt-1 line-clamp-2 min-h-12 text-sm leading-6 text-slate-500 dark:text-slate-300">{tool.description}</p><span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-300">Open tool <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" /></span></button>
             </div>;
           })}
         </div>
