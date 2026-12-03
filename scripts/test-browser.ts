@@ -471,6 +471,29 @@ async function run() {
   await statusCodes.locator('input[placeholder*="Search by code"]').fill('404');
   assert.match(await statusCodes.innerText(), /Not Found/, 'HTTP status search should find 404 Not Found.');
 
+  // Security utilities: verify generated output, local hashing and strength feedback.
+  const memorablePassword = await openTool('random-password');
+  const passphraseText = await memorablePassword.locator('span.font-mono.text-lg').innerText();
+  assert.equal(passphraseText.split('-').length, 4, 'Memorable password should contain four words by default.');
+  await memorablePassword.locator('input[type="range"]').fill('6');
+  assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('-').length, 6,
+    'Memorable password should honor the selected word count.');
+
+  const strengthChecker = await openTool('password-strength-checker');
+  await strengthChecker.locator('input[type="password"]').fill('NOVA-Tools-2026-Strong!');
+  assert.match(await strengthChecker.innerText(), /Very Strong/, 'Password strength checker should respond to a long mixed-character sample.');
+
+  const checksum = await openTool('checksum-generator');
+  const checksumInput = checksum.locator('input[type="text"]').first();
+  await checksumInput.fill('abc');
+  const expectedSha256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  await page.waitForFunction(
+    () => document.body.innerText.includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    { timeout: 3000 }
+  ).catch(() => undefined);
+  await checksum.locator('input[placeholder="Paste checksum to compare..."]').fill(expectedSha256);
+  assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
+
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   for (const tool of TOOLS_DATA) {
