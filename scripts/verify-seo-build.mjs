@@ -169,6 +169,25 @@ if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes(
 for (const route of ['/about', '/privacy-policy', '/contact', '/changelog']) {
   if (!locs.includes(BASE_URL + route)) fail('Trust/content route is missing from the sitemap: ' + route);
 }
+
+const suiteRoutes = [
+  '/image-tools', '/pdf-tools', '/text-typography-tools', '/developer-tools',
+  '/student-tools', '/calculators', '/web-network-tools', '/design-css-tools',
+  '/security-crypto-tools', '/data-table-tools', '/writing-markdown-tools', '/everyday-utility-tools'
+];
+for (const route of suiteRoutes) {
+  if (!locs.includes(BASE_URL + route)) fail('Suite landing page is missing from the sitemap: ' + route);
+  const suiteHtml = read(path.join(route.replace(/^\\/+/, ''), 'index.html'));
+  if (!suiteHtml.includes('CollectionPage') || !suiteHtml.includes('ItemList') || !suiteHtml.includes('FAQPage')) {
+    fail('Suite landing page is missing CollectionPage, ItemList, or FAQPage structured data: ' + route);
+  }
+  if (!suiteHtml.includes('data-prerendered="true"') || !suiteHtml.includes('<h1>')) {
+    fail('Suite landing page is missing its initial HTML content: ' + route);
+  }
+  if ((suiteHtml.match(/href="\\/tools\\//g) || []).length < 2) {
+    fail('Suite landing page has too few crawlable tool links: ' + route);
+  }
+}
 if (!serviceWorker.includes('nova-tools-v2.6')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
