@@ -274,8 +274,15 @@ async function run() {
   assert.equal(loremText.trim().replace(/\.$/, '').split(/\s+/).length, 2, 'Lorem generator should honor the selected word count.');
 
   const textDiff = await openTool('text-diff');
-  await textDiff.locator('textarea').nth(0).fill('alpha\nbeta\ngamma');
-  await textDiff.locator('textarea').nth(1).fill('alpha\nBETA\ndelta');
+  const diffInputs = textDiff.locator('textarea');
+  await diffInputs.nth(0).fill('alpha\nbeta\ngamma');
+  await diffInputs.nth(1).fill('alpha\nBETA\ndelta');
+  assert.equal(await diffInputs.nth(0).inputValue(), 'alpha\nbeta\ngamma', 'Text Diff should retain the full original multiline input.');
+  assert.equal(await diffInputs.nth(1).inputValue(), 'alpha\nBETA\ndelta', 'Text Diff should retain the full modified multiline input.');
+  await page.waitForFunction(
+    () => document.querySelector('[data-diff-summary="true"]')?.textContent?.trim() === '2 added · 2 removed',
+    { timeout: 3000 }
+  ).catch(() => undefined);
   assert.equal(await textDiff.locator('[data-diff-summary="true"]').innerText(), '2 added · 2 removed', 'Text Diff should report added and removed lines.');
   assert.equal(await textDiff.locator('[data-diff-kind="added"]').count(), 2, 'Text Diff should render both added lines.');
   assert.equal(await textDiff.locator('[data-diff-kind="removed"]').count(), 2, 'Text Diff should render both removed lines.');
