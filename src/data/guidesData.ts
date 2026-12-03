@@ -276,71 +276,11 @@ export const GUIDES: Guide[] = [
     ],
     relatedLinks: [{ label: 'Focus Studio', path: '/focus' }, { label: 'Scientific calculator', path: '/tools/scientific-calculator' }, { label: 'Student tools', path: '/student-tools' }]
   },
-  {
-    slug: 'use-aspect-ratios-for-images',
-    title: 'How to Use Aspect Ratios When Preparing Images',
-    description: 'Understand common image proportions and choose dimensions that fit cards, banners and social previews without accidental cropping.',
-    category: 'Image Processing',
-    readingTime: '3 min read',
-    sections: [
-      { heading: 'Recognise common proportions', paragraphs: ['An aspect ratio compares width with height. A square image is 1:1, a widescreen image is commonly 16:9 and a portrait image is taller than it is wide.', 'Choose the ratio based on the space where the image will appear. A banner, thumbnail and profile image may each need a different crop from the same source.'] },
-      { heading: 'Plan the crop around the subject', paragraphs: ['Keep important content away from the edges when you know the image will be cropped for different screens. A centred subject is often easier to adapt, but the best crop depends on the image.', 'Do not stretch an image to force it into a target ratio. Use a crop or contain option and check which parts of the source remain visible.'] },
-      { heading: 'Export and inspect', paragraphs: ['Resize the image to the dimensions required by the destination and preview it at the final display size. Check that text, faces, logos and other important details are not cut off.', 'Keep the original source so you can create another crop if the layout changes.'] }
-    ],
-    relatedLinks: [{ label: 'Image resizer', path: '/tools/image-resizer' }, { label: 'Image compressor', path: '/tools/image-compressor' }, { label: 'Image tools', path: '/image-tools' }]
-  },
-  {
-    slug: 'minify-json-and-keep-a-readable-copy',
-    title: 'When to Minify JSON and When to Keep It Readable',
-    description: 'Compare pretty-printed and minified JSON, understand the trade-offs and keep a reviewable source copy for debugging.',
-    category: 'Developer Tools',
-    readingTime: '3 min read',
-    sections: [
-      { heading: 'Pretty-printed JSON is easier to review', paragraphs: ['Indentation and line breaks make nested objects easier to inspect. Use readable formatting while editing configuration, reviewing API responses or debugging data structures.', 'Consistent indentation also makes version-control diffs easier to read because a small change is less likely to shift an entire file onto one line.'] },
-      { heading: 'Minified JSON is compact', paragraphs: ['Minification removes unnecessary whitespace while preserving the JSON data structure. It can be useful when a system expects a compact payload or when a file is being transferred.', 'Minification does not compress the data in the same way as a compression format. It simply removes formatting characters that are not required by the JSON syntax.'] },
-      { heading: 'Keep the source and validate the output', paragraphs: ['Keep a readable copy as the source of truth and generate a minified copy when needed. Validate the result after minifying and avoid making manual edits to a long single-line file.', 'Do not use minification as a security measure. It does not hide secrets or make data confidential.'] }
-    ],
-    relatedLinks: [{ label: 'JSON formatter', path: '/tools/json-formatter' }, { label: 'JSON minifier', path: '/tools/json-minifier' }, { label: 'Developer tools', path: '/developer-tools' }]
-  },
-  {
-    slug: 'prepare-text-for-online-forms',
-    title: 'How to Prepare Text for Online Forms and Character Limits',
-    description: 'Clean a draft, check its length and review how spaces, line breaks and punctuation affect a form field.',
-    category: 'Writing & Text',
-    readingTime: '3 min read',
-    sections: [
-      { heading: 'Draft before entering the form', paragraphs: ['Write the text in a separate editor first, especially when the form may time out or has a strict character limit. This gives you a copy to review before submission.', 'Keep the message focused on the information requested. Clear headings and short paragraphs can make longer responses easier to read.'] },
-      { heading: 'Clean and count the text', paragraphs: ['Remove accidental spaces at the beginning or end, check repeated blank lines and use a character counter if the destination has a limit. Confirm whether the limit includes spaces and line breaks.', 'Do not remove meaningful punctuation or important details only to reduce the count. If the response is too long, rewrite it more clearly rather than making it harder to understand.'] },
-      { heading: 'Review in the destination field', paragraphs: ['Paste the final text into the form and check the platform counter if it provides one. Some services count emojis, line breaks or special characters differently from a general text tool.', 'Before submitting, read the whole response once more and confirm that it contains no private information that does not need to be shared.'] }
-    ],
-    relatedLinks: [{ label: 'Word counter', path: '/tools/word-counter' }, { label: 'Character counter', path: '/tools/character-counter' }, { label: 'Text cleaner', path: '/tools/text-cleaner' }]
-  },
-  {
-    slug: 'create-readable-markdown',
-    title: 'How to Write Readable Markdown for Notes and Documentation',
-    description: 'Use headings, lists, links and code blocks to organise Markdown so that it remains easy to scan and maintain.',
-    category: 'Writing & Markdown',
-    readingTime: '4 min read',
-    sections: [
-      { heading: 'Use a clear heading structure', paragraphs: ['Start with one page title and organise the rest of the document with descriptive section headings. Headings should describe the content that follows rather than simply styling a line of text.', 'Keep heading levels in order. A section heading should sit below the page title, and nested topics should use the next level rather than skipping several levels for appearance.'] },
-      { heading: 'Choose lists and code blocks carefully', paragraphs: ['Use numbered lists when sequence matters and bullet lists when order does not. Keep list items parallel in style so that readers can scan them quickly.', 'Use fenced code blocks for examples that need their spacing preserved. Add a language label when the destination supports syntax highlighting, and keep long examples focused on the point being explained.'] },
-      { heading: 'Preview before publishing', paragraphs: ['Preview the rendered document to check links, tables, code blocks and line breaks. Markdown support differs slightly between platforms, so confirm that the destination renders the features you used.', 'Use descriptive link text instead of pasting a long raw URL into the middle of a sentence. Keep the source Markdown so you can update the document later.'] }
-    ],
-    relatedLinks: [{ label: 'Writing tools', path: '/writing-markdown-tools' }, { label: 'Text tools', path: '/text-typography-tools' }, { label: 'Learning Hub', path: '/learning-hub' }]
-  },
-  {
-    slug: 'check-file-types-before-opening',
-    title: 'Why You Should Check a File Type Before Opening It',
-    description: 'Learn why filenames and extensions can be misleading, how file signatures help identify formats and what a file check can and cannot tell you.',
-    category: 'Files & Privacy',
-    readingTime: '4 min read',
-    sections: [
-      { heading: 'An extension is only a label', paragraphs: ['A filename ending in .pdf or .png does not prove that the contents use that format. Extensions can be changed accidentally or deliberately, and some applications use generic extensions for several data types.', 'A file signature or magic-byte check examines the opening bytes of a file and compares them with known format patterns. It can provide a stronger clue than the filename alone.'] },
-      { heading: 'Inspect the file before using it', paragraphs: ['Use a file inspector to review the detected type, size and other available metadata. If the detected format does not match the expected format, do not rename it and assume the contents have been converted.', 'When a file is unexpected, confirm its origin with the sender or download it again from the official source.'] },
-      { heading: 'Remember the limits of detection', paragraphs: ['A recognised file signature does not prove that a file is safe. Malicious content can exist inside files that use ordinary formats, and a file-type detector is not a malware scanner.', 'Keep your browser and operating system updated, use trusted sources and avoid opening unexpected attachments.'] }
-    ],
-    relatedLinks: [{ label: 'File type detector', path: '/tools/file-type-detector' }, { label: 'File inspector', path: '/tools/file-inspector' }, { label: 'File Studio', path: '/file-studio' }]
-  }
+
+
+
+
+
 ];
 
 export const GUIDE_PATHS = GUIDES.map((guide) => '/guides/' + guide.slug);
