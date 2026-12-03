@@ -67,13 +67,14 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     const selected = Array.from(e.target.files || []);
     if (selected.length === 0) return;
     if (toolSlug === 'jpg-to-pdf') {
+      const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
       const unsupported = selected.find((file) => {
         const mime = file.type.toLowerCase().split(';')[0].trim();
-        const hasSupportedExtension = /\.(jpe?g|png)$/i.test(file.name);
-        return file.size <= 0 || !(mime === 'image/jpeg' || mime === 'image/png' || hasSupportedExtension);
+        const hasSupportedExtension = /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name);
+        return file.size <= 0 || !(supportedImageTypes.has(mime) || hasSupportedExtension);
       });
       if (unsupported) {
-        setErrorMsg('Please select only JPG, JPEG, or PNG images. WebP and other formats are not supported by this converter yet.');
+        setErrorMsg('Please select JPG, PNG, WebP, GIF, BMP, or AVIF images. Animated GIFs are converted using their first frame.');
         e.target.value = '';
         return;
       }
@@ -244,10 +245,29 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           // Extensions are case-insensitive; browsers may provide empty MIME types.
           const mime = file.type.toLowerCase().split(';')[0].trim();
           const isPng = mime === 'image/png' || /\.png$/i.test(file.name);
+          const isJpeg = mime === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
           if (isPng) {
             img = await pdfDoc.embedPng(buffer);
-          } else {
+          } else if (isJpeg) {
             img = await pdfDoc.embedJpg(buffer);
+          } else {
+            // Decode browser-supported formats (WebP, GIF, BMP, AVIF) and
+            // embed a lossless PNG snapshot. Animated GIFs use their first frame.
+            const bitmap = await createImageBitmap(file);
+            const canvas = document.createElement('canvas');
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const context = canvas.getContext('2d');
+            if (!context) {
+              bitmap.close();
+              throw new Error(`Could not prepare image: ${file.name}`);
+            }
+            context.drawImage(bitmap, 0, 0);
+            bitmap.close();
+            const pngBlob = await new Promise<Blob>((resolve, reject) => {
+              canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Could not convert image: ${file.name}`)), 'image/png');
+            });
+            img = await pdfDoc.embedPng(await pngBlob.arrayBuffer());
           }
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
@@ -359,7 +379,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
             multiple={toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf'}
             accept={
               toolSlug.includes('jpg-to-pdf')
-                ? 'image/jpeg,image/png,.jpg,.jpeg,.png'
+                ? 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif'
                 : toolSlug.includes('file-')
                 ? '*/*'
                 : 'application/pdf'
