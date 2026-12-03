@@ -218,8 +218,14 @@ async function run() {
   };
   const assertTextOutput = async (slug: string, sourceText: string, expected: string) => {
     const workspace = await openTool(slug);
-    await workspace.locator('textarea').first().fill(sourceText);
+    const input = workspace.locator('textarea[placeholder="Paste or type your text here..."]');
+    await input.fill(sourceText);
     const output = workspace.locator('textarea[readonly]').first();
+    await page.waitForFunction(
+      ({ selector, expectedValue }) => (document.querySelector(selector) as HTMLTextAreaElement | null)?.value === expectedValue,
+      { selector: `[data-tool-slug="${slug}"] textarea[readonly]`, expectedValue: expected },
+      { timeout: 3000 }
+    ).catch(() => undefined);
     assert.equal(await output.inputValue(), expected, `${slug} should produce its expected transformed text.`);
   };
 
