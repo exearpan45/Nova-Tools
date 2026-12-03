@@ -19,6 +19,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [includeNums, setIncludeNums] = useState<boolean>(true);
   const [includeSymbols, setIncludeSymbols] = useState<boolean>(true);
   const [generatedPassword, setGeneratedPassword] = useState<string>('');
+  const [passwordError, setPasswordError] = useState<string>('');
 
   // Memorable passphrase states
   const [wordCount, setWordCount] = useState<number>(4);
@@ -34,7 +35,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [computedSha256, setComputedSha256] = useState<string>('');
 
   // Text Encryption / Decryption states
-  const [cryptoText, setCryptoText] = useState<string>('Confidential NOVA notes and keys');
+  const [cryptoText, setCryptoText] = useState<string>('');
   const [cryptoPassword, setCryptoPassword] = useState<string>('');
   const [cryptoMode, setCryptoMode] = useState<'encrypt' | 'decrypt'>('encrypt');
   const [cryptoResult, setCryptoResult] = useState<string>('');
@@ -120,22 +121,49 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
     }
   };
 
-  // Generate strong password
-  const generateNewPassword = () => {
-    let charset = '';
-    if (includeUpper) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    if (includeLower) charset += 'abcdefghijklmnopqrstuvwxyz';
-    if (includeNums) charset += '0123456789';
-    if (includeSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-    if (!charset) charset = 'abcdefghijklmnopqrstuvwxyz';
-
-    const array = new Uint32Array(passLength);
-    crypto.getRandomValues(array);
-    let pwd = '';
-    for (let i = 0; i < passLength; i++) {
-      pwd += charset[array[i] % charset.length];
+  // Rejection sampling avoids modulo bias when choosing a random index.
+  const secureRandomIndex = (max: number): number => {
+    if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) {
+      throw new Error('Invalid random selection range.');
     }
-    setGeneratedPassword(pwd);
+    const range = 0x100000000;
+    const limit = Math.floor(range / max) * max;
+    const value = new Uint32Array(1);
+    do {
+      crypto.getRandomValues(value);
+    } while (value[0] >= limit);
+    return value[0] % max;
+  };
+
+  // Generate a password that includes at least one character from every selected set.
+  const generateNewPassword = () => {
+    const pools = [
+      includeUpper ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '',
+      includeLower ? 'abcdefghijklmnopqrstuvwxyz' : '',
+      includeNums ? '0123456789' : '',
+      includeSymbols ? '!@#$%^&*()_+-=[]{}|;:,.<>?' : '',
+    ].filter(Boolean);
+
+    if (pools.length === 0) {
+      setGeneratedPassword('');
+      setPasswordError('Select at least one character type.');
+      return;
+    }
+
+    setPasswordError('');
+    const charset = pools.join('');
+    const characters = pools.map((pool) => pool[secureRandomIndex(pool.length)]);
+    while (characters.length < passLength) {
+      characters.push(charset[secureRandomIndex(charset.length)]);
+    }
+
+    // Secure Fisher-Yates shuffle prevents required character positions being predictable.
+    for (let index = characters.length - 1; index > 0; index -= 1) {
+      const swapIndex = secureRandomIndex(index + 1);
+      [characters[index], characters[swapIndex]] = [characters[swapIndex], characters[index]];
+    }
+
+    setGeneratedPassword(characters.join(''));
   };
 
   // Generate memorable passphrase
@@ -146,9 +174,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
       'matrix', 'nebula', 'ocean', 'planet', 'quantum', 'river', 'shadow', 'timber',
       'voyage', 'whisper', 'zenith', 'autumn', 'horizon', 'glacier', 'meteor', 'spark'
     ];
-    const array = new Uint32Array(wordCount);
-    crypto.getRandomValues(array);
-    const chosen = Array.from(array).map((val) => dictionary[val % dictionary.length]);
+    const chosen = Array.from({ length: wordCount }, () => dictionary[secureRandomIndex(dictionary.length)]);
     setPassphrase(chosen.join(separator));
   };
 
@@ -286,6 +312,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 Symbols (!@#$)
               </label>
             </div>
+            {passwordError && <p role="alert" className="text-xs text-rose-500">{passwordError}</p>}
           </div>
         </div>
       )}
@@ -353,7 +380,9 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
               Enter Password to Evaluate
             </label>
             <input
-              type="text"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
               value={testPassword}
               onChange={(e) => setTestPassword(e.target.value)}
               className="w-full px-4 py-2.5 text-base font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
