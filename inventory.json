@@ -5,13 +5,13 @@
     "name": "Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Perform basic and mathematical calculations quickly with clean keyboard support.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 2,
@@ -19,13 +19,13 @@
     "name": "Percentage Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate percentages, increases, decreases, and differences easily.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 3,
@@ -33,13 +33,13 @@
     "name": "Age Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate your exact age in years, months, and days.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 4,
@@ -47,13 +47,13 @@
     "name": "BMI Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate body mass index using metric or imperial units.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 5,
@@ -61,13 +61,13 @@
     "name": "Unit Converter",
     "category": "Converters",
     "suite": "utility",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/utilityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert between everyday units of length, weight, area, and volume.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 6,
@@ -75,13 +75,13 @@
     "name": "Temperature Converter",
     "category": "Converters",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert temperatures between Celsius, Fahrenheit, and Kelvin.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 7,
@@ -89,13 +89,13 @@
     "name": "Data Converter",
     "category": "Converters",
     "suite": "utility",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/utilityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert digital storage units from bytes to terabytes.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 8,
@@ -103,13 +103,13 @@
     "name": "Time Converter",
     "category": "Converters",
     "suite": "utility",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/utilityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert time durations between seconds, minutes, hours, and days.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 9,
@@ -117,13 +117,13 @@
     "name": "Password Generator",
     "category": "Generators",
     "suite": "security",
-    "status": "NOT STARTED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/securityTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/test-browser.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Generated an 18-character password and verified uppercase, lowercase, numeric, and symbol groups in Chromium.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Create strong passwords instantly in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 10,
@@ -131,13 +131,13 @@
     "name": "QR Generator",
     "category": "Generators",
     "suite": "web",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/webTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Create a QR code from text or a link.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 11,
@@ -145,13 +145,13 @@
     "name": "Word Counter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Count words, characters, sentences, and estimated reading time.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 12,
@@ -159,13 +159,13 @@
     "name": "Character Counter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect detailed character breakdowns, letters, spaces, and lines.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 13,
@@ -173,13 +173,13 @@
     "name": "Case Converter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert text between uppercase, lowercase, title case, and code formats.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 14,
@@ -187,13 +187,13 @@
     "name": "JSON Formatter",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Format, validate, and minify JSON data cleanly.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 15,
@@ -201,13 +201,13 @@
     "name": "Base64 Tool",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Encode text to Base64 or decode Base64 strings to readable text.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 16,
@@ -215,13 +215,13 @@
     "name": "Discount Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate sale prices, percentage discounts, money saved, and sales tax instantly.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 17,
@@ -229,13 +229,13 @@
     "name": "UUID Generator",
     "category": "Generators",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate bulk cryptographically secure Version 4 UUIDs (GUIDs) in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 18,
@@ -243,13 +243,13 @@
     "name": "Timestamp Converter",
     "category": "Converters",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert Unix epoch timestamps to human dates and dates back to timestamps with live clock.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 19,
@@ -257,13 +257,13 @@
     "name": "Text Sorter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Sort lists alphabetically, by length, or natural order, and remove duplicate lines.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 20,
@@ -271,13 +271,13 @@
     "name": "URL Encoder & Decoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Safely encode and decode URLs and inspect query parameters in an organized table.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 21,
@@ -285,13 +285,13 @@
     "name": "Image Compressor",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Compress images in your browser and compare the output before saving.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 22,
@@ -299,13 +299,13 @@
     "name": "Image Resizer",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Resize images to custom dimensions with a simple local workflow.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 23,
@@ -313,13 +313,13 @@
     "name": "PDF Merger",
     "category": "Converters",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/test-browser.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified selected file reordering changes the merged PDF page order and downloads correctly.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Combine PDF documents into one file directly in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 24,
@@ -327,13 +327,13 @@
     "name": "PDF Splitter",
     "category": "Converters",
     "suite": "pdf",
-    "status": "FIXED — AWAITING TEST",
+    "status": "FIXED — AWAITING BROWSER TEST",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (PDF page tools only)",
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (parser unit tests only)",
+    "lastValidationResult": "Desktop/mobile route smoke passed. Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.",
     "action": "VERIFY",
     "actualFunctionality": "Extract selected pages from a PDF into a separate document.",
-    "detectedBugs": "Page-range validation was tightened; browser input/output verification is still required."
+    "detectedBugs": "Page-range validation is covered by unit tests; browser file input/output workflow still needs verification."
   },
   {
     "id": 25,
@@ -341,13 +341,13 @@
     "name": "Text Diff Checker",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Compare two text blocks and spot additions or differences quickly.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 26,
@@ -355,13 +355,13 @@
     "name": "Lorem Ipsum Generator",
     "category": "Generators",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate placeholder text for mockups, layouts, and design previews.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 27,
@@ -369,13 +369,13 @@
     "name": "Regex Tester",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Test regular expressions against sample text and inspect matches.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 28,
@@ -383,13 +383,13 @@
     "name": "CGPA Calculator",
     "category": "Calculators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate a CGPA from semester grades using a straightforward form.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 29,
@@ -397,13 +397,13 @@
     "name": "Scientific Calculator",
     "category": "Calculators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Handle common scientific and trigonometric calculations in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 30,
@@ -411,13 +411,13 @@
     "name": "CSS Gradient Generator",
     "category": "Generators",
     "suite": "design",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/designTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Create CSS gradients and copy the generated styles for your project.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 31,
@@ -425,13 +425,13 @@
     "name": "Hash Generator",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate supported text hashes locally for development and verification.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 32,
@@ -439,13 +439,13 @@
     "name": "CSV Viewer",
     "category": "Converters",
     "suite": "data",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/dataTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Preview CSV data in a readable table and inspect rows and columns.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 33,
@@ -453,13 +453,13 @@
     "name": "Readability Checker",
     "category": "Text Tools",
     "suite": "writing",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/writingTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Review text readability and sentence statistics while drafting.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 34,
@@ -467,13 +467,13 @@
     "name": "Random Number Generator",
     "category": "Generators",
     "suite": "utility",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/utilityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate random numbers within a range for everyday tasks and testing.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 35,
@@ -481,13 +481,13 @@
     "name": "Uppercase Converter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert text to uppercase instantly in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 36,
@@ -495,13 +495,13 @@
     "name": "Lowercase Converter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert text to lowercase instantly in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 37,
@@ -509,13 +509,13 @@
     "name": "Title Case Converter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Capitalize the first letter of each word for headings and titles.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 38,
@@ -523,13 +523,13 @@
     "name": "Remove Duplicate Lines",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Remove repeated lines from a list while preserving the first occurrence.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 39,
@@ -537,13 +537,13 @@
     "name": "Remove Extra Spaces",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Normalize repeated spaces and trim line endings in pasted text.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 40,
@@ -551,13 +551,13 @@
     "name": "Text Reverser",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Reverse the characters in a text string directly in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 41,
@@ -565,13 +565,13 @@
     "name": "Text Cleaner",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Clean pasted text by removing HTML tags and normalizing common punctuation.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 42,
@@ -579,13 +579,13 @@
     "name": "Find and Replace",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Find text or regular-expression matches and replace them in your input.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 43,
@@ -593,13 +593,13 @@
     "name": "JSON Validator",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Validate JSON input and show a readable formatted result or a parsing error.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 44,
@@ -607,13 +607,13 @@
     "name": "JSON Minifier",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Minify valid JSON by removing unnecessary whitespace.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 45,
@@ -621,13 +621,13 @@
     "name": "JSON to CSV Converter",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert arrays of JSON objects into CSV text for spreadsheets.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 46,
@@ -635,13 +635,13 @@
     "name": "CSV to JSON Converter",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert simple CSV rows into a JSON array for development workflows.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 47,
@@ -649,13 +649,13 @@
     "name": "Base64 Encoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Encode text as Base64 locally in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 48,
@@ -663,13 +663,13 @@
     "name": "Base64 Decoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Decode valid Base64 text locally in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 49,
@@ -677,13 +677,13 @@
     "name": "URL Decoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Decode percent-encoded URL components for debugging links and query strings.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 50,
@@ -691,13 +691,13 @@
     "name": "JWT Decoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect the header and payload of a JSON Web Token without verifying its signature.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 51,
@@ -705,13 +705,13 @@
     "name": "HTML Entity Encoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Encode special characters as HTML entities for safe text display.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 52,
@@ -719,13 +719,13 @@
     "name": "HTML Entity Decoder",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Decode common HTML entities into readable text.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 53,
@@ -733,13 +733,13 @@
     "name": "Random String Generator",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate random strings using selected character sets and a configurable length.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 54,
@@ -747,13 +747,13 @@
     "name": "User Agent Parser",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect a browser user-agent string and identify common browser and platform hints.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 55,
@@ -761,13 +761,13 @@
     "name": "Image to PDF Converter",
     "category": "Converters",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/test-browser.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified PNG and WebP inputs produce a two-page PDF download.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Combine multiple JPG or PNG images into one downloadable PDF document.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 56,
@@ -775,13 +775,13 @@
     "name": "PDF Page Rotator",
     "category": "Converters",
     "suite": "pdf",
-    "status": "FIXED — AWAITING TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (PDF page tools only)",
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
-    "action": "VERIFY",
+    "functionalTestLocation": "scripts/test-browser.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified a three-page PDF rotates only the selected page and downloads correctly.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Rotate every page of a PDF by 90, 180, or 270 degrees and download the result.",
-    "detectedBugs": "Page selection was implemented; browser input/output verification is still required."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 57,
@@ -789,13 +789,13 @@
     "name": "PDF Page Extractor",
     "category": "Converters",
     "suite": "pdf",
-    "status": "FIXED — AWAITING TEST",
+    "status": "FIXED — AWAITING BROWSER TEST",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (PDF page tools only)",
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (parser unit tests only)",
+    "lastValidationResult": "Desktop/mobile route smoke passed. Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.",
     "action": "VERIFY",
     "actualFunctionality": "Extract specific PDF pages using page numbers and ranges such as 1, 3, 5-8.",
-    "detectedBugs": "Page-range validation was tightened; browser input/output verification is still required."
+    "detectedBugs": "Page-range validation is covered by unit tests; browser file input/output workflow still needs verification."
   },
   {
     "id": 58,
@@ -803,13 +803,13 @@
     "name": "PDF Page Deleter",
     "category": "Converters",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/pdfTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Remove a selected page from a PDF and save the remaining pages.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 59,
@@ -817,13 +817,13 @@
     "name": "File Hash Checker",
     "category": "Developer Tools",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/test-browser.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified SHA-256 output for the standard abc test vector.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Calculate SHA-256, SHA-384, and SHA-1 fingerprints for a local file.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 60,
@@ -831,13 +831,13 @@
     "name": "File Size Inspector",
     "category": "Developer Tools",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/pdfTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect a file’s exact byte size, readable size, MIME type, and last-modified date.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 61,
@@ -845,13 +845,13 @@
     "name": "File Type Inspector",
     "category": "Developer Tools",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/pdfTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect the browser-reported MIME type and filename of a selected file.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 62,
@@ -859,13 +859,13 @@
     "name": "Password Strength Checker",
     "category": "Generators",
     "suite": "security",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/securityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate password entropy bits and evaluate resistance to brute-force attacks.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 63,
@@ -873,13 +873,13 @@
     "name": "Checksum Generator & Validator",
     "category": "Generators",
     "suite": "security",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/securityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Compute and verify cryptographic SHA-256 checksums to validate file and data integrity.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 64,
@@ -887,13 +887,13 @@
     "name": "Memorable Passphrase Generator",
     "category": "Generators",
     "suite": "security",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/securityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate secure, easy-to-remember multi-word passphrases using dictionary words.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 65,
@@ -901,13 +901,13 @@
     "name": "Text Encrypt & Decrypt",
     "category": "Generators",
     "suite": "security",
-    "status": "FIXED — AWAITING TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/securityTools.tsx",
-    "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (PDF page tools only)",
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
-    "action": "VERIFY",
+    "functionalTestLocation": "scripts/test-browser.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified browser encryption and decryption round-trip with a fresh salt and IV.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Encrypt and decrypt confidential text using industry-standard AES-GCM 256-bit encryption.",
-    "detectedBugs": "Password-based encryption now uses per-operation random salt and IV; encryption/decryption browser tests are still required."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 66,
@@ -915,13 +915,13 @@
     "name": "CSS Box Shadow Generator",
     "category": "Developer Tools",
     "suite": "design",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/designTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Design and customize multi-layered CSS box shadows with live interactive visual preview.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 67,
@@ -929,13 +929,13 @@
     "name": "CSS Border Radius Generator",
     "category": "Developer Tools",
     "suite": "design",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/designTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Create uniform or asymmetric rounded corners with visual preview and clean CSS export.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 68,
@@ -943,13 +943,13 @@
     "name": "CSS Glassmorphism Generator",
     "category": "Developer Tools",
     "suite": "design",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/designTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate modern frosted glass UI effects using CSS backdrop-filter and translucency.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 69,
@@ -957,13 +957,13 @@
     "name": "CSS Button Generator",
     "category": "Developer Tools",
     "suite": "design",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/designTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Design beautiful, accessible CSS buttons with customizable colors, padding, and corner radii.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 70,
@@ -971,13 +971,13 @@
     "name": "GPA & CGPA Calculator",
     "category": "Calculators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate your semester GPA or cumulative CGPA based on course credit hours and grades.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 71,
@@ -985,13 +985,13 @@
     "name": "Pomodoro Focus Timer",
     "category": "Calculators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Boost focus and productivity with customizable work intervals and break timers.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 72,
@@ -999,13 +999,13 @@
     "name": "Stopwatch & Lap Timer",
     "category": "Calculators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Track elapsed time with millisecond precision, pause controls, and reset capabilities.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 73,
@@ -1013,13 +1013,13 @@
     "name": "Fraction Calculator",
     "category": "Calculators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Add, subtract, multiply, and divide fractions with automated reduction and decimal conversion.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 74,
@@ -1027,13 +1027,13 @@
     "name": "Random Question & Decision Picker",
     "category": "Generators",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Pick random questions, student names, or decisions from any custom list.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 75,
@@ -1041,13 +1041,13 @@
     "name": "URL Parser & Inspector",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/webTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Break down complex URLs into protocol, hostname, path, query parameters, and hash fragments.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 76,
@@ -1055,13 +1055,13 @@
     "name": "HTML Meta Tags Generator",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/webTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate SEO meta tags, OpenGraph social preview cards, and Twitter Cards for web pages.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 77,
@@ -1069,13 +1069,13 @@
     "name": "WCAG Contrast Checker",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/webTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Check color contrast ratios against WCAG 2.1 AA and AAA accessibility standards.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 78,
@@ -1083,13 +1083,13 @@
     "name": "Robots.txt Generator",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/webTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Generate valid robots.txt files to manage search engine crawler access and sitemap indexing.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 79,
@@ -1097,13 +1097,13 @@
     "name": "JPG to PNG Converter",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert JPEG and JPG photos into lossless PNG format directly in your browser.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 80,
@@ -1111,13 +1111,13 @@
     "name": "PNG to JPG Converter",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert transparent or large PNG images to lightweight JPG format with adjustable quality.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 81,
@@ -1125,13 +1125,13 @@
     "name": "WebP to PNG Converter",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert modern WebP images into universally compatible PNG format.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 82,
@@ -1139,13 +1139,13 @@
     "name": "WebP to JPG Converter",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert WebP images to standard JPG format with adjustable compression quality.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 83,
@@ -1153,13 +1153,13 @@
     "name": "Image Grayscale Filter",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert color photos into high-contrast black and white images with instant preview.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 84,
@@ -1167,13 +1167,13 @@
     "name": "Image Blur Tool",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Apply adjustable Gaussian blur filters to photos for backgrounds and privacy masking.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 85,
@@ -1181,13 +1181,13 @@
     "name": "Image Rotator",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Rotate images by 90-degree increments with automatic canvas dimension swapping.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 86,
@@ -1195,13 +1195,13 @@
     "name": "Image Flipper",
     "category": "Converters",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Mirror images horizontally or vertically with instant interactive preview.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 87,
@@ -1209,13 +1209,13 @@
     "name": "Image Color Eyedropper",
     "category": "Developer Tools",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect exact HEX, RGB, and HSL color values from any pixel of an uploaded image.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 88,
@@ -1223,13 +1223,13 @@
     "name": "Image Color Palette Extractor",
     "category": "Developer Tools",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Extract dominant color palettes and theme swatches automatically from any photo.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 89,
@@ -1237,13 +1237,13 @@
     "name": "Image to Base64 Data URL",
     "category": "Developer Tools",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert image files into inline Base64 data URLs for embedding directly into HTML and CSS.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 90,
@@ -1251,13 +1251,13 @@
     "name": "SVG Viewer & Code Tester",
     "category": "Developer Tools",
     "suite": "image",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/imageTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Preview, test, sanitize, and download scalable vector graphics (SVG) in real-time.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 91,
@@ -1265,13 +1265,13 @@
     "name": "PDF Compressor",
     "category": "Converters",
     "suite": "pdf",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/pdfTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Reduce PDF document file size with client-side object stream optimization.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 92,
@@ -1279,13 +1279,13 @@
     "name": "Random Choice Picker",
     "category": "Generators",
     "suite": "utility",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/utilityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Make decisions effortlessly by picking a random option from your custom list.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 93,
@@ -1293,13 +1293,13 @@
     "name": "Number Base Converter",
     "category": "Converters",
     "suite": "utility",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/utilityTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert numbers simultaneously across Decimal, Binary, Octal, and Hexadecimal bases.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 94,
@@ -1307,13 +1307,13 @@
     "name": "Markdown Editor & Live Previewer",
     "category": "Text Tools",
     "suite": "writing",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/writingTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Write, format, preview, and sanitize Markdown documents with live split-pane rendering.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 95,
@@ -1321,13 +1321,13 @@
     "name": "Text to URL Slug Converter",
     "category": "Text Tools",
     "suite": "text",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/textTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert headlines and article titles into clean, SEO-friendly URL slugs.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 96,
@@ -1335,13 +1335,13 @@
     "name": "HTML Formatter & Beautifier",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Format, indent, and beautify messy HTML code with clean tag hierarchy.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 97,
@@ -1349,13 +1349,13 @@
     "name": "CSS Formatter & Beautifier",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Format unorganized or minified CSS stylesheets with clean brackets, indentation, and newlines.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 98,
@@ -1363,13 +1363,13 @@
     "name": "SQL Query Formatter",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Format complex SQL queries with capitalized keywords and structured clause indentation.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 99,
@@ -1377,13 +1377,13 @@
     "name": "HTTP Status Code Reference",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Searchable interactive guide for HTTP response codes across 2xx, 3xx, 4xx, and 5xx ranges.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 100,
@@ -1391,13 +1391,13 @@
     "name": "Goods & Services Tax (GST) Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate inclusive or exclusive GST amounts, CGST, SGST, and net totals instantly.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 101,
@@ -1405,13 +1405,13 @@
     "name": "Loan EMI Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate monthly loan EMI payments, total interest payable, and total loan cost.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 102,
@@ -1419,13 +1419,13 @@
     "name": "Date Difference Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Calculate the exact number of days, weeks, months, and business days between two dates.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 103,
@@ -1433,13 +1433,13 @@
     "name": "Roman Numeral Converter",
     "category": "Converters",
     "suite": "calculators",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/calculatorTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Convert numbers between standard Arabic integers and classical Roman numerals.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 104,
@@ -1447,13 +1447,13 @@
     "name": "Live Code Playground",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Write HTML, CSS, and JavaScript side by side with a sandboxed live preview, captured console logs, and single-file HTML export.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 105,
@@ -1461,13 +1461,13 @@
     "name": "File Inspector & Hex Viewer",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/developerTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Inspect any local file to view MIME metadata, SHA-256/SHA-384/SHA-1 checksums, and a paginated 16-byte hex + ASCII dump.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 106,
@@ -1475,13 +1475,13 @@
     "name": "CSV-to-Chart Generator",
     "category": "Converters",
     "suite": "data",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/dataTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Turn CSV label and value pairs into Bar, Line, Area, or Donut charts with custom colors and instant SVG or PNG export.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
     "id": 107,
@@ -1489,12 +1489,12 @@
     "name": "Interactive Periodic Table",
     "category": "Converters",
     "suite": "student",
-    "status": "NOT STARTED",
+    "status": "ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING",
     "implementationFile": "src/tools/studentTools.tsx",
     "functionalTestLocation": null,
-    "lastValidationResult": "CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.",
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
     "actualFunctionality": "Explore all 118 chemical elements with category filters, instant search, electron configurations, atomic mass, and discovery history.",
-    "detectedBugs": "Not yet audited with valid/invalid inputs and verified output."
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   }
 ]
