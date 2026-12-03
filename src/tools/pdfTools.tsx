@@ -242,6 +242,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       } else if (toolSlug === 'jpg-to-pdf') {
         const pdfDoc = await PDFDocument.create();
         for (const file of files) {
+          console.info(`[NOVA IMAGE] Processing ${file.name} (${file.type}).`);
           const buffer = await file.arrayBuffer();
           let img;
           // Extensions are case-insensitive; browsers may provide empty MIME types.
@@ -260,8 +261,13 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
             try {
               const image = new Image();
               image.decoding = 'async';
+              const imageLoaded = new Promise<void>((resolve, reject) => {
+                image.onload = () => resolve();
+                image.onerror = () => reject(new Error(`Browser could not decode image: ${file.name}`));
+              });
               image.src = objectUrl;
-              await image.decode();
+              await imageLoaded;
+              console.info(`[NOVA IMAGE] Decoded ${file.name} (${image.naturalWidth}x${image.naturalHeight}).`);
               if (!image.naturalWidth || !image.naturalHeight) {
                 throw new Error(`Image has invalid dimensions: ${file.name}`);
               }
@@ -275,6 +281,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                 canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Could not convert image: ${file.name}`)), 'image/png');
               });
               img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
+              console.info(`[NOVA IMAGE] Embedded ${file.name}.`);
             } finally {
               URL.revokeObjectURL(objectUrl);
             }
@@ -282,7 +289,9 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
         }
+        console.info('[NOVA IMAGE] Saving converted PDF.');
         const bytes = await pdfDoc.save();
+        console.info(`[NOVA IMAGE] Saved converted PDF (${bytes.length} bytes).`);
         const blob = new Blob([bytes as any], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('converted-images.pdf');
