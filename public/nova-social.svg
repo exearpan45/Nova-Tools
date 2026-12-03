@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630"><stop stop-color="#080D1C"/><stop offset="1" stop-color="#171735"/></linearGradient><linearGradient id="txt" x1="350" y1="250" x2="850" y2="400"><stop stop-color="#72f0f2"/><stop offset=".55" stop-color="#8b83ff"/><stop offset="1" stop-color="#d99bff"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/><circle cx="1030" cy="80" r="300" fill="#7257d8" opacity=".12"/><circle cx="130" cy="590" r="280" fill="#20c5d6" opacity=".10"/>
+<rect x="520" y="92" width="160" height="160" rx="42" fill="#101426" stroke="#ffffff" stroke-opacity=".12"/>
+<g transform="translate(520 92) scale(.3125)"><path d="M117 384V133c0-20 25-29 38-14l202 231c14 15 39 6 39-14V128" stroke="url(#txt)" stroke-width="66" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M96 421C188 443 328 400 416 91" stroke="#42d8e8" stroke-width="19" stroke-linecap="round" fill="none"/><circle cx="411" cy="91" r="31" fill="#b9f7ff"/></g>
+<text x="600" y="355" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="800" fill="#ffffff">NOVA <tspan fill="url(#txt)">TOOLS</tspan></text>
+<text x="600" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#c5c8dc">Simple tools. Done well.</text>
+<text x="600" y="490" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#8f96b2">Free, fast tools for everyday tasks</text></svg>
