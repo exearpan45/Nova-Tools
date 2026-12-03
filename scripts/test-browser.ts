@@ -42,7 +42,7 @@ async function saveDownloadedPdf(page: Page, buttonName: string) {
   const downloadLink = page.getByRole('link', { name: 'Download Result PDF' });
   await page.waitForFunction(() => {
     const root = document.querySelector('[data-tool-slug]');
-    return Boolean(root?.querySelector('a[download]') || root?.innerText.includes('Error processing document') || root?.innerText.includes('Invalid page'));
+    return Boolean(root?.querySelector('a[download]') || root?.querySelector('[class*="bg-rose-500"]'));
   }, undefined, { timeout: 12000 });
   if (!(await downloadLink.isVisible())) {
     const details = await page.locator('[data-tool-slug]').innerText();
