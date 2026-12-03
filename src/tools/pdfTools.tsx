@@ -242,15 +242,28 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
         const buffer = await files[0].arrayBuffer();
         const doc = await PDFDocument.load(buffer);
         const pages = doc.getPages();
-        pages.forEach((p) => {
-          const currentRotation = p.getRotation().angle;
-          p.setRotation(degrees((currentRotation + rotationAngle) % 360));
-        });
+        const selectedPages = new Set<number>();
+        const parts = pageRange.split(',').map((part) => part.trim()).filter(Boolean);
+        if (parts.length === 0) throw new Error('Enter at least one page number or range.');
+        for (const part of parts) {
+          const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+          if (!match) throw new Error('Use page numbers or ranges such as 1, 3, 5-8.');
+          const start = Number(match[1]);
+          const end = Number(match[2] || match[1]);
+          if (start < 1 || end < start || end > pages.length) {
+            throw new Error(`Page range ${part} is outside the document (1-${pages.length}).`);
+          }
+          for (let page = start; page <= end; page += 1) selectedPages.add(page - 1);
+        }
+        for (const pageIndex of selectedPages) {
+          const page = pages[pageIndex];
+          page.setRotation(degrees((page.getRotation().angle + rotationAngle) % 360));
+        }
         const bytes = await doc.save();
         const blob = new Blob([bytes as any], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('rotated-document.pdf');
-        setStatusMessage(`Rotated all ${pages.length} pages by ${rotationAngle}°.`);
+        setStatusMessage(`Rotated ${selectedPages.size} selected page(s) by ${rotationAngle}°.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
         const buffer = await files[0].arrayBuffer();
         const sourceDoc = await PDFDocument.load(buffer);
@@ -506,6 +519,20 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
 
           {toolSlug === 'pdf-page-rotator' && (
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
+                  Pages to Rotate (1-{totalPages})
+                </label>
+                <input
+                  type="text"
+                  value={pageRange}
+                  onChange={(e) => setPageRange(e.target.value)}
+                  placeholder="1, 3, 5-8"
+                  aria-label="Pages to rotate"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">Choose individual pages or ranges. Example: 1, 3, 5-8</p>
+              </div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
                 Rotation Angle
               </span>
