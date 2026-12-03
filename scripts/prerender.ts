@@ -695,7 +695,7 @@ export function prerenderRoutes(): void {
     fs.mkdirSync(routeDir, { recursive: true });
     const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
     let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl, undefined, page.suite);
-    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, (page as typeof page & { category?: string }).category, page.path));
+    pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, page.category, page.path, page.suite));
     if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);
     fs.writeFileSync(path.resolve(routeDir, 'index.html'), pageHtml, 'utf-8');
   }
