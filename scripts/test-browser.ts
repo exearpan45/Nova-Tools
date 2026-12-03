@@ -156,13 +156,15 @@ async function run() {
     create: { width: 1, height: 1, channels: 3, background: { r: 24, g: 48, b: 72 } },
   }).png().toBuffer();
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
-  await page.locator('[data-tool-slug="jpg-to-pdf"] input[type="file"]').setInputFiles({
-    name: 'pixel.png',
-    mimeType: 'image/png',
-    buffer: onePixelPng,
-  });
+  const onePixelWebp = await sharp({
+    create: { width: 2, height: 2, channels: 3, background: { r: 80, g: 120, b: 160 } },
+  }).webp().toBuffer();
+  await page.locator('[data-tool-slug="jpg-to-pdf"] input[type="file"]').setInputFiles([
+    { name: 'pixel.png', mimeType: 'image/png', buffer: onePixelPng },
+    { name: 'pixel.webp', mimeType: 'image/webp', buffer: onePixelWebp },
+  ]);
   const imagePdf = await saveDownloadedPdf(page, 'Run Operation');
-  assert.equal(imagePdf.getPageCount(), 1);
+  assert.equal(imagePdf.getPageCount(), 2, 'PNG and WebP inputs should each produce one PDF page.');
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
