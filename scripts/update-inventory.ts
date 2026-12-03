@@ -17,16 +17,28 @@ const componentBySuite: Record<string, string> = {
   utility: 'src/tools/utilityTools.tsx',
 };
 
+const browserVerified: Record<string, string> = {
+  'password-generator': 'Generated an 18-character password and verified uppercase, lowercase, numeric, and symbol groups in Chromium.',
+  'text-encrypt-decrypt': 'Verified browser encryption and decryption round-trip with a fresh salt and IV.',
+  'file-hash-checker': 'Verified SHA-256 output for the standard abc test vector.',
+  'pdf-page-rotator': 'Verified a three-page PDF rotates only the selected page and downloads correctly.',
+  'pdf-merger': 'Verified selected file reordering changes the merged PDF page order and downloads correctly.',
+  'jpg-to-pdf': 'Verified PNG and WebP inputs produce a two-page PDF download.',
+};
+
 const awaitingBrowserVerification: Record<string, string> = {
-  'pdf-page-rotator': 'Page selection was implemented; browser input/output verification is still required.',
-  'pdf-splitter': 'Page-range validation was tightened; browser input/output verification is still required.',
-  'pdf-page-extractor': 'Page-range validation was tightened; browser input/output verification is still required.',
-  'text-encrypt-decrypt': 'Password-based encryption now uses per-operation random salt and IV; encryption/decryption browser tests are still required.',
+  'pdf-splitter': 'Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.',
+  'pdf-page-extractor': 'Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.',
 };
 
 const inventory = TOOLS_DATA.map((tool, index) => {
+  const browserEvidence = browserVerified[tool.slug];
   const pendingNote = awaitingBrowserVerification[tool.slug];
-  const status = pendingNote ? 'FIXED — AWAITING TEST' : 'NOT STARTED';
+  const status = browserEvidence
+    ? 'VERIFIED — BROWSER TESTED'
+    : pendingNote
+      ? 'FIXED — AWAITING BROWSER TEST'
+      : 'ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING';
 
   return {
     id: index + 1,
@@ -36,14 +48,26 @@ const inventory = TOOLS_DATA.map((tool, index) => {
     suite: tool.suite,
     status,
     implementationFile: componentBySuite[tool.suite] || 'src/tools/developerTools.tsx',
-    functionalTestLocation: pendingNote ? 'scripts/test-pdf-page-ranges.ts (PDF page tools only)' : null,
-    lastValidationResult: 'CI registry, routing, math, TypeScript, build and SEO checks passed. No individual browser workflow evidence is recorded for this tool.',
-    action: pendingNote ? 'VERIFY' : 'AUDIT',
+    functionalTestLocation: browserEvidence
+      ? 'scripts/test-browser.ts'
+      : pendingNote
+        ? 'scripts/test-pdf-page-ranges.ts (parser unit tests only)'
+        : null,
+    lastValidationResult: browserEvidence
+      ? `Latest CI Chromium browser workflow passed: ${browserEvidence}`
+      : pendingNote
+        ? `Desktop/mobile route smoke passed. ${pendingNote}`
+        : 'Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.',
+    action: browserEvidence ? 'MAINTAIN' : pendingNote ? 'VERIFY' : 'AUDIT',
     actualFunctionality: tool.description,
-    detectedBugs: pendingNote || 'Not yet audited with valid/invalid inputs and verified output.'
+    detectedBugs: browserEvidence
+      ? 'No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit.'
+      : pendingNote || 'Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited.'
   };
 });
 
 writeFileSync(resolve('inventory.json'), JSON.stringify(inventory, null, 2), 'utf8');
-const awaiting = inventory.filter((item) => item.status === 'FIXED — AWAITING TEST').length;
-console.log(`Updated inventory.json: ${inventory.length} tools; ${awaiting} awaiting browser verification; ${inventory.length - awaiting} not yet functionally audited. No tool is marked VERIFIED by default.`);
+const browserVerifiedCount = inventory.filter((item) => item.status === 'VERIFIED — BROWSER TESTED').length;
+const awaiting = inventory.filter((item) => item.status === 'FIXED — AWAITING BROWSER TEST').length;
+const routeVerified = inventory.filter((item) => item.status === 'ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING').length;
+console.log(`Updated inventory.json: ${inventory.length} tools; ${browserVerifiedCount} browser-tested; ${awaiting} fixed awaiting browser tests; ${routeVerified} route-verified with functional audit pending.`);
