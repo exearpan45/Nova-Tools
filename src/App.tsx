@@ -36,6 +36,7 @@ import {
 } from './pages/StaticPages';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { CategoryHubPage } from './pages/CategoryHubPage';
+import { SUITE_LANDING_PAGES } from './data/suiteLandingPages';
 
 // Data
 import { TOOLS_BY_SLUG } from './data/toolsData';
@@ -75,6 +76,19 @@ const AppContent: React.FC = () => {
         return <ToolDetailPage tool={tool} />;
       }
       return <ToolsPage />;
+    }
+
+    // Dedicated, crawlable landing pages for each of the 12 curated tool suites.
+    const suiteLandingPage = SUITE_LANDING_PAGES.find((page) => page.path === normalizedPath);
+    if (suiteLandingPage) {
+      return (
+        <CategoryHubPage
+          suite={suiteLandingPage.suite}
+          title={suiteLandingPage.name}
+          description={suiteLandingPage.description}
+          faqs={suiteLandingPage.faqs}
+        />
+      );
     }
 
     // 2. Main & Studio routes
