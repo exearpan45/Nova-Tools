@@ -97,7 +97,7 @@ function escapeCsvField(value: unknown): string {
     : typeof value === 'object'
       ? (JSON.stringify(value) ?? '')
       : String(value);
-  return /[",\r\n]/.test(text) ? \`"\${text.replace(/"/g, '""')}"\` : text;
+  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
 }
 
 function secureRandomIndex(max: number): number {
