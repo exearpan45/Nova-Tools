@@ -8,8 +8,8 @@ const STATIC_ASSETS = [
   '/favicon-48x48.png?v=orbital-n-20261203',
   '/favicon-96x96.png?v=orbital-n-20261203',
   '/apple-touch-icon.png?v=orbital-n-20261203',
-  '/pwa-192x192.png?v=orbital-n-20261203',
-  '/pwa-512x512.png?v=orbital-n-20261203',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
   '/nova-brand.svg?v=orbital-n-20261203',
   '/og-image.png?v=orbital-n-20261203',
   '/robots.txt'
