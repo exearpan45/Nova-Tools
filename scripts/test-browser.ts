@@ -61,6 +61,22 @@ async function run() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
 
+  // Security response headers are configured at the Vercel edge.
+  const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const edgeHeaders = new Map<string, string>(
+    vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
+      (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value] as [string, string]
+    )
+  );
+  assert.equal(edgeHeaders.get('x-content-type-options'), 'nosniff');
+  assert.equal(edgeHeaders.get('x-frame-options'), 'SAMEORIGIN');
+  assert.equal(edgeHeaders.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.match(edgeHeaders.get('strict-transport-security') || '', /max-age=63072000; includeSubDomains; preload/);
+  assert.match(edgeHeaders.get('content-security-policy') || '', /default-src 'self'/);
+  assert.match(edgeHeaders.get('content-security-policy') || '', /object-src 'none'/);
+  assert.match(edgeHeaders.get('content-security-policy') || '', /frame-ancestors 'self'/);
+  assert.match(edgeHeaders.get('permissions-policy') || '', /geolocation=\(\)/);
+
   // Route smoke test: every registered tool must render its own workspace directly.
   for (const tool of TOOLS_DATA) {
     const response = await page.goto(`${baseUrl}/tools/${tool.slug}`, { waitUntil: 'domcontentloaded' });
@@ -124,6 +140,15 @@ async function run() {
   assert.ok(manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-192x192.png?v=nova-brand-20261203-v2')) && manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-512x512.png?v=nova-brand-20261203-v2')), 'PWA manifest must reference the versioned current-brand icons.');
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
   assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.5/, 'Service worker must invalidate the previous logo cache.');
+
+  const heroDescription = page.getByText('NOVA Tools brings 100+ free online utilities together for creating, converting, calculating and getting things done. No account required.');
+  await heroDescription.waitFor({ state: 'visible' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  assert.ok(mobileDescriptionSize >= 16, 'Homepage hero description should remain comfortably readable on mobile.');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2),
+    'Homepage should not overflow horizontally at 390px.');
+  await page.setViewportSize({ width: 1365, height: 900 });
 
   // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
@@ -394,6 +419,173 @@ async function run() {
   assert.equal(await roman.locator('span.text-3xl').innerText(), 'MMXXVI', 'Roman numeral converter should convert 2026.');
   await romanInput.fill('XIV');
   assert.equal(await roman.locator('span.text-3xl').innerText(), '14', 'Roman numeral converter should convert Roman numerals to integers.');
+
+  // Developer tools suite: validate real data transformations and browser-generated values.
+  const assertDeveloperOutput = async (slug: string, source: string, expected: string) => {
+    const workspace = await openTool(slug);
+    const input = workspace.locator('textarea[placeholder="Paste code or data here..."]');
+    await input.fill(source);
+    const output = workspace.locator('textarea[readonly]').first();
+    await page.waitForFunction(
+      ({ selector, expectedValue }) => (document.querySelector(selector) as HTMLTextAreaElement | null)?.value === expectedValue,
+      { selector: `[data-tool-slug="${slug}"] textarea[readonly]`, expectedValue: expected },
+      { timeout: 3000 }
+    ).catch(() => undefined);
+    assert.equal(await output.inputValue(), expected, `${slug} should produce the expected output.`);
+  };
+
+  const jsonFormatter = await openTool('json-formatter');
+  await jsonFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('{"name":"NOVA","count":2}');
+  assert.deepEqual(JSON.parse(await jsonFormatter.locator('textarea[readonly]').inputValue()), { name: 'NOVA', count: 2 },
+    'JSON formatter should preserve valid JSON data.');
+  const jsonMinifier = await openTool('json-minifier');
+  await jsonMinifier.locator('textarea[placeholder="Paste code or data here..."]').fill('{ "name" : "NOVA", "count" : 2 }');
+  assert.equal(await jsonMinifier.locator('textarea[readonly]').inputValue(), '{"name":"NOVA","count":2}',
+    'JSON minifier should remove unnecessary whitespace.');
+  const jsonValidator = await openTool('json-validator');
+  await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{"ok":true}');
+  assert.deepEqual(JSON.parse(await jsonValidator.locator('textarea[readonly]').inputValue()), { ok: true },
+    'JSON validator should accept valid JSON.');
+  await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{bad json');
+  assert.match(await jsonValidator.innerText(), /Validation Error/i, 'JSON validator should report malformed JSON.');
+
+  await assertDeveloperOutput('base64-encoder', 'hello', 'aGVsbG8=');
+  await assertDeveloperOutput('base64-decoder', 'aGVsbG8=', 'hello');
+  await assertDeveloperOutput('url-encoder', 'hello world', 'hello%20world');
+  await assertDeveloperOutput('url-decoder', 'hello%20world', 'hello world');
+  await assertDeveloperOutput('html-entity-encoder', '<b>NOVA</b>', '&lt;b&gt;NOVA&lt;/b&gt;');
+  await assertDeveloperOutput('html-entity-decoder', '&lt;b&gt;NOVA&lt;/b&gt;', '<b>NOVA</b>');
+  await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA User","note":"Hello, \\"NOVA\\""}]', 'name,note\nNOVA User,"Hello, ""NOVA"""');
+  const expectedCsvJson = JSON.stringify([{ name: 'NOVA User', city: 'Kolkata', note: 'Hello, "NOVA"' }], null, 2);
+  await assertDeveloperOutput('csv-to-json', 'name,city,note\n"NOVA User","Kolkata","Hello, ""NOVA"""', expectedCsvJson);
+  await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA"},{"city":"Kolkata"}]', 'name,city\nNOVA,\n,Kolkata');
+  const duplicateCsvHeaders = await openTool('csv-to-json');
+  await duplicateCsvHeaders.locator('textarea[placeholder="Paste code or data here..."]').fill('name,name\nA,B');
+  assert.match(await duplicateCsvHeaders.innerText(), /headers must be unique/i,
+    'CSV converter should reject duplicate column names rather than silently overwriting data.');
+
+  const uuidGenerator = await openTool('uuid-generator');
+  const uuidOutput = await uuidGenerator.locator('textarea[readonly]').inputValue();
+  const uuidLines = uuidOutput.split(/\r?\n/).filter(Boolean);
+  assert.equal(uuidLines.length, 5, 'UUID generator should generate its default batch of five UUIDs.');
+  assert.ok(uuidLines.every(value => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)),
+    'UUID generator should produce valid version-4 UUIDs.');
+
+  const randomString = await openTool('random-string-generator');
+  const randomStringValue = await randomString.locator('textarea[readonly]').inputValue();
+  assert.equal(randomStringValue.length, 32, 'Random string generator should honor its default length.');
+  assert.match(randomStringValue, /[A-Z]/, 'Random string should include uppercase characters by default.');
+  assert.match(randomStringValue, /[a-z]/, 'Random string should include lowercase characters by default.');
+  assert.match(randomStringValue, /[0-9]/, 'Random string should include numeric characters by default.');
+
+  const regexTester = await openTool('regex-tester');
+  await regexTester.locator('input[placeholder="Enter regex pattern..."]').fill('\\d+');
+  await regexTester.locator('textarea[placeholder="Paste text to test against regex..."]').fill('A12 B34');
+  assert.match(await regexTester.innerText(), /2 matches/, 'Regex tester should identify both numeric matches.');
+
+  const hashGenerator = await openTool('hash-generator');
+  await hashGenerator.locator('input[type="text"]').first().fill('abc');
+  await page.waitForFunction(() => {
+    const label = Array.from(document.querySelectorAll('span')).find(node => node.textContent?.trim() === 'SHA256');
+    return label?.parentElement?.querySelectorAll('span')[1]?.textContent?.trim() === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  }, { timeout: 3000 }).catch(() => undefined);
+  assert.ok((await hashGenerator.innerText()).includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    'Hash generator should produce the standard SHA-256 abc test vector.');
+
+  const timestamp = await openTool('timestamp-converter');
+  await timestamp.locator('input[type="number"]').fill('0');
+  assert.match(await timestamp.innerText(), /Thu, 01 Jan 1970 00:00:00 GMT/,
+    'Timestamp converter should translate Unix epoch zero to UTC correctly.');
+
+  const statusCodes = await openTool('http-status-codes');
+  await statusCodes.locator('input[placeholder*="Search by code"]').fill('404');
+  assert.match(await statusCodes.innerText(), /Not Found/, 'HTTP status search should find 404 Not Found.');
+
+  const base64 = await openTool('base64');
+  const base64Input = base64.locator('textarea[placeholder="Paste code or data here..."]');
+  await base64Input.fill('hello');
+  await base64.getByRole('button', { name: 'Encode to Base64' }).click();
+  assert.equal(await base64.locator('textarea[readonly]').inputValue(), 'aGVsbG8=', 'Combined Base64 tool should encode text.');
+  await base64.getByRole('button', { name: 'Decode Base64' }).click();
+  await base64Input.fill('aGVsbG8=');
+  assert.equal(await base64.locator('textarea[readonly]').inputValue(), 'hello', 'Combined Base64 tool should decode Base64 text.');
+
+  const jwt = await openTool('jwt-decoder');
+  assert.match(await jwt.innerText(), /HS256/, 'JWT decoder should display the token header algorithm.');
+  assert.match(await jwt.innerText(), /NOVA Demo/, 'JWT decoder should display the demo payload.');
+  assert.match(await jwt.innerText(), /verify HMAC\/RSA keys server-side/i,
+    'JWT decoder should clearly state that decoding does not verify the signature.');
+
+  const htmlFormatter = await openTool('html-formatter');
+  await htmlFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('<div><p>NOVA</p></div>');
+  const htmlFormatted = await htmlFormatter.locator('textarea[readonly]').inputValue();
+  assert.match(htmlFormatted, /<div>[\s\S]*<p>[\s\S]*NOVA[\s\S]*<\/p>[\s\S]*<\/div>/,
+    'HTML formatter should indent nested elements into separate lines.');
+
+  const cssFormatter = await openTool('css-formatter');
+  await cssFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('.card{color:red;}');
+  const cssFormatted = await cssFormatter.locator('textarea[readonly]').inputValue();
+  assert.match(cssFormatted, /\.card\s*\{/);
+  assert.match(cssFormatted, /color:red;/, 'CSS formatter should retain declarations.');
+
+  const sqlFormatter = await openTool('sql-formatter');
+  await sqlFormatter.locator('textarea[placeholder="Paste code or data here..."]').fill('select id from users where id = 1;');
+  const sqlFormatted = await sqlFormatter.locator('textarea[readonly]').inputValue();
+  assert.match(sqlFormatted, /SELECT[\s\S]*FROM[\s\S]*WHERE/i, 'SQL formatter should normalize clauses and retain query order.');
+
+  const userAgent = await openTool('user-agent-parser');
+  const userAgentInfo = JSON.parse(await userAgent.locator('textarea[readonly]').inputValue());
+  assert.ok(userAgentInfo.userAgent && userAgentInfo.language && userAgentInfo.platform,
+    'User-agent parser should report the active browser environment.');
+
+  const playground = await openTool('code-playground');
+  const playgroundFrame = playground.frameLocator('iframe[title="NOVA Code Playground Preview"]');
+  await playgroundFrame.getByRole('button', { name: 'Clicks: 0' }).click();
+  await playgroundFrame.getByRole('button', { name: 'Clicks: 1' }).waitFor({ state: 'visible' });
+
+  const fileInspector = await openTool('file-inspector');
+  await fileInspector.locator('#file-inspector-input').setInputFiles({
+    name: 'nova-test.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('abc')
+  });
+  await page.waitForFunction(
+    () => document.body.innerText.includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    { timeout: 5000 }
+  ).catch(() => undefined);
+  assert.match(await fileInspector.innerText(), /nova-test\.txt/, 'File inspector should display the uploaded filename.');
+  assert.ok((await fileInspector.innerText()).includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    'File inspector should compute the correct SHA-256 hash for the uploaded file.');
+
+  // Security utilities: verify generated output, local hashing and strength feedback.
+  const memorablePassword = await openTool('random-password');
+  const passphraseText = await memorablePassword.locator('span.font-mono.text-lg').innerText();
+  assert.equal(passphraseText.split('-').length, 4, 'Memorable password should contain four words by default.');
+  await memorablePassword.locator('input[type="range"]').fill('6');
+  assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('-').length, 6,
+    'Memorable password should honor the selected word count.');
+  await memorablePassword.getByRole('button', { name: '.', exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-tool-slug="random-password"] span.font-mono.text-lg')?.textContent?.split('.').length === 6,
+    { timeout: 3000 }
+  );
+  assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('.').length, 6,
+    'Memorable password should regenerate when the separator changes.');
+
+  const strengthChecker = await openTool('password-strength-checker');
+  await strengthChecker.locator('input[type="password"]').fill('NOVA-Tools-2026-Strong!');
+  assert.match(await strengthChecker.innerText(), /Very Strong/, 'Password strength checker should respond to a long mixed-character sample.');
+
+  const checksum = await openTool('checksum-generator');
+  const checksumInput = checksum.locator('input[type="text"]').first();
+  await checksumInput.fill('abc');
+  const expectedSha256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  await page.waitForFunction(
+    () => document.body.innerText.includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+    { timeout: 3000 }
+  ).catch(() => undefined);
+  await checksum.locator('input[placeholder="Paste checksum to compare..."]').fill(expectedSha256);
+  assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

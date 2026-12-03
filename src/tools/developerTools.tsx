@@ -15,7 +15,7 @@ const getDefaultDevInput = (slug: string): string => {
     return '{"name":"NOVA TOOLS","type":"Productivity Suite","features":["100+ Tools","Client-Side","Zero-Upload"]}';
   }
   if (slug.includes('jwt')) {
-    return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFycGFuIEdvc3dhbWkiLCJyb2xlIjoiY3JlYXRvciIsImlhdCI6MTUxNjIzOTAyMiwiZXhwIjoxOTAwMDAwMDAwfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+    return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJub3ZhLWRlbW8iLCJuYW1lIjoiTk9WQSBEZW1vIiwicm9sZSI6ImV4YW1wbGUiLCJpYXQiOjE1MTYyMzkwMjIsImV4cCI6MTkwMDAwMDAwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
   }
   if (slug.includes('regex')) {
     return 'Contact us at nova@example.com or support@nova-tools.dev for updates on v2.1!';
@@ -39,6 +39,75 @@ const decodeBase64Url = (segment: string): string => {
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
+function parseCsvRows(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+  let afterClosingQuote = false;
+
+  for (let index = 0; index < csv.length; index += 1) {
+    const char = csv[index];
+    if (inQuotes) {
+      if (char === '"' && csv[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else if (char === '"') {
+        inQuotes = false;
+        afterClosingQuote = true;
+      } else {
+        field += char;
+      }
+      continue;
+    }
+
+    if (char === '"' && field.length === 0 && !afterClosingQuote) {
+      inQuotes = true;
+    } else if (char === '"') {
+      throw new Error('Unexpected quote inside an unquoted CSV field.');
+    } else if (char === ',') {
+      row.push(field);
+      field = '';
+      afterClosingQuote = false;
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && csv[index + 1] === '\n') index += 1;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+      afterClosingQuote = false;
+    } else if (afterClosingQuote && char !== ' ' && char !== '\t') {
+      throw new Error('Unexpected character after a quoted CSV field.');
+    } else if (!afterClosingQuote) {
+      field += char;
+    }
+  }
+
+  if (inQuotes) throw new Error('CSV contains an unterminated quoted field.');
+  if (row.length > 0 || field.length > 0 || csv.endsWith(',')) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function escapeCsvField(value: unknown): string {
+  const text = value == null
+    ? ''
+    : typeof value === 'object'
+      ? (JSON.stringify(value) ?? '')
+      : String(value);
+  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
+function secureRandomIndex(max: number): number {
+  if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) throw new Error('Invalid random selection range.');
+  const range = 0x100000000;
+  const limit = Math.floor(range / max) * max;
+  const value = new Uint32Array(1);
+  do { crypto.getRandomValues(value); } while (value[0] >= limit);
+  return value[0] % max;
+}
 
 export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [inputVal, setInputVal] = useState<string>(() => getDefaultDevInput(toolSlug));
@@ -311,23 +380,27 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           const parsed = JSON.parse(inputVal);
           const arr = Array.isArray(parsed) ? parsed : [parsed];
           if (arr.length === 0) return { outputText: '', error: null };
-          const keys = Object.keys(arr[0]);
+          if (arr.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
+            throw new Error('JSON to CSV expects an object or an array of objects.');
+          }
+          const keys = Array.from(new Set(arr.flatMap((row) => Object.keys(row))));
           const csvLines = [
-            keys.join(','),
-            ...arr.map((row) => keys.map((k) => JSON.stringify(row[k] ?? '')).join(',')),
+            keys.map(escapeCsvField).join(','),
+            ...arr.map((row) => keys.map((key) => escapeCsvField(row?.[key])).join(',')),
           ];
           return { outputText: csvLines.join('\n'), error: null };
         }
         case 'csv-to-json': {
-          const lines = inputVal.trim().split('\n');
-          if (lines.length === 0) return { outputText: '[]', error: null };
-          const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
-          const rows = lines.slice(1).map((line) => {
-            const values = line.split(',').map((v) => v.trim().replace(/^"|"$/g, ''));
-            const obj: Record<string, any> = {};
-            headers.forEach((h, i) => {
-              const val = values[i];
-              obj[h] = !isNaN(Number(val)) && val !== '' ? Number(val) : val;
+          const parsedRows = parseCsvRows(inputVal);
+          if (parsedRows.length === 0) return { outputText: '[]', error: null };
+          const headers = parsedRows[0].map((header) => header.trim());
+          if (headers.some((header) => !header)) throw new Error('CSV column headers cannot be empty.');
+          if (new Set(headers).size !== headers.length) throw new Error('CSV column headers must be unique.');
+          const rows = parsedRows.slice(1).filter((values) => values.some((value) => value !== '')).map((values) => {
+            const obj: Record<string, unknown> = {};
+            headers.forEach((header, index) => {
+              const value = values[index] ?? '';
+              obj[header] = value !== '' && Number.isFinite(Number(value)) ? Number(value) : value;
             });
             return obj;
           });
@@ -382,12 +455,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           if (charSet.numbers) pool += '0123456789';
           if (charSet.symbols) pool += '!@#$%^&*()_+-=[]{}|;:,.<>?';
           if (!pool) pool = 'abcdefghijklmnopqrstuvwxyz';
-          const randomVals = new Uint32Array(strLength);
-          crypto.getRandomValues(randomVals);
-          let res = '';
-          for (let i = 0; i < strLength; i++) {
-            res += pool[randomVals[i] % pool.length];
-          }
+          const res = Array.from({ length: strLength }, () => pool[secureRandomIndex(pool.length)]).join('');
           return { outputText: res, error: null };
         }
         case 'user-agent-parser': {

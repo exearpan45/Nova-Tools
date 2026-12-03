@@ -167,15 +167,15 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   };
 
   // Generate memorable passphrase
-  const generatePassphrase = () => {
+  const generatePassphrase = (count = wordCount, joiner = separator) => {
     const dictionary = [
       'apple', 'beacon', 'breeze', 'canvas', 'castle', 'clover', 'cosmic', 'dragon',
       'echo', 'falcon', 'galaxy', 'harbor', 'island', 'jungle', 'knight', 'legend',
       'matrix', 'nebula', 'ocean', 'planet', 'quantum', 'river', 'shadow', 'timber',
       'voyage', 'whisper', 'zenith', 'autumn', 'horizon', 'glacier', 'meteor', 'spark'
     ];
-    const chosen = Array.from({ length: wordCount }, () => dictionary[secureRandomIndex(dictionary.length)]);
-    setPassphrase(chosen.join(separator));
+    const chosen = Array.from({ length: count }, () => dictionary[secureRandomIndex(dictionary.length)]);
+    setPassphrase(chosen.join(joiner));
   };
 
   React.useEffect(() => {
@@ -332,7 +332,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               </button>
               <button
-                onClick={generatePassphrase}
+                onClick={() => generatePassphrase()}
                 className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -348,7 +348,11 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 min="3"
                 max="8"
                 value={wordCount}
-                onChange={(e) => setWordCount(Number(e.target.value))}
+                onChange={(e) => {
+                  const nextCount = Number(e.target.value);
+                  setWordCount(nextCount);
+                  generatePassphrase(nextCount, separator);
+                }}
                 className="w-full accent-red-500"
               />
             </div>
@@ -358,7 +362,10 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 {['-', '.', '_', ' '].map((sep) => (
                   <button
                     key={sep}
-                    onClick={() => setSeparator(sep)}
+                    onClick={() => {
+                      setSeparator(sep);
+                      generatePassphrase(wordCount, sep);
+                    }}
                     className={`px-4 py-1.5 rounded-lg text-xs font-mono font-bold ${
                       separator === sep ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
                     }`}
