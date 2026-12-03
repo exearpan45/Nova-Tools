@@ -192,7 +192,7 @@ const STATIC_PAGES: StaticPage[] = [
   }))
 ];
 
-function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite): string {
+function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite, guideSlug?: string): string {
   let html = template;
 
   // Replace title
@@ -343,6 +343,39 @@ function injectSeoMetadata(template: string, title: string, description: string,
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       `<script type="application/ld+json">${routeJsonLd}</script>`
     );
+  } else if (guideSlug) {
+    const guide = GUIDES.find((item) => item.slug === guideSlug);
+    if (guide) {
+      const wordCount = guide.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets || [])]).join(' ').split(' ').filter(Boolean).length;
+      const schemas: Record<string, unknown>[] = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: guide.title,
+          description: guide.description,
+          articleSection: guide.category,
+          wordCount,
+          mainEntityOfPage: canonicalUrl,
+          author: { '@type': 'Organization', name: 'NOVA Tools' },
+          publisher: { '@type': 'Organization', name: 'NOVA Tools', url: BASE_URL }
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
+            { '@type': 'ListItem', position: 2, name: 'Guides', item: BASE_URL + '/guides' },
+            { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl }
+          ]
+        }
+      ];
+      const routeJsonLd = JSON.stringify(schemas).replace(/</g, String.fromCharCode(92) + 'u003c');
+      const jsonLdStart = html.indexOf('<script type="application/ld+json">');
+      if (jsonLdStart >= 0) {
+        const jsonLdEnd = html.indexOf('</script>', jsonLdStart) + '</script>'.length;
+        html = html.slice(0, jsonLdStart) + '<script type="application/ld+json">' + routeJsonLd + '</script>' + html.slice(jsonLdEnd);
+      }
+    }
   }
 
   return html;
