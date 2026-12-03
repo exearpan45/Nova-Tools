@@ -77,6 +77,11 @@ if (!adsTxt.includes('google.com, pub-3171742470969015, DIRECT, f08c47fec0942fa0
   fail('ads.txt does not contain the configured AdSense publisher record.');
 }
 if (!favicon.includes('<svg')) fail('The SVG brand favicon is missing or invalid.');
+if (!indexHtml.includes('nova-brand-20261203-v3')) fail('The homepage is not using the refreshed NOVA brand asset version.');
+const imagePdfRedirect = (vercelConfig.redirects || []).find((rule) => rule.source === '/tools/image-to-pdf');
+if (!imagePdfRedirect || imagePdfRedirect.destination !== '/tools/jpg-to-pdf' || imagePdfRedirect.permanent !== true) {
+  fail('The public Image to PDF route must permanently redirect to the registered JPG-to-PDF tool page.');
+}
 const globalHeaders = vercelConfig.headers?.find((rule) => rule.source === '/(.*)')?.headers || [];
 const headerValue = (headers, key) => headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
 for (const [key, value] of [
@@ -164,7 +169,7 @@ if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes(
 for (const route of ['/about', '/privacy-policy', '/contact', '/changelog']) {
   if (!locs.includes(BASE_URL + route)) fail('Trust/content route is missing from the sitemap: ' + route);
 }
-if (!serviceWorker.includes('nova-tools-v2.5')) fail('Service worker cache version was not refreshed.');
+if (!serviceWorker.includes('nova-tools-v2.6')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
   fail('Private dashboard route must be marked noindex, follow.');
