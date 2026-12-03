@@ -433,6 +433,11 @@ async function run() {
   await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA User","note":"Hello, \\"NOVA\\""}]', 'name,note\nNOVA User,"Hello, ""NOVA"""');
   const expectedCsvJson = JSON.stringify([{ name: 'NOVA User', city: 'Kolkata', note: 'Hello, "NOVA"' }], null, 2);
   await assertDeveloperOutput('csv-to-json', 'name,city,note\n"NOVA User","Kolkata","Hello, ""NOVA"""', expectedCsvJson);
+  await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA"},{"city":"Kolkata"}]', 'name,city\nNOVA,\n,Kolkata');
+  const duplicateCsvHeaders = await openTool('csv-to-json');
+  await duplicateCsvHeaders.locator('textarea[placeholder="Paste code or data here..."]').fill('name,name\nA,B');
+  assert.match(await duplicateCsvHeaders.innerText(), /headers must be unique/i,
+    'CSV converter should reject duplicate column names rather than silently overwriting data.');
 
   const uuidGenerator = await openTool('uuid-generator');
   const uuidOutput = await uuidGenerator.locator('textarea[readonly]').inputValue();
