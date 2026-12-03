@@ -61,6 +61,22 @@ async function run() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
 
+  // Security response headers are configured at the Vercel edge.
+  const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const edgeHeaders = new Map<string, string>(
+    vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
+      (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value]
+    )
+  );
+  assert.equal(edgeHeaders.get('x-content-type-options'), 'nosniff');
+  assert.equal(edgeHeaders.get('x-frame-options'), 'SAMEORIGIN');
+  assert.equal(edgeHeaders.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.match(edgeHeaders.get('strict-transport-security') || '', /max-age=63072000; includeSubDomains; preload/);
+  assert.match(edgeHeaders.get('content-security-policy') || '', /default-src 'self'/);
+  assert.match(edgeHeaders.get('content-security-policy') || '', /object-src 'none'/);
+  assert.match(edgeHeaders.get('content-security-policy') || '', /frame-ancestors 'self'/);
+  assert.match(edgeHeaders.get('permissions-policy') || '', /geolocation=\(\)/);
+
   // Route smoke test: every registered tool must render its own workspace directly.
   for (const tool of TOOLS_DATA) {
     const response = await page.goto(`${baseUrl}/tools/${tool.slug}`, { waitUntil: 'domcontentloaded' });
