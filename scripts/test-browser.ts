@@ -65,7 +65,7 @@ async function run() {
   const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
   const edgeHeaders = new Map<string, string>(
     vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
-      (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value]
+      (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value] as [string, string]
     )
   );
   assert.equal(edgeHeaders.get('x-content-type-options'), 'nosniff');
