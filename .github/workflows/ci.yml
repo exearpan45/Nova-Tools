@@ -40,6 +40,11 @@ jobs:
       - name: Audit tool registry
         run: npm run audit:registry
 
+      - name: Verify tool audit inventory
+        run: |
+          npm run inventory:refresh
+          git diff --exit-code -- inventory.json
+
       - name: Calculator regression tests
         run: npm run test:math
 
