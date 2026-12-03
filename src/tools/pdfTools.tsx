@@ -277,10 +277,17 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               const context = canvas.getContext('2d');
               if (!context) throw new Error(`Could not prepare image: ${file.name}`);
               context.drawImage(image, 0, 0);
-              const pngBlob = await new Promise<Blob>((resolve, reject) => {
-                canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Could not convert image: ${file.name}`)), 'image/png');
-              });
-              img = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
+              console.info(`[NOVA IMAGE] Canvas rendered ${file.name}.`);
+              const pngDataUrl = canvas.toDataURL('image/png');
+              const encodedPng = pngDataUrl.split(',')[1];
+              if (!encodedPng) throw new Error(`Could not encode image: ${file.name}`);
+              const binaryPng = atob(encodedPng);
+              const pngBytes = new Uint8Array(binaryPng.length);
+              for (let index = 0; index < binaryPng.length; index += 1) {
+                pngBytes[index] = binaryPng.charCodeAt(index);
+              }
+              console.info(`[NOVA IMAGE] Encoded PNG ${file.name} (${pngBytes.length} bytes).`);
+              img = await pdfDoc.embedPng(pngBytes);
               console.info(`[NOVA IMAGE] Embedded ${file.name}.`);
             } finally {
               URL.revokeObjectURL(objectUrl);
