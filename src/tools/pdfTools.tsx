@@ -46,9 +46,17 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const moveSelectedFile = (index: number, direction: -1 | 1) => {
-    setFiles((current) => moveArrayItem(current, index, direction));
+    const nextFiles = moveArrayItem(files, index, direction);
+    setFiles(nextFiles);
     if (toolSlug === 'jpg-to-pdf') {
-      setImagePreviewUrls((current) => moveArrayItem(current, index, direction));
+      setImagePreviewUrls(moveArrayItem(imagePreviewUrls, index, direction));
+    }
+    if (toolSlug === 'pdf-merger') {
+      const firstPdf = nextFiles.find((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+      setSourcePdfUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return firstPdf ? URL.createObjectURL(firstPdf) : null;
+      });
     }
   };
 
