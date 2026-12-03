@@ -1,32 +1,58 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Search, Sun, Moon, Monitor, Download, Menu, AppWindow, Bell, Keyboard,
+  Search, Sun, Moon, Menu, AppWindow,
   Calculator, StickyNote, Clock, Palette, ArrowLeftRight, Timer, FileText
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
+import { useAuth, useClerk, UserButton } from '@clerk/react';
+
+const ClerkAuthActions: React.FC = () => {
+  const { isLoaded, isSignedIn } = useAuth();
+  const clerk = useClerk();
+
+  if (isLoaded && isSignedIn) {
+    return <UserButton />;
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 shrink-0" aria-label="Account">
+      <button
+        type="button"
+        disabled={!isLoaded}
+        onClick={() => clerk.openSignIn({})}
+        className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap disabled:opacity-60"
+        aria-label="Log in to NOVA Tools"
+      >
+        Log in
+      </button>
+      <button
+        type="button"
+        disabled={!isLoaded}
+        onClick={() => clerk.openSignUp({})}
+        className="h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap disabled:opacity-60"
+        aria-label="Create a NOVA Tools account"
+      >
+        Sign up
+      </button>
+    </div>
+  );
+};
 
 export const Navbar: React.FC = () => {
   const {
     settings,
     updateSettings,
     setSearchOpen,
-    pwaInstallPrompt,
-    installPwa,
     navigate,
-    notifications,
-    setNotificationsOpen,
-    setShortcutsOpen,
     openMiniApp,
     openMiniApps,
   } = useNova();
 
   const [miniMenuOpen, setMiniMenuOpen] = useState<boolean>(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -91,22 +117,9 @@ export const Navbar: React.FC = () => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* PWA Install Button (desktop/tablet) */}
-          {pwaInstallPrompt && (
-            <button
-              type="button"
-              onClick={installPwa}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-semibold shadow-xs transition-all"
-              aria-label="Install App"
-              title="Install NOVA Tools"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Install</span>
-            </button>
-          )}
-
+          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <ClerkAuthActions />}
           {/* Floating Mini Apps Launcher */}
-          <div className="relative" ref={menuRef}>
+          <div className="relative hidden sm:block" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMiniMenuOpen((o) => !o)}
@@ -154,38 +167,11 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* Notification Center */}
-          <button
-            type="button"
-            onClick={() => setNotificationsOpen(true)}
-            className="relative w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
-            aria-label="Notifications"
-            title="Notifications"
-          >
-            <Bell className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-mono font-bold flex items-center justify-center leading-none">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-
-          {/* Keyboard Shortcuts (Desktop) */}
-          <button
-            type="button"
-            onClick={() => setShortcutsOpen(true)}
-            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
-            aria-label="Keyboard Shortcuts"
-            title="Keyboard Shortcuts (⌘/)"
-          >
-            <Keyboard className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-          </button>
-
           {/* Theme Mode Button (Dark / Light toggle) */}
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
             aria-label={settings.theme === 'dark' ? 'Use light mode' : 'Use dark mode'}
             title={settings.theme === 'dark' ? 'Use light mode' : settings.theme === 'system' ? 'System theme active · choose dark mode' : 'Use dark mode'}
           >
