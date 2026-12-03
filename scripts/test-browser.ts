@@ -210,6 +210,111 @@ async function run() {
   const imagePdf = await saveDownloadedPdf(page, 'Run Operation');
   assert.equal(imagePdf.getPageCount(), 2, 'PNG and WebP inputs should each produce one PDF page.');
 
+  const openTool = async (slug: string) => {
+    await page.goto(`${baseUrl}/tools/${slug}`, { waitUntil: 'domcontentloaded' });
+    const workspace = page.locator(`[data-tool-slug="${slug}"]`);
+    await workspace.waitFor({ state: 'visible' });
+    return workspace;
+  };
+  const assertTextOutput = async (slug: string, sourceText: string, expected: string) => {
+    const workspace = await openTool(slug);
+    await workspace.locator('textarea').first().fill(sourceText);
+    const output = workspace.locator('textarea[readonly]').first();
+    assert.equal(await output.inputValue(), expected, `${slug} should produce its expected transformed text.`);
+  };
+
+  // Text suite: verify actual transformations and live statistics, not just route rendering.
+  await assertTextOutput('uppercase-converter', 'nova Tools 2026', 'NOVA TOOLS 2026');
+  await assertTextOutput('lowercase-converter', 'NOVA Tools 2026', 'nova tools 2026');
+  await assertTextOutput('title-case-converter', 'nova TOOLS 2026', 'Nova Tools 2026');
+  await assertTextOutput('remove-duplicate-lines', 'alpha\\nbeta\\nalpha', 'alpha\\nbeta');
+  await assertTextOutput('remove-extra-spaces', '  nova   tools \\n\\n\\n beta  ', 'nova tools\\n\\nbeta');
+  await assertTextOutput('text-reverser', 'NOVA', 'AVON');
+  await assertTextOutput('text-cleaner', '<b>“NOVA”</b> – tools', '"NOVA" - tools');
+  await assertTextOutput('text-to-slug', 'NOVA Tools 2026!', 'nova-tools-2026');
+
+  const wordCounter = await openTool('word-counter');
+  await wordCounter.locator('textarea').first().fill('one two\\nthree');
+  assert.match(await wordCounter.innerText(), /Words\\s+3/, 'Word counter should count words across lines.');
+  const characterCounter = await openTool('character-counter');
+  await characterCounter.locator('textarea').first().fill('a b');
+  assert.match(await characterCounter.innerText(), /Characters\\s+3/, 'Character counter should include spaces.');
+  assert.match(await characterCounter.innerText(), /No Spaces\\s+2/, 'Character counter should separately count non-space characters.');
+
+  const caseConverter = await openTool('case-converter');
+  const caseInput = caseConverter.locator('textarea').first();
+  await caseInput.fill('nova tools');
+  await caseConverter.getByRole('button', { name: 'UPPERCASE' }).click();
+  assert.equal(await caseInput.inputValue(), 'NOVA TOOLS', 'Case converter uppercase preset should transform the input.');
+  await caseConverter.getByRole('button', { name: 'kebab-case' }).click();
+  assert.equal(await caseInput.inputValue(), 'nova-tools', 'Case converter kebab-case preset should transform the input.');
+
+  const textSorter = await openTool('text-sorter');
+  await textSorter.locator('textarea').first().fill('zeta\\nalpha\\nbeta');
+  await textSorter.getByRole('button', { name: 'A to Z' }).click();
+  assert.equal(await textSorter.locator('textarea[readonly]').inputValue(), 'alpha\\nbeta\\nzeta', 'Text sorter should sort lines alphabetically.');
+
+  const findReplace = await openTool('find-and-replace');
+  await findReplace.locator('textarea').first().fill('hello hello');
+  await findReplace.getByPlaceholder('Word or pattern to search...').fill('hello');
+  await findReplace.getByPlaceholder('Replacement text...').fill('NOVA');
+  assert.equal(await findReplace.locator('textarea[readonly]').inputValue(), 'NOVA NOVA', 'Find and Replace should replace every matching occurrence.');
+
+  const lorem = await openTool('lorem-ipsum-generator');
+  await lorem.locator('input[type="number"]').first().fill('2');
+  await lorem.getByRole('button', { name: 'words', exact: true }).click();
+  await lorem.getByRole('button', { name: 'Generate Lorem' }).click();
+  const loremText = await lorem.locator('textarea').first().inputValue();
+  assert.equal(loremText.trim().replace(/\\.$/, '').split(/\\s+/).length, 2, 'Lorem generator should honor the selected word count.');
+
+  const textDiff = await openTool('text-diff');
+  await textDiff.locator('textarea').nth(0).fill('alpha\\nbeta\\ngamma');
+  await textDiff.locator('textarea').nth(1).fill('alpha\\nBETA\\ndelta');
+  assert.equal(await textDiff.locator('[data-diff-summary="true"]').innerText(), '2 added · 2 removed', 'Text Diff should report added and removed lines.');
+  assert.equal(await textDiff.locator('[data-diff-kind="added"]').count(), 2, 'Text Diff should render both added lines.');
+  assert.equal(await textDiff.locator('[data-diff-kind="removed"]').count(), 2, 'Text Diff should render both removed lines.');
+
+  // Utility suite: verify conversion math, bounds and generated result counts.
+  const unitConverter = await openTool('unit-converter');
+  await unitConverter.locator('select').nth(0).selectOption({ label: 'Meters (m)' });
+  await unitConverter.locator('select').nth(1).selectOption({ label: 'Centimeters (cm)' });
+  await unitConverter.locator('input[type="number"]').first().fill('1');
+  assert.match(await unitConverter.innerText(), /100/, 'Unit converter should convert one meter to 100 centimeters.');
+
+  const timeConverter = await openTool('time-converter');
+  await timeConverter.locator('input[type="number"]').first().fill('7200');
+  assert.match(await timeConverter.innerText(), /120 min/, 'Time converter should calculate minutes.');
+  assert.match(await timeConverter.innerText(), /2 hrs/, 'Time converter should calculate hours.');
+  assert.match(await timeConverter.innerText(), /7,200,000 ms/, 'Time converter should calculate milliseconds.');
+
+  const randomNumber = await openTool('random-number');
+  const randomInputs = randomNumber.locator('input[type="number"]');
+  await randomInputs.nth(0).fill('5');
+  await randomInputs.nth(1).fill('5');
+  await randomInputs.nth(2).fill('3');
+  await randomNumber.getByRole('button', { name: 'Generate Random Numbers' }).click();
+  const randomValues = await randomNumber.locator('span.px-4.py-2').allInnerTexts();
+  assert.deepEqual(randomValues, ['5', '5', '5'], 'Random number generator should honor fixed bounds and requested count.');
+
+  const randomChoice = await openTool('random-choice');
+  await randomChoice.locator('textarea').first().fill('NOVA\\nTOOLS\\nREADY');
+  await randomChoice.getByRole('button', { name: 'Pick a Random Item' }).click();
+  const selectedChoice = await randomChoice.locator('div.text-3xl').innerText();
+  assert.ok(['NOVA', 'TOOLS', 'READY'].includes(selectedChoice), 'Random choice picker must return one of the supplied choices.');
+
+  const dataConverter = await openTool('data-converter');
+  await dataConverter.locator('input[type="number"]').first().fill('1');
+  await dataConverter.locator('select').first().selectOption('MB');
+  const mbResult = await dataConverter.getByRole('button').filter({ hasText: 'MB' }).last().innerText();
+  assert.match(mbResult, /1\\s+Tap to copy/, 'Data converter should preserve one MB in its MB result.');
+  assert.match(await dataConverter.innerText(), /1,048,576/, 'Binary data converter should calculate bytes using 1024-based units.');
+
+  const baseConverter = await openTool('number-base-converter');
+  await baseConverter.locator('input[type="number"]').first().fill('255');
+  assert.match(await baseConverter.innerText(), /11111111/, 'Number base converter should produce binary output.');
+  assert.match(await baseConverter.innerText(), /377/, 'Number base converter should produce octal output.');
+  assert.match(await baseConverter.innerText(), /0xFF/, 'Number base converter should produce hexadecimal output.');
+
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   for (const tool of TOOLS_DATA) {
