@@ -383,9 +383,9 @@ async function run() {
   const dateDifference = await openTool('date-difference-calculator');
   await dateDifference.locator('input[type="date"]').nth(0).fill('2026-01-01');
   await dateDifference.locator('input[type="date"]').nth(1).fill('2026-01-08');
-  assert.equal(await dateDifference.locator('div').filter({ hasText: /^Total Days$/ }).locator('xpath=..').locator('span').last().innerText(), '7',
+  assert.equal(await dateDifference.getByText('Total Days', { exact: true }).locator('xpath=..').locator('span').last().innerText(), '7',
     'Date difference should count seven elapsed days.');
-  assert.equal(await dateDifference.locator('div').filter({ hasText: /^Business Days$/ }).locator('xpath=..').locator('span').last().innerText(), '5',
+  assert.equal(await dateDifference.getByText('Business Days', { exact: true }).locator('xpath=..').locator('span').last().innerText(), '5',
     'Date difference should count five weekdays in the interval.');
 
   const roman = await openTool('roman-numeral-converter');
