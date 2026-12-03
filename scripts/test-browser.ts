@@ -141,6 +141,15 @@ async function run() {
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
   assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.5/, 'Service worker must invalidate the previous logo cache.');
 
+  const heroDescription = page.getByText('NOVA Tools brings 100+ free online utilities together for creating, converting, calculating and getting things done. No account required.');
+  await heroDescription.waitFor({ state: 'visible' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  assert.ok(mobileDescriptionSize >= 16, 'Homepage hero description should remain comfortably readable on mobile.');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2),
+    'Homepage should not overflow horizontally at 390px.');
+  await page.setViewportSize({ width: 1365, height: 900 });
+
   // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-tool-slug="jpg-to-pdf"]').waitFor({ state: 'visible' });
