@@ -29,6 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 
+      - name: Install Playwright Chromium for browser QA
+        run: |
+          npm install --no-save --package-lock=false playwright --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
       - name: Audit tool registry
         run: npm run audit:registry
 
@@ -49,6 +54,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Browser route and functional regression tests
+        run: npm run test:browser
 
       - name: Verify production build
         run: |
