@@ -41,6 +41,9 @@ jobs:
       - name: PDF page-range regression tests
         run: npm run test:pdf-ranges
 
+      - name: PDF merge file-order regression tests
+        run: npm run test:file-order
+
       - name: TypeScript type check
         run: npm run lint
 
