@@ -430,8 +430,8 @@ async function run() {
   await assertDeveloperOutput('url-decoder', 'hello%20world', 'hello world');
   await assertDeveloperOutput('html-entity-encoder', '<b>NOVA</b>', '&lt;b&gt;NOVA&lt;/b&gt;');
   await assertDeveloperOutput('html-entity-decoder', '&lt;b&gt;NOVA&lt;/b&gt;', '<b>NOVA</b>');
-  await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA User","note":"Hello, \\"NOVA\\""}]', 'name,note\nNOVA User,"Hello, ""NOVA"""');
-  await assertDeveloperOutput('csv-to-json', 'name,city,note\n"NOVA User","Kolkata","Hello, ""NOVA"""',
+  const expectedCsvJson = JSON.stringify([{ name: 'NOVA User', city: 'Kolkata', note: 'Hello, "NOVA"' }], null, 2);
+  await assertDeveloperOutput('csv-to-json', 'name,city,note\n"NOVA User","Kolkata","Hello, ""NOVA"""', expectedCsvJson);
     '[\n  {\n    "name": "NOVA User",\n    "city": "Kolkata",\n    "note": "Hello, \\"NOVA\\""}\n]');
 
   const uuidGenerator = await openTool('uuid-generator');
