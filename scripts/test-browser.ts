@@ -328,6 +328,73 @@ async function run() {
   assert.match(await baseConverter.innerText(), /377/, 'Number base converter should produce octal output.');
   assert.match(await baseConverter.innerText(), /0xFF/, 'Number base converter should produce hexadecimal output.');
 
+  // Calculator suite: exercise inputs, modes and computed results for every calculator.
+  const calculator = await openTool('calculator');
+  await calculator.getByRole('button', { name: 'AC', exact: true }).click();
+  await calculator.getByRole('button', { name: '2', exact: true }).click();
+  await calculator.getByRole('button', { name: '+', exact: true }).click();
+  await calculator.getByRole('button', { name: '3', exact: true }).click();
+  await calculator.getByRole('button', { name: '=', exact: true }).click();
+  assert.equal(await calculator.locator('div.text-3xl').first().innerText(), '5', 'Calculator should evaluate 2 + 3.');
+
+  const percentage = await openTool('percentage-calculator');
+  await percentage.locator('input[type="number"]').nth(0).fill('10');
+  await percentage.locator('input[type="number"]').nth(1).fill('200');
+  assert.equal(await percentage.locator('span.text-4xl').innerText(), '20', 'Percentage calculator should calculate 10% of 200.');
+
+  const age = await openTool('age-calculator');
+  await age.locator('input[type="date"]').nth(0).fill('2000-01-01');
+  await age.locator('input[type="date"]').nth(1).fill('2001-01-01');
+  assert.match(await age.locator('div.text-3xl').innerText(), /1\s+years?,\s+0\s+months?,\s+0\s+days?/,
+    'Age calculator should calculate exact elapsed years, months and days.');
+
+  const bmi = await openTool('bmi-calculator');
+  assert.match(await bmi.getByRole('note').innerText(), /not suitable for anyone under 18/i,
+    'BMI calculator must explain that adult categories are not suitable for minors.');
+
+  const discount = await openTool('discount-calculator');
+  const discountInputs = discount.locator('input[type="number"]');
+  await discountInputs.nth(0).fill('100');
+  await discountInputs.nth(1).fill('20');
+  await discountInputs.nth(2).fill('10');
+  assert.equal(await discount.locator('span.text-3xl').innerText(), '$88.00',
+    'Discount calculator should apply discount before sales tax.');
+
+  const temperature = await openTool('temperature-converter');
+  const temperatureInputs = temperature.locator('input[type="number"]');
+  await temperatureInputs.nth(0).fill('0');
+  assert.equal(await temperatureInputs.nth(1).inputValue(), '32', '0°C should convert to 32°F.');
+  assert.equal(await temperatureInputs.nth(2).inputValue(), '273.15', '0°C should convert to 273.15 K.');
+
+  const gst = await openTool('gst-calculator');
+  await gst.locator('input[type="number"]').nth(0).fill('1000');
+  await gst.getByRole('button', { name: '18%', exact: true }).click();
+  assert.equal(await gst.locator('span.text-xl').last().innerText(), '$1180.00',
+    'GST-exclusive calculation should add 18% to 1000.');
+
+  const emi = await openTool('emi-calculator');
+  const emiInputs = emi.locator('input[type="number"]');
+  await emiInputs.nth(0).fill('1200');
+  await emiInputs.nth(1).fill('0');
+  await emiInputs.nth(2).fill('12');
+  assert.equal(await emi.locator('span.text-3xl').innerText(), '$100.00',
+    'Zero-interest EMI should divide principal evenly across the tenure.');
+
+  const dateDifference = await openTool('date-difference-calculator');
+  await dateDifference.locator('input[type="date"]').nth(0).fill('2026-01-01');
+  await dateDifference.locator('input[type="date"]').nth(1).fill('2026-01-08');
+  assert.equal(await dateDifference.locator('div').filter({ hasText: /^Total Days$/ }).locator('xpath=..').locator('span').last().innerText(), '7',
+    'Date difference should count seven elapsed days.');
+  assert.equal(await dateDifference.locator('div').filter({ hasText: /^Business Days$/ }).locator('xpath=..').locator('span').last().innerText(), '5',
+    'Date difference should count five weekdays in the interval.');
+
+  const roman = await openTool('roman-numeral-converter');
+  const romanInput = roman.locator('input[type="text"]').first();
+  await romanInput.fill('2026');
+  assert.equal(await roman.locator('span.text-3xl').innerText(), 'MMXXVI', 'Roman numeral converter should convert 2026.');
+  await romanInput.fill('XIV');
+  assert.equal(await roman.locator('span.text-3xl').innerText(), '14', 'Roman numeral converter should convert Roman numerals to integers.');
+
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   for (const tool of TOOLS_DATA) {
