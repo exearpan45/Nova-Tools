@@ -30,6 +30,8 @@ const robots = read('robots.txt');
 const adsTxt = read('ads.txt');
 const manifestText = read('manifest.json');
 const favicon = read('favicon.svg');
+const canonicalBrand = read('nova-brand.svg');
+if (favicon !== canonicalBrand) fail('SVG favicon does not match the canonical NOVA brand artwork.');
 const privacyHtml = read('privacy-policy/index.html');
 const toolsDirectoryHtml = read('tools/index.html');
 const ogImagePath = path.join(dist, 'og-image.png');
@@ -110,7 +112,7 @@ if (!seoSource.includes("querySelectorAll('link[rel=\"canonical\"]')") ||
 let manifest;
 try { manifest = JSON.parse(manifestText); } catch { fail('manifest.json is not valid JSON.'); }
 for (const icon of manifest.icons || []) {
-  const iconPath = icon.src.replace(/^\//, '');
+  const iconPath = icon.src.replace(/^\//, '').split('?')[0];
   if (!fs.existsSync(path.join(dist, iconPath))) fail(`Manifest icon is missing: ${icon.src}`);
 }
 const jsonLdBlocks = [...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
@@ -162,7 +164,7 @@ if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes(
 for (const route of ['/about', '/privacy-policy', '/contact', '/changelog']) {
   if (!locs.includes(BASE_URL + route)) fail('Trust/content route is missing from the sitemap: ' + route);
 }
-if (!serviceWorker.includes('nova-tools-v2.4')) fail('Service worker cache version was not refreshed.');
+if (!serviceWorker.includes('nova-tools-v2.5')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
   fail('Private dashboard route must be marked noindex, follow.');

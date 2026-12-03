@@ -1,17 +1,19 @@
-const CACHE_NAME = 'nova-tools-v2.4';
+const CACHE_NAME = 'nova-tools-v2.5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/favicon.svg?v=orbital-n-20261203',
-  '/favicon.ico?v=orbital-n-20261203',
-  '/favicon-48x48.png?v=orbital-n-20261203',
-  '/favicon-96x96.png?v=orbital-n-20261203',
-  '/apple-touch-icon.png?v=orbital-n-20261203',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/nova-brand.svg?v=orbital-n-20261203',
-  '/og-image.png?v=orbital-n-20261203',
+  '/favicon.svg?v=nova-brand-20261203-v2',
+  '/favicon-16x16.png?v=nova-brand-20261203-v2',
+  '/favicon-32x32.png?v=nova-brand-20261203-v2',
+  '/favicon-48x48.png?v=nova-brand-20261203-v2',
+  '/favicon-96x96.png?v=nova-brand-20261203-v2',
+  '/favicon.ico?v=nova-brand-20261203-v2',
+  '/apple-touch-icon.png?v=nova-brand-20261203-v2',
+  '/pwa-192x192.png?v=nova-brand-20261203-v2',
+  '/pwa-512x512.png?v=nova-brand-20261203-v2',
+  '/nova-brand.svg?v=nova-brand-20261203-v2',
+  '/og-image.png?v=nova-brand-20261203-v2',
   '/robots.txt'
 ];
 

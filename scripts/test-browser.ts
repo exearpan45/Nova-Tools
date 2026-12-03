@@ -85,13 +85,45 @@ async function run() {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const brandLogo = page.locator('img[src^="/nova-brand.svg"]').first();
   await brandLogo.waitFor({ state: 'visible' });
-  assert.match((await brandLogo.getAttribute('src')) || '', /v=orbital-n-20261203/);
-  const manifestResponse = await page.request.get(`${baseUrl}/manifest.json`);
+  assert.match((await brandLogo.getAttribute('src')) || '', /v=nova-brand-20261203-v2/);
+  const renderedLogo = await brandLogo.evaluate((image) => ({
+    complete: (image as HTMLImageElement).complete,
+    naturalWidth: (image as HTMLImageElement).naturalWidth,
+    naturalHeight: (image as HTMLImageElement).naturalHeight,
+  }));
+  assert.ok(renderedLogo.complete && renderedLogo.naturalWidth === 512 && renderedLogo.naturalHeight === 512, 'Visible navbar logo must load the canonical 512px NOVA artwork.');
+
+  const canonicalLogo = await page.request.get(`${baseUrl}/nova-brand.svg?v=nova-brand-20261203-v2`);
+  const faviconSvg = await page.request.get(`${baseUrl}/favicon.svg?v=nova-brand-20261203-v2`);
+  assert.ok(canonicalLogo.ok() && faviconSvg.ok(), 'Canonical logo and SVG favicon must both load.');
+  assert.equal(await faviconSvg.text(), await canonicalLogo.text(), 'Favicon SVG must be generated from the exact same canonical logo file.');
+
+  const brandAssets = [
+    '/favicon-16x16.png?v=nova-brand-20261203-v2',
+    '/favicon-32x32.png?v=nova-brand-20261203-v2',
+    '/favicon-48x48.png?v=nova-brand-20261203-v2',
+    '/favicon-96x96.png?v=nova-brand-20261203-v2',
+    '/favicon.ico?v=nova-brand-20261203-v2',
+    '/apple-touch-icon.png?v=nova-brand-20261203-v2',
+    '/pwa-192x192.png?v=nova-brand-20261203-v2',
+    '/pwa-512x512.png?v=nova-brand-20261203-v2',
+    '/og-image.png?v=nova-brand-20261203-v2',
+  ];
+  for (const asset of brandAssets) {
+    const response = await page.request.get(`${baseUrl}${asset}`);
+    assert.ok(response.ok(), 'Brand asset should load: ' + asset);
+  }
+  const socialImageResponse = await page.request.get(`${baseUrl}/og-image.png?v=nova-brand-20261203-v2`);
+  const socialImage = await sharp(await socialImageResponse.body()).metadata();
+  assert.equal(socialImage.width, 1200, 'Open Graph image must be 1200px wide.');
+  assert.equal(socialImage.height, 630, 'Open Graph image must be 630px tall.');
+
+  const manifestResponse = await page.request.get(`${baseUrl}/manifest.json?v=nova-brand-20261203-v2`);
   assert.ok(manifestResponse.ok(), 'PWA manifest should be served.');
   const manifest = await manifestResponse.json();
-  assert.ok(manifest.icons.some((icon: { src: string }) => icon.src === '/pwa-192x192.png') && manifest.icons.some((icon: { src: string }) => icon.src === '/pwa-512x512.png'), 'PWA manifest should reference the generated current-brand icons.');
+  assert.ok(manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-192x192.png?v=nova-brand-20261203-v2')) && manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-512x512.png?v=nova-brand-20261203-v2')), 'PWA manifest must reference the versioned current-brand icons.');
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
-  assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.4/, 'Service worker cache version should be bumped for the logo refresh.');
+  assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.5/, 'Service worker must invalidate the previous logo cache.');
 
   // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
   await page.goto(`${baseUrl}/tools/image-to-pdf`, { waitUntil: 'domcontentloaded' });
