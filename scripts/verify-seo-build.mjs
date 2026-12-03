@@ -177,14 +177,14 @@ const suiteRoutes = [
 ];
 for (const route of suiteRoutes) {
   if (!locs.includes(BASE_URL + route)) fail('Suite landing page is missing from the sitemap: ' + route);
-  const suiteHtml = read(path.join(route.replace(/^\\/+/, ''), 'index.html'));
+  const suiteHtml = read(path.join(route.replace(/^\/+/, ''), 'index.html'));
   if (!suiteHtml.includes('CollectionPage') || !suiteHtml.includes('ItemList') || !suiteHtml.includes('FAQPage')) {
     fail('Suite landing page is missing CollectionPage, ItemList, or FAQPage structured data: ' + route);
   }
   if (!suiteHtml.includes('data-prerendered="true"') || !suiteHtml.includes('<h1>')) {
     fail('Suite landing page is missing its initial HTML content: ' + route);
   }
-  if ((suiteHtml.match(/href="\\/tools\\//g) || []).length < 2) {
+  if ((suiteHtml.match(/href="\/tools\//g) || []).length < 2) {
     fail('Suite landing page has too few crawlable tool links: ' + route);
   }
 }
