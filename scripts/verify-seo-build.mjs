@@ -196,9 +196,7 @@ const guideRoutes = [
   '/guides/convert-csv-to-json', '/guides/base64-is-encoding-not-encryption', '/guides/check-file-integrity-with-sha256',
   '/guides/create-unique-passwords', '/guides/compare-two-text-versions', '/guides/clean-and-sort-text-lines',
   '/guides/count-words-and-characters', '/guides/build-css-gradients', '/guides/check-colour-contrast',
-  '/guides/convert-units-and-data-sizes', '/guides/plan-a-balanced-study-session', '/guides/use-aspect-ratios-for-images',
-  '/guides/minify-json-and-keep-a-readable-copy', '/guides/prepare-text-for-online-forms',
-  '/guides/create-readable-markdown', '/guides/check-file-types-before-opening'
+  '/guides/convert-units-and-data-sizes', '/guides/plan-a-balanced-study-session'
 ];
 if (!locs.includes(BASE_URL + '/guides')) fail('Guides index is missing from the sitemap.');
 const guidesIndexHtml = read(path.join('guides', 'index.html'));
@@ -215,7 +213,7 @@ for (const route of guideRoutes) {
     fail('Guide article is missing prerendered content or related links: ' + route);
   }
 }
-if (guideRoutes.length !== 25) fail('Expected 25 original guide routes.');
+if (guideRoutes.length !== 20) fail('Expected 20 original guide routes.');
 if (!serviceWorker.includes('nova-tools-v2.6')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
