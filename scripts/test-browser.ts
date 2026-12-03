@@ -41,12 +41,11 @@ async function createPdf(rotations: number[]) {
 async function saveDownloadedPdf(page: Page, buttonName: string) {
   await page.getByRole('button', { name: buttonName }).click();
   const downloadLink = page.getByRole('link', { name: 'Download Result PDF' });
-  await page.waitForFunction(() => {
-    return Boolean(document.querySelector('a[download]') || document.querySelector('[class*="bg-rose-500"]'));
-  }, undefined, { timeout: 30000 });
-  if (!(await downloadLink.isVisible())) {
+  try {
+    await downloadLink.waitFor({ state: 'visible', timeout: 30000 });
+  } catch {
     const details = await page.locator('[data-tool-slug]').innerText();
-    throw new Error(`PDF operation did not produce a download link. Workspace output: ${details.slice(-1800)}. Browser errors: ${pageErrors.slice(-8).join(' | ')}. Diagnostics: ${pageDiagnostics.slice(-12).join(' | ')}`);
+    throw new Error(`PDF operation did not produce a visible download link. Workspace output: ${details.slice(-1800)}. Browser errors: ${pageErrors.slice(-8).join(' | ')}. Diagnostics: ${pageDiagnostics.slice(-12).join(' | ')}`);
   }
   const downloadPromise = page.waitForEvent('download');
   await downloadLink.click();
