@@ -38,8 +38,11 @@ async function createPdf(rotations: number[]) {
 }
 
 async function saveDownloadedPdf(page: Page, buttonName: string) {
-  const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: buttonName }).click();
+  const downloadLink = page.getByRole('link', { name: 'Download Result PDF' });
+  await downloadLink.waitFor({ state: 'visible', timeout: 20000 });
+  const downloadPromise = page.waitForEvent('download');
+  await downloadLink.click();
   const download = await downloadPromise;
   const path = await download.path();
   assert.ok(path, 'Browser download should produce a file path.');
