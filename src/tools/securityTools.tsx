@@ -180,8 +180,11 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
 
   React.useEffect(() => {
     generateNewPassword();
-    generatePassphrase();
   }, []);
+
+  React.useEffect(() => {
+    generatePassphrase();
+  }, [wordCount, separator]);
 
   // Compute checksum for checksum-generator
   React.useEffect(() => {
