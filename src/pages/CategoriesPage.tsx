@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST } from '../data/suitesData';
+import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
 import { TOOLS_DATA } from '../data/toolsData';
 import { trackCategoryViewed } from '../utils/analytics';
 
@@ -30,7 +31,7 @@ export const CategoriesPage: React.FC = () => {
 
   const handleOpenSuite = (suiteId: string) => {
     trackCategoryViewed(suiteId);
-    navigate(`/tools?suite=${suiteId}`);
+    navigate(SUITE_ROUTE_BY_ID[suiteId as keyof typeof SUITE_ROUTE_BY_ID] || `/tools?suite=${suiteId}`);
   };
 
   return (

@@ -169,6 +169,51 @@ if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes(
 for (const route of ['/about', '/privacy-policy', '/contact', '/changelog']) {
   if (!locs.includes(BASE_URL + route)) fail('Trust/content route is missing from the sitemap: ' + route);
 }
+
+const suiteRoutes = [
+  '/image-tools', '/pdf-tools', '/text-typography-tools', '/developer-tools',
+  '/student-tools', '/calculators', '/web-network-tools', '/design-css-tools',
+  '/security-crypto-tools', '/data-table-tools', '/writing-markdown-tools', '/everyday-utility-tools'
+];
+for (const route of suiteRoutes) {
+  if (!locs.includes(BASE_URL + route)) fail('Suite landing page is missing from the sitemap: ' + route);
+  const suiteHtml = read(path.join(route.replace(/^\/+/, ''), 'index.html'));
+  if (!suiteHtml.includes('CollectionPage') || !suiteHtml.includes('ItemList') || !suiteHtml.includes('FAQPage')) {
+    fail('Suite landing page is missing CollectionPage, ItemList, or FAQPage structured data: ' + route);
+  }
+  if (!suiteHtml.includes('data-prerendered="true"') || !suiteHtml.includes('<h1>')) {
+    fail('Suite landing page is missing its initial HTML content: ' + route);
+  }
+  if ((suiteHtml.match(/href="\/tools\//g) || []).length < 2) {
+    fail('Suite landing page has too few crawlable tool links: ' + route);
+  }
+}
+
+const guideRoutes = [
+  '/guides/convert-images-to-pdf', '/guides/merge-pdf-files-in-order', '/guides/extract-pages-from-pdf',
+  '/guides/compress-images-for-web', '/guides/choose-jpeg-png-webp-avif', '/guides/resize-images-without-distortion',
+  '/guides/create-and-test-website-qr-codes', '/guides/make-a-wifi-qr-code-safely', '/guides/format-and-validate-json',
+  '/guides/convert-csv-to-json', '/guides/base64-is-encoding-not-encryption', '/guides/check-file-integrity-with-sha256',
+  '/guides/create-unique-passwords', '/guides/compare-two-text-versions', '/guides/clean-and-sort-text-lines',
+  '/guides/count-words-and-characters', '/guides/build-css-gradients', '/guides/check-colour-contrast',
+  '/guides/convert-units-and-data-sizes', '/guides/plan-a-balanced-study-session'
+];
+if (!locs.includes(BASE_URL + '/guides')) fail('Guides index is missing from the sitemap.');
+const guidesIndexHtml = read(path.join('guides', 'index.html'));
+if (!guidesIndexHtml.includes('data-prerendered="true"') || (guidesIndexHtml.split('href="/guides/').length - 1) < 20) {
+  fail('Guides index is missing prerendered links to the complete guide library.');
+}
+for (const route of guideRoutes) {
+  if (!locs.includes(BASE_URL + route)) fail('Guide article is missing from the sitemap: ' + route);
+  const guideHtml = read(path.join(route.slice(1), 'index.html'));
+  if (!guideHtml.includes('"@type":"Article"') || !guideHtml.includes('BreadcrumbList')) {
+    fail('Guide article is missing Article or BreadcrumbList structured data: ' + route);
+  }
+  if (!guideHtml.includes('data-prerendered="true"') || !guideHtml.includes('<h1>') || !guideHtml.includes('Related NOVA Tools')) {
+    fail('Guide article is missing prerendered content or related links: ' + route);
+  }
+}
+if (guideRoutes.length !== 20) fail('Expected 20 original guide routes.');
 if (!serviceWorker.includes('nova-tools-v2.6')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {

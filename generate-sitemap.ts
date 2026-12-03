@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { TOOLS_DATA } from './src/data/toolsData';
+import { SUITE_LANDING_PAGES } from './src/data/suiteLandingPages';
+import { GUIDE_PATHS } from './src/data/guidesData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +24,7 @@ const STATIC_ROUTES = [
   '/qr-studio',
   '/focus',
   '/learning-hub',
+  '/guides',
   '/browser-utilities',
   '/workflows',
   '/changelog',
@@ -37,7 +40,7 @@ const STATIC_ROUTES = [
 
 export function generateSitemapXml(): string {
   const toolRoutes = TOOLS_DATA.map((tool) => `/tools/${tool.slug}`);
-  const allRoutes = [...STATIC_ROUTES, ...toolRoutes];
+  const allRoutes = [...new Set([...STATIC_ROUTES, ...SUITE_LANDING_PAGES.map((page) => page.path), ...GUIDE_PATHS, ...toolRoutes])];
 
   // Keep the sitemap intentionally minimal and deterministic.
   // No lastmod/changefreq/priority values are emitted unless they are
@@ -58,7 +61,7 @@ export function runGenerator() {
   const outputPath = path.resolve(__dirname, 'public/sitemap.xml');
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, sitemapContent, 'utf8');
-  console.log(`[Sitemap Generator] Generated ${STATIC_ROUTES.length + TOOLS_DATA.length} routes into: ${outputPath}`);
+  console.log(`[Sitemap Generator] Generated ${new Set([...STATIC_ROUTES, ...SUITE_LANDING_PAGES.map((page) => page.path), ...GUIDE_PATHS, ...TOOLS_DATA.map((tool) => `/tools/${tool.slug}`)]).size} routes into: ${outputPath}`);
 }
 
 runGenerator();

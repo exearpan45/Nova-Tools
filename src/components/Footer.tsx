@@ -55,6 +55,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Tools
             </button>
             <button
+              id="footer-link-guides"
+              onClick={() => handleNav('/guides')}
+              className="hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              Guides
+            </button>
+            <button
               id="footer-link-about"
               onClick={() => handleNav('/about')}
               className="hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
