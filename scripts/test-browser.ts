@@ -564,6 +564,9 @@ async function run() {
   await memorablePassword.locator('input[type="range"]').fill('6');
   assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('-').length, 6,
     'Memorable password should honor the selected word count.');
+  await memorablePassword.getByRole('button', { name: '.', exact: true }).click();
+  assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('.').length, 6,
+    'Memorable password should regenerate when the separator changes.');
 
   const strengthChecker = await openTool('password-strength-checker');
   await strengthChecker.locator('input[type="password"]').fill('NOVA-Tools-2026-Strong!');
