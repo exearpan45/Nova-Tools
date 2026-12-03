@@ -37,6 +37,9 @@ import {
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { CategoryHubPage } from './pages/CategoryHubPage';
 import { SUITE_LANDING_PAGES } from './data/suiteLandingPages';
+import { GUIDES } from './data/guidesData';
+import { GuidesPage } from './pages/GuidesPage';
+import { GuideDetailPage } from './pages/GuideDetailPage';
 
 // Data
 import { TOOLS_BY_SLUG } from './data/toolsData';
@@ -76,6 +79,15 @@ const AppContent: React.FC = () => {
         return <ToolDetailPage tool={tool} />;
       }
       return <ToolsPage />;
+    }
+
+    if (normalizedPath === '/guides') {
+      return <GuidesPage />;
+    }
+    if (normalizedPath.startsWith('/guides/')) {
+      const guideSlug = normalizedPath.slice('/guides/'.length);
+      const guide = GUIDES.find((item) => item.slug === guideSlug);
+      return guide ? <GuideDetailPage guide={guide} /> : <GuidesPage />;
     }
 
     // Dedicated, crawlable landing pages for each of the 12 curated tool suites.
