@@ -290,7 +290,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Compress images in your browser and compare the output before saving.",
+    "actualFunctionality": "Compress JPG, PNG, and WebP images in your browser, compare original and optimized file sizes, and download a smaller copy.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -304,7 +304,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Resize images to custom dimensions with a simple local workflow.",
+    "actualFunctionality": "Resize images to exact pixel dimensions, preserve the aspect ratio, and export a resized copy directly in your browser.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -318,7 +318,7 @@
     "functionalTestLocation": "scripts/test-browser.ts",
     "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified selected file reordering changes the merged PDF page order and downloads correctly.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Combine PDF documents into one file directly in your browser.",
+    "actualFunctionality": "Combine multiple PDF documents into one file in your browser and download the merged document.",
     "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
@@ -332,7 +332,7 @@
     "functionalTestLocation": "scripts/test-pdf-page-ranges.ts (parser unit tests only)",
     "lastValidationResult": "Desktop/mobile route smoke passed. Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.",
     "action": "VERIFY",
-    "actualFunctionality": "Extract selected pages from a PDF into a separate document.",
+    "actualFunctionality": "Extract selected pages or page ranges from a PDF and save them as a separate document in your browser.",
     "detectedBugs": "Page-range validation is covered by unit tests; browser file input/output workflow still needs verification."
   },
   {
@@ -346,7 +346,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Compare two text blocks and spot additions or differences quickly.",
+    "actualFunctionality": "Compare an original text with an edited version to review changes, additions, and removed content side by side.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -360,7 +360,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Generate placeholder text for mockups, layouts, and design previews.",
+    "actualFunctionality": "Generate placeholder paragraphs, sentences, or words for website mockups, interface layouts, and design prototypes.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -766,7 +766,7 @@
     "functionalTestLocation": "scripts/test-browser.ts",
     "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified PNG and WebP inputs produce a two-page PDF download.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Combine multiple JPG or PNG images into one downloadable PDF document.",
+    "actualFunctionality": "Combine JPG, PNG, WebP, GIF, BMP, and AVIF images into one downloadable PDF document.",
     "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
@@ -780,7 +780,7 @@
     "functionalTestLocation": "scripts/test-browser.ts",
     "lastValidationResult": "Latest CI Chromium browser workflow passed: Verified a three-page PDF rotates only the selected page and downloads correctly.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Rotate every page of a PDF by 90, 180, or 270 degrees and download the result.",
+    "actualFunctionality": "Rotate selected PDF pages by 90, 180, or 270 degrees and download the result.",
     "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
