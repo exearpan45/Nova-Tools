@@ -110,7 +110,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
             {tool.description}
           </p>
           <div className="pt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>Your rating on this device</span>
+            <span>Community rating</span>
             <ToolRating slug={tool.slug} toolName={tool.name} />
           </div>
         </div>
