@@ -1,44 +1,31 @@
-type RequestLike = {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  body?: unknown;
-};
-type ResponseLike = {
-  setHeader(name: string, value: string): void;
-  status(code: number): ResponseLike;
-  json(payload: unknown): void;
-};
-
-const env = (globalThis as unknown as {
-  process?: { env?: Record<string, string | undefined> };
-}).process?.env ?? {};
+const env = process.env || {};
 
 const INBOX = "exe.arpan45@gmail.com";
 const FROM = env.RESEND_FROM_EMAIL || "NOVA Tools <onboarding@resend.dev>";
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS = 4;
-const attempts = new Map<string, number[]>();
+const attempts = new Map();
 
-const categories: Record<string, string> = {
+const categories = {
   bug: "Bug report",
   feature: "Feature suggestion",
   feedback: "Feedback",
   general: "General enquiry",
 };
 
-function clean(value: unknown, max: number): string {
+function clean(value, max) {
   return typeof value === "string"
     ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max)
     : "";
 }
 
-function getClientIp(req: RequestLike): string {
+function getClientIp(req) {
   const forwarded = req.headers["x-forwarded-for"];
   const first = Array.isArray(forwarded) ? forwarded[0] : forwarded;
   return (first || req.headers["x-real-ip"] || "unknown").toString().split(",")[0].trim().slice(0, 80);
 }
 
-function allowedOrigin(origin: string): boolean {
+function allowedOrigin(origin) {
   try {
     const url = new URL(origin);
     const host = url.hostname.toLowerCase();
@@ -51,7 +38,7 @@ function allowedOrigin(origin: string): boolean {
   }
 }
 
-export default async function handler(req: RequestLike, res: ResponseLike) {
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Vary", "Origin");
@@ -66,15 +53,14 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     return res.status(403).json({ error: "This request origin is not allowed." });
   }
 
-  let body: Record<string, unknown> = {};
+  let body = {};
   try {
     const parsed = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed;
   } catch {
     return res.status(400).json({ error: "Invalid request body." });
   }
 
-  // Quietly accept automated submissions that fill the hidden honeypot.
   if (clean(body.website, 200)) return res.status(200).json({ success: true });
 
   const ip = getClientIp(req);
@@ -96,7 +82,6 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     return res.status(400).json({ error: "Enter a valid email address so we can reply." });
   }
   if (message.length < 10) return res.status(400).json({ error: "Please add a little more detail (at least 10 characters)." });
-  if (message.length > 5000) return res.status(400).json({ error: "Your message is too long." });
 
   const apiKey = env.RESEND_API_KEY;
   if (!apiKey) {
@@ -133,7 +118,7 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     });
 
     if (!response.ok) {
-      const detail = await response.json().catch(() => ({})) as { message?: string; name?: string };
+      const detail = await response.json().catch(() => ({}));
       const reason = (detail.message || detail.name || "").toLowerCase();
       if (response.status === 401) {
         return res.status(503).json({ error: "The email service key needs to be checked. Please email exe.arpan45@gmail.com directly for now." });
