@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nova-tools-v2.8-brand-20261204-v5';
+const CACHE_NAME = 'nova-tools-v2.9-brand-20261204-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -8,7 +8,7 @@ const STATIC_ASSETS = [
   '/favicon-32x32.png?v=nova-brand-20261204-v5',
   '/favicon-48x48.png?v=nova-brand-20261204-v5',
   '/favicon-96x96.png?v=nova-brand-20261204-v5',
-  '/favicon.ico?v=nova-brand-20261204-v5',
+  '/favicon.ico',
   '/apple-touch-icon.png?v=nova-brand-20261204-v5',
   '/pwa-192x192.png?v=nova-brand-20261204-v5',
   '/pwa-512x512.png?v=nova-brand-20261204-v5',
