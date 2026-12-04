@@ -272,15 +272,63 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
     setConsoleLogs([]);
     setPreviewStatus('running');
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
-    const scriptUrl = URL.createObjectURL(new Blob([jsCode], { type: 'text/javascript' }));
+
+    // Accept either editor fragments OR a complete HTML document pasted into the HTML tab.
+    // Pull embedded styles/scripts out before building the preview so CSP does not silently
+    // block inline scripts inside the sandboxed document.
+    let previewBody = htmlCode;
+    let embeddedCss = '';
+    const embeddedScripts: string[] = [];
+    if (/<\\s*!doctype\\s+html|<\\s*html[\\s>]/i.test(htmlCode)) {
+      const parsed = new DOMParser().parseFromString(htmlCode, 'text/html');
+      embeddedCss = Array.from(parsed.querySelectorAll('style')).map((node) => node.textContent || '').join('\\n');
+      parsed.querySelectorAll('script').forEach((node) => {
+        if (!node.src && node.textContent) embeddedScripts.push(node.textContent);
+        else if (node.src) embeddedScripts.push(`const s=document.createElement('script');s.src=${JSON.stringify(node.src)};document.head.appendChild(s);`);
+      });
+      previewBody = parsed.body.innerHTML;
+    } else {
+      // Also support script/style tags pasted into an HTML fragment.
+      const wrapper = document.createElement('template');
+      wrapper.innerHTML = htmlCode;
+      embeddedCss = Array.from(wrapper.content.querySelectorAll('style')).map((node) => node.textContent || '').join('\\n');
+      wrapper.content.querySelectorAll('script').forEach((node) => {
+        if (!node.src && node.textContent) embeddedScripts.push(node.textContent);
+        else if (node.src) embeddedScripts.push(`const s=document.createElement('script');s.src=${JSON.stringify(node.src)};document.head.appendChild(s);`);
+        node.remove();
+      });
+      wrapper.content.querySelectorAll('style').forEach((node) => node.remove());
+      previewBody = wrapper.innerHTML;
+    }
+
+    const bridge = `
+      const _log = console.log.bind(console);
+      const _error = console.error.bind(console);
+      const _warn = console.warn.bind(console);
+      const send = (level, args) => {
+        let text;
+        try { text = args.map((a) => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '); }
+        catch { text = 'Console output could not be serialized'; }
+        parent.postMessage({ type: 'NOVA_CONSOLE', level, text }, '*');
+      };
+      console.log = (...args) => { _log(...args); send('log', args); };
+      console.error = (...args) => { _error(...args); send('error', args); };
+      console.warn = (...args) => { _warn(...args); send('warn', args); };
+      window.addEventListener('error', (event) => send('error', [event.message || 'Script error']));
+      window.addEventListener('unhandledrejection', (event) => send('error', [event.reason]));
+    `;
+    const combinedJs = [bridge, ...embeddedScripts, jsCode].filter(Boolean).join('\\n;\\n');
+    const scriptUrl = URL.createObjectURL(new Blob([combinedJs], { type: 'text/javascript' }));
     previewScriptUrlRef.current = scriptUrl;
-    const lastScriptStart = playgroundSrcDoc.lastIndexOf('<script>');
-    const lastScriptEnd = playgroundSrcDoc.indexOf('</script>', lastScriptStart);
-    const documentHtml = lastScriptStart >= 0 && lastScriptEnd >= 0
-      ? playgroundSrcDoc.slice(0, lastScriptStart) + `<script src="${scriptUrl}"></script>` + playgroundSrcDoc.slice(lastScriptEnd + 9)
-      : playgroundSrcDoc;
+
+    const documentHtml = `<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>${cssCode}\\n${embeddedCss}</style>
+</head><body>${previewBody}
+<script src="${scriptUrl}"><\\/script>
+</body></html>`;
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     const nextPreviewUrl = URL.createObjectURL(new Blob([documentHtml], { type: 'text/html' }));
     previewUrlRef.current = nextPreviewUrl;
     setPreviewRunId((runId) => runId + 1);
@@ -293,7 +341,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
       previewScriptUrlRef.current = null;
       setPreviewStatus('stopped');
       setConsoleLogs((prev) => [
-        { type: 'error', text: 'Preview stopped: script did not finish loading within 8 seconds. Check for an infinite loop or expensive operation.', time: new Date().toLocaleTimeString() },
+        { type: 'error', text: 'Preview stopped: it did not finish loading within 8 seconds. Check the Console for script errors.', time: new Date().toLocaleTimeString() },
         ...prev.slice(0, 49),
       ]);
       previewTimeoutRef.current = null;
