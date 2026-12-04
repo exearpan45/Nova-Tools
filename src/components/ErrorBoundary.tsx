@@ -11,6 +11,7 @@ interface Props {
 interface State {
   hasError: boolean;
   error?: Error;
+  componentStack?: string;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -24,6 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error in component tree:', error, errorInfo);
+    this.setState({ componentStack: errorInfo.componentStack || '' });
   }
 
   private handleReset = () => {
@@ -54,8 +56,14 @@ export class ErrorBoundary extends Component<Props, State> {
                 {this.props.toolName ? `${this.props.toolName} encountered an error` : 'This tool encountered an error'}
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto">
-                An unexpected calculation or render state occurred. You can reset this tool to its clean initial state.
+                {this.state.error?.message || 'An unexpected render error occurred.'}
               </p>
+              {this.state.componentStack && (
+                <details className="mx-auto max-w-2xl text-left">
+                  <summary className="cursor-pointer text-[11px] text-neutral-500">Technical details</summary>
+                  <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-neutral-100 p-3 text-[10px] text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">{this.state.componentStack}</pre>
+                </details>
+              )}
             </div>
             <button
               type="button"
