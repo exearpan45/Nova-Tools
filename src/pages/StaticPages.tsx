@@ -146,6 +146,15 @@ export const AboutPage: React.FC<StaticPageProps> = ({ onNavigate }) => (
 export const ContactPage: React.FC<StaticPageProps> = () => {
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [category, setCategory] = useState('bug');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+
   const handleCopyEmail = async () => {
     const ok = await copyToClipboard(EMAIL);
     if (ok) {
@@ -154,38 +163,104 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
       window.setTimeout(() => setCopied(false), 1800);
     }
   };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (sending) return;
+    setSending(true);
+    setError('');
+    setSent(false);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category, name, email, message, website }),
+      });
+      const result = await response.json().catch(() => ({})) as { success?: boolean; message?: string; error?: string };
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Your message could not be sent. Please try again.');
+      }
+      setSent(true);
+      setName('');
+      setEmail('');
+      setMessage('');
+      setWebsite('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-slate-700 dark:bg-slate-950/70 dark:text-white';
   const topics = [
-    { title: 'Report a bug', subject: '[Bug Report] NOVA Tools', description: 'Tell us which tool failed, what you expected, what happened instead, and your browser/device.' },
-    { title: 'Suggest a tool', subject: '[Tool Suggestion] NOVA Tools', description: 'Describe the task you want to complete and the inputs and outputs that would be useful.' },
-    { title: 'Share feedback', subject: '[Feedback] NOVA Tools', description: 'Help improve accessibility, clarity, mobile usability, and the overall experience.' },
-    { title: 'General enquiry', subject: '[General Enquiry] NOVA Tools', description: 'Questions about the website, content, technical behaviour, or intellectual property.' },
+    { value: 'bug', label: 'Report a problem' },
+    { value: 'feature', label: 'Suggest a feature' },
+    { value: 'feedback', label: 'Share feedback' },
+    { value: 'general', label: 'General enquiry' },
   ];
+
   return (
     <div className={pageClass}>
-      <PageHero eyebrow="Support & feedback" title="Contact NOVA Tools" subtitle="Found a bug, have an idea, or need to ask a question? Choose a topic below or email the maintainer directly." icon={<Mail className="h-5 w-5" />} />
+      <PageHero eyebrow="Support & feedback" title="Contact NOVA Tools" subtitle="Send a message directly from this page. Choose a topic, explain what you need, and it will be sent to the NOVA Tools maintainer." icon={<Mail className="h-5 w-5" />} />
       <section className={cardClass + ' flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'}>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Email contact</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Direct email</p>
           <a href={'mailto:' + EMAIL} className="mt-1 block break-all text-lg sm:text-xl font-bold text-violet-600 hover:underline dark:text-violet-300">{EMAIL}</a>
-          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Email opens in your chosen mail application. Please avoid including passwords, private documents, or other sensitive information in a support request.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">You can also email directly if the form is unavailable. Please do not include passwords, private documents, or other sensitive information.</p>
         </div>
         <button onClick={handleCopyEmail} type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Copy className="h-4 w-4" />{copied ? 'Copied' : 'Copy email'}</button>
       </section>
-      <Section title="How can we help?" description="Choose a topic to open a pre-filled email. Add the details needed to understand your request.">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {topics.map((topic) => <a key={topic.title} href={'mailto:' + EMAIL + '?subject=' + encodeURIComponent(topic.subject)} className={cardClass + ' group block hover:border-violet-300 dark:hover:border-violet-500/40'}>
-            <span className="flex items-center justify-between gap-3"><span className="text-sm font-bold text-slate-900 dark:text-white">{topic.title}</span><ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-violet-500" /></span>
-            <span className="mt-2 block text-sm leading-6 text-slate-500 dark:text-slate-400">{topic.description}</span>
-          </a>)}
-        </div>
+
+      <Section title="Send a message" description="The form sends your message to the NOVA Tools inbox. Your email address is used only so the maintainer can reply.">
+        <form onSubmit={handleSubmit} className={cardClass + ' space-y-4'} aria-describedby="contact-form-note">
+          <div>
+            <label htmlFor="contact-category" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">What is this about?</label>
+            <select id="contact-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
+              {topics.map((topic) => <option key={topic.value} value={topic.value}>{topic.label}</option>)}
+            </select>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Name <span className="font-normal text-slate-400">(optional)</span></label>
+              <input id="contact-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} autoComplete="name" className={fieldClass} placeholder="Your name" />
+            </div>
+            <div>
+              <label htmlFor="contact-email" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Your email</label>
+              <input id="contact-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} autoComplete="email" className={fieldClass} placeholder="you@example.com" />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="contact-message" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Message</label>
+            <textarea id="contact-message" required minLength={10} maxLength={5000} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} className={fieldClass + ' resize-y'} placeholder="Tell us what happened or what you would like to see…" />
+            <p className="mt-1 text-right text-[11px] text-slate-400">{message.length}/5000</p>
+          </div>
+
+          <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+            <label htmlFor="contact-website">Leave this field empty</label>
+            <input id="contact-website" tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
+          </div>
+
+          <p id="contact-form-note" className="text-xs leading-5 text-slate-500 dark:text-slate-400">Do not send passwords, payment details, health information, or confidential files. Messages are processed by Resend to deliver them to the site maintainer.</p>
+
+          {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">{error}</p>}
+          {sent && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">{'Your message has been sent. Thanks for helping improve NOVA Tools!'}</p>}
+
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span className="text-[11px] text-slate-400">Messages are reviewed as time permits; a response is not guaranteed.</span>
+            <button type="submit" disabled={sending} className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/15 transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60">
+              {sending ? 'Sending…' : 'Send message'} <Mail className="h-4 w-4" />
+            </button>
+          </div>
+        </form>
       </Section>
-      <Section title="Helpful details to include">
+
+      <Section title="Helpful details for bug reports">
         <ul className="space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
           <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />The name and link of the tool you were using.</li>
           <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />The steps that led to the issue and the result you expected.</li>
           <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />Your browser and device type, plus any error message that appeared.</li>
         </ul>
-        <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">Messages are reviewed as time permits. A response time is not guaranteed.</p>
       </Section>
     </div>
   );
@@ -254,7 +329,7 @@ export const PrivacyPage: React.FC<StaticPageProps> = ({ onNavigate }) => {
       </Section>
 
       <Section id="children-sensitive" title="6. Children and sensitive information">
-        <PolicyText>NOVA Tools is a general-purpose utility website, not a service designed to collect sensitive personal information. Do not send passwords, confidential files, health records, or other sensitive data by email or through features unless you have independently confirmed that the feature is suitable for that data.</PolicyText>
+        <PolicyText>NOVA Tools is a general-purpose utility website, not a service designed to collect sensitive personal information. The Contact form collects the topic, message, and email address you provide (plus an optional name) and sends them through Resend to the site maintainer. Do not submit passwords, confidential files, health records, payment details, or other sensitive data. Resend processes the message to provide email delivery under its own privacy and retention practices.</PolicyText>
       </Section>
 
       <Section id="privacy-contact" title="7. Contact">
