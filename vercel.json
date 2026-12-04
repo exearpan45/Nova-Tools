@@ -217,5 +217,12 @@
       "destination": "/tools/jpg-to-pdf",
       "permanent": true
     }
-  ]
+  ],
+  "functions": {
+    "api/ratings.js": {
+      "regions": [
+        "bom1"
+      ]
+    }
+  }
 }
