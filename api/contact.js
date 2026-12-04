@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 const env = process.env || {};
 
 const INBOX = "exe.arpan45@gmail.com";
@@ -132,7 +134,58 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Your message could not be sent right now. Please try again later or email exe.arpan45@gmail.com directly." });
     }
 
-    return res.status(200).json({ success: true, message: "Your message has been sent. Thanks for helping improve NOVA Tools!" });
+    // Send a separate acknowledgement to the visitor after the owner notification succeeds.
+    // Acknowledgement failure must not make an already-delivered contact message look lost.
+    const ticketId = "NOVA-" + randomUUID().slice(0, 8).toUpperCase();
+    const firstName = name ? name.split(/\\s+/)[0] : "there";
+    const acknowledgementText = [
+      "Hi " + firstName + ",",
+      "",
+      "Thanks for contacting NOVA Tools. We've successfully received your message.",
+      "",
+      "Your reference ID: " + ticketId,
+      "Topic: " + categories[category],
+      "",
+      "Our team will review your message. If a response is needed, we'll reply to this email address.",
+      "",
+      "Please don't send passwords or other sensitive information through the contact form.",
+      "",
+      "Thanks for helping us improve NOVA Tools!",
+      "",
+      "— NOVA Tools Team",
+      "https://nova-tools-dun.vercel.app",
+    ].join("\\n");
+
+    let acknowledgementSent = false;
+    try {
+      const acknowledgement = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: FROM,
+          to: [email],
+          reply_to: INBOX,
+          subject: "We received your message | NOVA Tools",
+          text: acknowledgementText,
+        }),
+      });
+      acknowledgementSent = acknowledgement.ok;
+      if (!acknowledgement.ok) {
+        const detail = await acknowledgement.json().catch(() => ({}));
+        console.error("NOVA acknowledgement email was not accepted:", acknowledgement.status, detail.message || detail.name || "Unknown Resend error");
+      }
+    } catch (error) {
+      console.error("NOVA acknowledgement email request failed:", error);
+    }
+
+    return res.status(200).json({
+      success: true,
+      acknowledgementSent,
+      message: "Your message has been sent. Thanks for helping improve NOVA Tools!",
+    });
   } catch {
     return res.status(502).json({ error: "The email service could not be reached. Please try again later or email exe.arpan45@gmail.com directly." });
   }
