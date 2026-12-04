@@ -7,40 +7,6 @@ import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
-import { useAuth, useClerk, UserButton } from '@clerk/react';
-
-const ClerkAuthActions: React.FC = () => {
-  const { isLoaded, isSignedIn } = useAuth();
-  const clerk = useClerk();
-
-  if (isLoaded && isSignedIn) {
-    return <UserButton />;
-  }
-
-  return (
-    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Account">
-      <button
-        type="button"
-        disabled={!isLoaded}
-        onClick={() => clerk.openSignIn({})}
-        className="h-8 sm:h-9 px-2 min-[390px]:px-2.5 sm:px-3 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap disabled:opacity-60"
-        aria-label="Log in to NOVA Tools"
-      >
-        Log in
-      </button>
-      <button
-        type="button"
-        disabled={!isLoaded}
-        onClick={() => clerk.openSignUp({})}
-        className="h-8 sm:h-9 px-2.5 min-[390px]:px-3 sm:px-4 rounded-lg sm:rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-[11px] sm:text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap disabled:opacity-60"
-        aria-label="Create a NOVA Tools account"
-      >
-        Sign up
-      </button>
-    </div>
-  );
-};
-
 export const Navbar: React.FC = () => {
   const {
     settings,
@@ -117,7 +83,6 @@ export const Navbar: React.FC = () => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <ClerkAuthActions />}
           {/* Floating Mini Apps Launcher */}
           <div className="relative hidden sm:block" ref={menuRef}>
             <button
