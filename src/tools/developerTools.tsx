@@ -128,6 +128,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   );
   const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css' | 'js' | 'console'>('html');
   const [consoleLogs, setConsoleLogs] = useState<Array<{ type: 'log' | 'error' | 'warn'; text: string; time: string }>>([]);
+  const [previewSrcDoc, setPreviewSrcDoc] = useState<string>('');
 
   // ================= 2. FILE INSPECTOR STATES =================
   const [inspectedFile, setInspectedFile] = useState<{
@@ -1232,7 +1233,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {activeEditorTab.toUpperCase()} Editor
                 </span>
-                <span className="text-[11px] text-slate-400">Updates live</span>
+                <button type="button" onClick={() => { setConsoleLogs([]); setPreviewSrcDoc(playgroundSrcDoc); }} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>
               </div>
 
               {activeEditorTab === 'html' && (
@@ -1297,12 +1298,21 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 )}
               </div>
 
-              <iframe
-                title="NOVA Code Playground Preview"
-                srcDoc={playgroundSrcDoc}
-                sandbox="allow-scripts allow-modals"
-                className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white shadow-inner"
-              />
+              {previewSrcDoc ? (
+                <iframe
+                  title="NOVA Code Playground Preview"
+                  srcDoc={previewSrcDoc}
+                  sandbox="allow-scripts allow-modals"
+                  referrerPolicy="no-referrer"
+                  className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white shadow-inner"
+                />
+              ) : (
+                <div className="w-full flex-1 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/50 flex flex-col items-center justify-center gap-2 text-center p-6">
+                  <Play className="h-7 w-7 text-violet-500" />
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Preview is paused</p>
+                  <p className="max-w-xs text-xs text-slate-500 dark:text-slate-400">Edit your HTML, CSS and JavaScript, then select Run Preview when you're ready.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
