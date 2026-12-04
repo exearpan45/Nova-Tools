@@ -128,7 +128,8 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   );
   const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css' | 'js' | 'console'>('html');
   const [consoleLogs, setConsoleLogs] = useState<Array<{ type: 'log' | 'error' | 'warn'; text: string; time: string }>>([]);
-  const [previewSrcDoc, setPreviewSrcDoc] = useState<string>('');
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+  const previewUrlRef = useRef<string | null>(null);
   const [previewRunId, setPreviewRunId] = useState<number>(0);
   const [previewStatus, setPreviewStatus] = useState<'paused' | 'running' | 'ready' | 'stopped'>('paused');
   const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -269,10 +270,15 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
     setConsoleLogs([]);
     setPreviewStatus('running');
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const nextPreviewUrl = URL.createObjectURL(new Blob([playgroundSrcDoc], { type: 'text/html' }));
+    previewUrlRef.current = nextPreviewUrl;
     setPreviewRunId((runId) => runId + 1);
-    setPreviewSrcDoc(playgroundSrcDoc);
+    setPreviewUrl(nextPreviewUrl);
     previewTimeoutRef.current = setTimeout(() => {
-      setPreviewSrcDoc('');
+      setPreviewUrl('');
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
       setPreviewStatus('stopped');
       setConsoleLogs((prev) => [
         { type: 'error', text: 'Preview stopped: script did not finish loading within 8 seconds. Check for an infinite loop or expensive operation.', time: new Date().toLocaleTimeString() },
@@ -291,12 +297,16 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const handleStopPreview = () => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
     previewTimeoutRef.current = null;
-    setPreviewSrcDoc('');
+    setPreviewUrl('');
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = null;
     setPreviewStatus('stopped');
   };
 
   useEffect(() => () => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = null;
   }, []);
 
   const handleDownloadPlayground = () => {
@@ -1270,7 +1280,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {activeEditorTab.toUpperCase()} Editor
                 </span>
-                <div className="flex items-center gap-2"><button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>{previewSrcDoc && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
+                <div className="flex items-center gap-2"><button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>{previewUrl && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
               </div>
 
               {activeEditorTab === 'html' && (
@@ -1335,10 +1345,10 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 )}
               </div>
 
-              {previewSrcDoc ? (
+              {previewUrl ? (
                 <iframe
                   title="NOVA Code Playground Preview"
-                  srcDoc={previewSrcDoc}
+                  src={previewUrl}
                   sandbox="allow-scripts"
                   key={previewRunId}
                   onLoad={handlePreviewLoaded}
