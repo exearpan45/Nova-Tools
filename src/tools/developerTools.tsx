@@ -279,9 +279,9 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     let previewBody = htmlCode;
     let embeddedCss = '';
     const embeddedScripts: string[] = [];
-    if (/<\\s*!doctype\\s+html|<\\s*html[\\s>]/i.test(htmlCode)) {
+    if (/<\s*!doctype\s+html|<\s*html[\s>]/i.test(htmlCode)) {
       const parsed = new DOMParser().parseFromString(htmlCode, 'text/html');
-      embeddedCss = Array.from(parsed.querySelectorAll('style')).map((node) => node.textContent || '').join('\\n');
+      embeddedCss = Array.from(parsed.querySelectorAll('style')).map((node) => node.textContent || '').join('\n');
       parsed.querySelectorAll('script').forEach((node) => {
         if (!node.src && node.textContent) embeddedScripts.push(node.textContent);
         else if (node.src) embeddedScripts.push(`const s=document.createElement('script');s.src=${JSON.stringify(node.src)};document.head.appendChild(s);`);
@@ -291,7 +291,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
       // Also support script/style tags pasted into an HTML fragment.
       const wrapper = document.createElement('template');
       wrapper.innerHTML = htmlCode;
-      embeddedCss = Array.from(wrapper.content.querySelectorAll('style')).map((node) => node.textContent || '').join('\\n');
+      embeddedCss = Array.from(wrapper.content.querySelectorAll('style')).map((node) => node.textContent || '').join('\n');
       wrapper.content.querySelectorAll('script').forEach((node) => {
         if (!node.src && node.textContent) embeddedScripts.push(node.textContent);
         else if (node.src) embeddedScripts.push(`const s=document.createElement('script');s.src=${JSON.stringify(node.src)};document.head.appendChild(s);`);
@@ -317,14 +317,14 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
       window.addEventListener('error', (event) => send('error', [event.message || 'Script error']));
       window.addEventListener('unhandledrejection', (event) => send('error', [event.reason]));
     `;
-    const combinedJs = [bridge, ...embeddedScripts, jsCode].filter(Boolean).join('\\n;\\n');
+    const combinedJs = [bridge, ...embeddedScripts, jsCode].filter(Boolean).join('\n;\n');
     const scriptUrl = URL.createObjectURL(new Blob([combinedJs], { type: 'text/javascript' }));
     previewScriptUrlRef.current = scriptUrl;
 
     const documentHtml = `<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>${cssCode}\\n${embeddedCss}</style>
+<style>${cssCode}\n${embeddedCss}</style>
 </head><body>${previewBody}
 <script src="${scriptUrl}"><\\/script>
 </body></html>`;
@@ -640,7 +640,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
             'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN', 'JOIN', 'SET', 'VALUES'
           ];
           for (const clause of mainClauses) {
-            const re = new RegExp(`\\s*\\b(${clause})\\b\\s*`, 'g');
+            const re = new RegExp(`\s*\\b(${clause})\\b\s*`, 'g');
             sql = sql.replace(re, `\n$1 `);
           }
           return { outputText: sql.trim(), error: null };
