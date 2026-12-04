@@ -3,6 +3,7 @@ import {
   Code2, FileJson, FileText, Regex, Minimize2, KeyRound, Binary, ShieldCheck
 } from 'lucide-react';
 import { DeveloperTools } from '../tools/developerTools';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 type LabTab =
   | 'code-playground'
@@ -73,7 +74,9 @@ export const DeveloperLabPage: React.FC = () => {
 
       {/* Active Tool Panel */}
       <div className="p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 shadow-xs">
-        <DeveloperTools toolSlug={activeTool} />
+        <ErrorBoundary key={activeTool} inline toolName={LAB_TABS.find((tab) => tab.id === activeTool)?.label || 'Developer Lab'}>
+          <DeveloperTools key={activeTool} toolSlug={activeTool} />
+        </ErrorBoundary>
       </div>
     </div>
   );
