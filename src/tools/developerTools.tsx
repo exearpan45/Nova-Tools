@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Code2, Copy, Check, Braces, RefreshCw, Key, Shield,
   Link, Unlink, Lock, Clock, Terminal, Sparkles, FileJson, Play,
-  Download, Upload, FileCode, Layers, AlertCircle, Eye, Binary
+  Download, Upload, FileCode, Layers, AlertCircle, Eye, Binary, Maximize2
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 
@@ -130,6 +130,8 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [consoleLogs, setConsoleLogs] = useState<Array<{ type: 'log' | 'error' | 'warn'; text: string; time: string }>>([]);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const previewUrlRef = useRef<string | null>(null);
+  const previewScriptUrlRef = useRef<string | null>(null);
+  const previewPanelRef = useRef<HTMLDivElement | null>(null);
   const [previewRunId, setPreviewRunId] = useState<number>(0);
   const [previewStatus, setPreviewStatus] = useState<'paused' | 'running' | 'ready' | 'stopped'>('paused');
   const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -271,14 +273,24 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     setConsoleLogs([]);
     setPreviewStatus('running');
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    const nextPreviewUrl = URL.createObjectURL(new Blob([playgroundSrcDoc], { type: 'text/html' }));
+    if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
+    const scriptUrl = URL.createObjectURL(new Blob([jsCode], { type: 'text/javascript' }));
+    previewScriptUrlRef.current = scriptUrl;
+    const lastScriptStart = playgroundSrcDoc.lastIndexOf('<script>');
+    const lastScriptEnd = playgroundSrcDoc.indexOf('</script>', lastScriptStart);
+    const documentHtml = lastScriptStart >= 0 && lastScriptEnd >= 0
+      ? playgroundSrcDoc.slice(0, lastScriptStart) + `<script src="${scriptUrl}"></script>` + playgroundSrcDoc.slice(lastScriptEnd + 9)
+      : playgroundSrcDoc;
+    const nextPreviewUrl = URL.createObjectURL(new Blob([documentHtml], { type: 'text/html' }));
     previewUrlRef.current = nextPreviewUrl;
     setPreviewRunId((runId) => runId + 1);
     setPreviewUrl(nextPreviewUrl);
     previewTimeoutRef.current = setTimeout(() => {
       setPreviewUrl('');
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
       previewUrlRef.current = null;
+      previewScriptUrlRef.current = null;
       setPreviewStatus('stopped');
       setConsoleLogs((prev) => [
         { type: 'error', text: 'Preview stopped: script did not finish loading within 8 seconds. Check for an infinite loop or expensive operation.', time: new Date().toLocaleTimeString() },
@@ -299,14 +311,18 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     previewTimeoutRef.current = null;
     setPreviewUrl('');
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
     previewUrlRef.current = null;
+    previewScriptUrlRef.current = null;
     setPreviewStatus('stopped');
   };
 
   useEffect(() => () => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
     previewUrlRef.current = null;
+    previewScriptUrlRef.current = null;
   }, []);
 
   const handleDownloadPlayground = () => {
@@ -1326,7 +1342,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
             </div>
 
             {/* Live Sandboxed Preview */}
-            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 shadow-xs flex flex-col h-[460px]">
+            <div ref={previewPanelRef} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 shadow-xs flex flex-col h-[460px] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none [&:fullscreen]:bg-slate-950 [&:fullscreen]:p-4">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80 mb-2">
                 <div className="flex items-center gap-2">
                   <Eye className="w-3.5 h-3.5 text-emerald-500" />
@@ -1334,6 +1350,8 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                     Isolated Sandboxed Preview · {previewStatus}
                   </span>
                 </div>
+                <div className="flex items-center gap-3">
+                <button type="button" onClick={() => { const panel = previewPanelRef.current; if (!panel) return; if (document.fullscreenElement === panel) void document.exitFullscreen(); else void panel.requestFullscreen?.(); }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-violet-500" title="Toggle full screen"><Maximize2 className="h-3.5 w-3.5" /> Full screen</button>
                 {consoleLogs.length > 0 && (
                   <button
                     type="button"
@@ -1343,6 +1361,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                     Clear Console
                   </button>
                 )}
+                </div>
               </div>
 
               {previewUrl ? (
