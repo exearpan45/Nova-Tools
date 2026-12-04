@@ -154,7 +154,7 @@ const STATIC_PAGES: StaticPage[] = [
   {
     path: '/contact',
     title: 'Contact — NOVA Tools',
-    description: 'Contact NOVA Tools to report a bug, suggest a new online utility, share accessibility feedback, or ask a question about the website.'
+    description: 'Use the NOVA Tools contact form to report a bug, suggest a feature, share feedback, or send a general enquiry directly to the site maintainer.'
   },
   {
     path: '/privacy-policy',
@@ -501,12 +501,12 @@ const STATIC_SEO_CONTENT: Record<string, {
     links: [{ label: 'Read the changelog', path: '/changelog' }, { label: 'Browse all tools', path: '/tools' }, { label: 'Contact', path: '/contact' }]
   },
   '/contact': {
-    intro: 'Use the NOVA Tools contact page to report a reproducible bug, suggest a useful utility, share accessibility feedback, or ask a general question about the website.',
+    intro: 'Use the NOVA Tools contact form to send a bug report, feature suggestion, feedback, or general enquiry directly to the site maintainer.',
     sections: [
-      { title: 'Report a bug', body: 'Include the name and URL of the affected tool, the steps that led to the problem, what you expected to happen, what happened instead, and any visible error message. Browser and device details can help reproduce the issue.' },
-      { title: 'Suggest a tool', body: 'Describe the task you want to complete, the information a visitor would provide, and the result the tool should produce. Specific examples make suggestions easier to evaluate.' },
-      { title: 'Email contact', body: 'For project enquiries, use exe.arpan45@gmail.com. Do not include passwords, private documents, payment details, or other sensitive information in a support message. Responses are reviewed as time permits and are not guaranteed.' },
-      { title: 'What happens after you send feedback', body: 'A clear report makes it easier to reproduce and prioritise an issue. Include only the minimum details needed to explain the problem, and remove private information from screenshots or examples. Suggestions are considered against usefulness, accessibility, reliability, and whether a feature can be maintained without introducing unnecessary complexity. The contact page does not promise an immediate response or a fixed support schedule.' }
+      { title: 'Send a message', body: 'Choose a topic (bug report, feature suggestion, feedback, or general enquiry), provide your email address so the maintainer can reply, and describe the request. Your message is sent through Resend to the NOVA Tools inbox.' },
+      { title: 'Helpful bug-report details', body: 'Include the name and URL of the affected tool, the steps that led to the problem, what you expected to happen, what happened instead, and any visible error message. Browser and device details can help reproduce the issue.' },
+      { title: 'Email contact and privacy', body: 'If the form is unavailable, use exe.arpan45@gmail.com. The form sends the topic, message, email address, and optional name to the site maintainer through Resend. Do not include passwords, private documents, payment details, health information, or other sensitive information.' },
+      { title: 'Response expectations', body: 'Messages are reviewed as time permits. A response time is not guaranteed, and feature suggestions are considered against usefulness, accessibility, reliability, and maintenance effort.' }
     ],
     links: [{ label: 'About NOVA Tools', path: '/about' }, { label: 'Browse tools', path: '/tools' }]
   },
@@ -678,6 +678,7 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
       '<h2>Google Analytics and Google AdSense</h2><p>NOVA Tools loads Google Analytics and Google AdSense. These third-party services may use cookies, device identifiers, and similar technologies to measure visits, deliver ads, limit repeated advertising, detect invalid traffic, and report performance. Depending on settings, consent requirements, and your region, they may process browser and device information, page activity, approximate location derived from network information, and advertising interactions. Google and its partners handle information under their own policies.</p>' +
       '<p>Review or change personalized advertising choices in <a href="https://adssettings.google.com/">Google Ads Settings</a>. Learn how Google uses information from sites and apps at <a href="https://policies.google.com/technologies/partner-sites">Google’s partner-sites policy</a>. You can also install the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a> where supported.</p>' +
       '<h2>Cookies and local storage</h2><p>NOVA Tools uses browser local storage for preferences such as theme, favourites, and recently used tools. Google Analytics, Google AdSense, and related third-party services may use cookies or similar technologies subject to provider configuration, browser controls, and applicable consent requirements. Clearing browser site data removes locally stored preferences and may clear cookies.</p>' +
+      '<h2>Contact form and email delivery</h2><p>The Contact page collects the topic, message, email address, and optional name you submit. These details are sent through Resend to the site maintainer for the purpose of responding to your enquiry. NOVA Tools does not create a contact-message database. Resend processes delivery data under its own privacy and retention practices. Do not submit passwords, confidential files, payment details, health information, or other sensitive data.</p>' +
       '<h2>Choices and contact</h2><p>You can manage cookies and site data in your browser settings, block third-party cookies, and use Google’s advertising controls. Blocking scripts may affect analytics or advertising functionality. For privacy questions, contact <a href="mailto:exe.arpan45@gmail.com">exe.arpan45@gmail.com</a>.</p>' +
       '<p><a href="/cookie-policy">Read the Cookie Policy</a> · <a href="/about">About NOVA Tools</a> · <a href="/contact">Contact</a></p>' +
       '</article></main>';
