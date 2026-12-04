@@ -13,7 +13,7 @@ interface StaticPageProps {
   onNavigate: (path: string) => void;
 }
 
-const UPDATED = 'October 12, 2026';
+const UPDATED = 'December 4, 2026';
 const EMAIL = 'exe.arpan45@gmail.com';
 const SITE = 'https://nova-tools-dun.vercel.app/';
 
