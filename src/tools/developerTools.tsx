@@ -321,7 +321,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     } else if (name === 'particles') {
       setHtmlCode(`<canvas id="canvas"></canvas>`);
       setCssCode(`body { margin: 0; overflow: hidden; background: #080D1C; }\ncanvas { display: block; }`);
-      setJsCode(`const canvas = document.getElementById('canvas');\nconst ctx = canvas.getContext('2d');\ncanvas.width = 400;\ncanvas.height = 300;\nconst particles = Array.from({ length: 40 }, () => ({\n  x: Math.random() * canvas.width,\n  y: Math.random() * canvas.height,\n  vx: (Math.random() - 0.5) * 2,\n  vy: (Math.random() - 0.5) * 2,\n  r: Math.random() * 3 + 1\n}));\nfunction animate() {\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n  ctx.fillStyle = '#00D9FF';\n  particles.forEach(p => {\n    p.x += p.vx; p.y += p.vy;\n    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;\n    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;\n    ctx.beginPath();\n    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);\n    ctx.fill();\n  });\n  requestAnimationFrame(animate);\n}\nanimate();\nconsole.log('Particle simulation initialized!');`);
+      setJsCode(`const canvas = document.getElementById('canvas');\nconst ctx = canvas.getContext('2d');\ncanvas.width = 400;\ncanvas.height = 300;\nconst particles = Array.from({ length: 40 }, () => ({\n  x: Math.random() * canvas.width,\n  y: Math.random() * canvas.height,\n  vx: (Math.random() - 0.5) * 2,\n  vy: (Math.random() - 0.5) * 2,\n  r: Math.random() * 3 + 1\n}));\nlet frames = 0;\nfunction animate() {\n  if (frames++ >= 600) { console.log('Particle preview stopped after 600 frames.'); return; }\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n  ctx.fillStyle = '#00D9FF';\n  particles.forEach(p => {\n    p.x += p.vx; p.y += p.vy;\n    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;\n    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;\n    ctx.beginPath();\n    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);\n    ctx.fill();\n  });\n  requestAnimationFrame(animate);\n}\nanimate();\nconsole.log('Particle simulation initialized!');`);
     }
   };
 
@@ -1270,7 +1270,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {activeEditorTab.toUpperCase()} Editor
                 </span>
-                <button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>
+                <div className="flex items-center gap-2"><button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>{previewSrcDoc && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
               </div>
 
               {activeEditorTab === 'html' && (
