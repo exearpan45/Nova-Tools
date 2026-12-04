@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 const env = process.env || {};
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_REQUESTS = 20;
+const MAX_REQUESTS = 40;
 const attempts = new Map();
 
 function clean(value, max = 100) {
@@ -11,10 +11,6 @@ function clean(value, max = 100) {
 
 function validSlug(value) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 100;
-}
-
-function hashVoterId(value) {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 function allowedOrigin(origin) {
@@ -41,19 +37,29 @@ function rateLimited(req) {
   return false;
 }
 
-async function supabase(path, options = {}) {
+async function rpc(name, payload) {
   const url = env.SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Ratings service is not configured.");
-  return fetch(url.replace(/\/$/, "") + "/rest/v1/" + path, {
-    ...options,
+  return fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/" + name, {
+    method: "POST",
     headers: {
       apikey: key,
       Authorization: "Bearer " + key,
       "Content-Type": "application/json",
-      ...(options.headers || {}),
+      "Cache-Control": "no-store",
     },
+    body: JSON.stringify(payload),
   });
+}
+
+function formatStats(row) {
+  return {
+    success: true,
+    average: Number(row?.average_rating || 0),
+    count: Number(row?.rating_count || 0),
+    userRating: Number(row?.user_rating || 0),
+  };
 }
 
 export default async function handler(req, res) {
@@ -84,70 +90,36 @@ export default async function handler(req, res) {
   if (!validSlug(slug)) return res.status(400).json({ error: "Invalid tool identifier." });
   if (!/^[0-9a-f-]{36}$/i.test(voterId)) return res.status(400).json({ error: "Invalid voter identifier." });
 
-  const voterHash = hashVoterId(voterId);
+  const voterHash = createHash("sha256").update(voterId).digest("hex");
 
   try {
+    let response;
     if (req.method === "POST") {
       const rating = Number(body.rating);
       if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
         return res.status(400).json({ error: "Choose a rating from 1 to 5." });
       }
-
-      const saved = await supabase(
-        "tool_ratings?on_conflict=tool_slug%2Cvoter_id_hash",
-        {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify({
-            tool_slug: slug,
-            rating,
-            voter_id_hash: voterHash,
-            updated_at: new Date().toISOString(),
-          }),
-        }
-      );
-      if (!saved.ok) {
-        const detail = await saved.text();
-        console.error("NOVA rating save failed:", saved.status, detail.slice(0, 300));
-        return res.status(502).json({ error: "Your rating could not be saved right now." });
-      }
+      response = await rpc("submit_tool_rating", {
+        p_tool_slug: slug,
+        p_rating: rating,
+        p_voter_id_hash: voterHash,
+      });
+    } else {
+      response = await rpc("get_tool_rating_stats", {
+        p_tool_slug: slug,
+        p_voter_id_hash: voterHash,
+      });
     }
 
-    const personalResponse = await supabase(
-      "tool_ratings?select=rating&tool_slug=eq." + encodeURIComponent(slug) +
-      "&voter_id_hash=eq." + voterHash + "&limit=1"
-    );
-    if (!personalResponse.ok) throw new Error("Could not load your rating.");
-    const personalRows = await personalResponse.json();
-    const personalRating = personalRows[0]?.rating || 0;
-
-    let ratings = [];
-    let offset = 0;
-    const pageSize = 1000;
-    while (offset < 10000) {
-      const page = await supabase(
-        "tool_ratings?select=rating&tool_slug=eq." + encodeURIComponent(slug) +
-        "&order=id.asc&limit=" + pageSize + "&offset=" + offset
-      );
-      if (!page.ok) throw new Error("Could not load community ratings.");
-      const rows = await page.json();
-      ratings = ratings.concat(rows);
-      if (rows.length < pageSize) break;
-      offset += pageSize;
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error("NOVA ratings RPC failed:", response.status, detail.slice(0, 300));
+      return res.status(503).json({ error: "Community ratings are temporarily unavailable." });
     }
 
-    const count = ratings.length;
-    const average = count
-      ? Math.round((ratings.reduce((sum, item) => sum + Number(item.rating || 0), 0) / count) * 10) / 10
-      : 0;
-
-    return res.status(200).json({
-      success: true,
-      average,
-      count,
-      userRating: personalRating,
-      truncated: count === 10000,
-    });
+    const result = await response.json();
+    const row = Array.isArray(result) ? result[0] : result;
+    return res.status(200).json(formatStats(row));
   } catch (error) {
     console.error("NOVA ratings API error:", error);
     return res.status(503).json({ error: "Community ratings are temporarily unavailable." });
