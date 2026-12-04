@@ -18,12 +18,12 @@ const ClerkAuthActions: React.FC = () => {
   }
 
   return (
-    <div className="flex items-center gap-1.5 shrink-0" aria-label="Account">
+    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Account">
       <button
         type="button"
         disabled={!isLoaded}
         onClick={() => clerk.openSignIn({})}
-        className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap disabled:opacity-60"
+        className="h-8 sm:h-9 px-2 min-[390px]:px-2.5 sm:px-3 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors whitespace-nowrap disabled:opacity-60"
         aria-label="Log in to NOVA Tools"
       >
         Log in
@@ -32,7 +32,7 @@ const ClerkAuthActions: React.FC = () => {
         type="button"
         disabled={!isLoaded}
         onClick={() => clerk.openSignUp({})}
-        className="h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap disabled:opacity-60"
+        className="h-8 sm:h-9 px-2.5 min-[390px]:px-3 sm:px-4 rounded-lg sm:rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-[11px] sm:text-xs font-bold shadow-sm hover:from-cyan-400 hover:to-blue-500 transition-colors whitespace-nowrap disabled:opacity-60"
         aria-label="Create a NOVA Tools account"
       >
         Sign up
@@ -83,7 +83,7 @@ export const Navbar: React.FC = () => {
       className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl transition-colors relative"
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
-      <div className="h-14 sm:h-16 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2 sm:gap-3 max-w-7xl mx-auto w-full">
+      <div className="h-14 sm:h-16 px-2 min-[390px]:px-3 sm:px-6 md:px-8 flex items-center justify-between gap-1.5 sm:gap-3 max-w-7xl mx-auto w-full">
         {/* Left: Compact Mobile Logo (< md screens) */}
         <div className="flex items-center gap-2 md:hidden shrink-0">
           <button
@@ -186,7 +186,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/settings')}
-            className="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
             aria-label="Menu & Settings"
             title="Menu & Settings"
           >
