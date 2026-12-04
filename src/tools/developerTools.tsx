@@ -129,6 +129,9 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css' | 'js' | 'console'>('html');
   const [consoleLogs, setConsoleLogs] = useState<Array<{ type: 'log' | 'error' | 'warn'; text: string; time: string }>>([]);
   const [previewSrcDoc, setPreviewSrcDoc] = useState<string>('');
+  const [previewRunId, setPreviewRunId] = useState<number>(0);
+  const [previewStatus, setPreviewStatus] = useState<'paused' | 'running' | 'ready' | 'stopped'>('paused');
+  const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ================= 2. FILE INSPECTOR STATES =================
   const [inspectedFile, setInspectedFile] = useState<{
@@ -261,6 +264,40 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   </body>
 </html>`;
   }, [htmlCode, cssCode, jsCode]);
+
+  const handleRunPreview = () => {
+    if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
+    setConsoleLogs([]);
+    setPreviewStatus('running');
+    setPreviewRunId((runId) => runId + 1);
+    setPreviewSrcDoc(playgroundSrcDoc);
+    previewTimeoutRef.current = setTimeout(() => {
+      setPreviewSrcDoc('');
+      setPreviewStatus('stopped');
+      setConsoleLogs((prev) => [
+        { type: 'error', text: 'Preview stopped: script did not finish loading within 8 seconds. Check for an infinite loop or expensive operation.', time: new Date().toLocaleTimeString() },
+        ...prev.slice(0, 49),
+      ]);
+      previewTimeoutRef.current = null;
+    }, 8000);
+  };
+
+  const handlePreviewLoaded = () => {
+    if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
+    previewTimeoutRef.current = null;
+    setPreviewStatus('ready');
+  };
+
+  const handleStopPreview = () => {
+    if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
+    previewTimeoutRef.current = null;
+    setPreviewSrcDoc('');
+    setPreviewStatus('stopped');
+  };
+
+  useEffect(() => () => {
+    if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
+  }, []);
 
   const handleDownloadPlayground = () => {
     const blob = new Blob([playgroundSrcDoc], { type: 'text/html' });
@@ -1233,7 +1270,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {activeEditorTab.toUpperCase()} Editor
                 </span>
-                <button type="button" onClick={() => { setConsoleLogs([]); setPreviewSrcDoc(playgroundSrcDoc); }} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>
+                <button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>
               </div>
 
               {activeEditorTab === 'html' && (
@@ -1284,7 +1321,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <div className="flex items-center gap-2">
                   <Eye className="w-3.5 h-3.5 text-emerald-500" />
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Isolated Sandboxed Preview
+                    Isolated Sandboxed Preview · {previewStatus}
                   </span>
                 </div>
                 {consoleLogs.length > 0 && (
@@ -1302,7 +1339,10 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <iframe
                   title="NOVA Code Playground Preview"
                   srcDoc={previewSrcDoc}
-                  sandbox="allow-scripts allow-modals"
+                  sandbox="allow-scripts"
+                  key={previewRunId}
+                  onLoad={handlePreviewLoaded}
+                  onError={handleStopPreview}
                   referrerPolicy="no-referrer"
                   className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white shadow-inner"
                 />
