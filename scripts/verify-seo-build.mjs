@@ -77,7 +77,7 @@ if (!adsTxt.includes('google.com, pub-3171742470969015, DIRECT, f08c47fec0942fa0
   fail('ads.txt does not contain the configured AdSense publisher record.');
 }
 if (!favicon.includes('<svg')) fail('The SVG brand favicon is missing or invalid.');
-if (!indexHtml.includes('nova-brand-20261204-v4')) fail('The homepage is not using the refreshed NOVA brand asset version.');
+if (!indexHtml.includes('nova-brand-20261204-v5')) fail('The homepage is not using the refreshed NOVA brand asset version.');
 const imagePdfRedirect = (vercelConfig.redirects || []).find((rule) => rule.source === '/tools/image-to-pdf');
 if (!imagePdfRedirect || imagePdfRedirect.destination !== '/tools/jpg-to-pdf' || imagePdfRedirect.permanent !== true) {
   fail('The public Image to PDF route must permanently redirect to the registered JPG-to-PDF tool page.');
@@ -214,7 +214,7 @@ for (const route of guideRoutes) {
   }
 }
 if (guideRoutes.length !== 20) fail('Expected 20 original guide routes.');
-if (!serviceWorker.includes('nova-tools-v2.7-brand-20261204')) fail('Service worker cache version was not refreshed.');
+if (!serviceWorker.includes('nova-tools-v2.8-brand-20261204-v5')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
   fail('Private dashboard route must be marked noindex, follow.');
