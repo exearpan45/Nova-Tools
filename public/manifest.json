@@ -16,13 +16,13 @@
   ],
   "icons": [
     {
-      "src": "/pwa-192x192.png?v=nova-brand-20261203-v3",
+      "src": "/pwa-192x192.png?v=nova-brand-20261204-v4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512.png?v=nova-brand-20261203-v3",
+      "src": "/pwa-512x512.png?v=nova-brand-20261204-v4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
