@@ -10,7 +10,8 @@ export default createAuthHandler("GET", async ({ supabase, owners, res, requestI
   return json(res, 200, {
     authenticated: true,
     mfaVerified: mfa.verified,
-    mfaRequired: !mfa.verified,
+    setupRequired: verifiedTotp.length === 0,
+    mfaRequired: verifiedTotp.length > 0 && !mfa.verified,
     factors: verifiedTotp.map(({ id, friendlyName }) => ({ id, friendlyName: friendlyName || "Authenticator app" })),
     user: { id: owner.user.id, email: owner.user.email || null },
   }, requestId);
