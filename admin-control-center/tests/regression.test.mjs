@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("admin application JavaScript parses", () => {
+  assert.doesNotThrow(() => new Function(app));
+});
+
+test("all ten planned modules have navigation and renderers", () => {
+  const pages = ["overview", "tools", "analytics", "ratings", "inbox", "cms", "seo", "health", "settings", "security"];
+  for (const page of pages) {
+    assert.match(html, new RegExp('data-page="' + page + '"'), page + " navigation item");
+    assert.match(app, new RegExp("(^|[,\\s])" + page + "(:|,|\\s)"), page + " renderer mapping");
+  }
+});
+
+test("page loads local assets and clearly identifies the standalone demo", () => {
+  assert.match(html, /\.\/styles\.css/);
+  assert.match(html, /\.\/app\.js/);
+  assert.match(html, /Standalone preview/);
+  assert.match(html, /Nothing here is connected to or changes the live NOVA Tools website/);
+});
+
+test("no inline event handlers are present in the app shell or app script", () => {
+  assert.doesNotMatch(html, /\\son[a-z]+\\s*=/i);
+  assert.doesNotMatch(app, /\\sonclick\\s*=/i);
+});
+
+test("dynamic rendering uses an HTML escaping helper", () => {
+  assert.match(app, /const escapeHTML=value=>/);
+  assert.match(app, /escapeHTML\\(state\.query\\)/);
+  assert.match(app, /escapeHTML\\(title\\)/);
+});
+
+test("frontend source does not contain known provider secret identifiers", () => {
+  assert.doesNotMatch(app + html, /SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|service_role/i);
+});
+
+test("CSV cells neutralize spreadsheet formula prefixes", () => {
+  const match = app.match(/function csvCell\\(value\\)\\{[^}]*\\}/);
+  assert.ok(match, "csvCell helper must exist");
+  const csvCell = vm.runInNewContext(match[0] + "; csvCell");
+  for (const payload of ["=1+1", "+cmd", "-2+3", "@SUM(A1:A2)", "  =HYPERLINK(\"https://example.invalid\")", "\t@SUM(1,2)"]) {
+    assert.ok(csvCell(payload).startsWith('"\\''));
+  }
+  assert.equal(csvCell('plain "text"'), '"plain ""text"""');
+});
+
+test("API design stays documented as proposed rather than implemented", () => {
+  const contracts = readFileSync(new URL("../ADMIN-API-CONTRACTS.md", import.meta.url), "utf8");
+  assert.match(contracts, /Design specification only/);
+  assert.match(contracts, /No production API/);
+  assert.match(contracts, /Integration gate/);
+});
