@@ -6,10 +6,12 @@ on:
       - feature/nova-control-center-standalone
     paths:
       - "admin-control-center/**"
+      - "api/admin/v1/auth/**"
       - ".github/workflows/nova-control-center-checks.yml"
   pull_request:
     paths:
       - "admin-control-center/**"
+      - "api/admin/v1/auth/**"
       - ".github/workflows/nova-control-center-checks.yml"
   workflow_dispatch:
 
