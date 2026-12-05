@@ -17,8 +17,7 @@ export default createAuthHandler("POST", async ({ supabase, owners, body, res, r
   if (factorsError) return error(res, 503, "MFA_UNAVAILABLE", "Multi-factor verification is temporarily unavailable.", requestId);
   const verifiedTotp = (factors?.totp || []).filter(factor => factor.status === "verified");
   if (verifiedTotp.length === 0) {
-    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
-    return error(res, 403, "MFA_ENROLLMENT_REQUIRED", "Owner authenticator setup is required before access can be granted.", requestId);
+    return json(res, 200, { authenticated: false, setupRequired: true, factors: [] }, requestId);
   }
 
   return json(res, 200, { authenticated: true, mfaRequired: true, factors: verifiedTotp.map(({ id, friendlyName }) => ({ id, friendlyName: friendlyName || "Authenticator app" })) }, requestId);
