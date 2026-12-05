@@ -121,6 +121,7 @@ async function bootOwnerAuth(){
   try{
     const session=await authRequest("session");
     if(session.authenticated&&session.mfaVerified){await openOwnerWorkspace(session.user);return}
+    if(session.authenticated&&session.setupRequired){await beginAuthenticatorSetup();return}
     if(session.authenticated&&session.mfaRequired){showMfa(session.factors||[]);return}
     showLogin();
   }catch(error){
