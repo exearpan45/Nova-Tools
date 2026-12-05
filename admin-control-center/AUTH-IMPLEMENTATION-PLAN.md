@@ -44,7 +44,7 @@ This metadata review does not establish the Supabase project reference, Auth pro
 ### Server
 - Use Vercel Node serverless API handlers in a separate `api/admin/v1/` namespace.
 - Use Supabase Auth as the identity provider only after confirming the exact existing project and its current Auth/MFA settings.
-- Use a supported server-side Supabase session integration with HTTP-only cookies; evaluate `@supabase/ssr` for the Vercel Node handler model before adding it. Do not hand-roll token parsing, refresh rotation, or JWT verification.
+- Choose the server package only after a minimal Vercel Node proof-of-concept. Supabase's current package guidance recommends `@supabase/server` for Vercel/API handlers when identity arrives in an Authorization header, while `@supabase/ssr` is the cookie-session option and is currently documented as beta. Because this design prefers secure HTTP-only cookies, validate the cookie adapter, refresh rotation, response headers, and concurrent-request behavior before selecting `@supabase/ssr`. Do not hand-roll token parsing, refresh rotation, or JWT verification. See the official package decision guide: https://supabase.com/docs/guides/auth/choosing-a-server-package
 - Use the publishable/anon key only where required by the supported Auth client. Keep service-role credentials server-only and do not use them for ordinary owner identity verification.
 - Verify the authenticated user with Supabase server-side on every request.
 - Verify the user ID against a server-controlled owner allowlist. Do not authorize by email text or a browser-supplied role.
@@ -139,7 +139,7 @@ Existing `SUPABASE_SERVICE_ROLE_KEY` must remain server-only and should not be n
 - The Vercel project is identified, but the Supabase project reference has not been established without inspecting secret values or the Supabase dashboard.
 - Vercel metadata shows production Supabase URL and service-role entries, but no Supabase anon/publishable key or dedicated preview Supabase configuration.
 - Auth provider configuration, redirect allowlist, MFA enrollment state, and owner user UUID are not visible in the repository or non-secret Vercel metadata.
-- No approved staging auth environment or test owner identity has been supplied.
+- No staging Supabase project or test owner identity has been created yet; see `STAGING-SUPABASE-SETUP.md`.
 - Dependency choice must be validated against current Supabase SSR guidance and Vercel Node runtime before installation.
 
 ## Explicit safety boundary
