@@ -120,3 +120,46 @@ tbody tr{transition:background .18s}tbody tr:hover{background:rgba(126,146,255,.
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:25px}.topbar{padding:0 25px}.demo-banner{margin-left:25px;margin-right:25px}}
 @media(max-width:760px){.app-shell{grid-template-columns:1fr}.sidebar{position:fixed;left:-280px;top:0;width:260px;border-radius:0 22px 22px 0;transition:left .22s;box-shadow:20px 0 60px #0008}.sidebar.open{left:0}.mobile-menu{display:block}.topbar{height:62px;padding:0 14px}.crumb{margin-right:auto;margin-left:10px}.top-actions{gap:6px}.demo-pill{font-size:8px;padding:6px}.demo-banner{margin:12px 14px 0;align-items:flex-start;line-height:1.55}.demo-banner span{flex:1}.content{padding:23px 14px}.page-head{display:block}.page-head .actions{margin-top:15px}.page-head h1{font-size:25px}.stats{gap:11px}.card{padding:15px}.stat-value{font-size:22px}.dashboard-grid,.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.footer{padding:14px;flex-wrap:wrap}.search{min-width:0;flex:1}.top-avatar{display:none}}
 @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:19px}.stat-top{font-size:9px}.stat-icon{height:29px;width:29px}.page-head h1{font-size:23px}}
+
+
+/* Premium motion layer — restrained, GPU-friendly and reduced-motion aware */
+body:after{content:"";position:fixed;z-index:0;pointer-events:none;inset:-18%;background:
+ radial-gradient(ellipse at 22% 30%,rgba(100,111,255,.105),transparent 25%),
+ radial-gradient(ellipse at 78% 24%,rgba(54,222,216,.075),transparent 22%),
+ radial-gradient(ellipse at 65% 78%,rgba(184,102,255,.09),transparent 26%);
+ filter:blur(34px);animation:ambientDrift 24s ease-in-out infinite alternate;will-change:transform}
+.app-shell{isolation:isolate}
+.brand-mark{animation:markBreathe 5s ease-in-out infinite}
+.online-dot,.demo-pill span{animation:signalPulse 2.8s ease-in-out infinite}
+.card{animation:cardRise .65s cubic-bezier(.2,.75,.25,1) both}
+.stats .card:nth-child(2){animation-delay:.07s}.stats .card:nth-child(3){animation-delay:.14s}.stats .card:nth-child(4){animation-delay:.21s}
+.dashboard-grid>.card:nth-child(1){animation-delay:.12s}.dashboard-grid>.card:nth-child(2){animation-delay:.2s}
+.nav-item:before{content:"";position:absolute;inset:0 auto 0 -120%;width:70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.075),transparent);transform:skewX(-18deg);transition:left .65s ease;pointer-events:none}
+.nav-item:hover:before{left:140%}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary:after{content:"";position:absolute;inset:-40% auto -40% -65%;width:38%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.27),transparent);transition:left .7s ease}
+.btn.primary:hover:after{left:140%}
+.stat-icon{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card:hover .stat-icon{transform:translateY(-3px) rotate(-5deg) scale(1.06);box-shadow:0 8px 24px rgba(107,130,255,.2)}
+.chart path[fill="url(#fillA)"]{opacity:0;animation:chartFill 1.2s .35s ease forwards}
+.chart path[stroke]{stroke-dasharray:1100;stroke-dashoffset:1100;animation:chartDraw 1.6s .15s cubic-bezier(.25,.7,.2,1) forwards}
+.chart line{opacity:0;animation:gridFade .6s .2s ease forwards}
+.bar-line span{transform-origin:left;animation:barGrow .9s .2s cubic-bezier(.2,.75,.25,1) both}
+.content.page-enter{animation:pageEnter .42s cubic-bezier(.2,.75,.25,1) both}
+.modal[open]{animation:modalIn .24s cubic-bezier(.2,.8,.2,1) both}
+.demo-banner{animation:bannerIn .55s .08s both}
+@keyframes ambientDrift{0%{transform:translate3d(-1.5%,0,0) scale(1)}50%{transform:translate3d(1.5%,1%,0) scale(1.05)}100%{transform:translate3d(-.5%,2%,0) scale(1.02)}}
+@keyframes markBreathe{0%,100%{box-shadow:0 8px 30px rgba(110,126,255,.3),inset 0 1px rgba(255,255,255,.65)}50%{box-shadow:0 9px 38px rgba(110,126,255,.52),0 0 22px rgba(84,230,223,.15),inset 0 1px rgba(255,255,255,.7)}}
+@keyframes signalPulse{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.7;filter:brightness(1.35)}}
+@keyframes cardRise{from{opacity:0;transform:translateY(13px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pageEnter{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes chartDraw{to{stroke-dashoffset:0}}
+@keyframes chartFill{to{opacity:1}}
+@keyframes gridFade{to{opacity:.65}}
+@keyframes barGrow{from{transform:scaleX(.04)}to{transform:scaleX(1)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ body:after,.brand-mark,.online-dot,.demo-pill span,.card,.demo-banner,.content.page-enter,.modal[open],.chart path,.chart line,.bar-line span{animation:none!important}
+ .nav-item:before,.btn.primary:after{display:none!important}
+}
