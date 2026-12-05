@@ -9,7 +9,18 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <main class="auth-gate" id="authGate" aria-live="polite">
+    <section class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="NOVA Control Center"><span class="brand-mark">N</span><span><b>NOVA</b><small>CONTROL CENTER</small></span></a>
+      <div class="eyebrow">OWNER ACCESS · SECURE SIGN IN</div>
+      <h1 id="authTitle">Checking secure session…</h1>
+      <p id="authDescription">Verifying your owner session with the server.</p>
+      <div id="authFormArea"></div>
+      <p class="auth-note">Access is restricted to the approved owner account and verified authenticator. There is no public admin registration.</p>
+      <p class="auth-status" id="authStatus" role="status"></p>
+    </section>
+  </main>
+  <div class="app-shell" id="adminApp" hidden>
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="NOVA Control Center home">
         <span class="brand-mark">N</span>
@@ -31,7 +42,7 @@
         <button class="nav-item" data-page="security"><span>⬡</span> Security & Audit</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="profile"><div class="avatar">O</div><div><b>Owner workspace</b><small>Demo session</small></div><span class="online-dot"></span></div>
+        <div class="profile"><div class="avatar">O</div><div><b>Owner workspace</b><small id="ownerEmail">Authenticated owner</small></div><span class="online-dot"></span></div>
         <div class="side-foot">NOVA CONTROL CENTER <span>·</span> STANDALONE</div>
       </div>
     </aside>
@@ -41,6 +52,7 @@
         <div class="crumb"><span>Workspace</span><b>/</b><strong id="crumbCurrent">Overview</strong></div>
         <div class="top-actions">
           <span class="demo-pill"><span></span> DEMO DATA</span>
+          <button class="btn" id="signOutBtn" type="button">Sign out</button>
           <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
           <button class="icon-btn" id="helpBtn" aria-label="Help">?</button>
           <div class="avatar top-avatar">O</div>
