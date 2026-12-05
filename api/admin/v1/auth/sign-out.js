@@ -1,3 +1,6 @@
-import { createUnavailableAuthHandler } from "../../../../lib/admin-auth/unavailable.js";
+import { createAuthHandler, json } from "../../../../lib/admin-auth/server.js";
 
-export default createUnavailableAuthHandler("POST");
+export default createAuthHandler("POST", async ({ supabase, res, requestId }) => {
+  await supabase.auth.signOut({ scope: "local" });
+  return json(res, 200, { signedOut: true }, requestId);
+});
