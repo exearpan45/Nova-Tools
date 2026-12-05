@@ -5,6 +5,8 @@
 - [x] Standalone HTML/CSS/JS application in `admin-control-center/`
 - [x] Ten navigation modules: Overview, Tools, Analytics, Ratings, Inbox, Content, SEO, System Health, Settings, Security & Audit
 - [x] Responsive navigation and layout rules
+- [x] Ambient NOVA glass visual refresh: layered midnight gradients, translucent blur panels, colourful accents, hover states, and Manrope/DM Sans typography
+- [x] Reduced-motion CSS preference and responsive visual rules retained
 - [x] Demo-only warning and explicit disconnected-service indicators
 - [x] Browser-side CSV export for sample overview, analytics, ratings, inbox and audit data
 - [x] Demo-only tool status/category editing
@@ -14,7 +16,7 @@
 - [x] Static checks passed for module presence, responsive CSS, local asset references, and demo isolation
 
 ## Not yet verified
-- [ ] Run in a real browser at desktop and mobile sizes
+- [ ] Run in a real browser at desktop and mobile sizes (visual refresh not yet browser-verified)
 - [ ] Exercise every navigation item, filter, modal, form, export, and menu interaction
 - [ ] Keyboard-only navigation and screen-reader review
 - [ ] Contrast and accessibility audit
