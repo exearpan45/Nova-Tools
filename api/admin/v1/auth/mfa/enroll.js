@@ -6,8 +6,14 @@ export default createAuthHandler("POST", async ({ supabase, owners, res, request
 
   const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
   if (factorsError) return error(res, 503, "MFA_UNAVAILABLE", "Authenticator setup is temporarily unavailable.", requestId);
+  // A previous setup attempt may have created an unverified factor whose QR
+  // was never scanned. Remove only those incomplete factors so the owner can
+  // safely request a fresh QR. Verified authenticators are never touched.
   const unverified = (factors?.totp || []).filter(factor => factor.status === "unverified");
-  if (unverified.length) return error(res, 409, "ENROLLMENT_PENDING", "An authenticator enrollment is already pending. Contact support to safely reset it.", requestId);
+  for (const factor of unverified) {
+    const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+    if (removeError) return error(res, 503, "MFA_RESET_FAILED", "Could not reset the incomplete authenticator setup. Please retry later.", requestId);
+  }
 
   const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "NOVA Control Center" });
   if (enrollError || !data?.id || !data?.totp?.qr_code) return error(res, 503, "MFA_ENROLLMENT_FAILED", "Could not create authenticator setup.", requestId);
