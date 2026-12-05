@@ -40,7 +40,7 @@
 - [x] Document shared production Supabase Auth approach and Preview-only environment-variable scope
 - [x] Implement server-side Supabase SSR auth routes for session, sign-in, MFA challenge/verify, refresh, and sign-out
 - [x] Add tests asserting auth routes fail closed without Preview configuration and owner UUID allowlist
-- [ ] Verify GitHub Actions run for the new auth route tests
+- [x] GitHub Actions run #39 passed the dependency-free regression suite, including auth routes failing closed without owner configuration
 - [ ] Confirm ratings Supabase project and inspect Auth configuration (owner action; read-only)
 - [ ] Configure dedicated Preview-only admin Auth variables pointing to existing ratings project
 - [ ] Real owner authentication with MFA and server-side authorization (requires owner provisioning, Preview config, and integration tests)
@@ -77,3 +77,5 @@ A source review found that some dynamic demo values were interpolated into HTML 
 - [ ] Provision owner Auth identity and enroll TOTP (separate production Auth action; not performed)
 - [ ] Connect the static demo UI to the authenticated session after integration tests
 - [ ] Perform full security review before any Preview or Production release
+
+- [ ] Run integration tests against a non-production Supabase test environment; current CI only verifies fail-closed behavior and does not exercise a live password/MFA session.
