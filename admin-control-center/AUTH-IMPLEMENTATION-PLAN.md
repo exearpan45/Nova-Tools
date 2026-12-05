@@ -1,7 +1,7 @@
 # NOVA Control Center — Owner Authentication Implementation Plan
 
 ## Status
-Implementation plan only. No login code, auth dependency, environment variable, Supabase setting, database migration, or production route has been changed in this milestone.
+Implementation plan only. Fail-closed route scaffolding and Node regression tests have been added on the isolated feature branch only. No auth dependency, environment variable, Supabase setting, database migration, production deployment, or production route behavior has been changed.
 
 ## Repository facts verified
 - The main NOVA Tools project is a Vite + React application.
@@ -88,7 +88,7 @@ admin-control-center/
     auth-contract.test.mjs
 ```
 
-This is a proposed layout, not created code. Route shape must be checked against Vercel's actual file-based routing behavior before implementation.
+The first fail-closed route foundation now exists at these paths. Every endpoint intentionally returns HTTP 503 with a generic `ADMIN_AUTH_NOT_CONFIGURED` response, even if environment variables happen to exist. This prevents production credentials from accidentally activating incomplete auth. The shared helper sets no-store/security headers and request IDs. No Supabase SDK, session parsing, cookies, login, MFA, or owner authorization has been implemented yet.
 
 ## Owner provisioning and provider configuration
 1. Confirm which Supabase project currently backs NOVA Tools ratings. Do not infer from a local URL or old environment file.
