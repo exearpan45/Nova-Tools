@@ -35,4 +35,73 @@ $("#bannerClose").addEventListener("click",()=>$(".demo-banner").remove());
 $("#searchOpen").addEventListener("click",()=>modal("Quick navigation",'<div class="field"><label>Choose a section</label><select id="quickNav">'+Object.entries(navNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select></div><button class="btn primary" data-action="quick-go">Open section</button>'));
 window.quickGo=()=>{go($("#quickNav").value);$("#modal").close()};
 $("#helpBtn").addEventListener("click",()=>modal("About this preview",'<p>NOVA Control Center is being built independently. It currently uses sample data and browser-only interactions. No live services or production records are connected.</p>'));
-render();
+
+const authGate=$("#authGate");
+const adminApp=$("#adminApp");
+let pendingMfa={factorId:"",challengeId:""};
+function authMessage(message,type=""){const el=$("#authStatus");el.textContent=message;el.className="auth-status"+(type?" "+type:"")}
+function authHeading(title,description){$("#authTitle").textContent=title;$("#authDescription").textContent=description}
+function authForm(markup){$("#authFormArea").innerHTML=markup}
+async function authRequest(path,body){
+  const response=await fetch("/api/admin/v1/auth/"+path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
+  let payload={};try{payload=await response.json()}catch{}
+  if(!response.ok){const err=new Error(payload?.error?.message||"Authentication request failed.");err.code=payload?.error?.code||"AUTH_ERROR";err.status=response.status;throw err}
+  return payload.data||{};
+}
+function showLogin(){
+  pendingMfa={factorId:"",challengeId:""};
+  authHeading("Owner sign in","Use the owner account provisioned for NOVA Control Center.");
+  authForm('<form class="auth-form" id="ownerLoginForm"><div class="field"><label for="ownerLoginEmail">Owner email</label><input id="ownerLoginEmail" name="email" type="email" autocomplete="username" maxlength="254" required></div><div class="field"><label for="ownerLoginPassword">Password</label><input id="ownerLoginPassword" name="password" type="password" autocomplete="current-password" maxlength="1024" required></div><button class="btn primary" type="submit">Continue securely</button></form>');
+  $("#ownerLoginForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget;const button=form.querySelector("button");button.disabled=true;authMessage("Checking owner credentials…");
+    try{
+      const result=await authRequest("sign-in",{email:$("#ownerLoginEmail").value,password:$("#ownerLoginPassword").value});
+      $("#ownerLoginPassword").value="";
+      showMfa(result.factors||[]);
+    }catch(error){authMessage(error.message,"error");button.disabled=false}
+  });
+}
+function showMfa(factors){
+  if(!factors.length){authHeading("Authenticator setup required","No verified authenticator is enrolled for this owner account. Access remains blocked.");authForm("");authMessage("Ask for the owner enrollment step to be completed securely.","error");return}
+  authHeading("Verify your authenticator","Choose your enrolled app authenticator, then enter its current verification code.");
+  authForm('<form class="auth-form" id="ownerMfaForm"><div class="field"><label for="ownerFactor">Authenticator</label><select id="ownerFactor">'+factors.map(f=>'<option value="'+escapeHTML(f.id)+'">'+escapeHTML(f.friendlyName||"Authenticator app")+'</option>').join("")+'</select></div><div class="field"><label for="ownerMfaCode">Verification code</label><input id="ownerMfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" type="submit">Verify and open Control Center</button><button class="btn" type="button" id="backToLogin">Back to sign in</button></form>');
+  $("#backToLogin").addEventListener("click",showLogin);
+  $("#ownerMfaForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget;const button=form.querySelector("button[type=submit]");button.disabled=true;
+    try{
+      const factorId=$("#ownerFactor").value;
+      const challenge=await authRequest("mfa/challenge",{factorId});
+      const verified=await authRequest("mfa/verify",{factorId,challengeId:challenge.challengeId,code:$("#ownerMfaCode").value});
+      if(!verified.mfaVerified)throw new Error("Authenticator verification did not reach the required security level.");
+      await openOwnerWorkspace(verified.user);
+    }catch(error){authMessage(error.message,"error");button.disabled=false}
+  });
+  authMessage("Your password was accepted. Complete the second verification step.","success");
+}
+async function openOwnerWorkspace(user){
+  authGate.hidden=true;adminApp.hidden=false;
+  $("#ownerEmail").textContent=user?.email||"Authenticated owner";
+  render();
+}
+async function bootOwnerAuth(){
+  authHeading("Checking secure session…","Verifying your owner session with the server.");
+  authMessage("");
+  try{
+    const session=await authRequest("session");
+    if(session.authenticated&&session.mfaVerified){await openOwnerWorkspace(session.user);return}
+    if(session.authenticated&&session.mfaRequired){showMfa(session.factors||[]);return}
+    showLogin();
+  }catch(error){
+    if(error.status===401){showLogin();return}
+    authHeading("Owner authentication unavailable","The server-side authentication environment is not configured or is temporarily unavailable.");
+    authForm("");
+    authMessage(error.message+" The admin workspace remains locked.","error");
+  }
+}
+$("#signOutBtn").addEventListener("click",async()=>{
+  const button=$("#signOutBtn");button.disabled=true;
+  try{await authRequest("sign-out",{});}catch{}
+  adminApp.hidden=true;authGate.hidden=false;button.disabled=false;showLogin();authMessage("You have been signed out.","success");
+});
+
+bootOwnerAuth();
