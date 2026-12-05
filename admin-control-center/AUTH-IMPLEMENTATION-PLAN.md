@@ -12,6 +12,25 @@ Implementation plan only. No login code, auth dependency, environment variable, 
 - Root `package.json` currently does not declare `@supabase/supabase-js` or `@supabase/ssr`.
 - The existing production Vercel configuration has site-wide security headers and CSP. Any future admin/API deployment must be checked against these rules rather than weakening the whole site.
 
+## Vercel project metadata review (read-only)
+
+The linked Vercel project was identified from the repository integration:
+- Project: `nova-tools`
+- Framework: Vite
+- Team plan: Hobby
+- Production domains include `nova-tools-dun.vercel.app`.
+
+Environment-variable metadata was listed with decryption disabled. The project has production-target entries named `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, plus `RESEND_API_KEY`. Their values were not retrieved or exposed. The metadata did not show a Supabase anon/publishable key or a dedicated preview Supabase configuration. Preview-target Clerk development publishable-key entries exist on other branches; they are not part of this Supabase plan and will not be reused.
+
+This metadata review does not establish the Supabase project reference, Auth provider settings, owner user ID, MFA enrollment, or whether the production Auth configuration is suitable for an admin surface. No Supabase dashboard or database configuration was changed.
+
+### Integration implications
+- Do not implement or test sign-in against the production project until a separate staging/test environment and its public client key are available and verified.
+- Do not use the service-role key as a browser key, publishable key, or substitute for an Auth client key.
+- Do not decrypt, copy, or print production secrets as part of this workflow.
+- Do not create production users, alter Auth settings, or change production environment variables in this phase.
+- Keep all auth code behind the isolated branch and use test-only credentials for any future preview.
+
 ## Target architecture
 
 ### Browser
@@ -117,8 +136,9 @@ Existing `SUPABASE_SERVICE_ROLE_KEY` must remain server-only and should not be n
 9. Obtain explicit approval before any production settings, migration, deployment, or integration.
 
 ## Current blockers before implementation
-- Exact Supabase project identity has not been verified in this repository review.
-- Auth provider configuration, redirect allowlist, MFA enrollment state, and owner user UUID are not visible in the repository.
+- The Vercel project is identified, but the Supabase project reference has not been established without inspecting secret values or the Supabase dashboard.
+- Vercel metadata shows production Supabase URL and service-role entries, but no Supabase anon/publishable key or dedicated preview Supabase configuration.
+- Auth provider configuration, redirect allowlist, MFA enrollment state, and owner user UUID are not visible in the repository or non-secret Vercel metadata.
 - No approved staging auth environment or test owner identity has been supplied.
 - Dependency choice must be validated against current Supabase SSR guidance and Vercel Node runtime before installation.
 
