@@ -17,7 +17,7 @@ From the repository root:
 python3 -m http.server 4173 --directory admin-control-center
 ```
 
-Open `http://localhost:4173`. This serves the static shell only. The `/api/admin/v1/auth/*` endpoints require a Vercel Preview deployment; local Python preview cannot authenticate.
+Open `http://localhost:4173/?demo=1` to inspect the sample dashboard. The demo bypass works only on `localhost` or `127.0.0.1`; it cannot bypass authentication on a deployed hostname. This serves the static shell only. The `/api/admin/v1/auth/*` endpoints require a Vercel Preview deployment; local Python preview cannot authenticate.
 
 ## Automated checks
 - Run locally from this folder with Node.js 22 or later: `node --test tests/*.test.mjs`.
