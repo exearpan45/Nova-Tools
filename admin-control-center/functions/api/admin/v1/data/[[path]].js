@@ -50,6 +50,16 @@ export async function onRequest({ request, env, params }) {
   }
 
   const route = Array.isArray(params?.path) ? params.path.join("/") : String(params?.path || "");
+  if (route === "rating") {
+    const slug = String(url.searchParams.get("slug") || "");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) return json({ error: { code: "INVALID_TOOL_SLUG", message: "Choose a valid tool from the live catalog." } }, 400);
+    try {
+      const response = await fetch("https://nova-tools-dun.vercel.app/api/ratings?slug=" + encodeURIComponent(slug) + "&voterId=00000000-0000-4000-8000-000000000001", { headers: { "Accept": "application/json", "Origin": "https://nova-tools-dun.vercel.app", "Cache-Control": "no-store" } });
+      const stats = await response.json().catch(() => ({}));
+      if (!response.ok || stats.success !== true) return json({ error: { code: "RATINGS_UPSTREAM_UNAVAILABLE", message: stats.error || "The public ratings service is temporarily unavailable." } }, 502);
+      return json({ data: { slug, average: Number(stats.average || 0), count: Number(stats.count || 0), source: "nova-tools-public-ratings-api", fetchedAt: new Date().toISOString() } });
+    } catch { return json({ error: { code: "RATINGS_FETCH_FAILED", message: "Could not reach the NOVA ratings service." } }, 502); }
+  }
   if (route !== "catalog") return json({ error: { code: "NOT_FOUND", message: "Data route not found." } }, 404);
 
   try {
