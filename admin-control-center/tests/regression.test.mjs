@@ -12,9 +12,10 @@ test("admin application JavaScript parses", () => {
 
 test("all ten planned modules have navigation and renderers", () => {
   const pages = ["overview", "tools", "analytics", "ratings", "inbox", "cms", "seo", "health", "settings", "security"];
+  const renderers = app.slice(app.indexOf("const renderers="), app.indexOf("function render()"));
   for (const page of pages) {
-    assert.match(html, new RegExp('data-page="' + page + '"'), page + " navigation item");
-    assert.match(app, new RegExp("(^|[,\\s])" + page + "(:|,|\\s)"), page + " renderer mapping");
+    assert.ok(html.includes('data-page="' + page + '"'), page + " navigation item");
+    assert.ok(renderers.includes(page), page + " renderer mapping");
   }
 });
 
@@ -26,14 +27,14 @@ test("page loads local assets and clearly identifies the standalone demo", () =>
 });
 
 test("no inline event handlers are present in the app shell or app script", () => {
-  assert.doesNotMatch(html, /\\son[a-z]+\\s*=/i);
-  assert.doesNotMatch(app, /\\sonclick\\s*=/i);
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(app, /\sonclick\s*=/i);
 });
 
 test("dynamic rendering uses an HTML escaping helper", () => {
   assert.match(app, /const escapeHTML=value=>/);
-  assert.match(app, /escapeHTML\\(state\.query\\)/);
-  assert.match(app, /escapeHTML\\(title\\)/);
+  assert.match(app, /escapeHTML\(state\.query\)/);
+  assert.match(app, /escapeHTML\(title\)/);
 });
 
 test("frontend source does not contain known provider secret identifiers", () => {
@@ -41,11 +42,11 @@ test("frontend source does not contain known provider secret identifiers", () =>
 });
 
 test("CSV cells neutralize spreadsheet formula prefixes", () => {
-  const match = app.match(/function csvCell\\(value\\)\\{[^}]*\\}/);
+  const match = app.match(/function csvCell\(value\)\{[^}]*\}/);
   assert.ok(match, "csvCell helper must exist");
   const csvCell = vm.runInNewContext(match[0] + "; csvCell");
   for (const payload of ["=1+1", "+cmd", "-2+3", "@SUM(A1:A2)", "  =HYPERLINK(\"https://example.invalid\")", "\t@SUM(1,2)"]) {
-    assert.ok(csvCell(payload).startsWith('"\\''));
+    assert.equal(csvCell(payload).charCodeAt(1), 39, "formula-like value should be prefixed with an apostrophe");
   }
   assert.equal(csvCell('plain "text"'), '"plain ""text"""');
 });
