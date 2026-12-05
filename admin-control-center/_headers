@@ -9,3 +9,12 @@
 /api/admin/v1/auth/*
   Cache-Control: no-store, max-age=0
   Pragma: no-cache
+
+/app.js
+  Cache-Control: no-cache, must-revalidate
+
+/
+  Cache-Control: no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
