@@ -71,7 +71,11 @@ async function beginAuthenticatorSetup(){
     pendingMfa={factorId:setup.factorId,challengeId:""};
     const qr=String(setup.qrCode||"");
     if(!qr.startsWith("data:image/"))throw new Error("The authenticator QR code could not be displayed. Retry sign-in.");
-    authForm('<div class="auth-form"><p>Scan this QR code using your authenticator app. Keep the setup key private.</p><img alt="Authenticator setup QR code" style="display:block;width:min(240px,100%);height:auto;margin:12px auto;background:#fff;padding:10px;border-radius:12px" src="'+qr+'"><div class="field"><label for="ownerSetupCode">Authenticator verification code</label><input id="ownerSetupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" id="verifySetupCode" type="button">Verify authenticator</button><button class="btn" id="restartOwnerLogin" type="button">Back to sign in</button></div>');
+    authForm('<div class="auth-form"><p>Scan this QR code using your authenticator app. Keep the setup key private.</p><img id="ownerSetupQr" alt="Authenticator setup QR code" width="240" height="240" style="display:block;width:min(240px,100%);height:auto;min-height:180px;object-fit:contain;margin:12px auto;background:#fff;padding:10px;border-radius:12px"><div class="field"><label for="ownerSetupCode">Authenticator verification code</label><input id="ownerSetupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" id="verifySetupCode" type="button">Verify authenticator</button><button class="btn" id="restartOwnerLogin" type="button">Back to sign in</button></div>');
+    const qrImage=$("#ownerSetupQr");
+    qrImage.referrerPolicy="no-referrer";
+    qrImage.addEventListener("error",()=>authMessage("The QR image could not be rendered. Use the authenticator setup key option if your app supports it, or restart setup for a fresh QR.","error"),{once:true});
+    qrImage.src=qr;
     $("#restartOwnerLogin").addEventListener("click",async()=>{await authRequest("sign-out",{}).catch(()=>{});showLogin()});
     $("#verifySetupCode").addEventListener("click",async()=>{
       const button=$("#verifySetupCode");button.disabled=true;
