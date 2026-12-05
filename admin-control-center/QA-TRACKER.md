@@ -38,6 +38,9 @@
 - [x] Identify linked Vercel NOVA Tools project and inspect environment-variable names with decryption disabled
 - [ ] Confirm exact Supabase project, Auth settings, redirect allowlist, MFA configuration, and approved staging identity
 - [x] Document isolated staging Supabase setup and Preview-only environment-variable scope
+- [x] Add fail-closed auth route stubs for session, sign-in, MFA challenge/verify, refresh, and sign-out
+- [x] Add tests asserting all auth routes remain unavailable even if auth-looking environment variables exist
+- [ ] Verify GitHub Actions run for the new auth route tests
 - [ ] Create the staging Supabase project and configure Preview-only variables (owner action)
 - [ ] Prepare a dedicated staging Supabase configuration with a publishable/anon key (no production secrets)
 - [ ] Real owner authentication with MFA and server-side authorization
