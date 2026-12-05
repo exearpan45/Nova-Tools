@@ -32,7 +32,9 @@ Do not configure a service-role key. Do not change Supabase global Auth settings
 - Mutating requests require an exact same-origin Origin header.
 - Auth responses are no-store.
 - No public registration route exists.
-- Dashboard modules remain demo-only; live ratings, inbox, analytics, CMS, SEO and settings are not integrated.
+- The Tool Management catalog and overview connection status read the public inventory.json from the NOVA Tools GitHub main branch through an owner-authenticated, TOTP/AAL2-protected, read-only Pages Function.
+- The catalog endpoint exposes tool metadata and audit notes only; it cannot write to GitHub, Vercel, Supabase, ratings, or contact records.
+- Ratings, inbox, analytics, CMS, SEO and website settings remain disconnected and must not be presented as live data.
 - No service-role key is used.
 - This Pages deployment is separate from Vercel. Do not add a redirect or DNS record that changes NOVA Tools routing.
 
