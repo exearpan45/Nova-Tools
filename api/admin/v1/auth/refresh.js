@@ -1,3 +1,8 @@
-import { createUnavailableAuthHandler } from "../../../../lib/admin-auth/unavailable.js";
+import { createAuthHandler, error, json, requireOwner, getMfaState } from "../../../../lib/admin-auth/server.js";
 
-export default createUnavailableAuthHandler("POST");
+export default createAuthHandler("POST", async ({ supabase, owners, res, requestId }) => {
+  const owner = await requireOwner(supabase, owners);
+  if (owner.status !== 200) return error(res, owner.status, owner.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "Owner authentication is required.", requestId);
+  const mfa = await getMfaState(supabase);
+  return json(res, 200, { authenticated: true, mfaVerified: mfa.verified }, requestId);
+});
