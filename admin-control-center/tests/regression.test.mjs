@@ -37,6 +37,19 @@ test("dynamic rendering uses an HTML escaping helper", () => {
   assert.match(app, /escapeHTML\(title\)/);
 });
 
+test("HTML escaping encodes all markup-sensitive characters", () => {
+  const match = app.match(/const escapeHTML=value=>[^;]+;/);
+  assert.ok(match, "escapeHTML helper must exist");
+  const escapeHTML = vm.runInNewContext(match[0] + "; escapeHTML");
+  assert.equal(escapeHTML('<script title="x">A & B</script>'), '&lt;script title=&quot;x&quot;&gt;A &amp; B&lt;/script&gt;');
+  assert.equal(escapeHTML("owner's input"), "owner&#39;s input");
+});
+
+test("demo tool category input is length-bounded", () => {
+  assert.match(app, /id="toolCategory" maxlength="60"/);
+  assert.match(app, /\.slice\(0,60\)/);
+});
+
 test("frontend source does not contain known provider secret identifiers", () => {
   assert.doesNotMatch(app + html, /SUPABASE_SERVICE_ROLE_KEY|RESEND_API_KEY|service_role/i);
 });
