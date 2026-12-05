@@ -21,7 +21,8 @@
 - [x] CSV export cells neutralize spreadsheet formula prefixes
 - [x] Added dependency-free Node.js regression tests for syntax, modules, demo boundary, inline handlers, HTML escaping, secret identifiers, CSV formula injection, and API-contract status
 - [x] Added GitHub Actions workflow to run regression tests on relevant branch pushes and pull requests
-- [ ] Confirm the GitHub Actions regression workflow completes successfully
+- [x] Hosted GitHub Actions run passed all 10 regression tests (run #7)
+- [x] Confirm the GitHub Actions regression workflow completes successfully (10 passed, 0 failed)
 - [ ] Run the standalone app in a real browser and exercise the changed modal actions
 
 ## Not yet verified
@@ -30,7 +31,7 @@
 - [ ] Keyboard-only navigation and screen-reader review
 - [ ] Contrast and accessibility audit
 - [ ] Cross-browser testing
-- [ ] Verify CSV formula-injection tests in the GitHub Actions runner
+- [x] Verify CSV formula-injection tests in the GitHub Actions runner
 - [ ] Production-grade error boundaries and observability
 - [ ] Real owner authentication with MFA and server-side authorization
 - [ ] Implemented API endpoints and database/RLS review
@@ -49,4 +50,4 @@
 No production API, database, email provider, analytics account, or Vercel deployment has been connected by this standalone prototype.
 
 ## Latest security-hardening note
-A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding. The dependency-free regression suite and GitHub Actions workflow have been added, but a successful hosted workflow run has not yet been observed.
+A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding. The dependency-free regression suite and GitHub Actions workflow have been added, but the hosted workflow completed successfully with 10 tests passing and 0 failing.
