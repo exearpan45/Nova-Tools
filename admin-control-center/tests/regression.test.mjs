@@ -83,7 +83,7 @@ test("owner authentication gate protects the dashboard shell", () => {
 });
 
 test("Control Center build copy includes only the static app shell", () => {
-  const script = readFileSync(new URL("../../../../scripts/copy-admin-control-center.mjs", import.meta.url), "utf8");
+  const script = readFileSync(new URL("../../scripts/copy-admin-control-center.mjs", import.meta.url), "utf8");
   assert.match(script, /public\/control-center/);
   assert.match(script, /"index.html", "app.js", "styles.css"/);
 });
