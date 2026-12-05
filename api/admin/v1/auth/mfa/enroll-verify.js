@@ -5,8 +5,8 @@ export default createAuthHandler("POST", async ({ supabase, owners, body, res, r
   if (owner.status !== 200) return error(res, owner.status, owner.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "Owner authentication is required.", requestId);
 
   const factorId = typeof body.factorId === "string" ? body.factorId : "";
-  const code = typeof body.code === "string" ? body.code.replace(/\\s/g, "") : "";
-  if (!factorId || !/^\\d{6,8}$/.test(code)) return error(res, 400, "INVALID_MFA_CODE", "Enter a valid authenticator code.", requestId);
+  const code = typeof body.code === "string" ? body.code.replace(/\s/g, "") : "";
+  if (!factorId || !/^\d{6,8}$/.test(code)) return error(res, 400, "INVALID_MFA_CODE", "Enter a valid authenticator code.", requestId);
 
   const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
   if (factorsError) return error(res, 503, "MFA_UNAVAILABLE", "Authenticator verification is temporarily unavailable.", requestId);
