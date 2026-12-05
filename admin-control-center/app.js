@@ -89,7 +89,7 @@ async function beginAuthenticatorSetup(){
   }catch(error){authMessage(error.message,"error")}
 }
 function showMfa(factors){
-  if(!factors.length){authHeading("Authenticator setup required","No verified authenticator is enrolled for this owner account. Access remains blocked.");authForm("");authMessage("Ask for the owner enrollment step to be completed securely.","error");return}
+  if(!factors.length){beginAuthenticatorSetup();return}
   authHeading("Verify your authenticator","Choose your enrolled app authenticator, then enter its current verification code.");
   authForm('<form class="auth-form" id="ownerMfaForm"><div class="field"><label for="ownerFactor">Authenticator</label><select id="ownerFactor">'+factors.map(f=>'<option value="'+escapeHTML(f.id)+'">'+escapeHTML(f.friendlyName||"Authenticator app")+'</option>').join("")+'</select></div><div class="field"><label for="ownerMfaCode">Verification code</label><input id="ownerMfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" type="submit">Verify and open Control Center</button><button class="btn" type="button" id="backToLogin">Back to sign in</button></form>');
   $("#backToLogin").addEventListener("click",showLogin);
