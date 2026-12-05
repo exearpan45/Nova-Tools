@@ -85,7 +85,7 @@ function ownerError(res, owner, requestId) {
 
 async function routeRequest({ request, env, params }) {
   const url = new URL(request.url);
-  const route = (params?.path || []).join("/");
+  const route = Array.isArray(params?.path) ? params.path.join("/") : String(params?.path || "");
   const method = request.method.toUpperCase();
   const requestId = crypto.randomUUID();
   const res = responseShim();
