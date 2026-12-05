@@ -7,6 +7,9 @@
 - [x] Responsive navigation and layout rules
 - [x] Ambient NOVA glass visual refresh: layered midnight gradients, translucent blur panels, colourful accents, hover states, and Manrope/DM Sans typography
 - [x] Reduced-motion CSS preference and responsive visual rules retained
+- [x] Ambient background drift, staggered card entrance, page transitions, chart line drawing, progress-bar reveal, modal entrance, and restrained hover microinteractions
+- [x] JavaScript syntax rechecked after animation changes
+- [x] CSS brace-balance and animation/reduced-motion static checks passed
 - [x] Demo-only warning and explicit disconnected-service indicators
 - [x] Browser-side CSV export for sample overview, analytics, ratings, inbox and audit data
 - [x] Demo-only tool status/category editing
@@ -16,7 +19,7 @@
 - [x] Static checks passed for module presence, responsive CSS, local asset references, and demo isolation
 
 ## Not yet verified
-- [ ] Run in a real browser at desktop and mobile sizes (visual refresh not yet browser-verified)
+- [ ] Run in a real browser at desktop and mobile sizes (new motion layer not yet browser-verified; check GPU performance on lower-powered devices)
 - [ ] Exercise every navigation item, filter, modal, form, export, and menu interaction
 - [ ] Keyboard-only navigation and screen-reader review
 - [ ] Contrast and accessibility audit
