@@ -12,10 +12,10 @@
 - [x] Demo content draft creation
 - [x] Reduced-motion preference and lightweight visual profile
 - [x] Remote Google Fonts removed; system font fallbacks used
-- [x] Owner authentication and security architecture documented (design only)
+- [x] Owner authentication and security architecture documented
 - [x] Proposed admin API contracts and permission matrix documented (design only)
 - [x] Reviewed repository architecture for auth planning: Vite + React, Vercel serverless API handlers, standalone static admin app
-- [x] Documented owner-auth implementation plan, proposed API route map, MFA/session requirements, and integration blockers
+- [x] Documented owner-auth implementation plan, API route map, MFA/session requirements, and integration blockers
 - [x] Dynamic values in the demo rendering paths are HTML-escaped before insertion
 - [x] Inline JavaScript handlers for modal actions replaced with delegated data-action handlers
 - [x] Content draft title has a bounded input length
@@ -38,12 +38,12 @@
 - [x] Identify linked Vercel NOVA Tools project and inspect environment-variable names with decryption disabled
 - [ ] Confirm exact existing ratings Supabase project, Auth settings, redirect allowlist, MFA configuration, and owner identity (read-only first)
 - [x] Document shared production Supabase Auth approach and Preview-only environment-variable scope
-- [x] Add fail-closed auth route stubs for session, sign-in, MFA challenge/verify, refresh, and sign-out
-- [x] Add tests asserting all auth routes remain unavailable even if auth-looking environment variables exist
-- [ ] Verify GitHub Actions run for the auth route tests after the workflow path fix
+- [x] Implement server-side Supabase SSR auth routes for session, sign-in, MFA challenge/verify, refresh, and sign-out
+- [x] Add tests asserting auth routes fail closed without Preview configuration and owner UUID allowlist
+- [ ] Verify GitHub Actions run for the new auth route tests
 - [ ] Confirm ratings Supabase project and inspect Auth configuration (owner action; read-only)
 - [ ] Configure dedicated Preview-only admin Auth variables pointing to existing ratings project
-- [ ] Real owner authentication with MFA and server-side authorization
+- [ ] Real owner authentication with MFA and server-side authorization (requires owner provisioning, Preview config, and integration tests)
 - [ ] Implemented API endpoints and database/RLS review
 - [ ] Security review, dependency review, rate limiting, audit log integrity
 - [ ] Performance and bundle-size review
@@ -61,3 +61,19 @@ No production API, database, email provider, analytics account, or Vercel deploy
 
 ## Latest security-hardening note
 A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding. The dependency-free regression suite includes fail-closed auth-route tests. The workflow now watches both the admin app and `api/admin/v1/auth/**`; the new workflow run still needs verification.
+
+
+## Owner authentication implementation update
+- [x] Confirmed shared Ratings Supabase project reference and read-only Auth settings
+- [x] Added server-only owner UUID allowlist check
+- [x] Added password sign-in with generic credential errors
+- [x] Added verified TOTP factor challenge and verification with AAL2 confirmation
+- [x] Added server-validated session, refresh, and sign-out handlers
+- [x] Added same-origin checks, no-store response headers, bounded JSON bodies, and HttpOnly cookie writes
+- [x] Declared `@supabase/ssr@^0.12.7` as a runtime dependency
+- [ ] Regenerate `bun.lock` and verify dependency installation in a controlled checkout
+- [ ] Run the auth regression suite in GitHub Actions; no run was found for the latest auth commits at last check
+- [ ] Configure Preview-only Supabase variables and owner UUID allowlist
+- [ ] Provision owner Auth identity and enroll TOTP (separate production Auth action; not performed)
+- [ ] Connect the static demo UI to the authenticated session after integration tests
+- [ ] Perform full security review before any Preview or Production release
