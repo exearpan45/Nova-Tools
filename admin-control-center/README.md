@@ -1,0 +1,25 @@
+# NOVA Control Center — Standalone Build
+
+This folder is an isolated admin-panel application prototype. It is intentionally separate from the NOVA Tools runtime.
+
+## Safety boundary
+- Uses demonstration data stored only in the browser.
+- Does not connect to Supabase, Resend, Vercel, Google Analytics, or NOVA production APIs.
+- Does not read or write NOVA Tools production data.
+- Demo access is not real authentication. Dedicated owner authentication and server-side authorization are integration-phase work.
+- No production deployment or route wiring is included.
+
+## Run locally
+From the repository root:
+
+```bash
+python3 -m http.server 4173 --directory admin-control-center
+```
+
+Open `http://localhost:4173`.
+
+## Included modules
+Overview, Tools, Analytics, Ratings, Inbox, CMS, SEO, System Health, Settings, and Security/Audit.
+
+## Integration gate
+Before connection to NOVA Tools: complete functional, accessibility, responsive, security, data-contract, and regression testing; then implement real owner authentication and server-side APIs. Never expose service-role credentials in browser code.
