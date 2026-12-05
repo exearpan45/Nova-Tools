@@ -18,7 +18,7 @@
 - [x] JavaScript syntax check passed after the latest changes
 - [x] Static checks passed for module presence, responsive CSS, local asset references, and demo isolation
 
-## Not yet verified
+- [x] Owner authentication and security architecture documented (design only; no auth implemented)\n\n## Not yet verified
 - [ ] Run in a real browser at desktop and mobile sizes (new motion layer not yet browser-verified; check GPU performance on lower-powered devices)
 - [ ] Exercise every navigation item, filter, modal, form, export, and menu interaction
 - [ ] Keyboard-only navigation and screen-reader review
