@@ -58,9 +58,31 @@ function showLogin(){
     try{
       const result=await authRequest("sign-in",{email:$("#ownerLoginEmail").value,password:$("#ownerLoginPassword").value});
       $("#ownerLoginPassword").value="";
+      if(result.setupRequired){await beginAuthenticatorSetup();return}
       showMfa(result.factors||[]);
     }catch(error){authMessage(error.message,"error");button.disabled=false}
   });
+}
+async function beginAuthenticatorSetup(){
+  authHeading("Set up your authenticator","Scan this QR code with an authenticator app, then enter the current 6-digit code.");
+  authMessage("Creating a private authenticator enrollment…");
+  try{
+    const setup=await authRequest("mfa/enroll",{});
+    pendingMfa={factorId:setup.factorId,challengeId:""};
+    const qr=String(setup.qrCode||"");
+    if(!qr.startsWith("data:image/"))throw new Error("The authenticator QR code could not be displayed. Retry sign-in.");
+    authForm('<div class="auth-form"><p>Scan this QR code using your authenticator app. Keep the setup key private.</p><img alt="Authenticator setup QR code" style="display:block;width:min(240px,100%);height:auto;margin:12px auto;background:#fff;padding:10px;border-radius:12px" src="'+qr+'"><div class="field"><label for="ownerSetupCode">Authenticator verification code</label><input id="ownerSetupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" id="verifySetupCode" type="button">Verify authenticator</button><button class="btn" id="restartOwnerLogin" type="button">Back to sign in</button></div>');
+    $("#restartOwnerLogin").addEventListener("click",async()=>{await authRequest("sign-out",{}).catch(()=>{});showLogin()});
+    $("#verifySetupCode").addEventListener("click",async()=>{
+      const button=$("#verifySetupCode");button.disabled=true;
+      try{
+        const result=await authRequest("mfa/enroll-verify",{factorId:pendingMfa.factorId,code:$("#ownerSetupCode").value});
+        if(!result.mfaVerified)throw new Error("Authenticator verification did not complete. Try a fresh code.");
+        await openOwnerWorkspace(result.user);
+      }catch(error){authMessage(error.message,"error");button.disabled=false}
+    });
+    authMessage("QR code created. Complete verification to unlock the owner workspace.","success");
+  }catch(error){authMessage(error.message,"error")}
 }
 function showMfa(factors){
   if(!factors.length){authHeading("Authenticator setup required","No verified authenticator is enrolled for this owner account. Access remains blocked.");authForm("");authMessage("Ask for the owner enrollment step to be completed securely.","error");return}
