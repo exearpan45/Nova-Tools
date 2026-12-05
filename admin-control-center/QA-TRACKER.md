@@ -93,3 +93,8 @@ A source review found that some dynamic demo values were interpolated into HTML 
 - [ ] Provision the owner Auth identity and enroll TOTP after separate explicit approval
 - [ ] Run live Supabase sign-in/MFA/session/CSRF/cookie rotation integration tests
 - [ ] Connect real admin data sources; all dashboard data remains illustrative
+
+- [x] Add the known Supabase project URL as a Vercel Preview-only variable scoped to `feature/nova-control-center-standalone`
+- [ ] Add the project's publishable key to Preview scope (not available to the agent; must be copied from Supabase Project Settings → API Keys)
+- [ ] Provision owner Auth user and set the server-only owner UUID allowlist (separate explicit approval required)
+- [ ] Complete Vercel Preview deployment; latest attempt was rejected by the free-plan daily API deployment quota (over 100 deployments in the daily window)
