@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="NOVA Control Center standalone administration workspace demo.">
+  <title>NOVA Control Center</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="NOVA Control Center home">
+        <span class="brand-mark">N</span>
+        <span><b>NOVA</b><small>CONTROL CENTER</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav" id="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
+        <div class="nav-label">MANAGE</div>
+        <button class="nav-item" data-page="tools"><span>▦</span> Tools <i>107</i></button>
+        <button class="nav-item" data-page="analytics"><span>⌁</span> Analytics</button>
+        <button class="nav-item" data-page="ratings"><span>☆</span> Ratings</button>
+        <button class="nav-item" data-page="inbox"><span>✉</span> Inbox <i class="count">4</i></button>
+        <button class="nav-item" data-page="cms"><span>▤</span> Content</button>
+        <div class="nav-label">GROWTH & OPERATIONS</div>
+        <button class="nav-item" data-page="seo"><span>◎</span> SEO Center</button>
+        <button class="nav-item" data-page="health"><span>⌁</span> System Health</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+        <button class="nav-item" data-page="security"><span>⬡</span> Security & Audit</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile"><div class="avatar">O</div><div><b>Owner workspace</b><small>Demo session</small></div><span class="online-dot"></span></div>
+        <div class="side-foot">NOVA CONTROL CENTER <span>·</span> STANDALONE</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle navigation">☰</button>
+        <div class="crumb"><span>Workspace</span><b>/</b><strong id="crumbCurrent">Overview</strong></div>
+        <div class="top-actions">
+          <span class="demo-pill"><span></span> DEMO DATA</span>
+          <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
+          <button class="icon-btn" id="helpBtn" aria-label="Help">?</button>
+          <div class="avatar top-avatar">O</div>
+        </div>
+      </header>
+      <div class="demo-banner"><b>Standalone preview</b><span>All data is illustrative. Nothing here is connected to or changes the live NOVA Tools website.</span><button id="bannerClose" aria-label="Dismiss banner">×</button></div>
+      <section class="content" id="content" aria-live="polite"></section>
+      <footer class="footer"><span>© 2026 NOVA Control Center</span><span>Independent build · No production connection</span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toasts" aria-live="polite"></div>
+  <dialog id="modal" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div id="modalBody"></div></dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
