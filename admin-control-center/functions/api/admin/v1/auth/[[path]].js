@@ -209,7 +209,7 @@ async function routeRequest({ request, env, params }) {
           providerMessage: String(enrollError.message || "No provider message").replace(/[\\r\\n\\t]+/g, " ").slice(0, 180),
         } : { providerCode: "INCOMPLETE_ENROLLMENT_RESPONSE", providerStatus: null, providerMessage: "The identity provider did not return a QR code." };
         console.error("[nova-admin-auth] MFA_ENROLLMENT_FAILED", requestId, JSON.stringify(diagnostic));
-        res.status(503).json({ error: { code: "MFA_ENROLLMENT_FAILED", message: "Could not create authenticator setup." }, meta: { requestId, diagnostic } });
+        res.status(503).json({ error: { code: "MFA_ENROLLMENT_FAILED", message: "Could not create authenticator setup. Provider diagnostic: " + [diagnostic.providerCode, diagnostic.providerStatus, diagnostic.providerMessage].filter(Boolean).join(" · ") }, meta: { requestId, diagnostic } });
         return res.toResponse();
       }
       return json(res, 200, { factorId: data.id, qrCode: data.totp.qr_code }, requestId).toResponse();
