@@ -70,3 +70,20 @@ test("API design stays documented as proposed rather than implemented", () => {
   assert.match(contracts, /No production API/);
   assert.match(contracts, /Integration gate/);
 });
+
+test("owner authentication gate protects the dashboard shell", () => {
+  assert.match(html, /id="authGate"/);
+  assert.match(html, /id="adminApp" hidden/);
+  assert.match(html, /id="signOutBtn"/);
+  assert.match(app, /bootOwnerAuth\(\)/);
+  assert.match(app, /mfa\/challenge/);
+  assert.match(app, /mfa\/verify/);
+  assert.match(app, /credentials:"same-origin"/);
+  assert.doesNotMatch(app, /localStorage|sessionStorage/);
+});
+
+test("Control Center build copy includes only the static app shell", () => {
+  const script = readFileSync(new URL("../../../../scripts/copy-admin-control-center.mjs", import.meta.url), "utf8");
+  assert.match(script, /public\/control-center/);
+  assert.match(script, /"index.html", "app.js", "styles.css"/);
+});
