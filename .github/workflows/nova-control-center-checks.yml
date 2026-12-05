@@ -1,0 +1,32 @@
+name: NOVA Control Center checks
+
+on:
+  push:
+    branches:
+      - feature/nova-control-center-standalone
+    paths:
+      - "admin-control-center/**"
+      - ".github/workflows/nova-control-center-checks.yml"
+  pull_request:
+    paths:
+      - "admin-control-center/**"
+      - ".github/workflows/nova-control-center-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Standalone regression checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run dependency-free tests
+        working-directory: admin-control-center
+        run: node --test tests/*.test.mjs
