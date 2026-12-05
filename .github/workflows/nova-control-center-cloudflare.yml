@@ -1,0 +1,48 @@
+name: NOVA Control Center Cloudflare checks
+
+on:
+  push:
+    branches:
+      - cloudflare-admin-migration
+    paths:
+      - "admin-control-center/**"
+      - ".github/workflows/nova-control-center-cloudflare.yml"
+  pull_request:
+    branches:
+      - cloudflare-admin-migration
+    paths:
+      - "admin-control-center/**"
+      - ".github/workflows/nova-control-center-cloudflare.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cloudflare-pages:
+    name: Cloudflare Pages build and security regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check Pages Function syntax
+        run: node --check 'admin-control-center/functions/api/admin/v1/auth/[[path]].js'
+      - name: Install isolated admin dependencies
+        working-directory: admin-control-center
+        run: npm install --omit=dev --package-lock=false
+      - name: Run migration regression tests
+        working-directory: admin-control-center
+        run: npm test
+      - name: Build Pages static output
+        working-directory: admin-control-center
+        run: npm run build
+      - name: Verify build output
+        run: |
+          test -f admin-control-center/dist/index.html
+          test -f admin-control-center/dist/app.js
+          test -f admin-control-center/dist/styles.css
+          test -f admin-control-center/dist/_headers
