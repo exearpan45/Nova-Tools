@@ -31,6 +31,8 @@ jobs:
           node-version: 22
       - name: Check Pages Function syntax
         run: node --check 'admin-control-center/functions/api/admin/v1/auth/[[path]].js'
+      - name: Check live catalog Pages Function syntax
+        run: node --check 'admin-control-center/functions/api/admin/v1/data/[[path]].js'
       - name: Install isolated admin dependencies
         working-directory: admin-control-center
         run: npm install --omit=dev --package-lock=false
