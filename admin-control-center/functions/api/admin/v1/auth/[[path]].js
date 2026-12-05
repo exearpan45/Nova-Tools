@@ -202,7 +202,16 @@ async function routeRequest({ request, env, params }) {
         if (removeError) return error(res, 503, "MFA_RESET_FAILED", "Could not reset the incomplete authenticator setup. Please retry later.", requestId).toResponse();
       }
       const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "NOVA Control Center" });
-      if (enrollError || !data?.id || !data?.totp?.qr_code) return error(res, 503, "MFA_ENROLLMENT_FAILED", "Could not create authenticator setup.", requestId).toResponse();
+      if (enrollError || !data?.id || !data?.totp?.qr_code) {
+        const diagnostic = enrollError ? {
+          providerCode: String(enrollError.code || enrollError.name || "unknown").slice(0, 80),
+          providerStatus: Number.isFinite(Number(enrollError.status)) ? Number(enrollError.status) : null,
+          providerMessage: String(enrollError.message || "No provider message").replace(/[\\r\\n\\t]+/g, " ").slice(0, 180),
+        } : { providerCode: "INCOMPLETE_ENROLLMENT_RESPONSE", providerStatus: null, providerMessage: "The identity provider did not return a QR code." };
+        console.error("[nova-admin-auth] MFA_ENROLLMENT_FAILED", requestId, JSON.stringify(diagnostic));
+        res.status(503).json({ error: { code: "MFA_ENROLLMENT_FAILED", message: "Could not create authenticator setup." }, meta: { requestId, diagnostic } });
+        return res.toResponse();
+      }
       return json(res, 200, { factorId: data.id, qrCode: data.totp.qr_code }, requestId).toResponse();
     }
 
