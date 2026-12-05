@@ -36,3 +36,12 @@ Overview, Tools, Analytics, Ratings, Inbox, CMS, SEO, System Health, Settings, a
 
 ## Integration gate
 Before connection to NOVA Tools: complete functional, accessibility, responsive, security, data-contract, and regression testing; then implement real owner authentication and server-side APIs. Never expose service-role credentials in browser code.
+
+
+### Authentication foundation status
+
+The owner-auth API paths now exist as fail-closed stubs. They return `503 ADMIN_AUTH_NOT_CONFIGURED` until the staging project, server adapter, owner allowlist, and security tests are ready. These stubs do not perform sign-in or establish sessions. Run all dependency-free checks with:
+
+```bash
+node --test tests/*.test.mjs
+```
