@@ -51,5 +51,5 @@ test("static hosting security headers prevent framing and indexing", () => {
   assert.match(headers, /frame-ancestors 'none'/);
   assert.match(headers, /X-Frame-Options: DENY/);
   assert.match(headers, /connect-src 'self'/);
-  assert.match(readFileSync(new URL("../robots.txt", import.meta.url), "utf8"), /Disallow: \/ /);
+  assert.match(readFileSync(new URL("../robots.txt", import.meta.url), "utf8"), /Disallow: \/$/m);
 });
