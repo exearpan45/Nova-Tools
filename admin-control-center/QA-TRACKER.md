@@ -12,8 +12,8 @@
 - [x] Demo content draft creation
 - [x] Reduced-motion preference and lightweight visual profile
 - [x] Remote Google Fonts removed; system font fallbacks used
-- [x] Owner authentication and security architecture documented (design only; no auth implemented)
-- [x] Proposed admin API contracts and permission matrix documented (design only; no endpoints implemented)
+- [x] Owner authentication and security architecture documented (design only)
+- [x] Proposed admin API contracts and permission matrix documented (design only)
 - [x] Reviewed repository architecture for auth planning: Vite + React, Vercel serverless API handlers, standalone static admin app
 - [x] Documented owner-auth implementation plan, proposed API route map, MFA/session requirements, and integration blockers
 - [x] Dynamic values in the demo rendering paths are HTML-escaped before insertion
@@ -22,7 +22,7 @@
 - [x] JavaScript syntax validation passed after the security-hardening changes
 - [x] CSV export cells neutralize spreadsheet formula prefixes
 - [x] Added dependency-free Node.js regression tests for syntax, modules, demo boundary, inline handlers, HTML escaping, secret identifiers, CSV formula injection, and API-contract status
-- [x] Added GitHub Actions workflow to run regression tests on relevant branch pushes and pull requests
+- [x] Added GitHub Actions workflow to run regression tests on relevant branch pushes and pull requests, including auth API path changes
 - [x] Hosted GitHub Actions run passed all 10 regression tests (run #7)
 - [x] Confirm the GitHub Actions regression workflow completes successfully (10 passed, 0 failed)
 - [ ] Run the standalone app in a real browser and exercise the changed modal actions
@@ -40,7 +40,7 @@
 - [x] Document isolated staging Supabase setup and Preview-only environment-variable scope
 - [x] Add fail-closed auth route stubs for session, sign-in, MFA challenge/verify, refresh, and sign-out
 - [x] Add tests asserting all auth routes remain unavailable even if auth-looking environment variables exist
-- [ ] Verify GitHub Actions run for the new auth route tests
+- [ ] Verify GitHub Actions run for the auth route tests after the workflow path fix
 - [ ] Create the staging Supabase project and configure Preview-only variables (owner action)
 - [ ] Prepare a dedicated staging Supabase configuration with a publishable/anon key (no production secrets)
 - [ ] Real owner authentication with MFA and server-side authorization
@@ -60,4 +60,4 @@
 No production API, database, email provider, analytics account, or Vercel deployment has been connected by this standalone prototype.
 
 ## Latest security-hardening note
-A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding. The dependency-free regression suite and GitHub Actions workflow have been added, but the hosted workflow completed successfully with 10 tests passing and 0 failing.
+A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding. The dependency-free regression suite includes fail-closed auth-route tests. The workflow now watches both the admin app and `api/admin/v1/auth/**`; the new workflow run still needs verification.
