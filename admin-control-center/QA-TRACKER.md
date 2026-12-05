@@ -35,7 +35,9 @@
 - [ ] Cross-browser testing
 - [x] Verify CSV formula-injection tests in the GitHub Actions runner
 - [ ] Production-grade error boundaries and observability
+- [x] Identify linked Vercel NOVA Tools project and inspect environment-variable names with decryption disabled
 - [ ] Confirm exact Supabase project, Auth settings, redirect allowlist, MFA configuration, and approved staging identity
+- [ ] Prepare a dedicated staging Supabase configuration with a publishable/anon key (no production secrets)
 - [ ] Real owner authentication with MFA and server-side authorization
 - [ ] Implemented API endpoints and database/RLS review
 - [ ] Security review, dependency review, rate limiting, audit log integrity
