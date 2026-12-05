@@ -46,7 +46,7 @@ function authForm(markup){const area=$("#authFormArea");area.innerHTML=authMarku
 async function authRequest(path,body){
   const response=await fetch("/api/admin/v1/auth/"+path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
   let payload={};try{payload=await response.json()}catch{}
-  if(!response.ok){const err=new Error(payload?.error?.message||"Authentication request failed.");err.code=payload?.error?.code||"AUTH_ERROR";err.status=response.status;throw err}
+  if(!response.ok){const diagnostic=payload?.meta?.diagnostic;const detail=diagnostic?[diagnostic.providerCode,diagnostic.providerStatus,diagnostic.providerMessage].filter(Boolean).join(" · "):"";const err=new Error((payload?.error?.message||"Authentication request failed.")+(detail?" Diagnostic: "+detail:""));err.code=payload?.error?.code||"AUTH_ERROR";err.status=response.status;throw err}
   return payload.data||{};
 }
 function showLogin(){
