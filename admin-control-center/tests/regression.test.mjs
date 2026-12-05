@@ -20,8 +20,8 @@ test("all ten planned modules have navigation and renderers", () => {
 });
 
 test("page loads local assets and clearly identifies the standalone demo", () => {
-  assert.match(html, /\.\/styles\.css/);
-  assert.match(html, /\.\/app\.js/);
+  assert.match(html, /\/control-center\/styles\.css/);
+  assert.match(html, /\/control-center\/app\.js/);
   assert.match(html, /Standalone preview/);
   assert.match(html, /Nothing here is connected to or changes the live NOVA Tools website/);
 });
