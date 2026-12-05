@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "include": [
+    "/api/admin/v1/auth/*"
+  ],
+  "exclude": []
+}
