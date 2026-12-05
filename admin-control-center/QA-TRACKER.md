@@ -5,28 +5,30 @@
 - [x] Standalone HTML/CSS/JS application in `admin-control-center/`
 - [x] Ten navigation modules: Overview, Tools, Analytics, Ratings, Inbox, Content, SEO, System Health, Settings, Security & Audit
 - [x] Responsive navigation and layout rules
-- [x] Ambient NOVA glass visual refresh: layered midnight gradients, translucent blur panels, colourful accents, hover states, and Manrope/DM Sans typography
-- [x] Reduced-motion CSS preference and responsive visual rules retained
-- [x] Ambient background drift, staggered card entrance, page transitions, chart line drawing, progress-bar reveal, modal entrance, and restrained hover microinteractions
-- [x] JavaScript syntax rechecked after animation changes
-- [x] CSS brace-balance and animation/reduced-motion static checks passed
 - [x] Demo-only warning and explicit disconnected-service indicators
 - [x] Browser-side CSV export for sample overview, analytics, ratings, inbox and audit data
 - [x] Demo-only tool status/category editing
 - [x] Demo-only ticket status editing
 - [x] Demo content draft creation
-- [x] JavaScript syntax check passed after the latest changes
-- [x] Static checks passed for module presence, responsive CSS, local asset references, and demo isolation
+- [x] Reduced-motion preference and lightweight visual profile
+- [x] Remote Google Fonts removed; system font fallbacks used
+- [x] Owner authentication and security architecture documented (design only; no auth implemented)
+- [x] Proposed admin API contracts and permission matrix documented (design only; no endpoints implemented)
+- [x] Dynamic values in the demo rendering paths are HTML-escaped before insertion
+- [x] Inline JavaScript handlers for modal actions replaced with delegated data-action handlers
+- [x] Content draft title has a bounded input length
+- [ ] Run JavaScript syntax validation after the security-hardening changes
+- [ ] Run the standalone app in a real browser and exercise the changed modal actions
 
-- [x] Owner authentication and security architecture documented (design only; no auth implemented)\n\n## Not yet verified
-- [ ] Run in a real browser at desktop and mobile sizes (new motion layer not yet browser-verified; check GPU performance on lower-powered devices)
+## Not yet verified
+- [ ] Run in a real browser at desktop and mobile sizes; check GPU performance on lower-powered devices
 - [ ] Exercise every navigation item, filter, modal, form, export, and menu interaction
 - [ ] Keyboard-only navigation and screen-reader review
 - [ ] Contrast and accessibility audit
 - [ ] Cross-browser testing
 - [ ] Production-grade error boundaries and observability
 - [ ] Real owner authentication with MFA and server-side authorization
-- [ ] API contract and database/RLS review
+- [ ] Implemented API endpoints and database/RLS review
 - [ ] Security review, dependency review, rate limiting, audit log integrity
 - [ ] Performance and bundle-size review
 
@@ -40,3 +42,6 @@
 
 ## Current boundary
 No production API, database, email provider, analytics account, or Vercel deployment has been connected by this standalone prototype.
+
+## Latest security-hardening note
+A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding.
