@@ -30,7 +30,7 @@ Overview, Tools, Analytics, Ratings, Inbox, CMS, SEO, System Health, Settings, a
 ## Security and API design notes
 - `AUTH-SECURITY-ARCHITECTURE.md` describes the proposed owner-only authentication and security model; it is design documentation, not implemented authentication.
 - `AUTH-IMPLEMENTATION-PLAN.md` maps the proposed auth flow to the verified Vite/Vercel API repository structure and lists the prerequisites and test gates.
-- `STAGING-SUPABASE-SETUP.md` explains how to create an isolated staging project and configure Preview-only variables without touching production.
+- `SHARED-SUPABASE-AUTH-SETUP.md` explains the owner-approved shared production project approach and its safety boundaries. `STAGING-SUPABASE-SETUP.md` is superseded; do not follow it.
 - `ADMIN-API-CONTRACTS.md` defines proposed admin endpoints, permissions, validation rules, and integration gates; no API endpoints are implemented.
 - `QA-TRACKER.md` records verified prototype work and outstanding browser/security testing.
 
