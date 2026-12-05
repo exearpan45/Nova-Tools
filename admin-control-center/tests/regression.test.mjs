@@ -76,6 +76,7 @@ test("owner authentication gate protects the dashboard shell", () => {
   assert.match(html, /id="adminApp" hidden/);
   assert.match(html, /id="signOutBtn"/);
   assert.match(app, /bootOwnerAuth\(\)/);
+  assert.match(app, /localDemoHost&&new URLSearchParams\(location.search\).get\("demo"\)==="1"/);
   assert.match(app, /mfa\/challenge/);
   assert.match(app, /mfa\/verify/);
   assert.match(app, /credentials:"same-origin"/);
