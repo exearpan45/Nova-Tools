@@ -18,6 +18,12 @@ python3 -m http.server 4173 --directory admin-control-center
 
 Open `http://localhost:4173`.
 
+## Automated checks
+- Run locally from this folder with Node.js 22 or later: `node --test tests/*.test.mjs`.
+- No npm packages or third-party test dependencies are required.
+- `.github/workflows/nova-control-center-checks.yml` runs the regression suite for relevant pushes and pull requests.
+- The suite checks source-level safeguards; it does not replace real-browser, accessibility, penetration, or integration testing.
+
 ## Included modules
 Overview, Tools, Analytics, Ratings, Inbox, CMS, SEO, System Health, Settings, and Security/Audit.
 
