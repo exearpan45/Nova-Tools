@@ -17,7 +17,7 @@
 - [x] Dynamic values in the demo rendering paths are HTML-escaped before insertion
 - [x] Inline JavaScript handlers for modal actions replaced with delegated data-action handlers
 - [x] Content draft title has a bounded input length
-- [ ] Run JavaScript syntax validation after the security-hardening changes
+- [x] JavaScript syntax validation passed after the security-hardening changes
 - [ ] Run the standalone app in a real browser and exercise the changed modal actions
 
 ## Not yet verified
