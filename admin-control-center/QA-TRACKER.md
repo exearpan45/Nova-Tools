@@ -14,6 +14,8 @@
 - [x] Remote Google Fonts removed; system font fallbacks used
 - [x] Owner authentication and security architecture documented (design only; no auth implemented)
 - [x] Proposed admin API contracts and permission matrix documented (design only; no endpoints implemented)
+- [x] Reviewed repository architecture for auth planning: Vite + React, Vercel serverless API handlers, standalone static admin app
+- [x] Documented owner-auth implementation plan, proposed API route map, MFA/session requirements, and integration blockers
 - [x] Dynamic values in the demo rendering paths are HTML-escaped before insertion
 - [x] Inline JavaScript handlers for modal actions replaced with delegated data-action handlers
 - [x] Content draft title has a bounded input length
@@ -33,6 +35,7 @@
 - [ ] Cross-browser testing
 - [x] Verify CSV formula-injection tests in the GitHub Actions runner
 - [ ] Production-grade error boundaries and observability
+- [ ] Confirm exact Supabase project, Auth settings, redirect allowlist, MFA configuration, and approved staging identity
 - [ ] Real owner authentication with MFA and server-side authorization
 - [ ] Implemented API endpoints and database/RLS review
 - [ ] Security review, dependency review, rate limiting, audit log integrity
