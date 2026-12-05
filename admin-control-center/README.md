@@ -21,5 +21,10 @@ Open `http://localhost:4173`.
 ## Included modules
 Overview, Tools, Analytics, Ratings, Inbox, CMS, SEO, System Health, Settings, and Security/Audit.
 
+## Security and API design notes
+- `AUTH-SECURITY-ARCHITECTURE.md` describes the proposed owner-only authentication and security model; it is design documentation, not implemented authentication.
+- `ADMIN-API-CONTRACTS.md` defines proposed admin endpoints, permissions, validation rules, and integration gates; no API endpoints are implemented.
+- `QA-TRACKER.md` records verified prototype work and outstanding browser/security testing.
+
 ## Integration gate
 Before connection to NOVA Tools: complete functional, accessibility, responsive, security, data-contract, and regression testing; then implement real owner authentication and server-side APIs. Never expose service-role credentials in browser code.
