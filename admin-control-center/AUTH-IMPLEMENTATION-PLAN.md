@@ -1,102 +1,75 @@
 # NOVA Control Center — Owner Authentication Implementation Plan
 
 ## Status
-Fail-closed auth route scaffolding and dependency-free tests exist on the isolated feature branch. The owner has chosen to reuse the existing NOVA Tools Supabase project that stores public ratings because the free plan cannot create another project. This is a shared production Supabase project, not an isolated staging environment.
+A first server-side auth API foundation is committed to the isolated feature branch. It uses the owner-confirmed existing Ratings Supabase project only when Preview environment variables and a server-only owner UUID allowlist are configured. The static dashboard remains demo-only and is not yet connected to these routes.
 
-No Supabase settings, users, tables, RLS policies, production environment variables, production deployment, or ratings data have been changed by this branch work.
+## Confirmed project inspection
+- Project reference: `vyisrvviecykgepnvlzn`.
+- Email provider: enabled (owner-confirmed).
+- Email confirmation: enabled.
+- Project-wide new-user signups: enabled.
+- TOTP authenticator MFA: enabled.
+- Site URL: `http://localhost:3000`.
+- Redirect URL allowlist: empty.
+- No existing owner Auth account (owner-confirmed).
 
-## Verified repository and Vercel facts
-- NOVA Tools is a Vite + React app with Vercel serverless API handlers under `/api`.
-- The standalone Control Center is plain HTML/CSS/JS under `admin-control-center/`.
-- Existing production Vercel metadata includes `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; values were not decrypted or exposed.
-- No publishable/anon key or exact Supabase project reference was established from the read-only metadata.
-- Existing production Supabase project identity and Auth configuration still need owner-side confirmation in the Supabase dashboard.
+These settings are observations only. Do not change them as part of this implementation.
 
-## Shared-project safety model
-
-Using the ratings project means Auth is shared with production. This removes the need to create another Supabase project, but it does not make the environment isolated.
-
-Hard boundaries:
-- Do not modify, migrate, truncate, or seed the ratings tables.
-- Do not change ratings RLS policies, grants, triggers, or existing public ratings API behavior.
-- Do not change global Auth settings (including disabling signups, changing password policy, providers, SMTP, or session lifetime) without first checking the impact on existing production users and obtaining separate explicit approval.
-- Do not create or invite an owner Auth user, enroll MFA, add redirect URLs, or change project settings without a specific reviewed setup step and explicit approval.
-- Do not use the service-role key in browser code or as the ordinary owner-authentication key.
+## Shared production project safety model
+This is the same Supabase project used by public NOVA Tools ratings. It is not a staging project.
+- Do not modify ratings tables, rows, schema, RLS policies, grants, triggers, or the public ratings API.
+- Do not disable project-wide signups or alter global Auth settings. Existing public features may depend on them.
+- Do not create/invite an Auth user, enroll MFA, add redirect URLs, or change project settings without a separate explicit approval after reviewing the exact action.
 - Do not add production credentials to the feature branch or GitHub Actions.
-- Keep all Control Center privileged operations disabled until server-side owner authorization and MFA tests pass.
-- Do not deploy this feature branch to Production.
+- Do not deploy this branch to Production.
+- All Control Center data and privileged operations remain disabled until owner provisioning, Preview configuration, and security tests are complete.
 
-The admin surface must have no public registration UI. Server-side owner UUID allowlisting is the authorization boundary; a browser role, email string, or hidden URL is never sufficient.
+## Implemented server routes
+All routes are same-origin Vercel Node handlers under `/api/admin/v1/auth`:
+- `GET /session`: verifies Supabase user server-side, checks immutable user UUID against `ADMIN_OWNER_USER_IDS`, and reports MFA assurance.
+- `POST /sign-in`: password sign-in; generic invalid-credential response; rejects identities outside the owner UUID allowlist; requires a verified TOTP factor.
+- `POST /mfa/challenge`: starts a challenge only for a verified TOTP factor belonging to the authenticated allowlisted owner.
+- `POST /mfa/verify`: verifies the challenge and confirms AAL2 before reporting authenticated state.
+- `POST /refresh`: validates owner and MFA state; Supabase SSR cookie adapter handles session refresh/rotation.
+- `POST /sign-out`: revokes the local Supabase session.
 
-## Preview configuration
+Implementation details:
+- Uses `@supabase/ssr` server client and Supabase's supported cookie/session implementation.
+- Session cookies are HttpOnly, SameSite=Lax, scoped to `/api/admin/v1`, and Secure in production.
+- No access or refresh token is returned to the browser API response.
+- POST requests require a matching same-origin Origin header.
+- Responses are no-store and include request IDs.
+- Provider errors and secrets are not returned to the client.
+- No service-role key is used for ordinary authentication.
+- No registration, password-reset, or MFA-enrollment route is exposed.
+- Supabase SSR handles session cookie encoding, chunking, and refresh rotation; the Vercel adapter enforces HttpOnly when writing cookies.
 
-Use a dedicated set of Preview-only variables, scoped to `feature/nova-control-center-standalone`, pointing to the already-existing ratings project:
-- `ADMIN_SUPABASE_URL`
-- `ADMIN_SUPABASE_PUBLISHABLE_KEY`
+## Required environment configuration
+Only configure these in Vercel **Preview** scope, limited to branch `feature/nova-control-center-standalone`:
+- `ADMIN_SUPABASE_URL` = `https://vyisrvviecykgepnvlzn.supabase.co`
+- `ADMIN_SUPABASE_PUBLISHABLE_KEY` = the project's publishable key (legacy anon key may be used if still provided by the project).
 
-Keep `ADMIN_OWNER_USER_IDS` server-only and add it only after the intended owner Auth user UUID is confirmed. Never use a Vite-prefixed variable for a secret. Do not copy `SUPABASE_SERVICE_ROLE_KEY` into frontend variables.
+Server-only variable, add only after the owner Auth user exists:
+- `ADMIN_OWNER_USER_IDS` = exact owner Auth UUID.
 
-The project URL and publishable/anon key are not service-role secrets, but should still be configured privately in Vercel rather than committed. Preview-only scope prevents this branch from changing Production deployment configuration; it does not isolate the underlying Supabase project.
+Never use a Vite-prefixed variable for these values. Never put the service-role key in frontend variables. Do not select Production scope.
 
-## Target architecture
+The runtime dependency `@supabase/ssr@0.12.7` must be installed and `bun.lock` regenerated in a controlled checkout before Preview deployment. This remote repository edit did not install packages or execute the Vercel build.
 
-### Browser
-- Static Control Center client; no tokens in localStorage or sessionStorage.
-- On startup, call same-origin `/api/admin/v1/auth/session`; render the dashboard only after server confirmation.
-- All admin data and actions use same-origin `/api/admin/v1/*`.
-- No public sign-up or registration flow.
+## Owner provisioning — not performed
+No Auth user exists yet. Creating the owner Auth identity and enrolling its TOTP factor are production Auth changes and have not been performed. A separate explicit approval is required before provisioning. Do not send credentials, MFA codes, recovery codes, or keys in chat.
 
-### Server
-- Vercel Node serverless handlers under `/api/admin/v1/`.
-- Use supported Supabase server-side Auth integration; validate the cookie/session approach with a minimal proof-of-concept before selecting a package. Do not hand-roll JWT verification or refresh rotation.
-- Verify the authenticated user on every request.
-- Check immutable user UUID against server-only `ADMIN_OWNER_USER_IDS`.
-- Require MFA assurance AAL2 for privileged admin routes.
-- Use secure HttpOnly cookies if the selected supported integration can safely manage refresh rotation; add CSRF protection, strict same-origin checks, no-store responses, rate limits, and generic auth errors.
-- Never return access/refresh tokens to the dashboard.
-- Use the publishable/anon key for the Auth client as required. Keep service-role credentials out of ordinary authentication.
+## Verification still required
+1. Install `@supabase/ssr@0.12.7`, regenerate `bun.lock`, and inspect the lockfile diff.
+2. Run the complete Node regression suite and add integration tests using a disposable test project or mocked Supabase client.
+3. Configure Preview-only environment variables and deploy only to Vercel Preview.
+4. Provision the owner identity only after separate approval; then set the Preview-only owner UUID allowlist.
+5. Test anonymous, non-owner, owner without MFA, owner with MFA/AAL2, expired/revoked session, CSRF, cross-origin, cookie rotation, and sign-out.
+6. Confirm public ratings and contact workflows remain unchanged.
+7. Connect the static dashboard to the auth session only after the above tests pass.
+8. Obtain separate approval before any production deployment or global Supabase setting change.
 
-## Proposed route map
-| Route | Method | Purpose |
-|---|---|---|
-| `/api/admin/v1/auth/session` | GET | Check session, owner UUID allowlist, and MFA assurance |
-| `/api/admin/v1/auth/sign-in` | POST | Start owner sign-in with generic public errors |
-| `/api/admin/v1/auth/mfa/challenge` | POST | Start configured TOTP challenge |
-| `/api/admin/v1/auth/mfa/verify` | POST | Verify challenge and establish AAL2 session |
-| `/api/admin/v1/auth/refresh` | POST | Refresh through supported server-side integration |
-| `/api/admin/v1/auth/sign-out` | POST | Revoke session and clear cookies |
-
-All current handlers intentionally return `503 ADMIN_AUTH_NOT_CONFIGURED`; they do not accept credentials or create sessions.
-
-## Required checks before real authentication
-1. Owner confirms the exact existing ratings Supabase project reference in the dashboard.
-2. Read-only review of current Auth providers, signup behavior, redirect allowlist, MFA capability, SMTP/email behavior, and existing Auth users.
-3. Decide whether an existing owner Auth identity can be safely used or a new owner identity is required. Creating/inviting a user is a production Auth change and needs explicit approval.
-4. Configure Preview-only `ADMIN_SUPABASE_URL` and `ADMIN_SUPABASE_PUBLISHABLE_KEY` in Vercel for the feature branch.
-5. Add exact preview callback URLs only after checking global redirect impact; no wildcard URLs.
-6. Add server-only owner UUID allowlist after identity confirmation.
-7. Implement sign-in, TOTP MFA, server-side session validation, owner authorization, refresh, and sign-out.
-8. Test anonymous, non-owner, owner without MFA, owner with MFA, expired/revoked session, CSRF, cross-origin, and tampered client-state cases.
-9. Verify unchanged public ratings and contact workflows.
-10. Keep all admin data endpoints read-only initially. Any write action requires a separately reviewed contract and explicit authorization.
-
-## Release sequencing
-1. Read-only inspect shared project's identity and Auth configuration.
-2. Add a minimal supported server Auth proof-of-concept and report dependency download/installed size before installing anything.
-3. Implement and test owner authentication on the feature branch and Preview environment.
-4. Connect read-only dashboard data only after auth tests pass.
-5. Complete browser, accessibility, security, and regression testing.
-6. Obtain explicit approval before any production Auth setting change, Auth user provisioning, schema/policy change, production deployment, or live integration.
-
-## Current blockers
-- Exact ratings Supabase project reference and Auth configuration have not yet been verified.
-- Publishable/anon key is not present in the reviewed Vercel environment metadata.
-- Owner Auth user UUID and MFA enrollment are unknown.
-- The shared project is production; project-wide Auth changes could affect existing users and must not be made casually.
-- Server package/cookie approach requires a small proof-of-concept before dependency selection.
-
-## References
-- https://supabase.com/docs/guides/auth
-- https://supabase.com/docs/guides/auth/auth-mfa
+## Official references
 - https://supabase.com/docs/guides/auth/choosing-a-server-package
 - https://supabase.com/docs/guides/auth/server-side
+- https://supabase.com/docs/guides/auth/auth-mfa
