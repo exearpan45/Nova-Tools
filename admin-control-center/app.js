@@ -84,6 +84,11 @@ async function openOwnerWorkspace(user){
   render();
 }
 async function bootOwnerAuth(){
+  const localDemoHost=location.hostname==="localhost"||location.hostname==="127.0.0.1";
+  if(localDemoHost&&new URLSearchParams(location.search).get("demo")==="1"){
+    await openOwnerWorkspace({email:"Local demo · no authentication"});
+    return;
+  }
   authHeading("Checking secure session…","Verifying your owner session with the server.");
   authMessage("");
   try{
