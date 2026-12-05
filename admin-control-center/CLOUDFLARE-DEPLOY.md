@@ -34,6 +34,8 @@ Do not configure a service-role key. Do not change Supabase global Auth settings
 - No public registration route exists.
 - The Tool Management catalog and overview connection status read the public inventory.json from the NOVA Tools GitHub main branch through an owner-authenticated, TOTP/AAL2-protected, read-only Pages Function.
 - The catalog endpoint exposes tool metadata and audit notes only; it cannot write to GitHub, Vercel, Supabase, ratings, or contact records.
+- The Ratings Center fetches one selected tool at a time from the existing public NOVA ratings API and displays only the public average and vote count. The public API has request limits, so do not bulk-poll the full 107-tool catalog.
+- The contact form currently sends messages through Resend email and does not persist a queryable ticket inbox. The admin Inbox must remain clearly marked disconnected until a dedicated, privacy-reviewed persistence path is implemented.
 - Ratings, inbox, analytics, CMS, SEO and website settings remain disconnected and must not be presented as live data.
 - No service-role key is used.
 - This Pages deployment is separate from Vercel. Do not add a redirect or DNS record that changes NOVA Tools routing.
