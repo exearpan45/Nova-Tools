@@ -6,6 +6,7 @@ const root = new URL("../", import.meta.url);
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../functions/api/admin/v1/auth/[[path]].js", import.meta.url), "utf8");
+const dataWorker = readFileSync(new URL("../functions/api/admin/v1/data/[[path]].js", import.meta.url), "utf8");
 const headers = readFileSync(new URL("../_headers", import.meta.url), "utf8");
 const routes = JSON.parse(readFileSync(new URL("../_routes.json", import.meta.url), "utf8"));
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -52,4 +53,15 @@ test("static hosting security headers prevent framing and indexing", () => {
   assert.match(headers, /X-Frame-Options: DENY/);
   assert.match(headers, /connect-src 'self'/);
   assert.match(readFileSync(new URL("../robots.txt", import.meta.url), "utf8"), /Disallow: \/$/m);
+});
+
+test("live ratings lookup is owner-authenticated and read-only", () => {
+  assert.ok(existsSync(new URL("../functions/api/admin/v1/data/[[path]].js", import.meta.url)));
+  assert.match(dataWorker, /ADMIN_OWNER_USER_IDS/);
+  assert.match(dataWorker, /currentLevel !== "aal2"/);
+  assert.match(dataWorker, /nova-tools-dun\.vercel\.app\/api\/ratings/);
+  assert.match(dataWorker, /stats\.success !== true/);
+  assert.match(app, /api\/admin\/v1\/data\/rating/);
+  assert.match(app, /Live community rating aggregates/);
+  assert.match(app, /state\.ratingStats/);
 });
