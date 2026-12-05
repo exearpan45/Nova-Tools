@@ -79,3 +79,17 @@ A source review found that some dynamic demo values were interpolated into HTML 
 - [ ] Perform full security review before any Preview or Production release
 
 - [ ] Run integration tests against a non-production Supabase test environment; current CI only verifies fail-closed behavior and does not exercise a live password/MFA session.
+
+## Owner login UI milestone
+- [x] Add sign-in gate before the dashboard shell renders
+- [x] Connect email/password sign-in to the server endpoint
+- [x] Add verified TOTP factor selection, challenge, and AAL2 verification
+- [x] Add server session check on page load and server sign-out
+- [x] Avoid browser localStorage/sessionStorage for auth tokens
+- [x] Copy only static Control Center assets to `public/control-center/` during Vercel builds
+- [x] Regenerate `bun.lock` for `@supabase/ssr` through branch CI
+- [x] GitHub Actions run #49 passed after login UI and lockfile updates
+- [ ] Deploy to Vercel Preview after required Preview-only environment variables are available
+- [ ] Provision the owner Auth identity and enroll TOTP after separate explicit approval
+- [ ] Run live Supabase sign-in/MFA/session/CSRF/cookie rotation integration tests
+- [ ] Connect real admin data sources; all dashboard data remains illustrative
