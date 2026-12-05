@@ -36,13 +36,13 @@
 - [x] Verify CSV formula-injection tests in the GitHub Actions runner
 - [ ] Production-grade error boundaries and observability
 - [x] Identify linked Vercel NOVA Tools project and inspect environment-variable names with decryption disabled
-- [ ] Confirm exact Supabase project, Auth settings, redirect allowlist, MFA configuration, and approved staging identity
-- [x] Document isolated staging Supabase setup and Preview-only environment-variable scope
+- [ ] Confirm exact existing ratings Supabase project, Auth settings, redirect allowlist, MFA configuration, and owner identity (read-only first)
+- [x] Document shared production Supabase Auth approach and Preview-only environment-variable scope
 - [x] Add fail-closed auth route stubs for session, sign-in, MFA challenge/verify, refresh, and sign-out
 - [x] Add tests asserting all auth routes remain unavailable even if auth-looking environment variables exist
 - [ ] Verify GitHub Actions run for the auth route tests after the workflow path fix
-- [ ] Create the staging Supabase project and configure Preview-only variables (owner action)
-- [ ] Prepare a dedicated staging Supabase configuration with a publishable/anon key (no production secrets)
+- [ ] Confirm ratings Supabase project and inspect Auth configuration (owner action; read-only)
+- [ ] Configure dedicated Preview-only admin Auth variables pointing to existing ratings project
 - [ ] Real owner authentication with MFA and server-side authorization
 - [ ] Implemented API endpoints and database/RLS review
 - [ ] Security review, dependency review, rate limiting, audit log integrity
@@ -57,7 +57,7 @@
 6. Merge/deploy only after the integration gate checklist is complete and the owner explicitly approves the staged release.
 
 ## Current boundary
-No production API, database, email provider, analytics account, or Vercel deployment has been connected by this standalone prototype.
+No production API, database, email provider, analytics account, or Vercel deployment has been connected by this standalone prototype. The owner selected the existing production ratings Supabase project for future Auth; no Supabase settings or data have been changed.
 
 ## Latest security-hardening note
 A source review found that some dynamic demo values were interpolated into HTML and that several modal actions used inline JavaScript handlers. The current patch adds HTML escaping for the rendered dynamic values and moves modal actions to delegated data-action handlers. This is a source-level mitigation, not a completed security audit. Browser-based testing and independent review remain outstanding. The dependency-free regression suite includes fail-closed auth-route tests. The workflow now watches both the admin app and `api/admin/v1/auth/**`; the new workflow run still needs verification.
