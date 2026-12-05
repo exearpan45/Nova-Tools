@@ -7,6 +7,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../functions/api/admin/v1/auth/[[path]].js", import.meta.url), "utf8");
 const headers = readFileSync(new URL("../_headers", import.meta.url), "utf8");
+const routes = JSON.parse(readFileSync(new URL("../_routes.json", import.meta.url), "utf8"));
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("Cloudflare Pages function and build configuration exist", () => {
