@@ -41,7 +41,8 @@ const adminApp=$("#adminApp");
 let pendingMfa={factorId:"",challengeId:""};
 function authMessage(message,type=""){const el=$("#authStatus");el.textContent=message;el.className="auth-status"+(type?" "+type:"")}
 function authHeading(title,description){$("#authTitle").textContent=title;$("#authDescription").textContent=description}
-function authForm(markup){$("#authFormArea").innerHTML=markup}
+const authMarkupPolicy=window.trustedTypes?.createPolicy("nova-auth-ui",{createHTML:value=>value});
+function authForm(markup){const area=$("#authFormArea");area.innerHTML=authMarkupPolicy?authMarkupPolicy.createHTML(markup):markup}
 async function authRequest(path,body){
   const response=await fetch("/api/admin/v1/auth/"+path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
   let payload={};try{payload=await response.json()}catch{}
