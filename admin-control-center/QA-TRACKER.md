@@ -37,6 +37,8 @@
 - [ ] Production-grade error boundaries and observability
 - [x] Identify linked Vercel NOVA Tools project and inspect environment-variable names with decryption disabled
 - [ ] Confirm exact Supabase project, Auth settings, redirect allowlist, MFA configuration, and approved staging identity
+- [x] Document isolated staging Supabase setup and Preview-only environment-variable scope
+- [ ] Create the staging Supabase project and configure Preview-only variables (owner action)
 - [ ] Prepare a dedicated staging Supabase configuration with a publishable/anon key (no production secrets)
 - [ ] Real owner authentication with MFA and server-side authorization
 - [ ] Implemented API endpoints and database/RLS review
