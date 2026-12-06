@@ -62,3 +62,9 @@ test("all dynamic HTML sinks use the CSP-approved Trusted Types policy", () => {
   assert.match(app, /setHTML\(\$\("#modalBody"\)/);
   assert.doesNotMatch(app, /createPolicy\("nova-auth-ui"/);
 });
+
+test("Adminator attribution and MIT license are retained", () => {
+  assert.match(html, /Dashboard UI based on Adminator by/);
+  assert.match(html, /colorlib\.com/);
+  assert.match(css, /Adminator-inspired shell/);
+});
