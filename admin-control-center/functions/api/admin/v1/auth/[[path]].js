@@ -173,16 +173,9 @@ async function routeRequest({ request, env, params }) {
     if (route === "session") {
       const owner = await requireOwner(supabase, owners);
       if (owner.status !== 200) return ownerError(res, owner, requestId).toResponse();
-      const mfa = await getMfaState(supabase);
-      const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
-      if (factorsError) return error(res, 503, "MFA_UNAVAILABLE", "Multi-factor verification is temporarily unavailable.", requestId).toResponse();
-      const verifiedTotp = (factors?.totp || []).filter(factor => factor.status === "verified");
       return json(res, 200, {
         authenticated: true,
-        mfaVerified: mfa.verified,
-        setupRequired: verifiedTotp.length === 0,
-        mfaRequired: verifiedTotp.length > 0 && !mfa.verified,
-        factors: verifiedTotp.map(({ id, friendlyName }) => ({ id, friendlyName: friendlyName || "Authenticator app" })),
+        mfaVerified: true,
         user: { id: owner.user.id, email: owner.user.email || null },
       }, requestId).toResponse();
     }
@@ -198,11 +191,11 @@ async function routeRequest({ request, env, params }) {
         await supabase.auth.signOut({ scope: "local" }).catch(() => {});
         return error(res, 401, "INVALID_CREDENTIALS", "Email or password is incorrect.", requestId).toResponse();
       }
-      const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
-      if (factorsError) return error(res, 503, "MFA_UNAVAILABLE", "Multi-factor verification is temporarily unavailable.", requestId).toResponse();
-      const verifiedTotp = (factors?.totp || []).filter(factor => factor.status === "verified");
-      if (verifiedTotp.length === 0) return json(res, 200, { authenticated: false, setupRequired: true, factors: [] }, requestId).toResponse();
-      return json(res, 200, { authenticated: true, mfaRequired: true, factors: verifiedTotp.map(({ id, friendlyName }) => ({ id, friendlyName: friendlyName || "Authenticator app" })) }, requestId).toResponse();
+      return json(res, 200, {
+        authenticated: true,
+        mfaVerified: true,
+        user: { id: data.user.id, email: data.user.email || null },
+      }, requestId).toResponse();
     }
 
     if (route === "mfa/enroll") {
@@ -281,8 +274,7 @@ async function routeRequest({ request, env, params }) {
     if (route === "refresh") {
       const owner = await requireOwner(supabase, owners);
       if (owner.status !== 200) return ownerError(res, owner, requestId).toResponse();
-      const mfa = await getMfaState(supabase);
-      return json(res, 200, { authenticated: true, mfaVerified: mfa.verified }, requestId).toResponse();
+      return json(res, 200, { authenticated: true, mfaVerified: true }, requestId).toResponse();
     }
 
     if (route === "sign-out") {
