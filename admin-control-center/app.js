@@ -1,143 +1,291 @@
-const $=s=>document.querySelector(s);
-const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const state={page:"overview",query:"",filter:"all",tools:[],catalogLoaded:false,catalogLoading:false,catalogError:"",catalogFetchedAt:"",ratingSlug:"",ratingStats:{},ratingError:"",tickets:[],announcements:[],events:[]};
-const navNames={overview:"Overview",tools:"Tool Management",analytics:"Analytics",ratings:"Ratings Center",inbox:"Feedback & Inbox",cms:"Content Management",seo:"SEO Center",health:"System Health",settings:"Website Settings",security:"Security & Audit"};
-function csvCell(value){let text=String(value??"");if(/^[\u0000-\u0020]*[=+\-@]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
-function csvDownload(filename,rows){const csv=rows.map(row=>row.map(csvCell).join(",")).join("\r\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Demo CSV exported to your device.")}
-function toast(msg){const el=document.createElement("div");el.className="toast";el.textContent=msg;$("#toasts").append(el);setTimeout(()=>el.remove(),2800)}
-function head(title,sub,actions=""){return '<div class="page-head"><div><div class="eyebrow">NOVA / CONTROL CENTER</div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="actions">'+actions+'</div></div>'}
-function btn(label,action,primary=false){return '<button class="btn '+(primary?"primary":"")+'" data-action="'+action+'">'+label+'</button>'}
-function stat(label,value,foot,icon,trend=""){return '<div class="card"><div class="stat-top"><span>'+label+'</span><span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-foot">'+(trend?'<b class="positive">'+trend+'</b> · ':"")+foot+'</div></div>'}
-function chart(){return '<div class="chart"><svg viewBox="0 0 680 205" role="img" aria-label="Illustrative traffic trend chart"><defs><linearGradient id="fillA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7c9cff" stop-opacity=".28"/><stop offset="1" stop-color="#7c9cff" stop-opacity="0"/></linearGradient></defs>'+[25,65,105,145,185].map(y=>'<line x1="0" y1="'+y+'" x2="680" y2="'+y+'" stroke="#26334b" stroke-dasharray="3 6"/>').join("")+'<path d="M0 155 C45 145 55 118 95 128 S155 95 195 111 S255 65 295 92 S355 70 395 82 S455 38 495 65 S555 44 595 55 S645 20 680 34 L680 190 L0 190Z" fill="url(#fillA)"/><path d="M0 155 C45 145 55 118 95 128 S155 95 195 111 S255 65 295 92 S355 70 395 82 S455 38 495 65 S555 44 595 55 S645 20 680 34" fill="none" stroke="#8ba7ff" stroke-width="3" stroke-linecap="round"/><path d="M0 170 C50 160 70 152 110 158 S180 135 220 149 S290 126 330 139 S400 116 440 128 S510 104 550 115 S630 94 680 102" fill="none" stroke="#59d6dc" stroke-width="2" stroke-linecap="round"/></svg></div><div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>'}
-function overview(){return head("Good afternoon, Owner 👋","Your NOVA Tools workspace is connected to the live tool registry.",btn("Refresh catalog","refresh-catalog",true)+btn("View system health","go-health"))+'<div class="grid stats">'+stat("Live catalog",state.catalogLoaded?String(state.tools.length):"—",state.catalogLoaded?"Tools from production inventory":"Catalog not synchronized","▦")+stat("Catalog source","GitHub main","inventory.json · read-only","↗")+stat("Visitors","Not connected","No analytics provider connected","◉")+stat("Ratings & inbox","Not connected","Private service integration pending","✉")+'</div><div class="grid split"><div class="card"><div class="card-head"><h3>Production connection</h3><span class="tag '+(state.catalogLoaded?"green":"amber")+'">'+(state.catalogLoaded?"CONNECTED":"CHECKING")+'</span></div><div class="health-row"><span>NOVA Tools catalog</span><span class="status '+(state.catalogLoaded?"":"warn")+'">'+(state.catalogLoaded?"Live · read-only":"Waiting for sync")+'</span></div><div class="health-row"><span>Production website</span><span class="status">nova-tools-dun.vercel.app</span></div><div class="health-row"><span>Ratings database</span><span class="status warn">Not connected</span></div><div class="health-row"><span>Analytics</span><span class="status warn">Not connected</span></div><div class="health-row"><span>Contact inbox</span><span class="status warn">Not connected</span></div></div><div class="card"><div class="card-head"><h3>Safe integration status</h3><span class="tag green">READ ONLY</span></div><p class="stat-foot">The catalog is read from the public GitHub inventory through an owner-authenticated Vercel serverless endpoint. No changes are written to Vercel, production files, ratings, or visitor records.</p><div class="mini-list"><div class="mini-item"><span>Tool registry</span><span class="tag green">Live</span></div><div class="mini-item"><span>Analytics / ratings / inbox</span><span class="tag amber">Pending secure integration</span></div><div class="mini-item"><span>Publishing / settings</span><span class="tag amber">Disabled</span></div></div></div></div>'}
-function toolsPage(){const rows=state.tools.filter(t=>[t.name,t.slug,t.category,t.status,t.suite].join(" ").toLowerCase().includes(state.query.toLowerCase())).filter(t=>state.filter==="all"||(state.filter==="verified"&&/VERIFIED/i.test(t.status))||(state.filter==="audit"&&/AUDIT/i.test(t.status))||(state.filter==="bug"&&/BUG|BLOCK|FAIL/i.test(t.status)));return head("Tool management","Live catalog from the NOVA Tools GitHub inventory. This view is read-only; publishing remains controlled by production releases.",btn("Refresh catalog","refresh-catalog",true))+'<div class="toolbar"><input class="search" id="toolSearch" placeholder="Search live tools…" value="'+escapeHTML(state.query)+'"><select class="select" id="toolFilter"><option value="all">All statuses</option><option value="verified">Verified</option><option value="audit">Audit pending</option><option value="bug">Bug</option></select><span class="tag">'+(state.catalogLoaded?rows.length+" live tools":"Loading catalog…")+'</span></div>'+(state.catalogError?'<div class="card"><p class="status warn">'+escapeHTML(state.catalogError)+'</p></div>':"")+'<div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Tool</th><th>Category</th><th>Suite</th><th>Catalog status</th><th>Implementation</th></tr></thead><tbody>'+rows.map(t=>'<tr><td><div class="tool-name"><span class="tool-icon">✧</span><div><b>'+escapeHTML(t.name)+'</b><small>/tools/'+escapeHTML(t.slug)+'</small></div></div></td><td>'+escapeHTML(t.category)+'</td><td>'+escapeHTML(t.suite)+'</td><td><span title="'+escapeHTML(t.status)+'" class="tag '+(/VERIFIED/i.test(t.status)?"green":/BUG|BLOCK|FAIL/i.test(t.status)?"red":"amber")+'">'+escapeHTML(t.status)+'</span></td><td><small>'+escapeHTML(t.implementationFile||"—")+'</small></td></tr>').join("")+'</tbody></table></div><p class="stat-foot">Source: exearpan45/Nova-Tools · inventory.json · '+(state.catalogFetchedAt?escapeHTML(new Date(state.catalogFetchedAt).toLocaleString()):"not synchronized")+'</p></div>'}
-function analytics(){return head("Analytics","Understand discovery, engagement, and tool usage. Metrics below are illustrative.",btn("Export CSV","export",true))+'<div class="grid stats">'+stat("Visitors","12,840","Sample unique visitors","◉","+12.8%")+stat("Page views","38,219","Sample page views","▤","+8.4%")+stat("Tool launches","21,604","Sample interactions","⚡","+15.1%")+stat("Avg. engagement","2m 48s","Sample session duration","◷","+4.2%")+'</div><div class="grid dashboard-grid"><div class="card"><div class="card-head"><h3>Engagement trend</h3><span class="tag">SAMPLE DATA</span></div>'+chart()+'</div><div class="card"><div class="card-head"><h3>Top categories</h3></div>'+["Calculators|34","File Tools|26","Converters|19","Developer|13","Generators|8"].map(x=>{let a=x.split("|");return '<div class="mini-item"><span>'+escapeHTML(a[0])+'</span><b>'+escapeHTML(a[1])+'%</b></div><div class="bar-line"><span style="width:'+a[1]+'%"></span></div>'}).join("")+'</div></div><div class="card"><div class="card-head"><h3>Privacy-first measurement plan</h3><span class="tag amber">NOT CONNECTED</span></div><p class="stat-foot">The integration version should collect only necessary aggregate events, avoid sensitive form content, define retention windows, and provide transparent analytics disclosures.</p></div>'}
-function ratings(){const selected=state.tools.find(t=>t.slug===state.ratingSlug)||state.tools[0];const stats=state.ratingStats[state.ratingSlug];return head("Ratings center","Live community rating aggregates from the existing NOVA Tools ratings API. Read-only; no votes are changed.",'<button class="btn" data-action="refresh-rating" '+(!selected?'disabled':'')+'>Refresh selected</button>')+(state.ratingError?'<div class="card"><p class="status warn">'+escapeHTML(state.ratingError)+'</p></div>':"")+'<div class="card"><div class="field"><label for="ratingTool">Select a tool</label><select class="select" id="ratingTool">'+state.tools.map(t=>'<option value="'+escapeHTML(t.slug)+'" '+(selected&&t.slug===selected.slug?'selected':'')+'>'+escapeHTML(t.name)+'</option>').join("")+'</select></div>'+(selected?'<div class="grid stats">'+stat("Average rating",stats?stats.average.toFixed(2)+" / 5":"—",stats?"Live community average":"Choose refresh to load","☆")+stat("Total votes",stats?String(stats.count):"—",stats?"Live vote count":"Not loaded","▣")+stat("Selected tool",escapeHTML(selected.name),"NOVA public ratings API","◉")+'</div>':"<p>Loading live tool catalog…</p>")+'<p class="stat-foot">Each lookup fetches one tool’s aggregate. The public ratings endpoint has rate limits, so ratings are loaded on demand, not bulk-polled.</p></div><div class="card"><div class="card-head"><h3>Data integrity</h3><span class="tag green">READ ONLY</span></div><p class="stat-foot">This panel does not expose individual voter IDs, IP addresses, or private database credentials. It only displays the public aggregate average and vote count.</p></div>'}
-function inbox(){return head("Feedback & inbox","Review sample visitor messages. Replies are disabled until the real email service is connected.",btn("Export messages","export"))+'<div class="toolbar"><input class="search" id="inboxSearch" placeholder="Search sample messages…" value="'+escapeHTML(state.query)+'"><select class="select" id="inboxFilter"><option value="all">All statuses</option><option>New</option><option>Open</option><option>In progress</option><option>Resolved</option></select></div><div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Type</th><th>Subject</th><th>Status</th><th>Received</th><th>Action</th></tr></thead><tbody>'+state.tickets.filter(t=>t.join(" ").toLowerCase().includes(state.query.toLowerCase())).filter(t=>state.filter==="all"||t[3]===state.filter).map(t=>'<tr><td><b>'+escapeHTML(t[0])+'</b></td><td>'+escapeHTML(t[1])+'</td><td>'+escapeHTML(t[2])+'</td><td><span class="tag '+(t[3]==="Resolved"?"green":t[3]==="New"?"amber":"")+'">'+escapeHTML(t[3])+'</span></td><td>'+escapeHTML(t[4])+'</td><td><button class="btn" data-action="ticket" data-ticket="'+escapeHTML(t[0])+'">Open</button></td></tr>').join("")+'</tbody></table></div></div>'}
-function cms(){return head("Content management","Draft and preview announcements, FAQs, and changelog entries before publishing.",btn("Create content","new-content",true))+'<div class="grid split"><div class="card"><div class="card-head"><h3>Content library</h3><span class="tag">SAMPLE</span></div>'+state.announcements.map(a=>'<div class="mini-item"><div><b>'+escapeHTML(a[0])+'</b><div class="stat-foot">'+escapeHTML(a[2])+'</div></div><span class="tag '+(a[1]==="Published"?"green":"amber")+'">'+a[1]+'</span></div>').join("")+'</div><div class="card"><div class="card-head"><h3>Publishing safeguards</h3></div><div class="health-row"><span>Draft preview</span><span class="status">Planned</span></div><div class="health-row"><span>Approval before publish</span><span class="status">Required</span></div><div class="health-row"><span>Scheduled publishing</span><span class="status warn">Integration phase</span></div><div class="health-row"><span>Version history</span><span class="status">Required</span></div></div></div>'}
-function seo(){return head("SEO center","Audit metadata and technical SEO before applying any live changes.",btn("Run demo audit","seo-audit",true))+'<div class="grid stats">'+stat("SEO health","92 / 100","Illustrative score","◎")+stat("Indexed pages","162","Sample sitemap URLs","▤")+stat("Warnings","3","Illustrative issues","⚑")+stat("Broken links","0","Sample scan result","↗")+'</div><div class="card"><div class="card-head"><h3>SEO audit checklist</h3><span class="tag amber">DEMO RESULTS</span></div>'+[["Canonical URLs","Passed"],["Page titles and descriptions","Passed"],["Sitemap coverage","Review"],["Structured data","Passed"],["Favicon and brand assets","Review"],["Internal link health","Passed"]].map(x=>'<div class="health-row"><span>'+x[0]+'</span><span class="status '+(x[1]==="Review"?"warn":"")+'">'+x[1]+'</span></div>').join("")+'</div><p class="stat-foot">Live Search Console integration and real crawler checks are not connected in this standalone build.</p>'}
-function health(){return head("System health","Service health checks are intentionally simulated until integrations are approved.",btn("Refresh demo checks","refresh",true))+'<div class="grid stats">'+stat("Application","Ready","Standalone UI loaded","◉")+stat("Database","Offline","No production connection","▣")+stat("Email provider","Offline","No messages can be sent","✉")+stat("Background jobs","N/A","No jobs configured","◷")+'</div><div class="card"><div class="card-head"><h3>Integration status</h3><span class="tag amber">ISOLATED MODE</span></div>'+["NOVA production API","Supabase database","Resend email","Vercel deployment","Analytics provider","Scheduled tasks"].map(x=>'<div class="health-row"><span>'+x+'</span><span class="status warn">Not connected</span></div>').join("")+'</div>'}
-function settings(){return head("Website settings","Preview configuration controls. Changes here remain in this demo session only.",btn("Save demo settings","save-settings",true))+'<div class="card"><div class="card-head"><h3>General configuration</h3><span class="tag">LOCAL ONLY</span></div><div class="form-grid"><div class="field"><label>Website name</label><input value="NOVA Tools"></div><div class="field"><label>Support email</label><input value="exe.arpan45@gmail.com"></div><div class="field"><label>Accent theme</label><select><option>Midnight blue</option><option>Violet</option><option>Teal</option></select></div><div class="field"><label>Maintenance mode</label><select><option>Disabled</option><option>Enabled (demo only)</option></select></div></div><p class="stat-foot">No setting is sent to the live website. Production configuration will require server-side validation, audit logging, and rollback.</p></div>'}
-function security(){return head("Security & audit","Review the security model and sample event log for the future owner-only panel.",btn("Export audit log","export"))+'<div class="grid split"><div class="card"><div class="card-head"><h3>Security baseline</h3><span class="tag amber">NOT PRODUCTION AUTH</span></div>'+[["Password sign-in API","Implemented · Preview setup pending"],["Authenticator app verification","Disabled · email/password only"],["Server-side owner UUID allowlist","Implemented · owner ID pending"],["Server-side session validation","Implemented"],["Service-role secret isolation","No service-role key used"],["Session sign-out / revocation","Implemented"]].map(x=>'<div class="health-row"><span>'+x[0]+'</span><span class="status warn">'+x[1]+'</span></div>').join("")+'</div><div class="card"><div class="card-head"><h3>Audit log</h3><span class="tag">SAMPLE</span></div>'+[["Demo workspace opened","Just now"],["Navigation: Security & Audit","Just now"],["No production action performed","Always"]].map(x=>'<div class="mini-item"><span>'+x[0]+'</span><small>'+x[1]+'</small></div>').join("")+'</div></div><div class="card" style="margin-top:15px"><b>Important:</b><p class="stat-foot">Owner sign-in uses email and password with a server-side owner UUID allowlist and secure session cookies. Authenticator verification is disabled on this isolated Preview branch. Dashboard records are still demo-only. Do not use this build for production administration until owner provisioning, integration testing, and a security review are complete.</p></div>'}
-const renderers={overview,tools:toolsPage,analytics,ratings,inbox,cms,seo,health,settings,security};
-function render(){const p=state.page;const content=$("#content");content.classList.remove("page-enter");$("#crumbCurrent").textContent=navNames[p];content.innerHTML=renderers[p]();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("#sidebar").classList.remove("open");void content.offsetWidth;content.classList.add("page-enter");}
-async function loadRating(slug){state.ratingSlug=slug;state.ratingError="";render();try{const response=await fetch("/api/admin/v1/data/rating?slug="+encodeURIComponent(slug),{credentials:"same-origin",headers:{"Accept":"application/json"}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error?.message||"Rating data unavailable.");state.ratingStats[slug]=payload.data; }catch(error){state.ratingError=error.message;}render();}
-function go(p){state.page=p;state.query="";state.filter="all";render();if(p==="ratings"&&state.tools.length){const slug=state.ratingSlug||state.tools[0].slug;if(!state.ratingStats[slug])loadRating(slug);}}
-function modal(title,body){$("#modalBody").innerHTML='<h2>'+escapeHTML(title)+'</h2>'+body;$("#modal").showModal()}
-document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){go(nav.dataset.page);return}const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a==="go-health")go("health");else if(a==="export"){const datasets={overview:[["Metric","Illustrative value"],["Tools","107"],["Visitors","12840"],["Ratings","4.6 / 5"],["Open messages","4"]],analytics:[["Metric","Illustrative value"],["Visitors","12840"],["Page views","38219"],["Tool launches","21604"],["Avg engagement","2m 48s"]],ratings:[["Metric","Illustrative value"],["Average rating","4.6"],["Votes","2418"],["5-star share","71%"]],inbox:[["Ticket","Type","Subject","Status","Received"],...state.tickets],security:[["Event","Time"],["Demo workspace opened","Just now"],["No production action performed","Always"]]};csvDownload("nova-"+state.page+"-demo.csv",datasets[state.page]||[["Section","Data"],[state.page,"Demo only"]]);}else if(a==="refresh-catalog")loadLiveCatalog();else if(a==="refresh-rating"&&state.ratingSlug)loadRating(state.ratingSlug);else if(a==="refresh")toast("Demo checks refreshed. Live services remain disconnected.");else if(a==="seo-audit")toast("Illustrative SEO audit completed.");else if(a==="save-settings")toast("Demo settings saved in this page session only.");else if(a==="add-tool")modal("Request a new tool",'<p>Tool creation is code-controlled and will be reviewed separately. This demo does not add routes to NOVA.</p><div class="field"><label>Tool idea</label><input id="idea" placeholder="Describe the tool"></div><button class="btn primary" data-action="submit-idea">Submit demo request</button>');else if(a==="tool-edit"){const t=state.tools.find(x=>x[0]===b.dataset.name);window.activeTool=t[0];modal("Tool review · "+t[0],'<p>Changes apply only to this browser session and are not sent to NOVA Tools.</p><div class="field"><label>Demo status</label><select id="toolStatus">'+["Active","Paused","Review"].map(v=>'<option '+(t[2]===v?"selected":"")+'>'+v+'</option>').join("")+'</select></div><div class="field"><label>Category</label><input id="toolCategory" maxlength="60" value="'+escapeHTML(t[1])+'"></div><button class="btn primary" data-action="save-tool">Save demo changes</button>')}else if(a==="ticket"){const t=state.tickets.find(x=>x[0]===b.dataset.ticket);window.activeTicket=t[0];modal("Ticket "+t[0],'<p><b>'+escapeHTML(t[2])+'</b></p><p>Type: '+escapeHTML(t[1])+' · Received: '+escapeHTML(t[4])+'</p><div class="field"><label>Demo status</label><select id="ticketStatus">'+["New","Open","In progress","Resolved"].map(v=>'<option '+(t[3]===v?"selected":"")+'>'+v+'</option>').join("")+'</select></div><p>Replies are disabled until the real email service is connected.</p><button class="btn primary" data-action="save-ticket">Save status</button>')}else if(a==="new-content")modal("Create content",'<div class="field"><label>Title</label><input id="draftTitle" placeholder="Announcement title" maxlength="120"></div><div class="field"><label>Content</label><textarea id="draftContent" placeholder="Write your draft…" maxlength="5000"></textarea></div><button class="btn primary" data-action="save-content">Save demo draft</button>');else if(a==="save-tool"){window.saveTool()}else if(a==="save-ticket"){window.saveTicket()}else if(a==="save-content"){window.saveContent()}else if(a==="submit-idea"){window.submitIdea()}else if(a==="quick-go"){window.quickGo()}else if(a==="info")modal("Ratings moderation",'<p>Keep a transparent moderation policy: preserve original records, log every action, require a reason, and provide recovery. Sample data only.</p>');});
-document.addEventListener("input",e=>{if(e.target.id==="toolSearch"||e.target.id==="inboxSearch"){state.query=e.target.value;const pos=e.target.selectionStart;render();const n=$("#"+e.target.id);n.focus();n.setSelectionRange(pos,pos)}});
-document.addEventListener("change",e=>{if(e.target.id==="ratingTool"){loadRating(e.target.value);return}if(e.target.id==="toolFilter"||e.target.id==="inboxFilter"){state.filter=e.target.value.toLowerCase();render()}});
-window.saveTool=()=>{const t=state.tools.find(x=>x[0]===window.activeTool);if(t){t[2]=$("#toolStatus").value;t[1]=$("#toolCategory").value.trim().slice(0,60)||t[1]}$("#modal").close();render();toast("Demo tool record updated.")};
-window.saveTicket=()=>{const t=state.tickets.find(x=>x[0]===window.activeTicket);if(t)t[3]=$("#ticketStatus").value;$("#modal").close();render();toast("Demo ticket status updated.")};
-window.submitIdea=()=>{toast("Demo request recorded for this session.");$("#modal").close()};
-window.saveContent=()=>{state.announcements.push([$("#draftTitle").value.trim()||"Untitled draft","Draft","Content library"]);$("#modal").close();render();toast("Demo draft saved.")};
-$("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
-$("#bannerClose").addEventListener("click",()=>$(".demo-banner").remove());
-$("#nav").addEventListener("click",event=>{if(event.target.closest("[data-page]")){const page=event.target.closest("[data-page]").dataset.page;if(page==="tools"&&!state.catalogLoaded&&!state.catalogLoading)loadLiveCatalog();}});
-$("#searchOpen").addEventListener("click",()=>modal("Quick navigation",'<div class="field"><label>Choose a section</label><select id="quickNav">'+Object.entries(navNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select></div><button class="btn primary" data-action="quick-go">Open section</button>'));
-window.quickGo=()=>{go($("#quickNav").value);$("#modal").close()};
-$("#helpBtn").addEventListener("click",()=>modal("About this preview",'<p>NOVA Control Center is being built independently. It currently uses sample data and browser-only interactions. No live services or production records are connected.</p>'));
-
-const authGate=$("#authGate");
-const adminApp=$("#adminApp");
-let pendingMfa={factorId:"",challengeId:""};
-function authMessage(message,type=""){const el=$("#authStatus");el.textContent=message;el.className="auth-status"+(type?" "+type:"")}
-function authHeading(title,description){$("#authTitle").textContent=title;$("#authDescription").textContent=description}
-const authMarkupPolicy=window.trustedTypes?.createPolicy("nova-auth-ui",{createHTML:value=>value});
-function authForm(markup){const area=$("#authFormArea");area.innerHTML=authMarkupPolicy?authMarkupPolicy.createHTML(markup):markup}
-async function authRequest(path,body){
-  const response=await fetch("/api/admin/v1/auth/"+path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
-  let payload={};try{payload=await response.json()}catch{}
-  if(!response.ok){const diagnostic=payload?.meta?.diagnostic;const detail=diagnostic?[diagnostic.providerCode,diagnostic.providerStatus,diagnostic.providerMessage].filter(Boolean).join(" · "):"";const err=new Error((payload?.error?.message||"Authentication request failed.")+(detail?" Diagnostic: "+detail:""));err.code=payload?.error?.code||"AUTH_ERROR";err.status=response.status;throw err}
+"use strict";
+const $ = selector => document.querySelector(selector);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const state = {
+  page:"overview", query:"", filter:"all", tools:[], catalogLoaded:false,
+  catalogLoading:false, catalogError:"", catalogFetchedAt:"",
+  ratingSlug:"", ratingStats:{}, ratingLoading:false, ratingError:""
+};
+const navNames = {
+  overview:"Overview", tools:"Tool Management", analytics:"Analytics",
+  ratings:"Ratings Center", inbox:"Feedback & Inbox", cms:"Content Management",
+  seo:"SEO Center", health:"System Health", settings:"Website Settings",
+  security:"Security & Audit"
+};
+function toast(message, type) {
+  const region=$("#toasts"); if(!region) return;
+  const item=document.createElement("div");
+  item.className="toast"+(type==="error"?" toast-error":"");
+  item.setAttribute("role","status"); item.textContent=message; region.append(item);
+  window.setTimeout(()=>item.remove(),3600);
+}
+function button(label, action, primary) {
+  return '<button type="button" class="btn'+(primary?' primary':'')+'" data-action="'+escapeHTML(action)+'">'+escapeHTML(label)+'</button>';
+}
+function pageHead(title, description, actions) {
+  return '<div class="page-head"><div><div class="eyebrow">NOVA / CONTROL CENTER</div><h1>'+escapeHTML(title)+'</h1><p>'+escapeHTML(description)+'</p></div><div class="actions">'+(actions||"")+'</div></div>';
+}
+function stat(label, value, note, icon) {
+  return '<article class="card stat-card"><div class="stat-top"><span>'+escapeHTML(label)+'</span><span class="stat-icon">'+escapeHTML(icon)+'</span></div><div class="stat-value">'+escapeHTML(value)+'</div><div class="stat-foot">'+escapeHTML(note)+'</div></article>';
+}
+function statusRow(label, value, tone) {
+  return '<div class="health-row"><span>'+escapeHTML(label)+'</span><span class="status '+(tone||'')+'">'+escapeHTML(value)+'</span></div>';
+}
+function infoCard(title, eyebrow, body) {
+  return '<article class="card"><div class="card-head"><div><h3>'+escapeHTML(title)+'</h3><p>'+escapeHTML(eyebrow)+'</p></div></div>'+body+'</article>';
+}
+function overview() {
+  const count=state.catalogLoaded?String(state.tools.length):"—";
+  const source=state.catalogLoaded?"Live GitHub inventory":"Waiting for catalog";
+  return pageHead("Your workspace","A clear view of the NOVA Control Center. Only verified live data is shown.",button(state.catalogLoading?"Refreshing…":"Refresh catalog","refresh-catalog",true))+
+    '<div class="grid stats">'+
+      stat("Live tools",count,state.catalogLoaded?"Read-only production inventory":"Catalog has not loaded","▦")+
+      stat("Catalog connection",state.catalogLoaded?"Connected":state.catalogError?"Unavailable":"Checking",source,"↗")+
+      stat("Analytics","Not connected","No visitor metrics are being reported","◉")+
+      stat("Inbox & content","Not connected","No sample messages or drafts shown","✉")+
+    '</div><div class="grid split">'+
+      infoCard("Production connection","READ ONLY",statusRow("NOVA Tools catalog",state.catalogLoaded?"Connected":state.catalogError?"Unavailable":"Checking",state.catalogLoaded?"":"warn")+statusRow("Production website","nova-tools-dun.vercel.app","")+statusRow("Ratings API","Available on demand","")+statusRow("Analytics / inbox / CMS","Not integrated","warn"))+
+      infoCard("Workspace boundaries","PREVIEW ENVIRONMENT",'<p class="body-copy">This dashboard runs as a Vercel Preview. The live tool inventory can be viewed, and public rating aggregates can be looked up. Publishing, visitor analytics, private messages, global settings and production writes are intentionally unavailable.</p><div class="mini-list"><div class="mini-item"><span>Production site</span><span class="tag green">Protected</span></div><div class="mini-item"><span>Admin workspace</span><span class="tag">Preview</span></div><div class="mini-item"><span>Unconnected modules</span><span class="tag amber">Clearly marked</span></div></div>')+
+    '</div>';
+}
+function toolsPage() {
+  const query=state.query.trim().toLowerCase();
+  const rows=state.tools.filter(tool=>{
+    const haystack=[tool.name,tool.slug,tool.category,tool.status,tool.suite,tool.implementationFile].join(" ").toLowerCase();
+    const matches=haystack.includes(query);
+    const status=String(tool.status||"").toLowerCase();
+    const filtered=state.filter==="all" ||
+      (state.filter==="verified"&&status.includes("verified")) ||
+      (state.filter==="audit"&&/audit|review|pending/.test(status)) ||
+      (state.filter==="bug"&&/bug|block|fail|error/.test(status));
+    return matches&&filtered;
+  });
+  const body=state.catalogLoading?'<div class="empty"><b>Loading live catalog…</b><span>Fetching the current NOVA inventory.</span></div>':
+    state.catalogError?'<div class="empty error-state"><b>Catalog unavailable</b><span>'+escapeHTML(state.catalogError)+'</span><button class="btn" data-action="refresh-catalog">Try again</button></div>':
+    !rows.length?'<div class="empty"><b>No matching tools</b><span>Try another search or status filter.</span></div>':
+    '<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Category</th><th>Suite</th><th>Status</th><th>Implementation</th></tr></thead><tbody>'+
+    rows.map(tool=>'<tr><td><div class="tool-name"><span class="tool-icon">✧</span><div><b>'+escapeHTML(tool.name)+'</b><small>/tools/'+escapeHTML(tool.slug)+'</small></div></div></td><td>'+escapeHTML(tool.category)+'</td><td>'+escapeHTML(tool.suite)+'</td><td><span class="tag '+(/verified/i.test(tool.status)?"green":/bug|block|fail|error/i.test(tool.status)?"red":"amber")+'">'+escapeHTML(tool.status)+'</span></td><td><small>'+escapeHTML(tool.implementationFile||"—")+'</small></td></tr>').join("")+
+    '</tbody></table></div>';
+  return pageHead("Tool management","Live catalog from the NOVA Tools repository. This panel is read-only; it does not edit or publish tools.",button(state.catalogLoading?"Refreshing…":"Refresh catalog","refresh-catalog",true))+
+    '<div class="toolbar"><input class="search" id="toolSearch" type="search" aria-label="Search tools" placeholder="Search by name, category or status…" value="'+escapeHTML(state.query)+'"><select class="select" id="toolFilter" aria-label="Filter tool status"><option value="all" '+(state.filter==="all"?"selected":"")+'>All statuses</option><option value="verified" '+(state.filter==="verified"?"selected":"")+'>Verified</option><option value="audit" '+(state.filter==="audit"?"selected":"")+'>Needs review</option><option value="bug" '+(state.filter==="bug"?"selected":"")+'>Bug / blocked</option></select><span class="tag">'+(state.catalogLoaded?rows.length+" of "+state.tools.length+" tools":"Live data pending")+'</span></div>'+
+    '<section class="card table-card">'+body+'<div class="table-meta">Source: GitHub main · inventory.json'+(state.catalogFetchedAt?" · Updated "+escapeHTML(new Date(state.catalogFetchedAt).toLocaleString()):"")+'</div></section>';
+}
+function ratingsPage() {
+  const selected=state.tools.find(tool=>tool.slug===state.ratingSlug)||state.tools[0];
+  const stats=selected?state.ratingStats[selected.slug]:null;
+  const selector=state.tools.map(tool=>'<option value="'+escapeHTML(tool.slug)+'" '+(selected&&tool.slug===selected.slug?"selected":"")+'>'+escapeHTML(tool.name)+'</option>').join("");
+  let result="";
+  if(state.ratingLoading) result='<div class="empty"><b>Loading rating summary…</b><span>Fetching the selected tool’s public aggregate.</span></div>';
+  else if(state.ratingError) result='<div class="empty error-state"><b>Ratings temporarily unavailable</b><span>'+escapeHTML(state.ratingError)+'</span><button class="btn" data-action="refresh-rating">Retry</button></div>';
+  else if(stats) result='<div class="grid stats rating-stats">'+stat("Average rating",Number(stats.average||0).toFixed(2)+" / 5","Public aggregate","☆")+stat("Total votes",String(stats.count||0),"Public aggregate count","▣")+stat("Selected tool",selected.name,"Current lookup","◉")+'</div>';
+  else result='<div class="empty"><b>No rating lookup yet</b><span>Select a tool and refresh to retrieve its public aggregate.</span></div>';
+  return pageHead("Ratings center","Look up public rating totals one tool at a time. No votes or individual voter details are exposed.",button(state.ratingLoading?"Loading…":"Refresh selected","refresh-rating",true))+
+    '<section class="card"><div class="field"><label for="ratingTool">Choose a NOVA tool</label><select class="select" id="ratingTool" '+(!state.tools.length?"disabled":"")+'>'+selector+'</select></div>'+(!state.tools.length?'<div class="empty"><b>Catalog required</b><span>Load the live tool catalog first.</span></div>':result)+'<p class="stat-foot">Each lookup is a read-only request to the existing public ratings endpoint. Data is not cached as a private voter record.</p></section>';
+}
+function unavailablePage(key) {
+  const config={
+    analytics:["Analytics","Connect a privacy-respecting analytics provider before displaying visitor counts, traffic charts or engagement metrics.","Visitor analytics"],
+    inbox:["Feedback & Inbox","The private contact-message service is not connected to this workspace. No fake tickets or visitor messages are displayed.","Private messages"],
+    cms:["Content management","Content storage, draft versioning, preview and publishing APIs are not connected. Publishing controls remain disabled.","Content publishing"],
+    seo:["SEO center","Search Console and live crawler integrations are not connected to this dashboard. No invented audit scores or crawl results are shown.","Search performance"],
+    health:["System health","Only the admin app and catalog requests can be observed here. Provider-level monitoring is not connected.","Service monitoring"],
+    settings:["Website settings","Global production settings are intentionally not editable from this Preview dashboard.","Production configuration"],
+    security:["Security & audit","The current owner session is authenticated. A durable append-only audit event service is not connected, so no fabricated audit history is shown.","Owner access"]
+  }[key];
+  const action=key==="health"?button("Retry catalog check","refresh-catalog",true):"";
+  return pageHead(config[0],config[1],action)+
+    '<section class="card unavailable-card"><div class="unavailable-icon">◇</div><span class="tag amber">INTEGRATION NOT CONNECTED</span><h2>'+escapeHTML(config[2])+'</h2><p class="body-copy">This section is visible for navigation, but it will stay read-only until its real data source and server-side permissions are implemented and tested.</p><div class="health-row"><span>Data integrity</span><span class="status">No placeholder data</span></div><div class="health-row"><span>Production writes</span><span class="status warn">Disabled</span></div></section>';
+}
+const renderers={
+  overview,tools:toolsPage,ratings:ratingsPage,
+  analytics:()=>unavailablePage("analytics"),inbox:()=>unavailablePage("inbox"),
+  cms:()=>unavailablePage("cms"),seo:()=>unavailablePage("seo"),
+  health:()=>unavailablePage("health"),settings:()=>unavailablePage("settings"),
+  security:()=>unavailablePage("security")
+};
+function render() {
+  const content=$("#content");
+  if(!content) return;
+  const page=renderers[state.page]?state.page:"overview";
+  state.page=page;
+  $("#crumbCurrent").textContent=navNames[page];
+  try {
+    content.innerHTML=renderers[page]();
+  } catch(error) {
+    console.error("[NOVA Control Center] Render error",error);
+    content.innerHTML='<section class="card error-state"><h2>This section could not be displayed</h2><p class="body-copy">A display error occurred. Other dashboard sections remain available.</p><button class="btn" data-action="retry-render">Retry section</button></section>';
+    toast("A dashboard section failed to render. Please retry.", "error");
+  }
+  document.querySelectorAll(".nav-item[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page===page));
+  $("#sidebar").classList.remove("open");
+}
+function go(page) {
+  if(!renderers[page]) return;
+  state.page=page;
+  if(page!=="tools"&&page!=="inbox"){state.query="";state.filter="all";}
+  render();
+  if(page==="tools"&&!state.catalogLoaded&&!state.catalogLoading) loadLiveCatalog();
+  if(page==="ratings"&&!state.tools.length&&!state.catalogLoading) loadLiveCatalog();
+}
+async function apiGet(path) {
+  const response=await fetch(path,{method:"GET",credentials:"same-origin",headers:{"Accept":"application/json","Cache-Control":"no-store"}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(payload?.error?.message||"The request could not be completed.");
   return payload.data||{};
 }
-function showLogin(){
-  pendingMfa={factorId:"",challengeId:""};
-  authHeading("Owner sign in","Use the owner account provisioned for NOVA Control Center.");
-  authForm('<form class="auth-form" id="ownerLoginForm"><div class="field"><label for="ownerLoginEmail">Owner email</label><input id="ownerLoginEmail" name="email" type="email" autocomplete="username" maxlength="254" required></div><div class="field"><label for="ownerLoginPassword">Password</label><input id="ownerLoginPassword" name="password" type="password" autocomplete="current-password" maxlength="1024" required></div><button class="btn primary" type="submit">Continue securely</button></form>');
+async function loadLiveCatalog() {
+  if(state.catalogLoading) return;
+  state.catalogLoading=true; state.catalogError="";
+  if(state.page==="tools"||state.page==="overview") render();
+  try {
+    const data=await apiGet("/api/admin/v1/data/catalog");
+    if(!Array.isArray(data.tools)) throw new Error("The live catalog response had an unexpected format.");
+    state.tools=data.tools.filter(tool=>tool&&typeof tool==="object"&&typeof tool.slug==="string");
+    state.catalogLoaded=true; state.catalogFetchedAt=data.fetchedAt||"";
+    if(!state.ratingSlug&&state.tools.length) state.ratingSlug=state.tools[0].slug;
+  } catch(error) {
+    state.catalogError=error.message||"The live catalog is unavailable.";
+    state.catalogLoaded=false;
+  } finally {
+    state.catalogLoading=false;
+    render();
+    if(state.catalogError) toast(state.catalogError,"error");
+  }
+}
+async function loadRating(slug) {
+  if(!slug) return;
+  state.ratingSlug=slug; state.ratingLoading=true; state.ratingError="";
+  render();
+  try {
+    const data=await apiGet("/api/admin/v1/data/rating?slug="+encodeURIComponent(slug));
+    const average=Number(data.average), count=Number(data.count);
+    if(!Number.isFinite(average)||!Number.isFinite(count)) throw new Error("The ratings response was invalid.");
+    state.ratingStats[slug]={average,count,fetchedAt:data.fetchedAt||""};
+  } catch(error) {
+    state.ratingError=error.message||"Rating data is unavailable.";
+  } finally {
+    state.ratingLoading=false;
+    if(state.page==="ratings") render();
+    if(state.ratingError) toast(state.ratingError,"error");
+  }
+}
+function modal(title,body) {
+  const dialog=$("#modal");
+  if(!dialog||typeof dialog.showModal!=="function"){toast("This browser does not support the dialog window.");return;}
+  $("#modalBody").innerHTML="<h2>"+escapeHTML(title)+"</h2>"+body;
+  dialog.showModal();
+}
+document.addEventListener("click",event=>{
+  const nav=event.target.closest("[data-page]");
+  if(nav){go(nav.dataset.page);return;}
+  const action=event.target.closest("[data-action]");
+  if(!action)return;
+  switch(action.dataset.action){
+    case "refresh-catalog": loadLiveCatalog(); break;
+    case "refresh-rating": if(state.ratingSlug) loadRating(state.ratingSlug); break;
+    case "retry-render": render(); break;
+    default: break;
+  }
+});
+document.addEventListener("input",event=>{
+  if(event.target.id==="toolSearch"){
+    state.query=event.target.value;
+    const position=event.target.selectionStart;
+    render();
+    const input=$("#toolSearch");
+    if(input){input.focus();input.setSelectionRange(position,position);}
+  }
+});
+document.addEventListener("change",event=>{
+  if(event.target.id==="toolFilter"){state.filter=event.target.value;render();}
+  if(event.target.id==="ratingTool") loadRating(event.target.value);
+});
+$("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+$("#bannerClose").addEventListener("click",()=>$("#workspaceBanner")?.remove());
+$("#searchOpen").addEventListener("click",()=>{
+  modal("Quick navigation",'<div class="field"><label for="quickNav">Choose a section</label><select id="quickNav">'+Object.entries(navNames).map(([key,value])=>'<option value="'+key+'">'+escapeHTML(value)+'</option>').join("")+'</select></div><button class="btn primary" type="button" id="quickNavGo">Open section</button>');
+  $("#quickNavGo").addEventListener("click",()=>{const page=$("#quickNav").value;$("#modal").close();go(page);});
+});
+$("#helpBtn").addEventListener("click",()=>modal("About NOVA Control Center",'<p class="body-copy">This is the isolated owner Preview workspace. Live catalog and public rating lookups are read-only. Other modules are clearly marked until their real integrations are ready.</p>'));
+const authGate=$("#authGate"), adminApp=$("#adminApp");
+function authMessage(message,type) {
+  const element=$("#authStatus");
+  element.textContent=message||"";
+  element.className="auth-status"+(type?" "+type:"");
+}
+function authHeading(title,description) {
+  $("#authTitle").textContent=title; $("#authDescription").textContent=description;
+}
+function authForm(markup) {
+  const area=$("#authFormArea");
+  if(window.trustedTypes){
+    const policy=window.trustedTypes.createPolicy("nova-auth-ui",{createHTML:value=>value});
+    area.innerHTML=policy.createHTML(markup);
+  } else area.innerHTML=markup;
+}
+async function authRequest(path,body) {
+  const response=await fetch("/api/admin/v1/auth/"+path,{
+    method:body?"POST":"GET",credentials:"same-origin",
+    headers:body?{"Content-Type":"application/json"}:undefined,
+    body:body?JSON.stringify(body):undefined
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){
+    const error=new Error(payload?.error?.message||"Authentication request failed.");
+    error.status=response.status; error.code=payload?.error?.code||"AUTH_ERROR";
+    throw error;
+  }
+  return payload.data||{};
+}
+function showLogin() {
+  authHeading("Owner sign in","Use the approved owner email and password to access the workspace.");
+  authForm('<form class="auth-form" id="ownerLoginForm"><div class="field"><label for="ownerLoginEmail">Owner email</label><input id="ownerLoginEmail" name="email" type="email" autocomplete="username" maxlength="254" required></div><div class="field"><label for="ownerLoginPassword">Password</label><input id="ownerLoginPassword" name="password" type="password" autocomplete="current-password" maxlength="1024" required></div><button class="btn primary" type="submit">Sign in to Control Center</button></form>');
   $("#ownerLoginForm").addEventListener("submit",async event=>{
-    event.preventDefault();const form=event.currentTarget;const button=form.querySelector("button");button.disabled=true;authMessage("Checking owner credentials…");
-    try{
+    event.preventDefault();
+    const form=event.currentTarget, submit=form.querySelector("button[type=submit]");
+    submit.disabled=true; authMessage("Verifying owner credentials…");
+    try {
       const result=await authRequest("sign-in",{email:$("#ownerLoginEmail").value,password:$("#ownerLoginPassword").value});
       $("#ownerLoginPassword").value="";
-      if(!result.authenticated)throw new Error("Owner sign-in did not complete.");
+      if(!result.authenticated) throw new Error("Owner sign-in did not complete.");
       await openOwnerWorkspace(result.user);
-    }catch(error){authMessage(error.message,"error");button.disabled=false}
+    } catch(error) {
+      authMessage(error.message,"error"); submit.disabled=false;
+    }
   });
 }
-async function beginAuthenticatorSetup(){
-  authHeading("Set up your authenticator","Scan this QR code with an authenticator app, then enter the current 6-digit code.");
-  authMessage("Creating a private authenticator enrollment…");
-  try{
-    const setup=await authRequest("mfa/enroll",{});
-    pendingMfa={factorId:setup.factorId,challengeId:""};
-    const qr=String(setup.qrCode||"");
-    if(!qr.startsWith("data:image/"))throw new Error("The authenticator QR code could not be displayed. Retry sign-in.");
-    authForm('<div class="auth-form"><p>Scan this QR code using your authenticator app. Keep the setup key private.</p><img id="ownerSetupQr" alt="Authenticator setup QR code" width="240" height="240" style="display:block;width:min(240px,100%);height:auto;min-height:180px;object-fit:contain;margin:12px auto;background:#fff;padding:10px;border-radius:12px"><div class="field"><label for="ownerSetupCode">Authenticator verification code</label><input id="ownerSetupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" id="verifySetupCode" type="button">Verify authenticator</button><button class="btn" id="restartOwnerLogin" type="button">Back to sign in</button></div>');
-    const qrImage=$("#ownerSetupQr");
-    qrImage.referrerPolicy="no-referrer";
-    qrImage.addEventListener("error",()=>authMessage("The QR image could not be rendered. Use the authenticator setup key option if your app supports it, or restart setup for a fresh QR.","error"),{once:true});
-    qrImage.src=qr;
-    $("#restartOwnerLogin").addEventListener("click",async()=>{await authRequest("sign-out",{}).catch(()=>{});showLogin()});
-    $("#verifySetupCode").addEventListener("click",async()=>{
-      const button=$("#verifySetupCode");button.disabled=true;
-      try{
-        const result=await authRequest("mfa/enroll-verify",{factorId:pendingMfa.factorId,code:$("#ownerSetupCode").value});
-        if(!result.mfaVerified)throw new Error("Authenticator verification did not complete. Try a fresh code.");
-        await openOwnerWorkspace(result.user);
-      }catch(error){authMessage(error.message,"error");button.disabled=false}
-    });
-    authMessage("QR code created. Complete verification to unlock the owner workspace.","success");
-  }catch(error){authMessage(error.message,"error")}
-}
-function showMfa(factors){
-  if(!factors.length){beginAuthenticatorSetup();return}
-  authHeading("Verify your authenticator","Choose your enrolled app authenticator, then enter its current verification code.");
-  authForm('<form class="auth-form" id="ownerMfaForm"><div class="field"><label for="ownerFactor">Authenticator</label><select id="ownerFactor">'+factors.map(f=>'<option value="'+escapeHTML(f.id)+'">'+escapeHTML(f.friendlyName||"Authenticator app")+'</option>').join("")+'</select></div><div class="field"><label for="ownerMfaCode">Verification code</label><input id="ownerMfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code"></div><button class="btn primary" type="submit">Verify and open Control Center</button><button class="btn" type="button" id="backToLogin">Back to sign in</button></form>');
-  $("#backToLogin").addEventListener("click",showLogin);
-  $("#ownerMfaForm").addEventListener("submit",async event=>{
-    event.preventDefault();const form=event.currentTarget;const button=form.querySelector("button[type=submit]");button.disabled=true;
-    try{
-      const factorId=$("#ownerFactor").value;
-      const challenge=await authRequest("mfa/challenge",{factorId});
-      const verified=await authRequest("mfa/verify",{factorId,challengeId:challenge.challengeId,code:$("#ownerMfaCode").value});
-      if(!verified.mfaVerified)throw new Error("Authenticator verification did not reach the required security level.");
-      await openOwnerWorkspace(verified.user);
-    }catch(error){authMessage(error.message,"error");button.disabled=false}
-  });
-  authMessage("Your password was accepted. Complete the second verification step.","success");
-}
-async function loadLiveCatalog(){state.catalogLoading=true;state.catalogError="";try{const response=await fetch("/api/admin/v1/data/catalog",{credentials:"same-origin",headers:{"Accept":"application/json"}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error?.message||"Live catalog could not be loaded.");const data=payload.data;if(!Array.isArray(data?.tools))throw new Error("The live catalog response was invalid.");state.tools=data.tools;state.catalogLoaded=true;state.catalogFetchedAt=data.fetchedAt||"";}catch(error){state.catalogError=error.message;state.catalogLoaded=false;}finally{state.catalogLoading=false;if(state.page==="overview"||state.page==="tools"||state.page==="ratings"){if(!state.ratingSlug&&state.tools.length)state.ratingSlug=state.tools[0].slug;render();if(state.page==="ratings"&&state.ratingSlug&&!state.ratingStats[state.ratingSlug])loadRating(state.ratingSlug);}}}
-async function openOwnerWorkspace(user){
-  authGate.hidden=true;adminApp.hidden=false;
+async function openOwnerWorkspace(user) {
+  authGate.hidden=true; adminApp.hidden=false;
   $("#ownerEmail").textContent=user?.email||"Authenticated owner";
-  render();
-  loadLiveCatalog();
+  render(); loadLiveCatalog();
 }
-async function bootOwnerAuth(){
-  const localDemoHost=location.hostname==="localhost"||location.hostname==="127.0.0.1";
-  if(localDemoHost&&new URLSearchParams(location.search).get("demo")==="1"){
-    await openOwnerWorkspace({email:"Local demo · no authentication"});
-    return;
-  }
+async function bootOwnerAuth() {
   authHeading("Checking secure session…","Verifying your owner session with the server.");
   authMessage("");
-  try{
+  try {
     const session=await authRequest("session");
-    if(session.authenticated){await openOwnerWorkspace(session.user);return}
+    if(session.authenticated){await openOwnerWorkspace(session.user);return;}
     showLogin();
-  }catch(error){
-    if(error.status===401){showLogin();return}
-    authHeading("Owner authentication unavailable","The server-side authentication environment is not configured or is temporarily unavailable.");
+  } catch(error) {
+    if(error.status===401){showLogin();return;}
+    authHeading("Owner authentication unavailable","The secure sign-in service is temporarily unavailable.");
     authForm("");
-    authMessage(error.message+" The admin workspace remains locked.","error");
+    authMessage(error.message+" The workspace remains locked.","error");
   }
 }
-document.addEventListener("change",e=>{if(e.target.id==="ratingTool")loadRating(e.target.value);});
 $("#signOutBtn").addEventListener("click",async()=>{
-  const button=$("#signOutBtn");button.disabled=true;
-  try{await authRequest("sign-out",{});}catch{}
-  adminApp.hidden=true;authGate.hidden=false;button.disabled=false;showLogin();authMessage("You have been signed out.","success");
+  const button=$("#signOutBtn"); button.disabled=true;
+  try { await authRequest("sign-out",{}); }
+  catch(error) { toast("Sign-out request could not be confirmed. Please reload and check the session.","error"); button.disabled=false; return; }
+  adminApp.hidden=true; authGate.hidden=false; button.disabled=false;
+  showLogin(); authMessage("You have been signed out.","success");
 });
-
+window.addEventListener("error",event=>{
+  console.error("[NOVA Control Center] Unhandled error",event.error||event.message);
+  toast("A dashboard error occurred. Try reloading this section.","error");
+});
+window.addEventListener("unhandledrejection",event=>{
+  console.error("[NOVA Control Center] Unhandled request error",event.reason);
+  toast("A request failed. Check the connection and retry.","error");
+});
 bootOwnerAuth();
