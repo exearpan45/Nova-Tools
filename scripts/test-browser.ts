@@ -568,6 +568,8 @@ async function run() {
     'User-agent parser should report the active browser environment.');
 
   const playground = await openTool('code-playground');
+  // The preview is intentionally paused on first load; start it before testing its sandboxed output.
+  await playground.getByRole('button', { name: 'Run Preview' }).click();
   const playgroundFrame = playground.frameLocator('iframe[title="NOVA Code Playground Preview"]');
   await playgroundFrame.getByRole('button', { name: 'Clicks: 0' }).click();
   await playgroundFrame.getByRole('button', { name: 'Clicks: 1' }).waitFor({ state: 'visible' });
