@@ -1,5 +1,10 @@
 "use strict";
 const $ = selector => document.querySelector(selector);
+const htmlPolicy = window.trustedTypes ? window.trustedTypes.createPolicy("nova", { createHTML: value => value }) : null;
+function setHTML(element, markup) {
+  if (!element) throw new Error("A required dashboard container is missing.");
+  element.innerHTML = htmlPolicy ? htmlPolicy.createHTML(markup) : markup;
+}
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const state = {
   page:"overview", query:"", filter:"all", tools:[], catalogLoaded:false,
@@ -110,10 +115,10 @@ function render() {
   state.page=page;
   $("#crumbCurrent").textContent=navNames[page];
   try {
-    content.innerHTML=renderers[page]();
+    setHTML(content,renderers[page]());
   } catch(error) {
     console.error("[NOVA Control Center] Render error",error);
-    content.innerHTML='<section class="card error-state"><h2>This section could not be displayed</h2><p class="body-copy">A display error occurred. Other dashboard sections remain available.</p><button class="btn" data-action="retry-render">Retry section</button></section>';
+    setHTML(content,'<section class="card error-state"><h2>This section could not be displayed</h2><p class="body-copy">A display error occurred. Other dashboard sections remain available.</p><button class="btn" data-action="retry-render">Retry section</button></section>');
     toast("A dashboard section failed to render. Please retry.", "error");
   }
   document.querySelectorAll(".nav-item[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page===page));
@@ -172,7 +177,7 @@ async function loadRating(slug) {
 function modal(title,body) {
   const dialog=$("#modal");
   if(!dialog||typeof dialog.showModal!=="function"){toast("This browser does not support the dialog window.");return;}
-  $("#modalBody").innerHTML="<h2>"+escapeHTML(title)+"</h2>"+body;
+  setHTML($("#modalBody"),"<h2>"+escapeHTML(title)+"</h2>"+body);
   dialog.showModal();
 }
 document.addEventListener("click",event=>{
@@ -217,11 +222,7 @@ function authHeading(title,description) {
   $("#authTitle").textContent=title; $("#authDescription").textContent=description;
 }
 function authForm(markup) {
-  const area=$("#authFormArea");
-  if(window.trustedTypes){
-    const policy=window.trustedTypes.createPolicy("nova-auth-ui",{createHTML:value=>value});
-    area.innerHTML=policy.createHTML(markup);
-  } else area.innerHTML=markup;
+  setHTML($("#authFormArea"),markup);
 }
 async function authRequest(path,body) {
   const response=await fetch("/api/admin/v1/auth/"+path,{
