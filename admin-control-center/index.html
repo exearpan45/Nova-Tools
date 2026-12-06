@@ -16,7 +16,7 @@
       <h1 id="authTitle">Checking secure session…</h1>
       <p id="authDescription">Verifying your owner session with the server.</p>
       <div id="authFormArea"></div>
-      <p class="auth-note">Access is restricted to the approved owner account and verified authenticator. There is no public admin registration.</p>
+      <p class="auth-note">Access is restricted to the approved owner account. There is no public admin registration.</p>
       <p class="auth-status" id="authStatus" role="status"></p>
     </section>
   </main>
@@ -30,10 +30,10 @@
       <nav class="nav" id="nav" aria-label="Main navigation">
         <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
         <div class="nav-label">MANAGE</div>
-        <button class="nav-item" data-page="tools"><span>▦</span> Tools <i>107</i></button>
+        <button class="nav-item" data-page="tools"><span>▦</span> Tools </button>
         <button class="nav-item" data-page="analytics"><span>⌁</span> Analytics</button>
         <button class="nav-item" data-page="ratings"><span>☆</span> Ratings</button>
-        <button class="nav-item" data-page="inbox"><span>✉</span> Inbox <i class="count">4</i></button>
+        <button class="nav-item" data-page="inbox"><span>✉</span> Inbox </button>
         <button class="nav-item" data-page="cms"><span>▤</span> Content</button>
         <div class="nav-label">GROWTH & OPERATIONS</div>
         <button class="nav-item" data-page="seo"><span>◎</span> SEO Center</button>
@@ -51,14 +51,14 @@
         <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle navigation">☰</button>
         <div class="crumb"><span>Workspace</span><b>/</b><strong id="crumbCurrent">Overview</strong></div>
         <div class="top-actions">
-          <span class="demo-pill"><span></span> LIVE CATALOG</span>
+          <span class="demo-pill"><span></span> PREVIEW WORKSPACE</span>
           <button class="btn" id="signOutBtn" type="button">Sign out</button>
           <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
           <button class="icon-btn" id="helpBtn" aria-label="Help">?</button>
           <div class="avatar top-avatar">O</div>
         </div>
       </header>
-      <div class="demo-banner"><b>Production connection · Read only</b><span>Live tool catalog connected. Analytics, ratings, inbox and publishing are not connected yet.</span><button id="bannerClose" aria-label="Dismiss banner">×</button></div>
+      <div class="demo-banner" id="workspaceBanner"><b>Preview environment · Production protected</b><span>Live catalog is read-only. Unconnected modules show their real status—no sample records.</span><button id="bannerClose" aria-label="Dismiss banner">×</button></div>
       <section class="content" id="content" aria-live="polite"></section>
       <footer class="footer"><span>© 2026 NOVA Control Center</span><span>Vercel Preview admin · NOVA Tools production protected</span></footer>
     </main>
