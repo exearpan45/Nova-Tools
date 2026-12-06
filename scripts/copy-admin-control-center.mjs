@@ -59,4 +59,10 @@ while (offset + 512 <= tar.length) {
   offset = dataStart + Math.ceil(size / 512) * 512;
 }
 if (!extracted) throw new Error("The Adminator release archive did not contain its dist files.");
-console.log("Copied NOVA owner shell and " + extracted + " verified original Adminator release files (v" + version + ") into Preview output.");
+// Fail the build if the dashboard entry point is missing; a partial static copy
+// would otherwise deploy successfully but leave the owner iframe on a blank page.
+const entryHtml = await readFile(resolve(adminatorDir, "index.html"), "utf8");
+if (!entryHtml.includes("<main") || !entryHtml.includes("class=\"content\"")) {
+  throw new Error("The pinned Adminator release is missing its expected main.content dashboard shell.");
+}
+console.log("Copied NOVA owner shell and " + extracted + " verified original Adminator release files (v" + version + ") into Preview output; index.html shell verified.");
