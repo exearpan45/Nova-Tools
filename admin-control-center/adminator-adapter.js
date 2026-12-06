@@ -166,15 +166,24 @@ async function loadData(doc){
 }
 async function start(){
  currentUser=await session();if(!currentUser)return;
- frame.src="/control-center/adminator/index.html";
  frame.hidden=true;
+ // Register before navigation so a fast cached response cannot outrun the load handler.
  frame.addEventListener("load",()=>{
   try{
    const doc=frame.contentDocument;
-   if(!doc||!doc.querySelector("main.content"))throw new Error("Adminator dashboard shell did not load.");
+   if(!doc)throw new Error("The dashboard document is unavailable.");
+   const content=doc.querySelector("main.content")||doc.querySelector("main");
+   if(!content){
+    const title=doc.title||"Untitled document";
+    const preview=(doc.body?.innerText||"").trim().slice(0,180);
+    throw new Error("Expected Adminator main content was not found (loaded: "+title+"). "+preview);
+   }
+   if(!content.classList.contains("content"))content.classList.add("content");
    loadData(doc);
   }catch(error){showError("Adminator could not be initialized: "+error.message);}
  },{once:true});
+ // Let the directory index resolve naturally; cleanUrls rewrites explicit .html paths.
+ frame.src="/control-center/adminator/";
 }
 start();
 })();
