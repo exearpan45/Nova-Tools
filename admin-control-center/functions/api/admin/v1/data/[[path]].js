@@ -44,11 +44,6 @@ export async function onRequest({ request, env, params }) {
   if (userError || !userData?.user || !owners.includes(userData.user.id)) {
     return json({ error: { code: "UNAUTHENTICATED", message: "Owner authentication is required." } }, 401);
   }
-  const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aalError || aalData?.currentLevel !== "aal2") {
-    return json({ error: { code: "MFA_REQUIRED", message: "Complete authenticator verification first." } }, 403);
-  }
-
   const route = Array.isArray(params?.path) ? params.path.join("/") : String(params?.path || "");
   if (route === "rating") {
     const slug = String(url.searchParams.get("slug") || "");
