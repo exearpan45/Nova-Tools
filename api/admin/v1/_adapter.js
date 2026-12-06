@@ -28,8 +28,16 @@ export async function handleVercelRequest(req, res, routeHandler) {
       headers,
       ...(body !== undefined ? { body } : {})
     });
+    // Vercel's catch-all query parameter is not consistently populated by every
+    // deployment adapter. Derive the route from the actual request URL as a
+    // reliable fallback, while preferring the platform-provided parameter.
     const rawPath = req.query?.path;
-    const path = Array.isArray(rawPath) ? rawPath : rawPath ? [String(rawPath)] : [];
+    let path = Array.isArray(rawPath) ? rawPath.map(String) : rawPath ? [String(rawPath)] : [];
+    if (path.length === 0) {
+      const pathname = requestUrl(req).pathname;
+      const match = pathname.match(/^\\/api\\/admin\\/v1\\/(?:data|auth)\\/(.+?)\\/?$/);
+      if (match?.[1]) path = match[1].split("/").filter(Boolean).map(segment => decodeURIComponent(segment));
+    }
     const response = await routeHandler({ request, env: process.env, params: { path } });
     res.statusCode = response.status;
     const cookies = typeof response.headers.getSetCookie === "function" ? response.headers.getSetCookie() : [];
