@@ -182,8 +182,8 @@ async function start(){
    loadData(doc);
   }catch(error){showError("Adminator could not be initialized: "+error.message);}
  },{once:true});
- // Let the directory index resolve naturally; cleanUrls rewrites explicit .html paths.
- frame.src="/control-center/adminator/index.html";
+ // Use a uniquely named entry file. Vercel cleanUrls can otherwise resolve a nested index path to the owner shell.
+ frame.src="/control-center/adminator/dashboard.html";
 }
 start();
 })();
