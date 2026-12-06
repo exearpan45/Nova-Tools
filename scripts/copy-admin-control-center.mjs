@@ -62,6 +62,9 @@ if (!extracted) throw new Error("The Adminator release archive did not contain i
 // Fail the build if the dashboard entry point is missing; a partial static copy
 // would otherwise deploy successfully but leave the owner iframe on a blank page.
 const entryHtml = await readFile(resolve(adminatorDir, "index.html"), "utf8");
+// Give the upstream entry document a unique URL so Vercel cleanUrls and SPA fallbacks
+// cannot confuse /adminator/index.html with the NOVA owner shell route.
+await writeFile(resolve(adminatorDir, "dashboard.html"), entryHtml, "utf8");
 if (!entryHtml.includes("<main") || !entryHtml.includes("class=\"content\"")) {
   throw new Error("The pinned Adminator release is missing its expected main.content dashboard shell.");
 }
