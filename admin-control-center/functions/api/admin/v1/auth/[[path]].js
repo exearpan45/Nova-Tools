@@ -62,6 +62,20 @@ function error(res, status, code, message, requestId) {
   return res.status(status).json({ error: { code, message }, meta: { requestId } });
 }
 
+function providerDiagnostic(providerError) {
+  return {
+    providerCode: String(providerError?.code || providerError?.name || "unknown").slice(0, 80),
+    providerStatus: Number.isFinite(Number(providerError?.status)) ? Number(providerError.status) : null,
+    providerMessage: String(providerError?.message || "No provider message").replace(/[\\r\\n\\t]+/g, " ").slice(0, 180),
+  };
+}
+
+function providerError(res, status, code, message, requestId, cause) {
+  const diagnostic = providerDiagnostic(cause);
+  console.error("[nova-admin-auth] MFA_PROVIDER_ERROR", requestId, JSON.stringify(diagnostic));
+  return res.status(status).json({ error: { code, message }, meta: { requestId, diagnostic } });
+}
+
 function isOwner(user, owners) {
   return Boolean(user?.id && owners.includes(user.id));
 }
@@ -226,9 +240,9 @@ async function routeRequest({ request, env, params }) {
       const factor = (factors?.all || []).find(item => item.id === factorId && item.status === "unverified" && item.factor_type === "totp");
       if (!factor) return error(res, 400, "INVALID_FACTOR", "The pending authenticator is not available.", requestId).toResponse();
       const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
-      if (challengeError || !challenge?.id) return error(res, 503, "MFA_CHALLENGE_FAILED", "Could not start authenticator verification.", requestId).toResponse();
+      if (challengeError || !challenge?.id) return providerError(res, 503, "MFA_CHALLENGE_FAILED", "Could not start authenticator verification.", requestId, challengeError || new Error("Challenge response did not include an ID")).toResponse();
       const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
-      if (verifyError) return error(res, 401, "INVALID_MFA_CODE", "The authenticator code could not be verified.", requestId).toResponse();
+      if (verifyError) return providerError(res, 401, "INVALID_MFA_CODE", "The authenticator code could not be verified.", requestId, verifyError).toResponse();
       const mfa = await getMfaState(supabase);
       if (!mfa.verified) return error(res, 403, "MFA_REQUIRED", "Complete multi-factor verification to continue.", requestId).toResponse();
       return json(res, 200, { authenticated: true, mfaVerified: true, user: { id: owner.user.id, email: owner.user.email || null } }, requestId).toResponse();
@@ -242,7 +256,7 @@ async function routeRequest({ request, env, params }) {
       const factor = (factors?.totp || []).find(item => item.id === body.factorId && item.status === "verified");
       if (!factor) return error(res, 400, "INVALID_FACTOR", "The selected authenticator is not available.", requestId).toResponse();
       const { data, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
-      if (challengeError || !data?.id) return error(res, 503, "MFA_CHALLENGE_FAILED", "Could not start authenticator verification.", requestId).toResponse();
+      if (challengeError || !data?.id) return providerError(res, 503, "MFA_CHALLENGE_FAILED", "Could not start authenticator verification.", requestId, challengeError || new Error("Challenge response did not include an ID")).toResponse();
       return json(res, 200, { factorId: factor.id, challengeId: data.id }, requestId).toResponse();
     }
 
