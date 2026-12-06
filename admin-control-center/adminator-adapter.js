@@ -48,16 +48,13 @@ function customizeShell(doc){
  const brand=doc.querySelector(".brand-name");if(brand)brand.textContent="NOVA";
  const brandTag=doc.querySelector(".brand-tag");if(brandTag)brandTag.textContent="CONTROL CENTER";
  const navSections=[...doc.querySelectorAll(".d-sidebar .nav-section")];
+ // Keep the complete upstream Adminator navigation; only rename the first dashboard entry.
  if(navSections.length){
   const first=navSections[0];
-  navSections.slice(1).forEach(section=>section.remove());
   first.querySelectorAll(".nav-label").forEach(label=>label.textContent="NOVA");
-  first.querySelectorAll(".nav-link:not(:first-of-type),.nav-item-group").forEach(item=>item.remove());
   const overview=first.querySelector(".nav-link");
   if(overview){
    const label=overview.querySelector("span");if(label)label.textContent="Overview";
-   overview.href="#nova-overview";
-   overview.addEventListener("click",event=>{event.preventDefault();doc.querySelector("main.content")?.scrollTo({top:0,behavior:"smooth"});});
   }
  }
  const workspaceName=doc.querySelector(".workspace-name");if(workspaceName)workspaceName.textContent=OWNER_NAME;
@@ -181,14 +178,21 @@ async function loadData(doc){
   const data=await api("/api/admin/v1/data/catalog");
   if(!Array.isArray(data.tools))throw new Error("The catalog response format was unexpected.");
   cachedTools=data.tools.filter(t=>t&&typeof t==="object"&&typeof t.slug==="string");
-  let rating=null;
-  if(cachedTools.length){
-   try{rating=await api("/api/admin/v1/data/rating?slug="+encodeURIComponent(cachedTools[0].slug));}
-   catch(e){rating=null;}
-  }
-  render(doc,cachedTools,rating);
+  // Paint the dashboard as soon as the catalog arrives; rating is non-critical and loads after first render.
+  render(doc,cachedTools,null);
   frame.hidden=false;
   gate.hidden=true;
+  if(cachedTools.length){
+   api("/api/admin/v1/data/rating?slug="+encodeURIComponent(cachedTools[0].slug)).then(rating=>{
+    const cards=doc.querySelectorAll(".kpi-card");
+    const ratingCard=cards[3];
+    if(!ratingCard)return;
+    const value=ratingCard.querySelector(".kpi-value");
+    const note=ratingCard.querySelector(".kpi-compare");
+    if(value)value.textContent=Number(rating.average).toFixed(2)+" / 5";
+    if(note)note.textContent=String(rating.count)+" public votes";
+   }).catch(()=>{});
+  }
  }catch(error){
   content.replaceChildren(node(doc,"section","card"));
   append(content.firstChild,node(doc,"h2","card-title","Live catalog unavailable"));
@@ -198,9 +202,10 @@ async function loadData(doc){
  }
 }
 async function start(){
- currentUser=await session();if(!currentUser)return;
  frame.hidden=true;
- // Register before navigation so a fast cached response cannot outrun the load handler.
+ // Start downloading Adminator while the existing owner session is being checked.
+ let resolveFrame,rejectFrame;
+ const frameReady=new Promise((resolve,reject)=>{resolveFrame=resolve;rejectFrame=reject;});
  frame.addEventListener("load",()=>{
   try{
    const doc=frame.contentDocument;
@@ -212,11 +217,17 @@ async function start(){
     throw new Error("Expected Adminator main content was not found (loaded: "+title+"). "+preview);
    }
    if(!content.classList.contains("content"))content.classList.add("content");
-   loadData(doc);
-  }catch(error){showError("Adminator could not be initialized: "+error.message);}
+   resolveFrame(doc);
+  }catch(error){rejectFrame(error);}
  },{once:true});
+ frame.addEventListener("error",()=>rejectFrame(new Error("The Adminator dashboard could not be downloaded.")),{once:true});
  // Use a uniquely named entry file. Vercel cleanUrls can otherwise resolve a nested index path to the owner shell.
  frame.src="/control-center/adminator/dashboard.html";
+ try{
+  const [user,doc]=await Promise.all([session(),frameReady]);
+  currentUser=user;if(!currentUser)return;
+  loadData(doc);
+ }catch(error){showError("Adminator could not be initialized: "+error.message);}
 }
 start();
 })();
