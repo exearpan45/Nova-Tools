@@ -183,7 +183,7 @@ async function start(){
   }catch(error){showError("Adminator could not be initialized: "+error.message);}
  },{once:true});
  // Let the directory index resolve naturally; cleanUrls rewrites explicit .html paths.
- frame.src="/control-center/adminator/";
+ frame.src="/control-center/adminator/index.html";
 }
 start();
 })();
