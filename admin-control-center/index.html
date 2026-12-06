@@ -1,68 +1,92 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080a17">
-  <meta name="description" content="NOVA Control Center owner workspace for the NOVA Tools live catalog.">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="NOVA Control Center owner workspace.">
   <title>NOVA Control Center</title>
   <link rel="stylesheet" href="/control-center/styles.css">
 </head>
 <body>
   <main class="auth-gate" id="authGate" aria-live="polite">
     <section class="auth-card">
-      <a class="brand auth-brand" href="#" aria-label="NOVA Control Center"><span class="brand-mark">N</span><span><b>NOVA</b><small>CONTROL CENTER</small></span></a>
+      <a class="brand auth-brand" href="#" aria-label="NOVA Control Center">
+        <span class="brand-logo">N</span>
+        <span class="brand-copy"><b>NOVA</b><small>CONTROL CENTER</small></span>
+      </a>
       <div class="eyebrow">OWNER ACCESS · SECURE SIGN IN</div>
       <h1 id="authTitle">Checking secure session…</h1>
       <p id="authDescription">Verifying your owner session with the server.</p>
       <div id="authFormArea"></div>
-      <p class="auth-note">Access is restricted to the approved owner account. There is no public admin registration.</p>
+      <p class="auth-note">Restricted to the approved owner account. Public registration is disabled.</p>
       <p class="auth-status" id="authStatus" role="status"></p>
     </section>
   </main>
+
   <div class="app-shell" id="adminApp" hidden>
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar d-sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="NOVA Control Center home">
-        <span class="brand-mark">N</span>
-        <span><b>NOVA</b><small>CONTROL CENTER</small></span>
+        <span class="brand-logo">N</span>
+        <span class="brand-copy"><b>NOVA</b><small>CONTROL CENTER</small></span>
       </a>
-      <div class="workspace-label">WORKSPACE</div>
       <nav class="nav" id="nav" aria-label="Main navigation">
-        <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
-        <div class="nav-label">MANAGE</div>
-        <button class="nav-item" data-page="tools"><span>▦</span> Tools </button>
-        <button class="nav-item" data-page="analytics"><span>⌁</span> Analytics</button>
-        <button class="nav-item" data-page="ratings"><span>☆</span> Ratings</button>
-        <button class="nav-item" data-page="inbox"><span>✉</span> Inbox </button>
-        <button class="nav-item" data-page="cms"><span>▤</span> Content</button>
-        <div class="nav-label">GROWTH & OPERATIONS</div>
-        <button class="nav-item" data-page="seo"><span>◎</span> SEO Center</button>
-        <button class="nav-item" data-page="health"><span>⌁</span> System Health</button>
-        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
-        <button class="nav-item" data-page="security"><span>⬡</span> Security & Audit</button>
+        <div class="nav-section">
+          <div class="nav-label">Workspace</div>
+          <button class="nav-item nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Manage</div>
+          <button class="nav-item nav-link" data-page="tools"><span class="nav-icon">▦</span>Tool inventory</button>
+          <button class="nav-item nav-link" data-page="ratings"><span class="nav-icon">☆</span>Ratings</button>
+          <button class="nav-item nav-link" data-page="inbox"><span class="nav-icon">✉</span>Feedback inbox</button>
+          <button class="nav-item nav-link" data-page="cms"><span class="nav-icon">▤</span>Content</button>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Operations</div>
+          <button class="nav-item nav-link" data-page="analytics"><span class="nav-icon">⌁</span>Analytics</button>
+          <button class="nav-item nav-link" data-page="seo"><span class="nav-icon">◎</span>SEO center</button>
+          <button class="nav-item nav-link" data-page="health"><span class="nav-icon">◈</span>System health</button>
+          <button class="nav-item nav-link" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+          <button class="nav-item nav-link" data-page="security"><span class="nav-icon">⬡</span>Security & audit</button>
+        </div>
       </nav>
-      <div class="sidebar-bottom">
-        <div class="profile"><div class="avatar">O</div><div><b>Owner workspace</b><small id="ownerEmail">Authenticated owner</small></div><span class="online-dot"></span></div>
-        <div class="side-foot">NOVA CONTROL CENTER <span>·</span> STANDALONE</div>
+      <div class="sidebar-footer">
+        <div class="workspace">
+          <span class="workspace-avatar">N</span>
+          <span class="workspace-text"><b>Owner workspace</b><small id="ownerEmail">Authenticated owner</small></span>
+          <span class="online-dot" aria-label="Session active"></span>
+        </div>
+        <div class="sidebar-version">NOVA · ADMINATOR UI</div>
       </div>
     </aside>
+
     <main class="main">
-      <header class="topbar">
-        <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle navigation">☰</button>
-        <div class="crumb"><span>Workspace</span><b>/</b><strong id="crumbCurrent">Overview</strong></div>
-        <div class="top-actions">
-          <span class="demo-pill"><span></span> PREVIEW WORKSPACE</span>
-          <button class="btn" id="signOutBtn" type="button">Sign out</button>
-          <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
-          <button class="icon-btn" id="helpBtn" aria-label="Help">?</button>
-          <div class="avatar top-avatar">O</div>
+      <header class="topbar d-topbar">
+        <div class="crumbs">
+          <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle navigation">☰</button>
+          <span>Workspace</span><span class="crumb-sep">/</span><strong id="crumbCurrent">Overview</strong>
+        </div>
+        <div class="topbar-actions">
+          <span class="environment-pill"><i></i>PREVIEW ENVIRONMENT</span>
+          <button class="icon-btn" id="searchOpen" aria-label="Quick navigation">⌕</button>
+          <button class="icon-btn" id="helpBtn" aria-label="About this workspace">?</button>
+          <button class="btn btn--primary" id="signOutBtn" type="button">Sign out</button>
         </div>
       </header>
-      <div class="demo-banner" id="workspaceBanner"><b>Preview environment · Production protected</b><span>Live catalog is read-only. Unconnected modules show their real status—no sample records.</span><button id="bannerClose" aria-label="Dismiss banner">×</button></div>
+      <div class="demo-banner" id="workspaceBanner">
+        <span class="banner-mark">i</span>
+        <div><b>Preview workspace · Production protected</b><small>Verified live data only. Unconnected modules are clearly labelled; no demo records.</small></div>
+        <button id="bannerClose" aria-label="Dismiss banner">×</button>
+      </div>
       <section class="content" id="content" aria-live="polite"></section>
-      <footer class="footer"><span>© 2026 NOVA Control Center</span><span>Vercel Preview admin · NOVA Tools production protected</span></footer>
+      <footer class="footer d-footer">
+        <span>© 2026 NOVA Control Center</span>
+        <span>Dashboard UI based on Adminator by <a href="https://colorlib.com" target="_blank" rel="noopener noreferrer">Colorlib</a> · MIT License</span>
+      </footer>
     </main>
   </div>
+
   <div class="toast-region" id="toasts" aria-live="polite"></div>
   <dialog id="modal" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div id="modalBody"></div></dialog>
   <script src="/control-center/app.js"></script>
