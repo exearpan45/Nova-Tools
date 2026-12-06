@@ -55,3 +55,10 @@ test("Control Center build copy includes only the static app shell", () => {
   const script = readFileSync(new URL("../../scripts/copy-admin-control-center.mjs", import.meta.url), "utf8");
   assert.match(script, /public\/control-center/); assert.match(script, /"index.html", "app.js", "styles.css"/);
 });
+test("all dynamic HTML sinks use the CSP-approved Trusted Types policy", () => {
+  assert.match(app, /createPolicy\("nova"/);
+  assert.match(app, /function setHTML\(element, markup\)/);
+  assert.match(app, /setHTML\(content,renderers\[page\]\(\)\)/);
+  assert.match(app, /setHTML\(\$\("#modalBody"\)/);
+  assert.doesNotMatch(app, /createPolicy\("nova-auth-ui"/);
+});
