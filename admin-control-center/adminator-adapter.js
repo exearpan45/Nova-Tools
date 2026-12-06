@@ -154,17 +154,20 @@ async function loadData(doc){
    catch(e){rating=null;}
   }
   render(doc,cachedTools,rating);
+  frame.hidden=false;
+  gate.hidden=true;
  }catch(error){
   content.replaceChildren(node(doc,"section","card"));
   append(content.firstChild,node(doc,"h2","card-title","Live catalog unavailable"));
   append(content.firstChild,node(doc,"p","hero-sub",error.message));
   const retry=node(doc,"button","btn btn--primary","Retry");retry.addEventListener("click",()=>loadData(doc));append(content.firstChild,retry);
+  showError(error.message+" The dashboard stays hidden until live data is available.");
  }
 }
 async function start(){
  currentUser=await session();if(!currentUser)return;
  frame.src="/control-center/adminator/index.html";
- frame.hidden=false;
+ frame.hidden=true;
  frame.addEventListener("load",()=>{
   try{
    const doc=frame.contentDocument;
@@ -172,7 +175,6 @@ async function start(){
    loadData(doc);
   }catch(error){showError("Adminator could not be initialized: "+error.message);}
  },{once:true});
- gate.hidden=true;
 }
 start();
 })();
