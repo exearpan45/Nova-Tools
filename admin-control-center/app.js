@@ -255,8 +255,14 @@ function showLogin() {
     }
   });
 }
-async function openOwnerWorkspace() {
-  window.location.replace("/control-center/adminator.html");
+async function openOwnerWorkspace(user) {
+  authGate.hidden=true;
+  adminApp.hidden=false;
+  const owner=$("#ownerEmail");
+  if(owner) owner.textContent=user?.email||"Authenticated owner";
+  render();
+  // Paint the shell immediately; fetch live catalog after the first frame.
+  window.requestAnimationFrame(()=>loadLiveCatalog());
 }
 async function bootOwnerAuth() {
   authHeading("Checking secure session…","Verifying your owner session with the server.");
