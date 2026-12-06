@@ -35,8 +35,12 @@ export async function handleVercelRequest(req, res, routeHandler) {
     let path = Array.isArray(rawPath) ? rawPath.map(String) : rawPath ? [String(rawPath)] : [];
     if (path.length === 0) {
       const pathname = requestUrl(req).pathname;
-      const match = pathname.match(/^\\/api\\/admin\\/v1\\/(?:data|auth)\\/(.+?)\\/?$/);
-      if (match?.[1]) path = match[1].split("/").filter(Boolean).map(segment => decodeURIComponent(segment));
+      const prefix = "/api/admin/v1/";
+      const remainder = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
+      const [namespace, ...segments] = remainder.split("/");
+      if (namespace === "data" || namespace === "auth") {
+        path = segments.filter(Boolean).map(segment => decodeURIComponent(segment));
+      }
     }
     const response = await routeHandler({ request, env: process.env, params: { path } });
     res.statusCode = response.status;
