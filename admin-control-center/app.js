@@ -131,6 +131,7 @@ function go(page) {
   render();
   if(page==="tools"&&!state.catalogLoaded&&!state.catalogLoading) loadLiveCatalog();
   if(page==="ratings"&&!state.tools.length&&!state.catalogLoading) loadLiveCatalog();
+  else if(page==="ratings"&&state.tools.length){const selected=state.tools.find(tool=>tool.slug===state.ratingSlug)||state.tools[0];if(selected&&!state.ratingStats[selected.slug]&&!state.ratingLoading) loadRating(selected.slug);}
 }
 async function apiGet(path) {
   const response=await fetch(path,{method:"GET",credentials:"same-origin",headers:{"Accept":"application/json","Cache-Control":"no-store"}});
@@ -155,6 +156,7 @@ async function loadLiveCatalog() {
     state.catalogLoading=false;
     render();
     if(state.catalogError) toast(state.catalogError,"error");
+    else if(state.page==="ratings"&&state.ratingSlug&&!state.ratingStats[state.ratingSlug]) loadRating(state.ratingSlug);
   }
 }
 async function loadRating(slug) {
