@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080a17">
-  <meta name="description" content="NOVA Control Center standalone administration workspace demo.">
+  <meta name="description" content="NOVA Control Center owner workspace for the NOVA Tools live catalog.">
   <title>NOVA Control Center</title>
-  <link rel="stylesheet" href="/control-center/styles.css">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <main class="auth-gate" id="authGate" aria-live="polite">
@@ -51,20 +51,20 @@
         <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle navigation">☰</button>
         <div class="crumb"><span>Workspace</span><b>/</b><strong id="crumbCurrent">Overview</strong></div>
         <div class="top-actions">
-          <span class="demo-pill"><span></span> DEMO DATA</span>
+          <span class="demo-pill"><span></span> LIVE CATALOG</span>
           <button class="btn" id="signOutBtn" type="button">Sign out</button>
           <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
           <button class="icon-btn" id="helpBtn" aria-label="Help">?</button>
           <div class="avatar top-avatar">O</div>
         </div>
       </header>
-      <div class="demo-banner"><b>Standalone preview</b><span>All data is illustrative. Nothing here is connected to or changes the live NOVA Tools website.</span><button id="bannerClose" aria-label="Dismiss banner">×</button></div>
+      <div class="demo-banner"><b>Production connection · Read only</b><span>Live tool catalog connected. Analytics, ratings, inbox and publishing are not connected yet.</span><button id="bannerClose" aria-label="Dismiss banner">×</button></div>
       <section class="content" id="content" aria-live="polite"></section>
-      <footer class="footer"><span>© 2026 NOVA Control Center</span><span>Independent build · No production connection</span></footer>
+      <footer class="footer"><span>© 2026 NOVA Control Center</span><span>Vercel Preview admin · NOVA Tools production protected</span></footer>
     </main>
   </div>
   <div class="toast-region" id="toasts" aria-live="polite"></div>
   <dialog id="modal" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div id="modalBody"></div></dialog>
-  <script src="/control-center/app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
