@@ -40,6 +40,47 @@ const makeCard=(doc,label,value,note,accent)=>{
  return card;
 };
 const safe=(value,fallback="—")=>value===null||value===undefined||value===""?fallback:String(value);
+const OWNER_NAME="Arpan Goswami";
+function customizeShell(doc){
+ doc.title="NOVA Control Center";
+ doc.body.dataset.active="dashboard";
+ doc.body.dataset.crumbs="NOVA | Overview";
+ const brand=doc.querySelector(".brand-name");if(brand)brand.textContent="NOVA";
+ const brandTag=doc.querySelector(".brand-tag");if(brandTag)brandTag.textContent="CONTROL CENTER";
+ const navSections=[...doc.querySelectorAll(".d-sidebar .nav-section")];
+ if(navSections.length){
+  const first=navSections[0];
+  navSections.slice(1).forEach(section=>section.remove());
+  first.querySelectorAll(".nav-label").forEach(label=>label.textContent="NOVA");
+  first.querySelectorAll(".nav-link:not(:first-of-type),.nav-item-group").forEach(item=>item.remove());
+  const overview=first.querySelector(".nav-link");
+  if(overview){
+   const label=overview.querySelector("span");if(label)label.textContent="Overview";
+   overview.href="#nova-overview";
+   overview.addEventListener("click",event=>{event.preventDefault();doc.querySelector("main.content")?.scrollTo({top:0,behavior:"smooth"});});
+  }
+ }
+ const workspaceName=doc.querySelector(".workspace-name");if(workspaceName)workspaceName.textContent=OWNER_NAME;
+ const workspaceRole=doc.querySelector(".workspace-role");if(workspaceRole)workspaceRole.textContent="Owner";
+ const workspaceAvatar=doc.querySelector(".workspace-avatar");if(workspaceAvatar)workspaceAvatar.textContent="AG";
+ const profile=doc.querySelector(".dd-profile");
+ if(profile){
+  const name=profile.querySelector(".dd-profile-name");if(name)name.textContent=OWNER_NAME;
+  const email=profile.querySelector(".dd-profile-email");if(email)email.textContent="NOVA Owner";
+  profile.querySelectorAll(".dd-menu-item:not(.danger),.dd-divider").forEach(item=>item.remove());
+ }
+ const avatar=doc.querySelector(".avatar");if(avatar)avatar.textContent="AG";
+ const actions=doc.querySelector(".topbar-actions");
+ if(actions){
+  const command=actions.querySelector(".cmd");if(command)command.hidden=true;
+  actions.querySelectorAll(":scope > .dd-wrap").forEach((item,index)=>{if(index<2)item.hidden=true;});
+ }
+ const crumbs=doc.querySelector(".crumbs");
+ if(crumbs){
+  const spans=crumbs.querySelectorAll("span");
+  if(spans.length){spans[0].textContent="NOVA";if(spans.length>1)spans[spans.length-1].textContent="Overview";}
+ }
+}
 let cachedTools=[];
 let currentUser=null;
 const render=(doc,tools,rating=null)=>{
@@ -115,24 +156,16 @@ const render=(doc,tools,rating=null)=>{
  append(grid,inventory);append(grid,ratingSection);append(content,grid);
  const footer=node(doc,"p","hero-sub","Data source: NOVA owner API · Read-only Preview · "+new Date().toLocaleString());
  footer.style.marginTop="18px";append(content,footer);
+ customizeShell(doc);
  const profile=doc.querySelector(".dd-profile");
  if(profile){
-  const name=profile.querySelector(".dd-profile-name");if(name)name.textContent=currentUser?.email||"NOVA owner";
-  const email=profile.querySelector(".dd-profile-email");if(email)email.textContent="Authenticated owner";
   const logout=profile.querySelector("a.danger");
   if(logout){logout.href="#nova-signout";logout.addEventListener("click",async e=>{e.preventDefault();await signOut();});}
  }
- const brand=doc.querySelector(".brand-name");if(brand)brand.textContent="NOVA";
- const brandTag=doc.querySelector(".brand-tag");if(brandTag)brandTag.textContent="CONTROL CENTER";
- const avatar=doc.querySelector(".avatar");if(avatar)avatar.textContent=(currentUser?.email||"N").slice(0,1).toUpperCase();
- const workspace=doc.querySelector(".workspace-name");if(workspace)workspace.textContent="NOVA Owner";
- const role=doc.querySelector(".workspace-role");if(role)role.textContent="owner";
  const topbar=doc.querySelector(".topbar-actions");
  if(topbar&&!doc.getElementById("nova-signout")){
   const button=node(doc,"button","btn btn--primary","Sign out");button.id="nova-signout";button.type="button";button.addEventListener("click",signOut);append(topbar,button);
  }
- const dropdowns=doc.querySelectorAll(".topbar-actions > .dd-wrap");
- dropdowns.forEach((el,index)=>{if(index<2)el.hidden=true;});
  return true;
 };
 async function signOut(){
