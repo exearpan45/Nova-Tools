@@ -237,15 +237,5 @@
         "bom1"
       ]
     }
-  },
-  "rewrites": [
-    {
-      "source": "/control-center/adminator",
-      "destination": "https://cdn.jsdelivr.net/npm/adminator-admin-dashboard@4.4.1/dist/index.html"
-    },
-    {
-      "source": "/control-center/adminator/:path*",
-      "destination": "https://cdn.jsdelivr.net/npm/adminator-admin-dashboard@4.4.1/dist/:path*"
-    }
-  ]
+  }
 }
