@@ -53,7 +53,7 @@ const render=(doc,tools,rating=null)=>{
  append(heroText,node(doc,"p","hero-sub","Live repository inventory and public rating aggregates. Unavailable integrations are not filled with sample data."));
  const actions=node(doc,"div","hero-actions");
  const refresh=node(doc,"button","btn btn--primary","Refresh data");
- refresh.type="button";refresh.dataset.novaAction="refresh";
+ refresh.type="button";refresh.dataset.novaAction="refresh";refresh.addEventListener("click",()=>loadData(doc));
  append(actions,refresh);append(hero,heroText);append(hero,actions);append(content,hero);
  const verified=tools.filter(t=>/verified|live|published|active/i.test(String(t.status||""))).length;
  const categories=new Set(tools.map(t=>String(t.category||"Uncategorized"))).size;
