@@ -255,10 +255,8 @@ function showLogin() {
     }
   });
 }
-async function openOwnerWorkspace(user) {
-  authGate.hidden=true; adminApp.hidden=false;
-  $("#ownerEmail").textContent=user?.email||"Authenticated owner";
-  render(); loadLiveCatalog();
+async function openOwnerWorkspace() {
+  window.location.replace("/control-center/adminator.html");
 }
 async function bootOwnerAuth() {
   authHeading("Checking secure session…","Verifying your owner session with the server.");
