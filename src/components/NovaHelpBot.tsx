@@ -3,6 +3,7 @@ import { Bot, X, Send, Sparkles, MessageCircle, ChevronRight, RotateCcw } from '
 import { useNova } from '../context/NovaContext';
 import { TOOLS_DATA } from '../data/toolsData';
 import { SUITE_LIST } from '../data/suitesData';
+import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDES } from '../data/guidesData';
 import { DEFAULT_WORKFLOWS } from '../data/workflowsData';
 
@@ -125,7 +126,8 @@ export const NovaHelpBot: React.FC = () => {
   // Context paths include query strings and hashes; resolve the tool from pathname only.
   const toolPath = currentPath.split(/[?#]/, 1)[0];
   const currentTool = toolPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === toolPath.slice('/tools/'.length)) : undefined;
-  const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (
+  const suiteArea = SUITE_LANDING_PAGES.find((page) => page.path === toolPath);
+  const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (suiteArea ? { title: suiteArea.name, description: suiteArea.description, suite: suiteArea.suite } : undefined) || (
     toolPath.startsWith('/calculators') ? { title: 'Calculators Hub', description: 'Calculation tools for everyday, academic and technical tasks.', category: 'Calculators' } :
     toolPath.startsWith('/converters') ? { title: 'Converters Hub', description: 'Convert values, units, formats and data with NOVA tools.', category: 'Converters' } :
     toolPath.startsWith('/generators') ? { title: 'Generators Hub', description: 'Create useful outputs with NOVA generator tools.', category: 'Generators' } :
