@@ -40,7 +40,7 @@ function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number]): Ch
     const asksExample = /example|sample|demo/.test(q);
     const asksFaq = /faq|question/.test(q);
     let detail = currentTool.name + ': ' + currentTool.description;
-    if (asksHow && currentTool.howToUse?.length) detail = 'How to use ' + currentTool.name + ':\n' + currentTool.howToUse.map((step, index) => (index + 1) + '. ' + step).join('\n');
+    if (asksHow && currentTool.howToUse?.length) detail = 'How to use ' + currentTool.name + ':\n' + (currentTool.howToUse || []).map((step, index) => (index + 1) + '. ' + step).join('\n');
     else if (asksPrivacy) detail = currentTool.privacyInfo || (currentTool.isLocal ? currentTool.name + ' is marked as browser-local in NOVA’s tool registry. Check the tool’s on-page privacy notes before submitting sensitive data.' : 'The registry does not provide a specific privacy statement for this tool. Check its privacy notes before entering sensitive information.');
     else if (asksExample && currentTool.example) detail = 'Example for ' + currentTool.name + ':\nInput: ' + currentTool.example.input + '\nOutput: ' + currentTool.example.output + (currentTool.example.note ? '\n' + currentTool.example.note : '');
     else if (asksFaq && currentTool.faqs?.length) detail = currentTool.faqs.map((faq) => 'Q: ' + faq.question + '\nA: ' + faq.answer).join('\n\n');
@@ -180,7 +180,6 @@ export const NovaHelpBot: React.FC = () => {
                 <p className="text-sm leading-relaxed text-slate-200">{currentTool.whatItDoes?.[0] || currentTool.description}</p>
                 <h3 className="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">Step-by-step instructions</h3>
                 {(currentTool.howToUse || []).length ? currentTool.howToUse.map((step, index) => <div key={index} className="rounded-xl border border-slate-700/70 bg-slate-900/70 p-3 flex gap-3"><span className="w-6 h-6 shrink-0 rounded-lg bg-cyan-400/15 text-cyan-300 text-xs font-bold flex items-center justify-center">{index + 1}</span><p className="text-sm text-slate-200">{step}</p></div>) : <p className="text-sm text-slate-400">A step-by-step guide is not listed for this tool yet. You can ask NOVA Guide for the available details.</p>}
-                {currentTool.expertAdvice && <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3"><div className="text-xs font-semibold text-cyan-300 mb-1"><Sparkles className="inline w-3 h-3 mr-1" />Expert advice</div><p className="text-xs text-slate-300">{currentTool.expertAdvice}</p></div>}
               </>}
               {activeTab === 'specs' && <div className="space-y-3">
                 <p className="text-sm text-slate-200">{currentTool.description}</p>
@@ -191,7 +190,7 @@ export const NovaHelpBot: React.FC = () => {
                 {currentTool.example && <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-3"><h3 className="text-[11px] font-bold text-cyan-300 uppercase mb-2">Example</h3><p className="text-xs text-slate-400">Input</p><p className="text-sm text-slate-200 whitespace-pre-wrap">{currentTool.example.input}</p><p className="text-xs text-slate-400 mt-2">Output</p><p className="text-sm text-slate-200 whitespace-pre-wrap">{currentTool.example.output}</p></div>}
               </div>}
               {activeTab === 'faqs' && <div className="space-y-3">
-                {(currentTool.faqs || []).length ? currentTool.faqs.map((faq, index) => <details key={index} className="group rounded-xl border border-slate-700 bg-slate-900/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-100">{faq.question}</summary><p className="text-sm text-slate-300 mt-3 leading-relaxed">{faq.answer}</p></details>) : <p className="text-sm text-slate-400">No FAQs are listed for this tool yet. Ask a question below and NOVA will search its available website knowledge.</p>}
+                {(currentTool.faqs || []).length ? (currentTool.faqs || []).map((faq, index) => <details key={index} className="group rounded-xl border border-slate-700 bg-slate-900/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-100">{faq.question}</summary><p className="text-sm text-slate-300 mt-3 leading-relaxed">{faq.answer}</p></details>) : <p className="text-sm text-slate-400">No FAQs are listed for this tool yet. Ask a question below and NOVA will search its available website knowledge.</p>}
               </div>}
             </div>
             <div className="shrink-0 border-t border-slate-800 bg-[#0a172a] px-4 pt-3 pb-[max(0.8rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
