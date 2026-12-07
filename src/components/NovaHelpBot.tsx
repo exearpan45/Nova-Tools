@@ -108,7 +108,9 @@ function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number]): Ch
 
 export const NovaHelpBot: React.FC = () => {
   const { navigate, currentPath } = useNova();
-  const currentTool = currentPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === currentPath.slice('/tools/'.length)) : undefined;
+  // Context paths include query strings and hashes; resolve the tool from pathname only.
+  const toolPath = currentPath.split(/[?#]/, 1)[0];
+  const currentTool = toolPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === toolPath.slice('/tools/'.length)) : undefined;
   const [open, setOpen] = useState(false);
   const [chatMode, setChatMode] = useState(!currentTool);
   const [activeTab, setActiveTab] = useState<'guide' | 'specs' | 'faqs'>('guide');
@@ -193,9 +195,15 @@ export const NovaHelpBot: React.FC = () => {
                 {(currentTool.faqs || []).length ? (currentTool.faqs || []).map((faq, index) => <details key={index} className="group rounded-xl border border-slate-700 bg-slate-900/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-100">{faq.question}</summary><p className="text-sm text-slate-300 mt-3 leading-relaxed">{faq.answer}</p></details>) : <p className="text-sm text-slate-400">No FAQs are listed for this tool yet. Ask a question below and NOVA will search its available website knowledge.</p>}
               </div>}
             </div>
-            <div className="shrink-0 border-t border-slate-800 bg-[#0a172a] px-4 pt-3 pb-[max(0.8rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
-              <button onClick={() => navigate('/tools')} className="text-xs font-semibold text-cyan-300 hover:text-cyan-200">⌘ Explore {currentTool.category || 'Tools'}</button>
-              <button onClick={() => { setChatMode(true); window.setTimeout(() => inputRef.current?.focus(), 60); }} className="rounded-full bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-300">Ask about this tool</button>
+            <div className="shrink-0 border-t border-slate-800 bg-[#0a172a] px-3 pt-3 pb-[max(0.8rem,env(safe-area-inset-bottom))] space-y-2">
+              <form onSubmit={(event) => { event.preventDefault(); setChatMode(true); send(); }} className="flex items-center gap-2">
+                <input ref={inputRef} value={input} onFocus={() => { setChatMode(true); window.setTimeout(() => inputRef.current?.focus(), 80); }} onChange={(event) => setInput(event.target.value)} placeholder={'Ask about ' + currentTool.name + '…'} className="min-w-0 flex-1 rounded-xl bg-slate-900 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-cyan-400/40 text-white placeholder:text-slate-500" aria-label={'Ask about ' + currentTool.name} />
+                <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
+              </form>
+              <div className="flex items-center justify-between gap-3">
+                <button onClick={() => navigate('/tools')} className="text-xs font-semibold text-cyan-300 hover:text-cyan-200">⌘ Explore {currentTool.category || 'Tools'}</button>
+                <button onClick={() => { setChatMode(true); window.setTimeout(() => inputRef.current?.focus(), 60); }} className="text-xs font-semibold text-cyan-300 hover:text-cyan-200">Open full chat <ChevronRight className="inline w-3 h-3" /></button>
+              </div>
             </div>
           </>}
 
