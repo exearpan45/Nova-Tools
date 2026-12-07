@@ -46,7 +46,7 @@ const scoreText = (query: string, haystack: string) => {
   return score;
 };
 
-function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number]): ChatMessage {
+function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number], currentArea?: AreaContext): ChatMessage {
   const query = raw.trim();
   const q = normalize(query);
   if (currentTool && /\b(this tool|it|this|here|how|use|usage|steps|work|privacy|private|safe|upload|server|data|example|faq|specs|details|features)\b/.test(q)) {
@@ -61,6 +61,15 @@ function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number]): Ch
     else if (asksFaq && currentTool.faqs?.length) detail = currentTool.faqs.map((faq) => 'Q: ' + faq.question + '\nA: ' + faq.answer).join('\n\n');
     else detail = currentTool.name + '\n' + currentTool.description + (currentTool.whatItDoes?.length ? '\n\nWhat it does:\n' + currentTool.whatItDoes.join('\n') : '') + (currentTool.howItWorks ? '\n\nHow it works: ' + currentTool.howItWorks : '');
     return { id: Date.now(), role: 'assistant', text: detail, links: [{ label: 'Open ' + currentTool.name, path: '/tools/' + currentTool.slug }], source: 'Current page context · ' + currentTool.slug };
+  }
+
+  if (currentArea && /\\b(this area|this studio|this hub|this flow|here|what can i do|what is this|what does this|overview)\\b/.test(q)) {
+    const areaTools = currentArea.workflows
+      ? DEFAULT_WORKFLOWS.flatMap((workflow) => workflow.steps.map((step) => TOOLS_DATA.find((tool) => tool.slug === step.toolSlug))).filter((tool): tool is (typeof TOOLS_DATA)[number] => Boolean(tool))
+      : TOOLS_DATA.filter((tool) => (currentArea.suite && tool.suite === currentArea.suite) || (currentArea.category && tool.category === currentArea.category));
+    const uniqueTools = areaTools.filter((tool, index, all) => all.findIndex((item) => item.slug === tool.slug) === index).slice(0, 6);
+    const workflowText = currentArea.workflows ? '\\n\\nAvailable flows: ' + DEFAULT_WORKFLOWS.slice(0, 5).map((workflow) => workflow.title).join(', ') + '.' : '';
+    return { id: Date.now(), role: 'assistant', text: currentArea.title + ': ' + currentArea.description + workflowText + (uniqueTools.length ? '\\n\\nRelevant tools: ' + uniqueTools.map((tool) => tool.name).join(', ') : '') + '\\n\\nI can help find a tool, explain its features, or guide you through a workflow.', links: [...(currentArea.links || []), ...uniqueTools.slice(0, 4).map((tool) => ({ label: tool.name, path: '/tools/' + tool.slug }))], source: 'NOVA area context · ' + currentArea.title };
   }
 
   const allFaqs = TOOLS_DATA.flatMap((tool) => (tool.faqs || []).map((faq) => ({ ...faq, tool })));
@@ -204,7 +213,7 @@ export const NovaHelpBot: React.FC = () => {
     setInput('');
     setBusy(true);
     window.setTimeout(() => {
-      setMessages((current) => [...current, answerQuery(question, currentTool)]);
+      setMessages((current) => [...current, answerQuery(question, currentTool, currentArea)]);
       setBusy(false);
     }, 120);
   };
