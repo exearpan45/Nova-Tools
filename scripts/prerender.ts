@@ -5,6 +5,7 @@ import { TOOLS_DATA } from '../src/data/toolsData';
 import { SUITES_DATA } from '../src/data/suitesData';
 import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
 import { GUIDES } from '../src/data/guidesData';
+import { DEFAULT_WORKFLOWS } from '../src/data/workflowsData';
 import type { ToolSuite } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
