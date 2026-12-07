@@ -110,17 +110,28 @@ export const NovaHelpBot: React.FC = () => {
   const { navigate, currentPath } = useNova();
   const currentTool = currentPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === currentPath.slice('/tools/'.length)) : undefined;
   const [open, setOpen] = useState(false);
+  const [chatMode, setChatMode] = useState(!currentTool);
+  const [activeTab, setActiveTab] = useState<'guide' | 'specs' | 'faqs'>('guide');
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: currentTool ? 'I’m viewing ' + currentTool.name + ' with you. I’ve loaded its description, usage steps, specifications, examples, privacy notes and FAQs where available. Ask me anything about this tool or the rest of NOVA.' : 'Hey! I’m NOVA Guide. Ask me what a tool does, how to use it, how it works, what happens to your data, or where to find a website feature. I search NOVA’s bundled tool, guide and workflow data locally—no external AI API.', source: 'NOVA Guide' }]);
+  const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: currentTool ? 'I’m viewing ' + currentTool.name + ' with you. Ask me about this tool or anything else in NOVA.' : 'Hey! I’m NOVA Guide. Ask about any tool, guide, workflow or website feature. I search NOVA’s bundled data locally—no external AI API.', source: 'NOVA Guide' }]);
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const toolCount = useMemo(() => TOOLS_DATA.length, []);
 
-  useEffect(() => { if (open) { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' }); inputRef.current?.focus(); } }, [open, messages]);
+  useEffect(() => {
+    if (open && chatMode) listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+  }, [open, chatMode, messages]);
+
+  useEffect(() => {
+    setChatMode(!currentTool);
+    setActiveTab('guide');
+  }, [currentTool?.slug]);
+
   const send = (value = input) => {
     const question = value.trim();
     if (!question || busy) return;
+    setChatMode(true);
     setMessages((current) => [...current, { id: Date.now(), role: 'user', text: question }]);
     setInput('');
     setBusy(true);
@@ -131,57 +142,86 @@ export const NovaHelpBot: React.FC = () => {
   };
   const reset = () => setMessages([{ id: Date.now(), role: 'assistant', text: currentTool ? 'Chat cleared. I’m still viewing ' + currentTool.name + '. Ask about its features, usage, privacy or FAQs.' : 'Chat cleared. What would you like to know about NOVA?', source: 'NOVA Guide' }]);
 
+  const tabClass = (tab: 'guide' | 'specs' | 'faqs') => 'flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold border-b-2 transition-colors ' + (activeTab === tab ? 'border-cyan-400 text-cyan-300 bg-cyan-400/5' : 'border-transparent text-slate-400 hover:text-slate-200');
+
   return (
-    <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end gap-3">
-      {open && (
-        <section className="w-[calc(100vw-2rem)] max-w-[390px] h-[min(58dvh,520px)] min-h-[300px] max-h-[calc(100dvh-8.5rem)] sm:h-[min(70dvh,620px)] sm:min-h-[420px] sm:max-h-[calc(100dvh-7rem)] overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0D1528] shadow-[0_24px_80px_rgba(2,6,23,0.35)] flex flex-col" aria-label="NOVA Guide chat" role="dialog" aria-modal="false">
-          <header className="px-4 py-3.5 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white flex items-center justify-between">
+    <>
+      {!open && <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-4 py-3 text-white shadow-[0_8px_30px_rgba(79,70,229,0.4)] hover:-translate-y-0.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500" aria-label="Open NOVA Guide">
+        <MessageCircle className="w-5 h-5" /><span className="text-sm font-bold hidden sm:inline">Ask NOVA</span><span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/20" />
+      </button>}
+
+      {open && <div className="fixed inset-0 z-[110] bg-slate-950/55 sm:p-4 flex items-stretch justify-stretch sm:justify-end" role="presentation">
+        <section className="w-full h-[100dvh] sm:h-full sm:max-h-[860px] sm:w-[min(460px,100%)] overflow-hidden sm:rounded-3xl border-0 sm:border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.55)] flex flex-col text-slate-100" aria-label="NOVA Guide assistant" role="dialog" aria-modal="true">
+          <header className="shrink-0 px-4 pt-[max(0.8rem,env(safe-area-inset-top))] pb-3 bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 text-white flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center"><Bot className="w-5 h-5" /></div>
               <div className="min-w-0"><div className="font-bold text-sm">NOVA Guide</div><div className="text-[10px] text-white/80">{toolCount} tools · local website knowledge</div></div>
             </div>
             <div className="flex items-center gap-1">
-              <button onClick={reset} className="p-2 rounded-xl hover:bg-white/15" aria-label="Clear chat" title="Clear chat"><RotateCcw className="w-4 h-4" /></button>
-              <button onClick={() => setOpen(false)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close NOVA Guide"><X className="w-4 h-4" /></button>
+              {chatMode && currentTool && <button onClick={() => setChatMode(false)} className="px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-white/15">Tool guide</button>}
+              {chatMode && <button onClick={reset} className="p-2 rounded-xl hover:bg-white/15" aria-label="Clear chat" title="Clear chat"><RotateCcw className="w-4 h-4" /></button>}
+              <button onClick={() => setOpen(false)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close NOVA Guide"><X className="w-5 h-5" /></button>
             </div>
           </header>
-          {currentTool && <div className="px-3 py-3 border-b border-slate-200 dark:border-slate-800 bg-indigo-50/80 dark:bg-indigo-950/30 max-h-40 overflow-y-auto">
-            <div className="flex items-center justify-between gap-2 mb-1"><div className="text-[11px] font-bold text-indigo-700 dark:text-cyan-300">CURRENT TOOL · {currentTool.category || currentTool.suite}</div><span className="text-[9px] text-slate-500 dark:text-slate-400">{currentTool.requiresServer ? 'Server-assisted' : currentTool.isLocal ? 'Browser-local' : 'Tool details'}</span></div>
-            <div className="text-sm font-bold text-slate-900 dark:text-white">{currentTool.name}</div>
-            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 mt-1">{currentTool.description}</p>
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              <button onClick={() => send('Explain how to use this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">How to use</button>
-              <button onClick={() => send('Show specifications and features of this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">Specs & features</button>
-              <button onClick={() => send('Show FAQs about this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">FAQs ({currentTool.faqs?.length || 0})</button>
+
+          {currentTool && !chatMode && <>
+            <div className="shrink-0 px-4 py-3 border-b border-slate-800 bg-[#0a172a]">
+              <div className="flex items-center justify-between gap-2 mb-1"><div className="text-[10px] font-bold tracking-wide text-cyan-300">CURRENT TOOL · {currentTool.category || currentTool.suite}</div><span className="text-[9px] text-slate-400">{currentTool.requiresServer ? 'Server-assisted' : currentTool.isLocal ? '100% Client-Side Engine' : 'Tool details'}</span></div>
+              <h2 className="text-base font-bold text-white">{currentTool.name}</h2>
+              <p className="text-xs leading-relaxed text-slate-300 mt-1">{currentTool.description}</p>
             </div>
-          </div>}
-          <div ref={listRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-[#080F20]">
-            {messages.map((message) => (
-              <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-                <div className={message.role === 'user' ? 'max-w-[88%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-3.5 py-2.5 text-[13px] whitespace-pre-wrap shadow-sm' : 'max-w-[94%] rounded-2xl rounded-bl-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-3 text-[13px] whitespace-pre-wrap shadow-sm'}>
-                  {message.role === 'assistant' && <div className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-cyan-400 mb-2"><Sparkles className="w-3 h-3" /> NOVA GUIDE</div>}
+            <nav className="shrink-0 flex border-b border-slate-800 bg-[#080f1e]" aria-label="Tool information tabs">
+              <button className={tabClass('guide')} onClick={() => setActiveTab('guide')}><span>▤</span> Guide</button>
+              <button className={tabClass('specs')} onClick={() => setActiveTab('specs')}><span>▣</span> Specs</button>
+              <button className={tabClass('faqs')} onClick={() => setActiveTab('faqs')}><span>ⓘ</span> FAQs</button>
+            </nav>
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 bg-[#07101f]">
+              {activeTab === 'guide' && <>
+                <p className="text-sm leading-relaxed text-slate-200">{currentTool.whatItDoes?.[0] || currentTool.description}</p>
+                <h3 className="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">Step-by-step instructions</h3>
+                {(currentTool.howToUse || []).length ? currentTool.howToUse.map((step, index) => <div key={index} className="rounded-xl border border-slate-700/70 bg-slate-900/70 p-3 flex gap-3"><span className="w-6 h-6 shrink-0 rounded-lg bg-cyan-400/15 text-cyan-300 text-xs font-bold flex items-center justify-center">{index + 1}</span><p className="text-sm text-slate-200">{step}</p></div>) : <p className="text-sm text-slate-400">A step-by-step guide is not listed for this tool yet. You can ask NOVA Guide for the available details.</p>}
+                {currentTool.expertAdvice && <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3"><div className="text-xs font-semibold text-cyan-300 mb-1"><Sparkles className="inline w-3 h-3 mr-1" />Expert advice</div><p className="text-xs text-slate-300">{currentTool.expertAdvice}</p></div>}
+              </>}
+              {activeTab === 'specs' && <div className="space-y-3">
+                <p className="text-sm text-slate-200">{currentTool.description}</p>
+                {currentTool.whatItDoes?.length ? <div><h3 className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-2">Features</h3><ul className="space-y-2">{currentTool.whatItDoes.map((item, index) => <li key={index} className="text-sm text-slate-300 flex gap-2"><span className="text-cyan-400">✦</span>{item}</li>)}</ul></div> : null}
+                {currentTool.howItWorks && <div><h3 className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">How it works</h3><p className="text-sm text-slate-300">{currentTool.howItWorks}</p></div>}
+                <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-3"><h3 className="text-[11px] font-bold text-cyan-300 uppercase mb-1">Processing</h3><p className="text-sm text-slate-300">{currentTool.requiresServer ? 'This tool is marked as server-assisted in the NOVA registry.' : currentTool.isLocal ? 'This tool is marked as browser-local in the NOVA registry.' : 'Processing details are not specified in the NOVA registry.'}</p></div>
+                {currentTool.privacyInfo && <div><h3 className="text-[11px] font-bold text-cyan-300 uppercase mb-1">Privacy</h3><p className="text-sm text-slate-300">{currentTool.privacyInfo}</p></div>}
+                {currentTool.example && <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-3"><h3 className="text-[11px] font-bold text-cyan-300 uppercase mb-2">Example</h3><p className="text-xs text-slate-400">Input</p><p className="text-sm text-slate-200 whitespace-pre-wrap">{currentTool.example.input}</p><p className="text-xs text-slate-400 mt-2">Output</p><p className="text-sm text-slate-200 whitespace-pre-wrap">{currentTool.example.output}</p></div>}
+              </div>}
+              {activeTab === 'faqs' && <div className="space-y-3">
+                {(currentTool.faqs || []).length ? currentTool.faqs.map((faq, index) => <details key={index} className="group rounded-xl border border-slate-700 bg-slate-900/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-100">{faq.question}</summary><p className="text-sm text-slate-300 mt-3 leading-relaxed">{faq.answer}</p></details>) : <p className="text-sm text-slate-400">No FAQs are listed for this tool yet. Ask a question below and NOVA will search its available website knowledge.</p>}
+              </div>}
+            </div>
+            <div className="shrink-0 border-t border-slate-800 bg-[#0a172a] px-4 pt-3 pb-[max(0.8rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+              <button onClick={() => navigate('/tools')} className="text-xs font-semibold text-cyan-300 hover:text-cyan-200">⌘ Explore {currentTool.category || 'Tools'}</button>
+              <button onClick={() => { setChatMode(true); window.setTimeout(() => inputRef.current?.focus(), 60); }} className="rounded-full bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-300">Ask about this tool</button>
+            </div>
+          </>}
+
+          {chatMode && <>
+            <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-[#07101f]">
+              {messages.map((message) => <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+                <div className={message.role === 'user' ? 'max-w-[90%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-3.5 py-3 text-sm whitespace-pre-wrap' : 'max-w-[96%] rounded-2xl rounded-bl-md border border-slate-700 bg-slate-900/90 text-slate-100 px-3.5 py-3 text-sm whitespace-pre-wrap'}>
+                  {message.role === 'assistant' && <div className="flex items-center gap-1.5 text-[10px] font-bold text-cyan-300 mb-2"><Sparkles className="w-3 h-3" /> NOVA GUIDE</div>}
                   {message.text}
-                  {message.links && message.links.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{message.links.map((link) => <button key={link.path + link.label} onClick={() => { navigate(link.path); setOpen(false); }} className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 dark:text-cyan-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20">{link.label}<ChevronRight className="w-3 h-3" /></button>)}</div>}
-                  {message.source && <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">Source: {message.source}</div>}
+                  {message.links && message.links.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{message.links.map((link) => <button key={link.path + link.label} onClick={() => { navigate(link.path); setOpen(false); }} className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-300">{link.label}<ChevronRight className="w-3 h-3" /></button>)}</div>}
+                  {message.source && <div className="mt-2 pt-2 border-t border-slate-700 text-[10px] text-slate-400">Source: {message.source}</div>}
                 </div>
-              </div>
-            ))}
-            {busy && <div className="text-xs text-slate-500 dark:text-slate-400 px-3 py-2">Checking NOVA’s website knowledge…</div>}
-          </div>
-          {messages.length <= 1 && <div className="px-3 pb-2 flex flex-wrap gap-1.5 bg-slate-50 dark:bg-[#080F20]">{['Find a PDF tool', 'How does privacy work?', 'Show developer tools', 'How do I use Calculator?'].map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="text-[10px] px-2.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400">{prompt}</button>)}</div>}
-          <form onSubmit={(event) => { event.preventDefault(); send(); }} className="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1528] flex items-center gap-2">
-            <input ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-900 dark:text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
-            <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-500 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
-          </form>
-          <div className="px-3 pb-2 text-center text-[9px] text-slate-400 bg-white dark:bg-[#0D1528]">Answers are retrieved from NOVA’s bundled data, not generated by a cloud AI model.</div>
+              </div>)}
+              {busy && <div className="text-xs text-slate-400 px-3 py-2">Checking NOVA’s website knowledge…</div>}
+            </div>
+            {messages.length <= 1 && <div className="shrink-0 px-3 pb-2 flex flex-wrap gap-1.5 bg-[#07101f]">{['Find a PDF tool', 'How does privacy work?', 'Show developer tools'].map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="text-[10px] px-2.5 py-1.5 rounded-full border border-slate-700 text-slate-300">{prompt}</button>)}</div>}
+            <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 p-3 border-t border-slate-800 bg-[#0a172a] flex items-center gap-2">
+              <input ref={inputRef} value={input} onFocus={() => setChatMode(true)} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-900 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-cyan-400/40 text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
+              <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
+            </form>
+            <div className="shrink-0 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] text-center text-[9px] text-slate-500 bg-[#0a172a]">Answers are retrieved from NOVA’s bundled data, not generated by a cloud AI model.</div>
+          </>}
         </section>
-      )}
-      <button onClick={() => setOpen((value) => !value)} className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-4 py-3 text-white shadow-[0_8px_30px_rgba(79,70,229,0.4)] hover:shadow-[0_10px_36px_rgba(6,182,212,0.45)] hover:-translate-y-0.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500" aria-label={open ? 'Close NOVA Guide' : 'Open NOVA Guide'}>
-        {open ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
-        <span className="text-sm font-bold hidden sm:inline">{open ? 'Close' : 'Ask NOVA'}</span>
-        {!open && <span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/20" />}
-      </button>
-    </div>
+      </div>}
+    </>
   );
 };
 
