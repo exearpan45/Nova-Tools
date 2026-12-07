@@ -39,6 +39,12 @@ export const HomePage: React.FC = () => {
     .map((item) => TOOLS_BY_SLUG.get(item.slug))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
 
+  // Keep the homepage focused: surface up to six saved tools as personal quick pins.
+  const favoritePreview = favorites
+    .slice(0, 6)
+    .map((slug) => TOOLS_BY_SLUG.get(slug))
+    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+
   const totalTools = TOOLS_DATA.length;
 
   return (
@@ -116,6 +122,26 @@ export const HomePage: React.FC = () => {
           })}
         </div>
       </section>
+
+      {favoritePreview.length > 0 && <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-amber-700 dark:text-amber-300">Your personal launchpad</p>
+            <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Pinned quick access</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Your saved tools, ready whenever you need them.</p>
+          </div>
+          <button type="button" onClick={() => navigate('/favorites')} className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">Manage pins <ArrowRight className="h-3.5 w-3.5" /></button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {favoritePreview.map((tool) => {
+            const suite = SUITES_DATA[tool.suite];
+            return <button key={tool.slug} type="button" onClick={() => navigate('/tools/' + tool.slug)} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-amber-200/70 bg-white/85 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md dark:border-amber-300/15 dark:bg-slate-900/65 dark:hover:border-amber-300/45">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: suite.accentColor + '20', color: suite.accentColor }}><Star className="h-4 w-4 fill-current" /></span>
+              <span className="min-w-0"><span className="block truncate text-xs font-bold text-slate-800 group-hover:text-amber-700 dark:text-slate-100 dark:group-hover:text-amber-300">{tool.name}</span><span className="mt-0.5 block truncate text-[10px] text-slate-500 dark:text-slate-400">{suite.name}</span></span>
+            </button>;
+          })}
+        </div>
+      </section>}
 
       <section className="space-y-4">
         <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-700">Find the right utility</p><h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Browse tools by category</h2></div>
