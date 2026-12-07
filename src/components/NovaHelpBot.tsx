@@ -152,7 +152,7 @@ export const NovaHelpBot: React.FC = () => {
         <MessageCircle className="w-5 h-5" /><span className="text-sm font-bold hidden sm:inline">Ask NOVA</span><span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/20" />
       </button>}
 
-      {open && <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[400px] sm:inset-y-4 sm:right-4 sm:bottom-auto sm:w-[min(460px,calc(100vw-2rem))]">
+      {open && <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[400px] sm:top-4 sm:bottom-4 sm:right-4 sm:w-[min(460px,calc(100vw-2rem))]">
         <section className="pointer-events-auto w-full h-[min(68dvh,600px)] min-h-[340px] sm:h-full sm:max-h-[860px] overflow-hidden rounded-3xl border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.65)] flex flex-col text-slate-100" aria-label="NOVA Guide assistant" role="dialog" aria-modal="false">
           <header className="shrink-0 px-4 pt-3 sm:pt-[max(0.8rem,env(safe-area-inset-top))] pb-3 bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 text-white flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
