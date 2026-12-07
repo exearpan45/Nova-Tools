@@ -111,7 +111,7 @@ export const NovaHelpBot: React.FC = () => {
   const currentTool = currentPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === currentPath.slice('/tools/'.length)) : undefined;
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: 'Hey! I’m NOVA Guide. Ask me what a tool does, how to use it, how it works, what happens to your data, or where to find a website feature. I search NOVA’s bundled tool, guide and workflow data locally—no external AI API.', source: 'NOVA Guide' }]);
+  const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: currentTool ? 'I’m viewing ' + currentTool.name + ' with you. I’ve loaded its description, usage steps, specifications, examples, privacy notes and FAQs where available. Ask me anything about this tool or the rest of NOVA.' : 'Hey! I’m NOVA Guide. Ask me what a tool does, how to use it, how it works, what happens to your data, or where to find a website feature. I search NOVA’s bundled tool, guide and workflow data locally—no external AI API.', source: 'NOVA Guide' }]);
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -129,7 +129,7 @@ export const NovaHelpBot: React.FC = () => {
       setBusy(false);
     }, 120);
   };
-  const reset = () => setMessages([{ id: Date.now(), role: 'assistant', text: 'Chat cleared. What would you like to know about NOVA?', source: 'NOVA Guide' }]);
+  const reset = () => setMessages([{ id: Date.now(), role: 'assistant', text: currentTool ? 'Chat cleared. I’m still viewing ' + currentTool.name + '. Ask about its features, usage, privacy or FAQs.' : 'Chat cleared. What would you like to know about NOVA?', source: 'NOVA Guide' }]);
 
   return (
     <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end gap-3">
