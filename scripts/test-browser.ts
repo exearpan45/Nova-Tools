@@ -642,6 +642,19 @@ async function run() {
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
+  const quickAccessLink = mobileNav.getByRole('button', { name: /Quick access to favorites/i });
+  await quickAccessLink.waitFor({ state: 'visible' });
+  assert.equal(await mobileNav.getByRole('button').count(), 6,
+    'Mobile navigation should show six compact destinations including Quick Access.');
+  await quickAccessLink.click();
+  await mobile.waitForURL('**/favorites');
+  await mobile.getByRole('heading', { name: 'Favorite Tools' }).waitFor({ state: 'visible' });
+  const quickNavOverflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(quickNavOverflow <= 2, `Quick Access navigation caused horizontal overflow of ${quickNavOverflow}px.`);
+  console.log('Mobile Quick Access navigation passed at 390px width.');
+
   for (const tool of TOOLS_DATA) {
     const route = `/tools/${tool.slug}`;
     await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
