@@ -20,6 +20,20 @@ const SITE_FACTS = [
   { terms: ['image studio', 'pdf studio', 'file studio', 'developer lab', 'design studio', 'qr studio', 'focus', 'browser utilities'], text: 'NOVA includes dedicated workspaces and studios for files, development, design, QR creation, focus and browser utilities. Open the relevant area from the navigation to explore its features.', links: [{ label: 'File Studio', path: '/file-studio' }, { label: 'Developer Lab', path: '/developer-lab' }, { label: 'Design Studio', path: '/design-studio' }, { label: 'QR Studio', path: '/qr-studio' }, { label: 'Focus', path: '/focus' }] },
 ];
 
+const AREA_CONTEXTS: Record<string, { title: string; description: string; suite?: string; category?: string; guide?: boolean; workflows?: boolean; links?: { label: string; path: string }[] }> = {
+  '/file-studio': { title: 'File Studio', description: 'File conversion, PDF and document workflows.', suite: 'pdf', links: [{ label: 'Open File Studio', path: '/file-studio' }] },
+  '/developer-lab': { title: 'Developer Lab', description: 'Developer utilities, coding helpers and debugging tools.', suite: 'developer', category: 'Developer Tools', links: [{ label: 'Open Developer Lab', path: '/developer-lab' }] },
+  '/design-studio': { title: 'Design Studio', description: 'Design, colour, image and visual creation utilities.', suite: 'image', links: [{ label: 'Open Design Studio', path: '/design-studio' }] },
+  '/qr-studio': { title: 'QR Studio', description: 'QR creation and related code utilities.', category: 'Generators', links: [{ label: 'Open QR Studio', path: '/qr-studio' }] },
+  '/focus': { title: 'Focus', description: 'Focus sessions, timers and study productivity tools.', suite: 'student', category: 'Student & Academic', links: [{ label: 'Open Focus', path: '/focus' }] },
+  '/browser-utilities': { title: 'Browser Utilities', description: 'Useful browser-side helpers and web utilities.', links: [{ label: 'Browser Utilities', path: '/browser-utilities' }] },
+  '/learning-hub': { title: 'Learning Hub', description: 'Learning guides, walkthroughs and practical tool workflows.', guide: true, links: [{ label: 'Browse Guides', path: '/guides' }] },
+  '/guides': { title: 'Learning Guides', description: 'Step-by-step guides for using NOVA tools and workflows.', guide: true, links: [{ label: 'Browse Guides', path: '/guides' }] },
+  '/workflows': { title: 'NOVA Flow', description: 'Workflow recipes that connect NOVA tools into step-by-step processes.', workflows: true, links: [{ label: 'Explore NOVA Flow', path: '/workflows' }] },
+  '/categories': { title: 'Category Hub', description: 'Browse NOVA tools grouped by what they help you do.', links: [{ label: 'Browse Categories', path: '/categories' }] },
+  '/tools': { title: 'Tool Catalogue', description: 'Explore the complete NOVA tool registry.', links: [{ label: 'Browse All Tools', path: '/tools' }] },
+};
+
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const tokens = (value: string) => normalize(value).split(/\s+/).filter((word) => word.length > 1);
 const scoreText = (query: string, haystack: string) => {
@@ -111,11 +125,19 @@ export const NovaHelpBot: React.FC = () => {
   // Context paths include query strings and hashes; resolve the tool from pathname only.
   const toolPath = currentPath.split(/[?#]/, 1)[0];
   const currentTool = toolPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === toolPath.slice('/tools/'.length)) : undefined;
+  const currentArea = !currentTool ? AREA_CONTEXTS[toolPath] || (
+    toolPath.startsWith('/calculators') ? { title: 'Calculators Hub', description: 'Calculation tools for everyday, academic and technical tasks.', category: 'Calculators' } :
+    toolPath.startsWith('/converters') ? { title: 'Converters Hub', description: 'Convert values, units, formats and data with NOVA tools.', category: 'Converters' } :
+    toolPath.startsWith('/generators') ? { title: 'Generators Hub', description: 'Create useful outputs with NOVA generator tools.', category: 'Generators' } :
+    toolPath.startsWith('/developer-tools') ? { title: 'Developer Tools Hub', description: 'Utilities for coding, data formatting and web development.', category: 'Developer Tools' } :
+    toolPath.startsWith('/text-tools') ? { title: 'Text Tools Hub', description: 'Clean, compare, transform and format text.', category: 'Text Tools' } :
+    undefined
+  ) : undefined;
   const [open, setOpen] = useState(false);
   const [chatMode, setChatMode] = useState(!currentTool);
   const [activeTab, setActiveTab] = useState<'guide' | 'specs' | 'faqs'>('guide');
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: currentTool ? 'I’m viewing ' + currentTool.name + ' with you. Ask me about this tool or anything else in NOVA.' : 'Hey! I’m NOVA Guide. Ask about any tool, guide, workflow or website feature. I search NOVA’s bundled data locally—no external AI API.', source: 'NOVA Guide' }]);
+  const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: currentTool ? 'I’m viewing ' + currentTool.name + ' with you. Ask me about this tool or anything else in NOVA.' : currentArea ? 'You’re in ' + currentArea.title + '. ' + currentArea.description + ' Ask about this area or anything else in NOVA.' : 'Hey! I’m NOVA Guide. Ask about any tool, guide, workflow or website feature. I search NOVA’s bundled data locally—no external AI API.', source: currentTool ? 'NOVA Guide · Tool context' : currentArea ? 'NOVA Guide · ' + currentArea.title : 'NOVA Guide' }]);
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -145,6 +167,19 @@ export const NovaHelpBot: React.FC = () => {
       );
       return [...related, ...sameCategory.filter((tool) => !related.some((item) => item.slug === tool.slug))]
         .slice(0, 4);
+    }
+    if (currentArea?.workflows) {
+      const workflowToolSlugs = DEFAULT_WORKFLOWS.flatMap((workflow) => workflow.steps.map((step) => step.toolSlug));
+      return workflowToolSlugs.map((slug) => TOOLS_DATA.find((tool) => tool.slug === slug)).filter((tool): tool is (typeof TOOLS_DATA)[number] => Boolean(tool)).filter((tool, index, all) => all.findIndex((item) => item.slug === tool.slug) === index).slice(0, 4);
+    }
+    if (currentArea?.guide) {
+      const guideToolSlugs = GUIDES.flatMap((guide) => guide.relatedLinks.map((link) => link.path.split('/tools/')[1]).filter(Boolean));
+      const guideTools = guideToolSlugs.map((slug) => TOOLS_DATA.find((tool) => tool.slug === slug)).filter((tool): tool is (typeof TOOLS_DATA)[number] => Boolean(tool));
+      return [...guideTools, ...TOOLS_DATA.filter((tool) => tool.category === 'Student & Academic')].filter((tool, index, all) => all.findIndex((item) => item.slug === tool.slug) === index).slice(0, 4);
+    }
+    if (currentArea?.suite || currentArea?.category) {
+      const scoped = TOOLS_DATA.filter((tool) => (currentArea.suite && tool.suite === currentArea.suite) || (currentArea.category && tool.category === currentArea.category));
+      return scoped.slice(0, 4);
     }
     return TOOLS_DATA.slice(0, 4);
   }, [input, currentTool?.slug]);
@@ -253,7 +288,7 @@ export const NovaHelpBot: React.FC = () => {
               <div className="flex flex-wrap gap-1.5">{suggestedTools.map((tool) => <button key={tool.slug} onClick={() => { navigate('/tools/' + tool.slug); setOpen(false); }} className="text-[10px] px-2.5 py-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/5 text-cyan-200 hover:bg-cyan-500/15">{tool.name}</button>)}</div>
             </div>}
             <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 border-t border-slate-800 bg-[#0a172a] flex items-center gap-2">
-              <input ref={inputRef} value={input} onFocus={() => setChatMode(true)} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-900 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-cyan-400/40 text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
+              <input ref={inputRef} value={input} onFocus={() => setChatMode(true)} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : currentArea ? 'Ask about ' + currentArea.title + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-900 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-cyan-400/40 text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
               <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
             </form>
             <div className="shrink-0 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] text-center text-[9px] text-slate-500 bg-[#0a172a]">Answers are retrieved from NOVA’s bundled data, not generated by a cloud AI model.</div>
