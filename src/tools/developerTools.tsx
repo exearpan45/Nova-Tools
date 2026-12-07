@@ -259,11 +259,11 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
         _err(...args);
         window.parent.postMessage({ type: 'NOVA_CONSOLE', level: 'error', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }, '*');
       };
-    <\/script>
+    </script>
   </head>
   <body>
     ${htmlCode}
-    <script>${jsCode}<\/script>
+    <script>${jsCode}</script>
   </body>
 </html>`;
   }, [htmlCode, cssCode, jsCode]);
@@ -326,7 +326,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${cssCode}\n${embeddedCss}</style>
 </head><body>${previewBody}
-<script src="${scriptUrl}"><\\/script>
+<script src="${scriptUrl}"></script>
 </body></html>`;
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     const nextPreviewUrl = URL.createObjectURL(new Blob([documentHtml], { type: 'text/html' }));
