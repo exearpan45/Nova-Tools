@@ -121,6 +121,35 @@ export const NovaHelpBot: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const toolCount = useMemo(() => TOOLS_DATA.length, []);
 
+  // Suggest real tools from the registry, ranked by what the visitor is typing
+  // or by the current tool's related/category metadata. Never show generic prompt chips.
+  const suggestedTools = useMemo(() => {
+    const query = input.trim();
+    if (query) {
+      return TOOLS_DATA
+        .map((tool) => ({
+          tool,
+          score: scoreText(query, [tool.name, tool.description, tool.category, tool.suite, ...(tool.keywords || [])].join(' ')),
+        }))
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name))
+        .slice(0, 4)
+        .map((item) => item.tool);
+    }
+    if (currentTool) {
+      const related = (currentTool.relatedSlugs || [])
+        .map((slug) => TOOLS_DATA.find((tool) => tool.slug === slug))
+        .filter((tool): tool is (typeof TOOLS_DATA)[number] => Boolean(tool));
+      const sameCategory = TOOLS_DATA.filter((tool) =>
+        tool.slug !== currentTool.slug && tool.category === currentTool.category
+      );
+      return [...related, ...sameCategory.filter((tool) => !related.some((item) => item.slug === tool.slug))]
+        .slice(0, 4);
+    }
+    return TOOLS_DATA.slice(0, 4);
+  }, [input, currentTool?.slug]);
+
+
   useEffect(() => {
     if (open && chatMode) listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [open, chatMode, messages]);
@@ -219,7 +248,10 @@ export const NovaHelpBot: React.FC = () => {
               </div>)}
               {busy && <div className="text-xs text-slate-400 px-3 py-2">Checking NOVA’s website knowledge…</div>}
             </div>
-            {messages.length <= 1 && <div className="shrink-0 px-3 pb-2 flex flex-wrap gap-1.5 bg-[#07101f]">{['Find a PDF tool', 'How does privacy work?', 'Show developer tools'].map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="text-[10px] px-2.5 py-1.5 rounded-full border border-slate-700 text-slate-300">{prompt}</button>)}</div>}
+            {messages.length <= 1 && suggestedTools.length > 0 && <div className="shrink-0 px-3 pb-2 bg-[#07101f]">
+              <div className="text-[10px] font-semibold tracking-wide uppercase text-slate-500 mb-1.5">{input.trim() ? 'Matching tools' : currentTool ? 'Related tools' : 'Explore tools'}</div>
+              <div className="flex flex-wrap gap-1.5">{suggestedTools.map((tool) => <button key={tool.slug} onClick={() => { navigate('/tools/' + tool.slug); setOpen(false); }} className="text-[10px] px-2.5 py-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/5 text-cyan-200 hover:bg-cyan-500/15">{tool.name}</button>)}</div>
+            </div>}
             <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 border-t border-slate-800 bg-[#0a172a] flex items-center gap-2">
               <input ref={inputRef} value={input} onFocus={() => setChatMode(true)} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-900 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-cyan-400/40 text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
               <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
