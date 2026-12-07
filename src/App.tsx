@@ -11,6 +11,7 @@ const GlobalSearchModal = React.lazy(() => import('./components/GlobalSearchModa
 const MiniAppsManager = React.lazy(() => import('./components/MiniAppsManager').then((module) => ({ default: module.MiniAppsManager })));
 const ExperienceModals = React.lazy(() => import('./components/ExperienceModals').then((module) => ({ default: module.ExperienceModals })));
 import { SmartDropZone } from './components/SmartDropZone';
+import { NovaHelpBot } from './components/NovaHelpBot';
 
 // Route-level code splitting keeps the initial workspace small on slower devices.
 const HomePage = React.lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
@@ -208,6 +209,9 @@ const AppContent: React.FC = () => {
 
       {/* Offline Status Badge for PWA */}
       <OfflineIndicator />
+
+      {/* Lightweight, site-data-grounded floating help assistant */}
+      <NovaHelpBot />
     </div>
   );
 };
