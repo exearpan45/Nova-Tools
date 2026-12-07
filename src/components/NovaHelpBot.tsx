@@ -179,7 +179,7 @@ export const NovaHelpBot: React.FC = () => {
               {activeTab === 'guide' && <>
                 <p className="text-sm leading-relaxed text-slate-200">{currentTool.whatItDoes?.[0] || currentTool.description}</p>
                 <h3 className="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">Step-by-step instructions</h3>
-                {(currentTool.howToUse || []).length ? currentTool.howToUse.map((step, index) => <div key={index} className="rounded-xl border border-slate-700/70 bg-slate-900/70 p-3 flex gap-3"><span className="w-6 h-6 shrink-0 rounded-lg bg-cyan-400/15 text-cyan-300 text-xs font-bold flex items-center justify-center">{index + 1}</span><p className="text-sm text-slate-200">{step}</p></div>) : <p className="text-sm text-slate-400">A step-by-step guide is not listed for this tool yet. You can ask NOVA Guide for the available details.</p>}
+                {(currentTool.howToUse || []).length ? (currentTool.howToUse || []).map((step, index) => <div key={index} className="rounded-xl border border-slate-700/70 bg-slate-900/70 p-3 flex gap-3"><span className="w-6 h-6 shrink-0 rounded-lg bg-cyan-400/15 text-cyan-300 text-xs font-bold flex items-center justify-center">{index + 1}</span><p className="text-sm text-slate-200">{step}</p></div>) : <p className="text-sm text-slate-400">A step-by-step guide is not listed for this tool yet. You can ask NOVA Guide for the available details.</p>}
               </>}
               {activeTab === 'specs' && <div className="space-y-3">
                 <p className="text-sm text-slate-200">{currentTool.description}</p>
