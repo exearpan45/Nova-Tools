@@ -137,7 +137,7 @@ export default async function handler(req, res) {
     // Send a separate acknowledgement to the visitor after the owner notification succeeds.
     // Acknowledgement failure must not make an already-delivered contact message look lost.
     const ticketId = "NOVA-" + randomUUID().slice(0, 8).toUpperCase();
-    const firstName = name ? name.split(/\\s+/)[0] : "there";
+    const firstName = name ? name.split(/\s+/)[0] : "there";
     const acknowledgementText = [
       "Hi " + firstName + ",",
       "",
@@ -154,7 +154,7 @@ export default async function handler(req, res) {
       "",
       "— NOVA Tools Team",
       "https://nova-tools-dun.vercel.app",
-    ].join("\\n");
+    ].join("\n");
 
     let acknowledgementSent = false;
     try {
