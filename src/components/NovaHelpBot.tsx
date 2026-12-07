@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, X, Send, Sparkles, ExternalLink, MessageCircle, ChevronRight, RotateCcw } from 'lucide-react';
+import { Bot, X, Send, Sparkles, MessageCircle, ChevronRight, RotateCcw } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { TOOLS_DATA } from '../data/toolsData';
 import { SUITE_LIST } from '../data/suitesData';
@@ -119,7 +119,7 @@ export const NovaHelpBot: React.FC = () => {
   return (
     <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] right-4 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end gap-3">
       {open && (
-        <section className="w-[min( calc(100vw-2rem), 390px)] sm:w-[390px] h-[min(70dvh,620px)] min-h-[420px] max-h-[calc(100dvh-7rem)] overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0D1528] shadow-[0_24px_80px_rgba(2,6,23,0.35)] flex flex-col" aria-label="NOVA Guide chat" role="dialog" aria-modal="false">
+        <section className="w-[calc(100vw-2rem)] max-w-[390px] h-[min(70dvh,620px)] min-h-[420px] max-h-[calc(100dvh-7rem)] overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0D1528] shadow-[0_24px_80px_rgba(2,6,23,0.35)] flex flex-col" aria-label="NOVA Guide chat" role="dialog" aria-modal="false">
           <header className="px-4 py-3.5 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center"><Bot className="w-5 h-5" /></div>
