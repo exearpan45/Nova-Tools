@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, BookOpen, Braces, Calculator, Check, ChevronDown,
-  Clock3, Code2, Compass, FileImage, FileStack, GitBranch, Globe2, Image,
+  Clock3, Code2, FileImage, FileStack, GitBranch, Globe2, Image,
   Layers3, LockKeyhole, Palette, QrCode, Search, ShieldCheck, Sparkles,
   Star, Timer, Type, WandSparkles, Zap, X
 } from 'lucide-react';
@@ -10,7 +10,7 @@ import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDES } from '../data/guidesData';
 import { DEFAULT_WORKFLOWS } from '../data/workflowsData';
-import { FEATURED_TOOLS, TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
+import { TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
 import type { ToolSuite } from '../types';
 
 const studios = [
