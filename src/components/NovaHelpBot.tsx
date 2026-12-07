@@ -152,9 +152,9 @@ export const NovaHelpBot: React.FC = () => {
         <MessageCircle className="w-5 h-5" /><span className="text-sm font-bold hidden sm:inline">Ask NOVA</span><span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/20" />
       </button>}
 
-      {open && <div className="fixed inset-0 z-[110] bg-slate-950/55 sm:p-4 flex items-stretch justify-stretch sm:justify-end" role="presentation">
-        <section className="w-full h-[100dvh] sm:h-full sm:max-h-[860px] sm:w-[min(460px,100%)] overflow-hidden sm:rounded-3xl border-0 sm:border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.55)] flex flex-col text-slate-100" aria-label="NOVA Guide assistant" role="dialog" aria-modal="true">
-          <header className="shrink-0 px-4 pt-[max(0.8rem,env(safe-area-inset-top))] pb-3 bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 text-white flex items-center justify-between">
+      {open && <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[400px] sm:inset-y-4 sm:right-4 sm:bottom-auto sm:w-[min(460px,calc(100vw-2rem))]">
+        <section className="pointer-events-auto w-full h-[min(68dvh,600px)] min-h-[340px] sm:h-full sm:max-h-[860px] overflow-hidden rounded-3xl border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.65)] flex flex-col text-slate-100" aria-label="NOVA Guide assistant" role="dialog" aria-modal="false">
+          <header className="shrink-0 px-4 pt-3 sm:pt-[max(0.8rem,env(safe-area-inset-top))] pb-3 bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 text-white flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center"><Bot className="w-5 h-5" /></div>
               <div className="min-w-0"><div className="font-bold text-sm">NOVA Guide</div><div className="text-[10px] text-white/80">{toolCount} tools · local website knowledge</div></div>
@@ -220,7 +220,7 @@ export const NovaHelpBot: React.FC = () => {
               {busy && <div className="text-xs text-slate-400 px-3 py-2">Checking NOVA’s website knowledge…</div>}
             </div>
             {messages.length <= 1 && <div className="shrink-0 px-3 pb-2 flex flex-wrap gap-1.5 bg-[#07101f]">{['Find a PDF tool', 'How does privacy work?', 'Show developer tools'].map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="text-[10px] px-2.5 py-1.5 rounded-full border border-slate-700 text-slate-300">{prompt}</button>)}</div>}
-            <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 p-3 border-t border-slate-800 bg-[#0a172a] flex items-center gap-2">
+            <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 border-t border-slate-800 bg-[#0a172a] flex items-center gap-2">
               <input ref={inputRef} value={input} onFocus={() => setChatMode(true)} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-900 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-cyan-400/40 text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
               <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
             </form>
