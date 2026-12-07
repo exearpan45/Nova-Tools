@@ -20,7 +20,7 @@ const SITE_FACTS = [
   { terms: ['image studio', 'pdf studio', 'file studio', 'developer lab', 'design studio', 'qr studio', 'focus', 'browser utilities'], text: 'NOVA includes dedicated workspaces and studios for files, development, design, QR creation, focus and browser utilities. Open the relevant area from the navigation to explore its features.', links: [{ label: 'File Studio', path: '/file-studio' }, { label: 'Developer Lab', path: '/developer-lab' }, { label: 'Design Studio', path: '/design-studio' }, { label: 'QR Studio', path: '/qr-studio' }, { label: 'Focus', path: '/focus' }] },
 ];
 
-const AREA_CONTEXTS: Record<string, { title: string; description: string; suite?: string; category?: string; guide?: boolean; workflows?: boolean; links?: { label: string; path: string }[] }> = {
+type AreaContext = { title: string; description: string; suite?: string; category?: string; guide?: boolean; workflows?: boolean; links?: { label: string; path: string }[] };\n\nconst AREA_CONTEXTS: Record<string, AreaContext> = {
   '/file-studio': { title: 'File Studio', description: 'File conversion, PDF and document workflows.', suite: 'pdf', links: [{ label: 'Open File Studio', path: '/file-studio' }] },
   '/developer-lab': { title: 'Developer Lab', description: 'Developer utilities, coding helpers and debugging tools.', suite: 'developer', category: 'Developer Tools', links: [{ label: 'Open Developer Lab', path: '/developer-lab' }] },
   '/design-studio': { title: 'Design Studio', description: 'Design, colour, image and visual creation utilities.', suite: 'image', links: [{ label: 'Open Design Studio', path: '/design-studio' }] },
@@ -125,7 +125,7 @@ export const NovaHelpBot: React.FC = () => {
   // Context paths include query strings and hashes; resolve the tool from pathname only.
   const toolPath = currentPath.split(/[?#]/, 1)[0];
   const currentTool = toolPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === toolPath.slice('/tools/'.length)) : undefined;
-  const currentArea = !currentTool ? AREA_CONTEXTS[toolPath] || (
+  const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (
     toolPath.startsWith('/calculators') ? { title: 'Calculators Hub', description: 'Calculation tools for everyday, academic and technical tasks.', category: 'Calculators' } :
     toolPath.startsWith('/converters') ? { title: 'Converters Hub', description: 'Convert values, units, formats and data with NOVA tools.', category: 'Converters' } :
     toolPath.startsWith('/generators') ? { title: 'Generators Hub', description: 'Create useful outputs with NOVA generator tools.', category: 'Generators' } :
