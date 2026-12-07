@@ -31,9 +31,23 @@ const scoreText = (query: string, haystack: string) => {
   return score;
 };
 
-function answerQuery(raw: string): ChatMessage {
+function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number]): ChatMessage {
   const query = raw.trim();
   const q = normalize(query);
+  if (currentTool && /\b(this tool|it|this|here|how|use|usage|steps|work|privacy|private|safe|upload|server|data|example|faq|specs|details|features)\b/.test(q)) {
+    const asksHow = /how|use|usage|steps/.test(q);
+    const asksPrivacy = /privacy|private|safe|upload|server|data/.test(q);
+    const asksExample = /example|sample|demo/.test(q);
+    const asksFaq = /faq|question/.test(q);
+    let detail = currentTool.name + ': ' + currentTool.description;
+    if (asksHow && currentTool.howToUse?.length) detail = 'How to use ' + currentTool.name + ':\n' + currentTool.howToUse.map((step, index) => (index + 1) + '. ' + step).join('\n');
+    else if (asksPrivacy) detail = currentTool.privacyInfo || (currentTool.isLocal ? currentTool.name + ' is marked as browser-local in NOVA’s tool registry. Check the tool’s on-page privacy notes before submitting sensitive data.' : 'The registry does not provide a specific privacy statement for this tool. Check its privacy notes before entering sensitive information.');
+    else if (asksExample && currentTool.example) detail = 'Example for ' + currentTool.name + ':\nInput: ' + currentTool.example.input + '\nOutput: ' + currentTool.example.output + (currentTool.example.note ? '\n' + currentTool.example.note : '');
+    else if (asksFaq && currentTool.faqs?.length) detail = currentTool.faqs.map((faq) => 'Q: ' + faq.question + '\nA: ' + faq.answer).join('\n\n');
+    else detail = currentTool.name + '\n' + currentTool.description + (currentTool.whatItDoes?.length ? '\n\nWhat it does:\n' + currentTool.whatItDoes.join('\n') : '') + (currentTool.howItWorks ? '\n\nHow it works: ' + currentTool.howItWorks : '');
+    return { id: Date.now(), role: 'assistant', text: detail, links: [{ label: 'Open ' + currentTool.name, path: '/tools/' + currentTool.slug }], source: 'Current page context · ' + currentTool.slug };
+  }
+
   const allFaqs = TOOLS_DATA.flatMap((tool) => (tool.faqs || []).map((faq) => ({ ...faq, tool })));
   const faqMatches = allFaqs.map((faq) => ({ ...faq, score: scoreText(query, faq.question + ' ' + faq.answer + ' ' + faq.tool.name + ' ' + faq.tool.keywords.join(' ')) })).sort((a, b) => b.score - a.score);
   if (faqMatches[0]?.score >= 7) {
@@ -93,7 +107,8 @@ function answerQuery(raw: string): ChatMessage {
 }
 
 export const NovaHelpBot: React.FC = () => {
-  const { navigate } = useNova();
+  const { navigate, currentPath } = useNova();
+  const currentTool = currentPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === currentPath.slice('/tools/'.length)) : undefined;
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([{ id: 1, role: 'assistant', text: 'Hey! I’m NOVA Guide. Ask me what a tool does, how to use it, how it works, what happens to your data, or where to find a website feature. I search NOVA’s bundled tool, guide and workflow data locally—no external AI API.', source: 'NOVA Guide' }]);
@@ -110,16 +125,16 @@ export const NovaHelpBot: React.FC = () => {
     setInput('');
     setBusy(true);
     window.setTimeout(() => {
-      setMessages((current) => [...current, answerQuery(question)]);
+      setMessages((current) => [...current, answerQuery(question, currentTool)]);
       setBusy(false);
     }, 120);
   };
   const reset = () => setMessages([{ id: Date.now(), role: 'assistant', text: 'Chat cleared. What would you like to know about NOVA?', source: 'NOVA Guide' }]);
 
   return (
-    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] right-4 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end gap-3">
+    <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end gap-3">
       {open && (
-        <section className="w-[calc(100vw-2rem)] max-w-[390px] h-[min(70dvh,620px)] min-h-[420px] max-h-[calc(100dvh-7rem)] overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0D1528] shadow-[0_24px_80px_rgba(2,6,23,0.35)] flex flex-col" aria-label="NOVA Guide chat" role="dialog" aria-modal="false">
+        <section className="w-[calc(100vw-2rem)] max-w-[390px] h-[min(58dvh,520px)] min-h-[300px] max-h-[calc(100dvh-8.5rem)] sm:h-[min(70dvh,620px)] sm:min-h-[420px] sm:max-h-[calc(100dvh-7rem)] overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0D1528] shadow-[0_24px_80px_rgba(2,6,23,0.35)] flex flex-col" aria-label="NOVA Guide chat" role="dialog" aria-modal="false">
           <header className="px-4 py-3.5 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center"><Bot className="w-5 h-5" /></div>
@@ -130,7 +145,17 @@ export const NovaHelpBot: React.FC = () => {
               <button onClick={() => setOpen(false)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close NOVA Guide"><X className="w-4 h-4" /></button>
             </div>
           </header>
-          <div ref={listRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-[#080F20]">
+          {currentTool && <div className="px-3 py-3 border-b border-slate-200 dark:border-slate-800 bg-indigo-50/80 dark:bg-indigo-950/30 max-h-40 overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 mb-1"><div className="text-[11px] font-bold text-indigo-700 dark:text-cyan-300">CURRENT TOOL · {currentTool.category || currentTool.suite}</div><span className="text-[9px] text-slate-500 dark:text-slate-400">{currentTool.requiresServer ? 'Server-assisted' : currentTool.isLocal ? 'Browser-local' : 'Tool details'}</span></div>
+            <div className="text-sm font-bold text-slate-900 dark:text-white">{currentTool.name}</div>
+            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 mt-1">{currentTool.description}</p>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              <button onClick={() => send('Explain how to use this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">How to use</button>
+              <button onClick={() => send('Show specifications and features of this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">Specs & features</button>
+              <button onClick={() => send('Show FAQs about this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">FAQs ({currentTool.faqs?.length || 0})</button>
+            </div>
+          </div>}
+          <div ref={listRef className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-[#080F20]">
             {messages.map((message) => (
               <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                 <div className={message.role === 'user' ? 'max-w-[88%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-3.5 py-2.5 text-[13px] whitespace-pre-wrap shadow-sm' : 'max-w-[94%] rounded-2xl rounded-bl-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-3 text-[13px] whitespace-pre-wrap shadow-sm'}>
@@ -145,7 +170,7 @@ export const NovaHelpBot: React.FC = () => {
           </div>
           {messages.length <= 1 && <div className="px-3 pb-2 flex flex-wrap gap-1.5 bg-slate-50 dark:bg-[#080F20]">{['Find a PDF tool', 'How does privacy work?', 'Show developer tools', 'How do I use Calculator?'].map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="text-[10px] px-2.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400">{prompt}</button>)}</div>}
           <form onSubmit={(event) => { event.preventDefault(); send(); }} className="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1528] flex items-center gap-2">
-            <input ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask anything about NOVA…" className="min-w-0 flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-900 dark:text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
+            <input ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} placeholder={currentTool ? 'Ask about ' + currentTool.name + '…' : 'Ask anything about NOVA…'} className="min-w-0 flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 text-slate-900 dark:text-white placeholder:text-slate-500" aria-label="Ask NOVA Guide" />
             <button type="submit" disabled={!input.trim() || busy} className="w-11 h-11 shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-500 disabled:opacity-40" aria-label="Send message"><Send className="w-4 h-4" /></button>
           </form>
           <div className="px-3 pb-2 text-center text-[9px] text-slate-400 bg-white dark:bg-[#0D1528]">Answers are retrieved from NOVA’s bundled data, not generated by a cloud AI model.</div>
@@ -153,7 +178,7 @@ export const NovaHelpBot: React.FC = () => {
       )}
       <button onClick={() => setOpen((value) => !value)} className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-4 py-3 text-white shadow-[0_8px_30px_rgba(79,70,229,0.4)] hover:shadow-[0_10px_36px_rgba(6,182,212,0.45)] hover:-translate-y-0.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500" aria-label={open ? 'Close NOVA Guide' : 'Open NOVA Guide'}>
         {open ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
-        <span className="text-sm font-bold">{open ? 'Close' : 'Ask NOVA'}</span>
+        <span className="text-sm font-bold hidden sm:inline">{open ? 'Close' : 'Ask NOVA'}</span>
         {!open && <span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/20" />}
       </button>
     </div>
