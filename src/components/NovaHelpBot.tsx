@@ -155,7 +155,7 @@ export const NovaHelpBot: React.FC = () => {
               <button onClick={() => send('Show FAQs about this tool')} className="text-[10px] rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 text-indigo-700 dark:text-cyan-300">FAQs ({currentTool.faqs?.length || 0})</button>
             </div>
           </div>}
-          <div ref={listRef className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-[#080F20]">
+          <div ref={listRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-[#080F20]">
             {messages.map((message) => (
               <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                 <div className={message.role === 'user' ? 'max-w-[88%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-3.5 py-2.5 text-[13px] whitespace-pre-wrap shadow-sm' : 'max-w-[94%] rounded-2xl rounded-bl-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-3 text-[13px] whitespace-pre-wrap shadow-sm'}>
