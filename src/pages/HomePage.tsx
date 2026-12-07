@@ -24,7 +24,14 @@ const studios = [
   { title: 'Browser Utilities', description: 'Explore helpful browser and device utilities.', path: '/browser-utilities', icon: Globe2, tint: '#76C9C1', tag: 'INSPECT' },
 ];
 
-const quickActions = [\n  { slug: 'calculator' },\n  { slug: 'image-compressor' },\n  { slug: 'json-formatter' },\n  { slug: 'word-counter' },\n  { slug: 'qr-generator' },\n  { slug: 'unit-converter' },\n];
+const quickActions = [
+  { slug: 'calculator' },
+  { slug: 'image-compressor' },
+  { slug: 'json-formatter' },
+  { slug: 'word-counter' },
+  { slug: 'qr-generator' },
+  { slug: 'unit-converter' },
+];
 const benefits = [
   { icon: Zap, title: 'Fast by design', text: 'Open a utility and get straight to the task, without a complicated setup.' },
   { icon: LockKeyhole, title: 'Privacy-aware tools', text: 'Many utilities process data in your browser. Each tool explains its own data handling.' },
