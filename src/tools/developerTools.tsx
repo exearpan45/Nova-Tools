@@ -321,7 +321,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     // Keep preview JavaScript inline inside the sandboxed document. A second blob URL
     // for the script can be blocked in opaque-origin sandboxed iframes in some browsers.
     // Escape closing script tags so pasted code cannot terminate this wrapper element.
-    const safeInlineScript = combinedJs.replace(/<\\/script/gi, '<\\\\/script');
+    const safeInlineScript = combinedJs.replace(/<\/script/gi, '<\\/script');
 
     const documentHtml = `<!doctype html>
 <html><head><meta charset="utf-8">
