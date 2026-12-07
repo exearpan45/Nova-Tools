@@ -24,7 +24,7 @@ const studios = [
   { title: 'Browser Utilities', description: 'Explore helpful browser and device utilities.', path: '/browser-utilities', icon: Globe2, tint: '#76C9C1', tag: 'INSPECT' },
 ];
 
-const quickLaunchSlugs = ['image-compressor', 'image-resizer', 'signature-resizer', 'compress-pdf', 'pdf-merger', 'jpg-to-pdf', 'pdf-to-jpg', 'word-counter'];
+const quickActions = [\n  { slug: 'calculator' },\n  { slug: 'image-compressor' },\n  { slug: 'json-formatter' },\n  { slug: 'word-counter' },\n  { slug: 'qr-generator' },\n  { slug: 'unit-converter' },\n];
 const benefits = [
   { icon: Zap, title: 'Fast by design', text: 'Open a utility and get straight to the task, without a complicated setup.' },
   { icon: LockKeyhole, title: 'Privacy-aware tools', text: 'Many utilities process data in your browser. Each tool explains its own data handling.' },
@@ -75,7 +75,7 @@ export const HomePage: React.FC = () => {
 
   const favoritePreview = favorites.slice(0, 6).map((slug) => TOOLS_BY_SLUG.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
   const recentPreview = recentTools.slice(0, 4).map((item) => TOOLS_BY_SLUG.get(item.slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
-  const quickLaunch = quickLaunchSlugs.map((slug) => TOOLS_BY_SLUG.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool)).slice(0, 8);
+  const quickLaunch = quickActions.map(({ slug }) => TOOLS_BY_SLUG.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool)).slice(0, 8);
   const featuredSuites = SUITE_LIST.map((suite) => {
     const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite.id);
     const picks = suiteTools.filter((tool) => tool.popular || tool.featured).slice(0, 4);
