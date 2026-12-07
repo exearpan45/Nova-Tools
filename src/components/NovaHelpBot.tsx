@@ -63,13 +63,13 @@ function answerQuery(raw: string, currentTool?: (typeof TOOLS_DATA)[number], cur
     return { id: Date.now(), role: 'assistant', text: detail, links: [{ label: 'Open ' + currentTool.name, path: '/tools/' + currentTool.slug }], source: 'Current page context · ' + currentTool.slug };
   }
 
-  if (currentArea && /\\b(this area|this studio|this hub|this flow|here|what can i do|what is this|what does this|overview)\\b/.test(q)) {
+  if (currentArea && /\b(this area|this studio|this hub|this flow|here|what can i do|what is this|what does this|overview)\b/.test(q)) {
     const areaTools = currentArea.workflows
       ? DEFAULT_WORKFLOWS.flatMap((workflow) => workflow.steps.map((step) => TOOLS_DATA.find((tool) => tool.slug === step.toolSlug))).filter((tool): tool is (typeof TOOLS_DATA)[number] => Boolean(tool))
       : TOOLS_DATA.filter((tool) => (currentArea.suite && tool.suite === currentArea.suite) || (currentArea.category && tool.category === currentArea.category));
     const uniqueTools = areaTools.filter((tool, index, all) => all.findIndex((item) => item.slug === tool.slug) === index).slice(0, 6);
-    const workflowText = currentArea.workflows ? '\\n\\nAvailable flows: ' + DEFAULT_WORKFLOWS.slice(0, 5).map((workflow) => workflow.title).join(', ') + '.' : '';
-    return { id: Date.now(), role: 'assistant', text: currentArea.title + ': ' + currentArea.description + workflowText + (uniqueTools.length ? '\\n\\nRelevant tools: ' + uniqueTools.map((tool) => tool.name).join(', ') : '') + '\\n\\nI can help find a tool, explain its features, or guide you through a workflow.', links: [...(currentArea.links || []), ...uniqueTools.slice(0, 4).map((tool) => ({ label: tool.name, path: '/tools/' + tool.slug }))], source: 'NOVA area context · ' + currentArea.title };
+    const workflowText = currentArea.workflows ? '\n\nAvailable flows: ' + DEFAULT_WORKFLOWS.slice(0, 5).map((workflow) => workflow.title).join(', ') + '.' : '';
+    return { id: Date.now(), role: 'assistant', text: currentArea.title + ': ' + currentArea.description + workflowText + (uniqueTools.length ? '\n\nRelevant tools: ' + uniqueTools.map((tool) => tool.name).join(', ') : '') + '\n\nI can help find a tool, explain its features, or guide you through a workflow.', links: [...(currentArea.links || []), ...uniqueTools.slice(0, 4).map((tool) => ({ label: tool.name, path: '/tools/' + tool.slug }))], source: 'NOVA area context · ' + currentArea.title };
   }
 
   const allFaqs = TOOLS_DATA.flatMap((tool) => (tool.faqs || []).map((faq) => ({ ...faq, tool })));
