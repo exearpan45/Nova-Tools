@@ -455,7 +455,7 @@ function renderHomeSeoFallback(): string {
 
   return '<div class="min-h-screen w-full"><div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">' +
     '<header aria-hidden="true" style="height:64px"></header><main class="space-y-10 pb-8">' +
-    '<section><p>NOVA TOOLS · YOUR DIGITAL WORKSPACE</p><h1>Your tools. Reimagined.</h1>' +
+    '<section><p>NOVA TOOLS · YOUR DIGITAL WORKSPACE</p><h1>NOVA Tools — Your tools. Reimagined.</h1>' +
     '<p>Compress, convert, calculate, create and organise with a growing collection of free tools, focused studios and useful workflows in one place.</p>' +
     '<p><a href="/tools">Explore all ' + TOOLS_DATA.length + ' tools</a> · <a href="/workflows">Explore NOVA Flow</a></p>' +
     '<h2>What would you like to do?</h2><p>Search tools by name, task or keyword from the interactive homepage search.</p>' +
