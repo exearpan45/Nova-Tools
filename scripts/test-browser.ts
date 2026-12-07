@@ -170,11 +170,33 @@ async function run() {
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
   assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.9/, 'Service worker must invalidate the previous logo cache.');
 
-  const heroDescription = page.getByText('NOVA Tools brings 100+ free online utilities together for creating, converting, calculating and getting things done. No account required.');
+  const heroDescription = page.getByText('Compress, convert, calculate, create and organise — with a growing collection of free tools, focused studios and useful workflows in one place.');
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
   assert.ok(mobileDescriptionSize >= 16, 'Homepage hero description should remain comfortably readable on mobile.');
+  await page.setViewportSize({ width: 1365, height: 900 });
+
+  // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
+  const heroSearch = page.getByRole('textbox', { name: 'What would you like to do?' });
+  await heroSearch.fill('image compressor');
+  await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
+  await heroSearch.fill('');
+
+  const catalogue = page.getByRole('textbox', { name: 'Search all NOVA tools' });
+  await catalogue.fill('word counter');
+  await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
+  assert.ok(await page.locator('#nova-tool-catalogue').getByRole('heading', { name: /Word Counter/i }).count() > 0,
+    'Catalogue search should display the matching registered tool.');
+  await catalogue.fill('');
+  await page.getByRole('button', { name: /Load more tools/i }).click();
+  assert.ok(await page.locator('#nova-tool-catalogue article').count() > 12,
+    'Load more should reveal additional tool cards.');
+
+  const faq = page.locator('details').filter({ has: page.getByText('What is NOVA Tools?', { exact: true }) }).last();
+  await faq.locator('summary').click();
+  assert.equal(await faq.evaluate((element) => (element as HTMLDetailsElement).open), true,
+    'Homepage FAQ should expand when selected.');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2),
     'Homepage should not overflow horizontally at 390px.');
   await page.setViewportSize({ width: 1365, height: 900 });
