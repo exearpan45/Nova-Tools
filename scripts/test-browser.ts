@@ -672,12 +672,24 @@ async function run() {
 
   const shadow = await openTool('box-shadow-generator');
   assert.match(await shadow.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /box-shadow/);
-  await shadow.locator('input[type="range"]').first().fill('20');
+  await shadow.locator('input[type="range"]').first().evaluate((element) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, '20');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   assert.match(await shadow.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /20px/);
 
   const glass = await openTool('glassmorphism-generator');
   assert.match(await glass.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /backdrop-filter/);
-  await glass.locator('input[type="range"]').first().fill('24');
+  await glass.locator('input[type="range"]').first().evaluate((element) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, '24');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   assert.match(await glass.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /24px/);
 
   for (const slug of ['border-radius-generator', 'css-button-generator'] as const) {
