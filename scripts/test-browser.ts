@@ -615,6 +615,109 @@ async function run() {
   assert.match(await periodicTable.innerText(), /Fe/,
     'Selecting an element should update its detail panel.');
 
+  // Web utilities: QR generation, URL parsing, metadata, contrast and robots rules.
+  const qrGenerator = await openTool('qr-generator');
+  await qrGenerator.locator('textarea').fill('https://example.com/nova-audit');
+  await qrGenerator.locator('img[alt="Generated QR Code"]').waitFor({ state: 'visible', timeout: 10000 });
+  assert.match(await qrGenerator.locator('img[alt="Generated QR Code"]').getAttribute('src') || '', /^data:image\/png;base64,/,
+    'QR generator should render a real PNG data URL.');
+  assert.ok(await qrGenerator.getByRole('link', { name: 'PNG' }).count() === 1,
+    'QR generator should provide a downloadable PNG.');
+
+  const urlParser = await openTool('url-parser');
+  await urlParser.locator('input[type="text"]').first().fill('https://example.com/nova/path?source=browser');
+  assert.match(await urlParser.innerText(), /example\.com/, 'URL parser should extract the hostname.');
+  assert.match(await urlParser.innerText(), /\/nova\/path/, 'URL parser should extract the pathname.');
+  assert.match(await urlParser.innerText(), /browser/, 'URL parser should expose query parameters.');
+
+  const metaGenerator = await openTool('meta-tag-generator');
+  await metaGenerator.locator('input[type="text"]').first().fill('NOVA Audit Page');
+  await metaGenerator.locator('textarea').first().fill('A browser-tested metadata description for NOVA.');
+  assert.match(await metaGenerator.innerText(), /NOVA Audit Page/,
+    'Meta tag generator should reflect the entered page title.');
+  assert.match(await metaGenerator.locator('textarea[readonly]').first().inputValue(), /<title>NOVA Audit Page<\/title>/,
+    'Meta tag generator should emit a matching title tag.');
+
+  const contrastTool = await openTool('hex-color-tools');
+  await contrastTool.locator('input[type="text"]').nth(0).fill('#000000');
+  await contrastTool.locator('input[type="text"]').nth(1).fill('#ffffff');
+  assert.match(await contrastTool.innerText(), /Contrast Ratio:\s*21(?:\.0+)?\s*:\s*1/,
+    'Contrast checker should calculate the maximum 21:1 ratio for black on white.');
+  assert.match(await contrastTool.innerText(), /WCAG AA Normal \(PASS\)/,
+    'Contrast checker should report the correct WCAG result.');
+
+  const robotsGenerator = await openTool('robots-txt-generator');
+  await robotsGenerator.locator('input[type="text"]').first().fill('NOVA-Bot');
+  await robotsGenerator.locator('textarea').fill('/private\n/admin');
+  await robotsGenerator.locator('input[type="text"]').nth(1).fill('https://example.com/sitemap.xml');
+  const robotsOutput = await robotsGenerator.locator('textarea[readonly]').inputValue();
+  assert.match(robotsOutput, /User-agent: NOVA-Bot/);
+  assert.match(robotsOutput, /Disallow: \/private/);
+  assert.match(robotsOutput, /Sitemap: https:\/\/example\.com\/sitemap\.xml/);
+
+  // Design generators: ensure each generated CSS workspace responds to its controls.
+  const gradient = await openTool('gradient-generator');
+  assert.match(await gradient.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /linear-gradient/);
+  await gradient.getByRole('button', { name: 'Radial' }).click();
+  assert.match(await gradient.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /radial-gradient/);
+
+  const shadow = await openTool('box-shadow-generator');
+  assert.match(await shadow.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /box-shadow/);
+  await shadow.locator('input[type="range"]').first().fill('20');
+  assert.match(await shadow.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /20px/);
+
+  const glass = await openTool('glassmorphism-generator');
+  assert.match(await glass.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /backdrop-filter/);
+  await glass.locator('input[type="range"]').first().fill('24');
+  assert.match(await glass.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /24px/);
+
+  for (const slug of ['border-radius-generator', 'css-button-generator'] as const) {
+    const workspace = await openTool(slug);
+    const css = workspace.locator('textarea[aria-label="Generated CSS code"]');
+    assert.match(await css.inputValue(), /border-radius/,
+      `${slug} should produce border-radius CSS.`);
+    if (slug === 'css-button-generator') {
+      await workspace.locator('input[type="text"]').first().fill('NOVA Ready');
+      assert.match(await workspace.innerText(), /NOVA Ready/,
+        'CSS button generator should update its preview label.');
+    }
+  }
+
+  // Data and writing tools: verify searchable CSV, SVG chart, readability and Markdown preview.
+  const csvViewer = await openTool('csv-viewer');
+  assert.match(await csvViewer.innerText(), /Alice Johnson/,
+    'CSV viewer should render the bundled sample rows.');
+  await csvViewer.locator('input[placeholder="Search across all cells..."]').fill('Alice');
+  assert.match(await csvViewer.innerText(), /Showing 1 of 5 rows/,
+    'CSV viewer search should filter matching rows.');
+
+  const chartGenerator = await openTool('chart-generator');
+  await chartGenerator.locator('textarea').first().fill('Month,Revenue\nJan,10\nFeb,20');
+  await chartGenerator.locator('input[placeholder="Chart Title"]').fill('NOVA Revenue Audit');
+  await chartGenerator.locator('button').filter({ hasText: /^Line$/ }).click();
+  await chartGenerator.locator('svg#nova-chart-svg').waitFor({ state: 'visible' });
+  assert.match(await chartGenerator.innerText(), /NOVA Revenue Audit/,
+    'Chart generator should use the supplied title and render a chart.');
+
+  const readability = await openTool('readability-checker');
+  const readabilityInput = readability.locator('textarea').first();
+  await readabilityInput.fill('The quick brown fox jumps over the lazy dog. This short sentence is easy to read.');
+  assert.match(await readability.innerText(), /Flesch Reading Ease/,
+    'Readability checker should display a reading-ease score.');
+  assert.match(await readability.locator('span.text-4xl').innerText(), /\d+(?:\.\d+)? \/ 100/,
+    'Readability checker should calculate a numeric score.');
+
+  const markdown = await openTool('markdown-editor');
+  await markdown.locator('textarea').first().fill('# NOVA Audit\n\n**Ready**');
+  await markdown.locator('h2').filter({ hasText: 'NOVA Audit' }).waitFor({ state: 'visible' });
+  assert.match(await markdown.innerText(), /Ready/,
+    'Markdown editor should render formatted preview content.');
+
+  const svgPreviewer = await openTool('svg-previewer');
+  await svgPreviewer.locator('textarea[placeholder*="Paste raw"]').fill('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="8" fill="#00aa88"/></svg>');
+  assert.ok(await svgPreviewer.locator('svg').count() > 0,
+    'SVG previewer should render sanitized vector markup.');
+
   // Developer tools suite: validate real data transformations and browser-generated values.
   const assertDeveloperOutput = async (slug: string, source: string, expected: string) => {
     const workspace = await openTool(slug);
