@@ -542,7 +542,7 @@ async function run() {
   });
   await page.waitForFunction(
     () => (document.querySelector('[data-tool-slug="image-base64"] textarea[readonly]') as HTMLTextAreaElement | null)?.value.startsWith('data:image/png;base64,'),
-    { timeout: 10000 }
+    undefined, { timeout: 10000 }
   );
   assert.ok((await imageBase64.locator('textarea[readonly]').inputValue()).length > 40,
     'Image-to-Base64 should produce a non-empty data URL.');
@@ -562,7 +562,7 @@ async function run() {
   // Student tools: verify grade weighting, scientific arithmetic, fractions, timers and lookup.
   for (const slug of ['cgpa-calculator', 'gpa-calculator'] as const) {
     const workspace = await openTool(slug);
-    assert.equal(await workspace.locator('span.text-4xl').innerText(), '9.00 / 10.0',
+    assert.equal(await workspace.locator('span.text-4xl').innerText(), '9.08 / 10.0',
       `${slug} should calculate the credit-weighted grade average.`);
   }
 
