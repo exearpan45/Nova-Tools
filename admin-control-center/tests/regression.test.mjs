@@ -20,9 +20,9 @@ test("all ten NOVA modules have navigation and renderers", () => {
 });
 
 test("Adminator shell structure and responsive styles are present", () => {
-  assert.match(html, /class="sidebar d-sidebar"/);
-  assert.match(html, /class="topbar d-topbar"/);
-  assert.match(css, /--bg-body:#0b1120/);
+  assert.match(html, /class="sidebar"/);
+  assert.match(html, /class="topbar"/);
+  assert.match(css, /--bg:#070914/);
   assert.match(css, /\.nav-item\.active/);
   assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /prefers-reduced-motion/);
@@ -31,7 +31,7 @@ test("Adminator shell structure and responsive styles are present", () => {
 test("Preview boundary, auth gate, and local assets are explicit", () => {
   assert.match(html, /\/control-center\/styles\.css/);
   assert.match(html, /\/control-center\/app\.js/);
-  assert.match(html, /PREVIEW ENVIRONMENT/);
+  assert.match(html, /LIVE CATALOG/);
   assert.match(html, /Production protected/);
   assert.match(html, /approved owner account/);
   assert.match(html, /id="authGate"/);
