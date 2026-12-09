@@ -76,7 +76,7 @@ export const ToolsPage: React.FC = () => {
       if (sortMode === 'favorites') return Number(isFavorite(b.slug)) - Number(isFavorite(a.slug)) || a.name.localeCompare(b.name);
       return Number(!!b.popular) - Number(!!a.popular) || a.name.localeCompare(b.name);
     });
-  }, [selectedSuite, searchQuery, favoritesOnly, sortMode, isFavorite]);
+  }, [selectedSuite, searchQuery, favoritesOnly, sortMode, isFavorite, tools]);
 
   return (
     <div className="nova-tools-directory space-y-5 sm:space-y-8 animate-page-enter min-w-0">
