@@ -13,6 +13,9 @@ const categories = {
   feature: "Feature suggestion",
   feedback: "Feedback",
   general: "General enquiry",
+  support: "Technical support",
+  partnership: "Partnership",
+  privacy: "Privacy / legal",
 };
 
 function clean(value, max) {
@@ -114,12 +117,14 @@ export default async function handler(req, res) {
   const category = clean(body.category, 20);
   const name = clean(body.name, 80);
   const email = clean(body.email, 254).toLowerCase();
+  const subject = clean(body.subject, 180);
   const message = clean(body.message, 5000);
 
   if (!categories[category]) return res.status(400).json({ error: "Choose a valid message topic." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     return res.status(400).json({ error: "Enter a valid email address so we can reply." });
   }
+  if (subject.length < 3) return res.status(400).json({ error: "Please add a short subject (at least 3 characters)." });
   if (message.length < 10) return res.status(400).json({ error: "Please add a little more detail (at least 10 characters)." });
 
   const ticketId = "NOVA-" + randomUUID().slice(0, 8).toUpperCase();
@@ -129,6 +134,10 @@ export default async function handler(req, res) {
       id: messageId,
       ticket_id: ticketId,
       category: categories[category],
+      subject,
+      priority: "normal",
+      tags: [],
+      internal_notes: [],
       sender_name: name,
       sender_email: email,
       message,
@@ -176,7 +185,7 @@ export default async function handler(req, res) {
         from: FROM,
         to: [INBOX],
         reply_to: email,
-        subject: "[NOVA Tools] " + categories[category],
+        subject: "[NOVA Tools] " + subject,
         text,
       }),
     });
@@ -210,6 +219,7 @@ export default async function handler(req, res) {
       "",
       "Your reference ID: " + ticketId,
       "Topic: " + categories[category],
+      "Subject: " + subject,
       "",
       "Our team will review your message. If a response is needed, we'll reply to this email address.",
       "",
