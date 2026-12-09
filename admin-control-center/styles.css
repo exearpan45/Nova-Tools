@@ -283,3 +283,13 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .stat-value{font-size:22px}
  .demo-pill{display:none}
 }
+
+
+/* Tool management editor */
+.check-row{display:flex;align-items:center;gap:11px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:var(--text);font-size:13px;cursor:pointer}
+.check-row input{width:17px;height:17px;accent-color:var(--cyan);flex:0 0 auto}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.modal .field{display:grid;gap:8px;margin:16px 0}
+.modal .field select{width:100%;min-height:44px;border:1px solid var(--line-hot);border-radius:11px;background:#0b1023;color:var(--text);padding:10px 13px}
+.table-wrap{overflow-x:auto}
+.table-wrap table{min-width:1020px}
