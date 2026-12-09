@@ -416,7 +416,16 @@ async function run() {
   const percentage = await openTool('percentage-calculator');
   await percentage.locator('input[type="number"]').nth(0).fill('10');
   await percentage.locator('input[type="number"]').nth(1).fill('200');
-  assert.equal(await percentage.locator('span.text-4xl').innerText(), '20', 'Percentage calculator should calculate 10% of 200.');
+  assert.equal(await percentage.locator('span.text-3xl').innerText(), '20', 'Percentage calculator should calculate 10% of 200.');
+  await percentage.getByRole('button', { name: 'X is what % of Y?' }).click();
+  await percentage.locator('input[type="number"]').nth(1).fill('0');
+  assert.equal(await percentage.locator('span.text-3xl').innerText(), 'Undefined',
+    'Percentage ratio should reject a zero denominator.');
+  assert.match(await percentage.getByRole('status').innerText(), /Cannot divide by zero/);
+  await percentage.getByRole('button', { name: 'Percentage Change from X to Y' }).click();
+  await percentage.locator('input[type="number"]').nth(0).fill('0');
+  assert.equal(await percentage.locator('span.text-3xl').innerText(), 'Undefined',
+    'Percentage change should reject a zero starting value.');
 
   const age = await openTool('age-calculator');
   await age.locator('input[type="date"]').nth(0).fill('2000-01-01');
