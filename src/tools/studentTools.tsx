@@ -32,20 +32,6 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
   const [pVal1, setPVal1] = useState<number>(20);
   const [pVal2, setPVal2] = useState<number>(150);
 
-  const percentageResult = useMemo(() => {
-    if (percMode === 'whatIs') {
-      return { value: ((pVal1 / 100) * pVal2).toFixed(2), error: '' };
-    }
-    if (percMode === 'isWhat') {
-      if (pVal2 === 0) return { value: 'Undefined', error: 'Cannot divide by zero.' };
-      return { value: `${((pVal1 / pVal2) * 100).toFixed(2)}%`, error: '' };
-    }
-    if (pVal1 === 0) {
-      return { value: 'Undefined', error: 'Percentage change from a starting value of zero is undefined.' };
-    }
-    return { value: `${(((pVal2 - pVal1) / pVal1) * 100).toFixed(2)}%`, error: '' };
-  }, [pVal1, pVal2, percMode]);
-
   // CGPA & GPA courses
   const [courses, setCourses] = useState<{ name: string; credits: number; grade: number }[]>([
     { name: 'Mathematics', credits: 4, grade: 9 },
@@ -276,7 +262,11 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
           <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20 text-center">
             <span className="text-xs text-violet-600 dark:text-violet-400 font-medium block mb-1">Result</span>
             <span className="text-3xl font-extrabold font-mono text-violet-600 dark:text-violet-400">
-              {percentageResult.value}
+              {percMode === 'whatIs'
+                ? ((pVal1 / 100) * pVal2).toFixed(2)
+                : percMode === 'isWhat'
+                ? `${(((pVal1 || 0) / (pVal2 || 1)) * 100).toFixed(2)}%`
+                : `${((((pVal2 || 0) - (pVal1 || 0)) / (pVal1 || 1)) * 100).toFixed(2)}%`}
             </span>
             {percentageResult.error && (
               <p role="status" className="mt-2 text-xs text-rose-600 dark:text-rose-400">{percentageResult.error}</p>
