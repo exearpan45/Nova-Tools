@@ -98,3 +98,19 @@ A source review found that some dynamic demo values were interpolated into HTML 
 - [ ] Add the project's publishable key to Preview scope (not available to the agent; must be copied from Supabase Project Settings → API Keys)
 - [ ] Provision owner Auth user and set the server-only owner UUID allowlist (separate explicit approval required)
 - [ ] Complete Vercel Preview deployment; latest attempt was rejected by the free-plan daily API deployment quota (over 100 deployments in the daily window)
+
+
+## Live NOVA Tool Management integration — first vertical slice
+- [x] Preserve the existing owner login and authentication routes unchanged.
+- [x] Connect the admin catalog to the existing Supabase `admin_tool_overrides` table.
+- [x] Add server-side owner-session validation before reading or writing admin tool data.
+- [x] Add validated tool override updates for active / disabled / archived, visibility, and featured state.
+- [x] Store tool changes as admin overrides and pending patches; do not edit tool source code or publish a production build.
+- [x] Write a safe audit event for each successful tool override update.
+- [x] Add authenticated-role SELECT / INSERT / UPDATE grants for `admin_tool_overrides` and SELECT / INSERT grants for append-only `admin_audit_logs`; existing RLS policies remain enabled and enforce the owner-email check.
+- [x] Add regression tests for the connected tool-management API and UI.
+- [ ] Verify the Preview deployment and GitHub Actions regression run.
+- [ ] Exercise a real authenticated tool update in the Preview dashboard and verify the saved row and audit event.
+- [ ] Connect the saved visibility / featured / availability overrides to the public NOVA Tools runtime before describing them as live-site changes.
+- [ ] Connect Feedback & Inbox to the existing public contact submission flow and verify message delivery / persistence.
+- [ ] Connect remaining modules individually: ratings moderation, content drafts/publishing, analytics, SEO, settings, and audit views.
