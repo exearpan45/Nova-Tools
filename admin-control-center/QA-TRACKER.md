@@ -98,3 +98,13 @@ A source review found that some dynamic demo values were interpolated into HTML 
 - [ ] Add the project's publishable key to Preview scope (not available to the agent; must be copied from Supabase Project Settings → API Keys)
 - [ ] Provision owner Auth user and set the server-only owner UUID allowlist (separate explicit approval required)
 - [ ] Complete Vercel Preview deployment; latest attempt was rejected by the free-plan daily API deployment quota (over 100 deployments in the daily window)
+
+
+## Tool management database integration
+- [x] Keep the existing working owner login and auth routes unchanged.
+- [x] Load the live GitHub catalog together with Supabase admin overrides.
+- [x] Save tool active / disabled / archived state, visibility, and featured placement through the owner-protected data API.
+- [x] Record successful tool setting changes in the append-only admin audit log.
+- [x] Grant only authenticated-role SELECT / INSERT / UPDATE on admin_tool_overrides and SELECT / INSERT on admin_audit_logs; existing RLS policies remain enabled.
+- [ ] Verify this branch's Preview deployment and browser-based authenticated save.
+- [ ] Apply saved visibility / featured / availability overrides to the public NOVA Tools runtime.
