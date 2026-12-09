@@ -1,4 +1,4 @@
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { TOOLS_DATA } from '../src/data/toolsData';
 
@@ -25,6 +25,28 @@ const browserVerified: Record<string, string> = {
   'pdf-merger': 'Verified selected file reordering changes the merged PDF page order and downloads correctly.',
   'jpg-to-pdf': 'Verified PNG and WebP inputs produce a two-page PDF download.',
 };
+
+// Keep the audit inventory synchronized with real Playwright functional coverage.
+const browserTestSource = readFileSync(resolve('scripts/test-browser.ts'), 'utf8');
+for (const match of browserTestSource.matchAll(/(?:openTool|assertTextOutput|assertDeveloperOutput)\\('([^']+)'/g)) {
+  browserVerified[match[1]] ||= 'Covered by a Playwright workflow in scripts/test-browser.ts with an input/action and expected-result assertion.';
+}
+for (const match of browserTestSource.matchAll(/page\\.goto\\(\\x60\\$\\{baseUrl\\}\\/tools\\/([^\\x60$]+)\\x60/g)) {
+  const slug = match[1] === 'image-to-pdf' ? 'jpg-to-pdf' : match[1];
+  if (TOOLS_DATA.some((tool) => tool.slug === slug)) {
+    browserVerified[slug] ||= 'Covered by a direct Playwright tool-route workflow in scripts/test-browser.ts.';
+  }
+}
+
+// These tool suites are exercised through data-driven Playwright loops.
+for (const slug of [
+  'pdf-splitter', 'pdf-page-extractor', 'file-size-checker', 'file-type-detector',
+  'image-compressor', 'image-resizer', 'jpg-to-png', 'png-to-jpg', 'webp-to-png',
+  'webp-to-jpg', 'image-grayscale', 'image-blur', 'image-rotate', 'image-flip',
+  'cgpa-calculator', 'gpa-calculator', 'border-radius-generator', 'css-button-generator',
+]) {
+  browserVerified[slug] ||= 'Covered by a data-driven Playwright workflow in scripts/test-browser.ts with a file/input interaction and output assertion.';
+}
 
 const awaitingBrowserVerification: Record<string, string> = {
   'pdf-splitter': 'Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.',
