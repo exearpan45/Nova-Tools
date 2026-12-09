@@ -6,7 +6,7 @@ import {
 import { useNova } from '../context/NovaContext';
 import { ToolDefinition } from '../types';
 import { SUITES_DATA } from '../data/suitesData';
-import { TOOLS_DATA } from '../data/toolsData';
+import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { ToolDispatcher } from '../tools/ToolDispatcher';
 import { copyToClipboard } from '../utils/clipboard';
 import { ToolRating } from '../components/ToolRating';
@@ -18,6 +18,7 @@ interface ToolDetailPageProps {
 
 export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
   const { navigate, isFavorite, toggleFavorite, addRecent } = useNova();
+  const { tools: visibleTools, isAvailable } = usePublicToolCatalog();
   const [copiedShare, setCopiedShare] = React.useState<boolean>(false);
   const [shareFailed, setShareFailed] = React.useState<boolean>(false);
 
@@ -31,8 +32,20 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
   const suite = SUITES_DATA[tool.suite];
   const isFav = isFavorite(tool.slug);
 
+  if (!isAvailable(tool.slug)) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-20 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white">This tool is temporarily unavailable</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">The NOVA Tools owner has temporarily disabled or hidden this tool. Please explore the available tools instead.</p>
+          <button type="button" onClick={() => navigate('/tools')} className="mt-6 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white">Browse available tools</button>
+        </div>
+      </main>
+    );
+  }
+
   // Find 4 related tools in the same suite
-  const relatedTools = TOOLS_DATA.filter(
+  const relatedTools = visibleTools.filter(
     (t) => t.suite === tool.suite && t.slug !== tool.slug
   ).slice(0, 4);
 
