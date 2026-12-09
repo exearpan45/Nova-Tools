@@ -28,10 +28,10 @@ const browserVerified: Record<string, string> = {
 
 // Keep the audit inventory synchronized with real Playwright functional coverage.
 const browserTestSource = readFileSync(resolve('scripts/test-browser.ts'), 'utf8');
-for (const match of browserTestSource.matchAll(/(?:openTool|assertTextOutput|assertDeveloperOutput)\\('([^']+)'/g)) {
+for (const match of browserTestSource.matchAll(/(?:openTool|assertTextOutput|assertDeveloperOutput)\('([^']+)'/g)) {
   browserVerified[match[1]] ||= 'Covered by a Playwright workflow in scripts/test-browser.ts with an input/action and expected-result assertion.';
 }
-for (const match of browserTestSource.matchAll(/page\\.goto\\(\\x60\\$\\{baseUrl\\}\\/tools\\/([^\\x60$]+)\\x60/g)) {
+for (const match of browserTestSource.matchAll(/page\.goto\(\x60\$\{baseUrl\}\/tools\/([^\x60$]+)\x60/g)) {
   const slug = match[1] === 'image-to-pdf' ? 'jpg-to-pdf' : match[1];
   if (TOOLS_DATA.some((tool) => tool.slug === slug)) {
     browserVerified[slug] ||= 'Covered by a direct Playwright tool-route workflow in scripts/test-browser.ts.';
