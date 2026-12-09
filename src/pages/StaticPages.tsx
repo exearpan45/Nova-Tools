@@ -147,6 +147,8 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
   const [category, setCategory] = useState('bug');
+  const [subject, setSubject] = useState('');
+  const [ticketId, setTicketId] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -174,13 +176,15 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category, name, email, message, website }),
+        body: JSON.stringify({ category, subject, name, email, message, website }),
       });
-      const result = await response.json().catch(() => ({})) as { success?: boolean; message?: string; error?: string };
+      const result = await response.json().catch(() => ({})) as { success?: boolean; message?: string; error?: string; ticketId?: string };
       if (!response.ok || !result.success) {
         throw new Error(result.error || 'Your message could not be sent. Please try again.');
       }
       setSent(true);
+      setTicketId(result.ticketId || '');
+      setSubject('');
       setName('');
       setEmail('');
       setMessage('');
@@ -198,6 +202,9 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
     { value: 'feature', label: 'Suggest a feature' },
     { value: 'feedback', label: 'Share feedback' },
     { value: 'general', label: 'General enquiry' },
+    { value: 'support', label: 'Technical support' },
+    { value: 'partnership', label: 'Partnership' },
+    { value: 'privacy', label: 'Privacy / legal' },
   ];
 
   return (
@@ -219,6 +226,10 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
             <select id="contact-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
               {topics.map((topic) => <option key={topic.value} value={topic.value}>{topic.label}</option>)}
             </select>
+          </div>
+          <div>
+            <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Subject</label>
+            <input id="contact-subject" required minLength={3} maxLength={180} value={subject} onChange={(event) => setSubject(event.target.value)} className={fieldClass} placeholder="A short summary of your message" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -244,7 +255,7 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
           <p id="contact-form-note" className="text-xs leading-5 text-slate-500 dark:text-slate-400">Do not send passwords, payment details, health information, or confidential files. Messages are processed by Resend to deliver them to the site maintainer.</p>
 
           {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">{error}</p>}
-          {sent && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">{'Your message has been sent. Thanks for helping improve NOVA Tools!'}</p>}
+          {sent && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">{'Your message has been received and saved in the NOVA inbox. Thanks for helping improve NOVA Tools!' }{ticketId && <span className="mt-1 block font-mono font-semibold">Reference ID: {ticketId}</span>}</p>}
 
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
             <span className="text-[11px] text-slate-400">Messages are reviewed as time permits; a response is not guaranteed.</span>
