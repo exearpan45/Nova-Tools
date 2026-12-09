@@ -89,7 +89,7 @@ test("all dynamic HTML sinks use the CSP-approved Trusted Types policy", () => {
 test("NOVA Control Center branding and responsive shell are retained", () => {
   assert.match(html, /NOVA Control Center/);
   assert.match(html, /CONTROL CENTER/);
-  assert.match(css, /\\.sidebar/);
+  assert.match(css, /\.sidebar/);
   assert.match(css, /@media/);
 });
 
