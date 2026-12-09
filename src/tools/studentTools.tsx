@@ -268,9 +268,6 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
                 ? `${(((pVal1 || 0) / (pVal2 || 1)) * 100).toFixed(2)}%`
                 : `${((((pVal2 || 0) - (pVal1 || 0)) / (pVal1 || 1)) * 100).toFixed(2)}%`}
             </span>
-            {percentageResult.error && (
-              <p role="status" className="mt-2 text-xs text-rose-600 dark:text-rose-400">{percentageResult.error}</p>
-            )}
           </div>
         </div>
       )}
