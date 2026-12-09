@@ -261,13 +261,19 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
 
           <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20 text-center">
             <span className="text-xs text-violet-600 dark:text-violet-400 font-medium block mb-1">Result</span>
-            <span className="text-3xl font-extrabold font-mono text-violet-600 dark:text-violet-400">
+            <span className="text-4xl font-extrabold font-mono text-violet-600 dark:text-violet-400">
               {percMode === 'whatIs'
                 ? ((pVal1 / 100) * pVal2).toFixed(2)
                 : percMode === 'isWhat'
-                ? `${(((pVal1 || 0) / (pVal2 || 1)) * 100).toFixed(2)}%`
-                : `${((((pVal2 || 0) - (pVal1 || 0)) / (pVal1 || 1)) * 100).toFixed(2)}%`}
+                ? pVal2 === 0 ? 'N/A' : `${((pVal1 / pVal2) * 100).toFixed(2)}%`
+                : pVal1 === 0 ? 'N/A' : `${(((pVal2 - pVal1) / pVal1) * 100).toFixed(2)}%`}
             </span>
+            {percMode === 'isWhat' && pVal2 === 0 && (
+              <p role="status" className="mt-2 text-xs text-rose-600 dark:text-rose-400">Cannot divide by zero.</p>
+            )}
+            {percMode === 'increase' && pVal1 === 0 && (
+              <p role="status" className="mt-2 text-xs text-rose-600 dark:text-rose-400">Initial value cannot be zero.</p>
+            )}
           </div>
         </div>
       )}
