@@ -31,7 +31,7 @@ test("dynamic values are escaped before entering HTML", () => {
 
 test("dashboard does not fabricate analytics, inbox, SEO or audit records", () => {
   assert.doesNotMatch(app, /12,840|38,219|21,604|2m 48s|DEMO RESULTS|SAMPLE DATA|Ticket #/);
-  assert.match(app, /INTEGRATION NOT CONNECTED/); assert.match(app, /No sample records/);
+  assert.match(app, /INTEGRATION NOT CONNECTED/); assert.match(app, /No fake tickets or visitor messages/);
   assert.match(app, /api\/admin\/v1\/data\/catalog/); assert.match(app, /api\/admin\/v1\/data\/rating/);
 });
 
@@ -72,7 +72,7 @@ test("tool management is backed by owner-protected Supabase data", () => {
   assert.match(dataApi, /supabase\.from\("admin_tool_overrides"\)/);
   assert.match(dataApi, /\.upsert\(row, \{ onConflict: "tool_id" \}\)/);
   assert.match(dataApi, /admin_audit_logs/);
-  assert.match(dataApi, /owners\.includes\(userData\.user\.id\)/);
+  assert.match(dataApi, /owners\\.includes\\(user\\.id\\)/);
   assert.match(dataApi, /request\.headers\.get\("Origin"\)/);
   assert.doesNotMatch(dataApi, /SUPABASE_SERVICE_ROLE_KEY/);
 });
