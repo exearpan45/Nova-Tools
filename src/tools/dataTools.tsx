@@ -264,6 +264,9 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
                   }))
                   .filter((r) => r.label && !isNaN(r.value));
 
+                if (parsedData.error) {
+                  return <span role="alert" className="text-xs text-rose-500">{parsedData.error}</span>;
+                }
                 if (rows.length === 0) {
                   return <span className="text-xs text-slate-400">Please provide valid data with labels and numeric values.</span>;
                 }
