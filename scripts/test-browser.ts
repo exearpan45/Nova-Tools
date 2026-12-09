@@ -579,7 +579,7 @@ async function run() {
   assert.equal(await fraction.locator('span.text-3xl').innerText(), '5 / 4',
     'Fraction calculator should simplify one-half plus three-quarters.');
   await fraction.locator('input[type="number"]').nth(2).fill('0');
-  await fraction.getByRole('button', { name: '/', exact: true }).click();
+  await fraction.getByRole('button', { name: '÷', exact: true }).click();
   assert.equal(await fraction.locator('span.text-3xl').innerText(), 'Undefined',
     'Fraction calculator should reject division by zero.');
 
