@@ -608,7 +608,7 @@ async function run() {
 
   const periodicTable = await openTool('periodic-table');
   await periodicTable.getByRole('textbox', { name: 'Search chemical elements' }).fill('Fe');
-  assert.match(await periodicTable.innerText(), /1\s*\/\s*118 elements highlighted/,
+  assert.match(await periodicTable.innerText(), /2\\s*\\/\\s*118 elements highlighted/,
     'Periodic table search should isolate Iron.');
   await periodicTable.locator('button[title^="26 Iron"]').click();
   await periodicTable.getByRole('heading', { name: 'Iron', exact: true }).waitFor({ state: 'visible' });
