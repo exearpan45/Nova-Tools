@@ -91,3 +91,17 @@ test("Adminator attribution and MIT license are retained", () => {
   assert.match(html, /colorlib\.com/);
   assert.match(css, /Adminator-inspired shell/);
 });
+ /\.from\("admin_tool_overrides"\)/);
+  assert.match(dataApi, /\.upsert\(row, \{ onConflict: "tool_id" \}\)/);
+  assert.match(dataApi, /admin_audit_logs/);
+  assert.match(dataApi, /owners\.includes\(userData\.user\.id\)/);
+  assert.match(dataApi, /request\.headers\.get\("Origin"\)/);
+  assert.doesNotMatch(dataApi, /SUPABASE_SERVICE_ROLE_KEY/);
+});
+
+test("tool management keeps source code and publishing outside the metadata editor", () => {
+  assert.match(app, /source code and public publishing remain separate/);
+  assert.match(dataApi, /TOOL_NOT_FOUND/);
+  assert.match(dataApi, /pending_patch: patch/);
+  assert.match(css, /\.check-row/);
+});
