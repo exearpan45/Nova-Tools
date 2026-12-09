@@ -389,6 +389,7 @@ Sitemap: ${robotSitemap}`;
               <label className="text-xs text-slate-400 block mb-1">Page Title</label>
               <input
                 type="text"
+                aria-label="Page Title"
                 value={metaTitle}
                 onChange={(e) => setMetaTitle(e.target.value)}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
@@ -397,6 +398,7 @@ Sitemap: ${robotSitemap}`;
             <div>
               <label className="text-xs text-slate-400 block mb-1">Description (Max 160 chars recommended)</label>
               <textarea
+                aria-label="Page Description"
                 value={metaDesc}
                 onChange={(e) => setMetaDesc(e.target.value)}
                 className="w-full h-20 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"

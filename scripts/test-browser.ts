@@ -416,7 +416,18 @@ async function run() {
   const percentage = await openTool('percentage-calculator');
   await percentage.locator('input[type="number"]').nth(0).fill('10');
   await percentage.locator('input[type="number"]').nth(1).fill('200');
-  assert.equal(await percentage.locator('span.text-4xl').innerText(), '20', 'Percentage calculator should calculate 10% of 200.');
+  assert.equal(await percentage.locator('span.text-4xl').innerText(), '20',
+    'Percentage calculator should calculate 10% of 200.');
+  await percentage.getByRole('button', { name: 'X is what % of Y?' }).click();
+  await percentage.locator('input[type="number"]').nth(1).fill('0');
+  assert.equal(await percentage.locator('span.text-4xl').innerText(), 'N/A',
+    'Percentage ratio should reject a zero denominator.');
+  assert.match(await percentage.innerText(), /Cannot divide by zero/i);
+  await percentage.locator('button').nth(2).click();
+  await percentage.locator('input[type="number"]').nth(0).fill('0');
+  assert.equal(await percentage.locator('span.text-4xl').innerText(), 'N/A',
+    'Percentage change should reject a zero starting value.');
+  assert.match(await percentage.innerText(), /Initial value cannot be zero/i);
 
   const age = await openTool('age-calculator');
   await age.locator('input[type="date"]').nth(0).fill('2000-01-01');
@@ -470,6 +481,271 @@ async function run() {
   assert.equal(await roman.locator('span.text-3xl').innerText(), 'MMXXVI', 'Roman numeral converter should convert 2026.');
   await romanInput.fill('XIV');
   assert.equal(await roman.locator('span.text-3xl').innerText(), '14', 'Roman numeral converter should convert Roman numerals to integers.');
+
+  // PDF file workflows: split, extract, delete pages, inspect file metadata, and compress.
+  const threePageFixture = await createPdf([0, 90, 180]);
+  for (const slug of ['pdf-splitter', 'pdf-page-extractor'] as const) {
+    const workspace = await openTool(slug);
+    await workspace.locator('input[type="file"]').setInputFiles({
+      name: 'three-page.pdf', mimeType: 'application/pdf', buffer: threePageFixture,
+    });
+    await workspace.locator('input[placeholder="1, 2, 4-6"]').fill('1,3');
+    const extracted = await saveDownloadedPdf(page, 'Run Operation');
+    assert.equal(extracted.getPageCount(), 2, `${slug} should export exactly the selected pages.`);
+  }
+
+  const pageDeleter = await openTool('pdf-page-deleter');
+  await pageDeleter.locator('input[type="file"]').setInputFiles({
+    name: 'three-page.pdf', mimeType: 'application/pdf', buffer: threePageFixture,
+  });
+  await pageDeleter.locator('input[type="number"]').fill('2');
+  const deletedPagePdf = await saveDownloadedPdf(page, 'Run Operation');
+  assert.equal(deletedPagePdf.getPageCount(), 2, 'PDF page deleter should remove only the requested page.');
+
+  for (const slug of ['file-size-checker', 'file-type-detector'] as const) {
+    const workspace = await openTool(slug);
+    await workspace.locator('input[type="file"]').setInputFiles({
+      name: 'nova-audit.txt', mimeType: 'text/plain', buffer: Buffer.from('NOVA audit'),
+    });
+    await workspace.getByText('Raw Bytes', { exact: true }).waitFor({ state: 'visible' });
+    assert.match(await workspace.innerText(), /nova-audit\.txt/, `${slug} should inspect the selected file.`);
+    assert.match(await workspace.innerText(), /10 bytes/, `${slug} should report the correct file size.`);
+  }
+
+  const pdfCompressor = await openTool('pdf-compressor');
+  await pdfCompressor.locator('input[type="file"]').setInputFiles({
+    name: 'three-page.pdf', mimeType: 'application/pdf', buffer: threePageFixture,
+  });
+  const compressedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  assert.equal(compressedPdf.getPageCount(), 3, 'PDF compressor should preserve every page in preserve-text mode.');
+
+  // Image suite: exercise actual browser canvas processing and downloadable output.
+  const auditPng = await sharp({
+    create: { width: 8, height: 6, channels: 3, background: { r: 24, g: 48, b: 72 } },
+  }).png().toBuffer();
+  for (const slug of [
+    'image-compressor', 'image-resizer', 'jpg-to-png', 'png-to-jpg',
+    'webp-to-png', 'webp-to-jpg', 'image-grayscale', 'image-blur',
+    'image-rotate', 'image-flip',
+  ] as const) {
+    const workspace = await openTool(slug);
+    await workspace.locator('input[type="file"]').setInputFiles({
+      name: 'nova-pixel.png', mimeType: 'image/png', buffer: auditPng,
+    });
+    const processed = workspace.locator('img[alt="Processed image full preview"]');
+    await processed.waitFor({ state: 'visible', timeout: 15000 });
+    const download = workspace.getByRole('link', { name: 'Download', exact: true });
+    await download.waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await download.getAttribute('href') || '', /^blob:/, `${slug} should produce a local downloadable image.`);
+  }
+
+  const paletteTool = await openTool('color-palette-generator');
+  await paletteTool.locator('input[type="file"]').setInputFiles({
+    name: 'nova-palette.png', mimeType: 'image/png', buffer: auditPng,
+  });
+  await paletteTool.getByText('Extracted Color Palette', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+  assert.ok(await paletteTool.locator('button').filter({ hasText: /#[0-9a-f]{6}/i }).count() > 0,
+    'Image palette extractor should return selectable HEX colour swatches.');
+
+  const imageBase64 = await openTool('image-base64');
+  await imageBase64.locator('input[type="file"]').setInputFiles({
+    name: 'nova-base64.png', mimeType: 'image/png', buffer: auditPng,
+  });
+  await page.waitForFunction(
+    () => (document.querySelector('[data-tool-slug="image-base64"] textarea[readonly]') as HTMLTextAreaElement | null)?.value.startsWith('data:image/png;base64,'),
+    undefined, { timeout: 10000 }
+  );
+  assert.ok((await imageBase64.locator('textarea[readonly]').inputValue()).length > 40,
+    'Image-to-Base64 should produce a non-empty data URL.');
+
+  const eyedropper = await openTool('color-picker-image');
+  await eyedropper.locator('input[type="file"]').setInputFiles({
+    name: 'nova-color.png', mimeType: 'image/png', buffer: auditPng,
+  });
+  const eyedropperCanvas = eyedropper.locator('canvas[aria-label="Click image to inspect a color"]');
+  await eyedropperCanvas.waitFor({ state: 'visible', timeout: 10000 });
+  const canvasBounds = await eyedropperCanvas.boundingBox();
+  assert.ok(canvasBounds, 'Image eyedropper canvas should be measurable.');
+  await eyedropperCanvas.click({ position: { x: Math.max(1, canvasBounds!.width / 2), y: Math.max(1, canvasBounds!.height / 2) } });
+  await eyedropper.getByText('HEX:', { exact: true }).waitFor({ state: 'visible' });
+  assert.match(await eyedropper.innerText(), /#183048/i, 'Image eyedropper should report the sampled pixel colour.');
+
+  // Student tools: verify grade weighting, scientific arithmetic, fractions, timers and lookup.
+  for (const slug of ['cgpa-calculator', 'gpa-calculator'] as const) {
+    const workspace = await openTool(slug);
+    assert.equal(await workspace.locator('span.text-4xl').innerText(), '9.08 / 10.0',
+      `${slug} should calculate the credit-weighted grade average.`);
+  }
+
+  const scientific = await openTool('scientific-calculator');
+  await scientific.getByRole('button', { name: 'C', exact: true }).click();
+  await scientific.getByRole('button', { name: '2', exact: true }).click();
+  await scientific.getByRole('button', { name: '+', exact: true }).click();
+  await scientific.getByRole('button', { name: '3', exact: true }).click();
+  await scientific.getByRole('button', { name: '=', exact: true }).click();
+  assert.equal(await scientific.locator('span.text-2xl').innerText(), '5',
+    'Scientific calculator should evaluate basic arithmetic.');
+
+  const fraction = await openTool('fraction-calculator');
+  assert.equal(await fraction.locator('span.text-3xl').innerText(), '5 / 4',
+    'Fraction calculator should simplify one-half plus three-quarters.');
+  await fraction.locator('input[type="number"]').nth(2).fill('0');
+  await fraction.getByRole('button', { name: '÷', exact: true }).click();
+  assert.equal(await fraction.locator('span.text-3xl').innerText(), 'Undefined',
+    'Fraction calculator should reject division by zero.');
+
+  const stopwatch = await openTool('stopwatch');
+  await stopwatch.getByRole('button', { name: 'Start' }).click();
+  await page.waitForTimeout(1150);
+  assert.notEqual(await stopwatch.locator('span.text-5xl').innerText(), '00:00',
+    'Stopwatch should advance after starting.');
+  await stopwatch.getByRole('button', { name: 'Pause' }).click();
+
+  const pomodoro = await openTool('pomodoro-timer');
+  await pomodoro.getByRole('button', { name: 'Short Break (5m)' }).click();
+  assert.equal(await pomodoro.locator('span.text-5xl').innerText(), '05:00',
+    'Pomodoro short break should set a five-minute timer.');
+  await pomodoro.getByRole('button', { name: 'Start' }).click();
+  await page.waitForTimeout(1150);
+  assert.equal(await pomodoro.locator('span.text-5xl').innerText(), '04:59',
+    'Pomodoro countdown should decrement while running.');
+  await pomodoro.getByRole('button', { name: 'Pause' }).click();
+
+  const questionPicker = await openTool('random-question-picker');
+  await questionPicker.locator('textarea').fill('NOVA\nTOOLS');
+  await questionPicker.getByRole('button', { name: 'Pick a Random Item' }).click();
+  assert.ok(['NOVA', 'TOOLS'].includes(await questionPicker.locator('p.text-lg').innerText()),
+    'Random question picker should return one supplied non-empty line.');
+
+  const periodicTable = await openTool('periodic-table');
+  await periodicTable.getByRole('textbox', { name: 'Search chemical elements' }).fill('Fe');
+  assert.match(await periodicTable.innerText(), /2\s*\/\s*118 elements highlighted/,
+    'Periodic table search should isolate Iron.');
+  await periodicTable.locator('button[title^="26 Iron"]').click();
+  await periodicTable.getByRole('heading', { name: 'Iron', exact: true }).waitFor({ state: 'visible' });
+  assert.match(await periodicTable.innerText(), /Fe/,
+    'Selecting an element should update its detail panel.');
+
+  // Web utilities: QR generation, URL parsing, metadata, contrast and robots rules.
+  const qrGenerator = await openTool('qr-generator');
+  await qrGenerator.locator('textarea').fill('https://example.com/nova-audit');
+  await qrGenerator.locator('img[alt="Generated QR Code"]').waitFor({ state: 'visible', timeout: 10000 });
+  assert.match(await qrGenerator.locator('img[alt="Generated QR Code"]').getAttribute('src') || '', /^data:image\/png;base64,/,
+    'QR generator should render a real PNG data URL.');
+  assert.ok(await qrGenerator.getByRole('link', { name: 'PNG' }).count() === 1,
+    'QR generator should provide a downloadable PNG.');
+
+  const urlParser = await openTool('url-parser');
+  await urlParser.locator('input[type="text"]').first().fill('https://example.com/nova/path?source=browser');
+  assert.match(await urlParser.innerText(), /example\.com/, 'URL parser should extract the hostname.');
+  assert.match(await urlParser.innerText(), /\/nova\/path/, 'URL parser should extract the pathname.');
+  assert.match(await urlParser.innerText(), /browser/, 'URL parser should expose query parameters.');
+
+  const metaGenerator = await openTool('meta-tag-generator');
+  await metaGenerator.locator('input[aria-label="Page Title"]').fill('NOVA Audit Page');
+  await metaGenerator.locator('textarea[aria-label="Page Description"]').fill('A browser-tested metadata description for NOVA.');
+  assert.equal(await metaGenerator.locator('input[aria-label="Page Title"]').inputValue(), 'NOVA Audit Page',
+    'Meta tag generator should retain the entered page title.');
+  assert.match(await metaGenerator.locator('textarea[readonly]').first().inputValue(), /<title>NOVA Audit Page<\/title>/,
+    'Meta tag generator should emit a matching title tag.');
+
+  const contrastTool = await openTool('hex-color-tools');
+  await contrastTool.locator('input[type="text"]').nth(0).fill('#000000');
+  await contrastTool.locator('input[type="text"]').nth(1).fill('#ffffff');
+  assert.match(await contrastTool.innerText(), /Contrast Ratio:\s*21(?:\.0+)?\s*:\s*1/,
+    'Contrast checker should calculate the maximum 21:1 ratio for black on white.');
+  assert.match(await contrastTool.innerText(), /WCAG AA Normal \(PASS\)/,
+    'Contrast checker should report the correct WCAG result.');
+
+  const robotsGenerator = await openTool('robots-txt-generator');
+  await robotsGenerator.locator('input[type="text"]').first().fill('NOVA-Bot');
+  await robotsGenerator.locator('textarea').first().fill('/private\n/admin');
+  await robotsGenerator.locator('input[type="text"]').nth(1).fill('https://example.com/sitemap.xml');
+  const robotsOutput = await robotsGenerator.locator('textarea[readonly]').inputValue();
+  assert.match(robotsOutput, /User-agent: NOVA-Bot/);
+  assert.match(robotsOutput, /Disallow: \/private/);
+  assert.match(robotsOutput, /Sitemap: https:\/\/example\.com\/sitemap\.xml/);
+
+  // Design generators: ensure each generated CSS workspace responds to its controls.
+  const gradient = await openTool('gradient-generator');
+  assert.match(await gradient.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /linear-gradient/);
+  await gradient.getByRole('button', { name: 'Radial' }).click();
+  assert.match(await gradient.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /radial-gradient/);
+
+  const shadow = await openTool('box-shadow-generator');
+  assert.match(await shadow.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /box-shadow/);
+  await shadow.locator('input[type="range"]').first().evaluate((element) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, '20');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  assert.match(await shadow.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /20px/);
+
+  const glass = await openTool('glassmorphism-generator');
+  assert.match(await glass.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /backdrop-filter/);
+  await glass.locator('input[type="range"]').first().evaluate((element) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, '24');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  assert.match(await glass.locator('textarea[aria-label="Generated CSS code"]').inputValue(), /24px/);
+
+  for (const slug of ['border-radius-generator', 'css-button-generator'] as const) {
+    const workspace = await openTool(slug);
+    const css = workspace.locator('textarea[aria-label="Generated CSS code"]');
+    assert.match(await css.inputValue(), /border-radius/,
+      `${slug} should produce border-radius CSS.`);
+    if (slug === 'css-button-generator') {
+      await workspace.locator('input[type="text"]').first().fill('NOVA Ready');
+      assert.match(await workspace.innerText(), /NOVA Ready/,
+        'CSS button generator should update its preview label.');
+    }
+  }
+
+  // Data and writing tools: verify searchable CSV, SVG chart, readability and Markdown preview.
+  const csvViewer = await openTool('csv-viewer');
+  assert.match(await csvViewer.innerText(), /Alice Johnson/,
+    'CSV viewer should render the bundled sample rows.');
+  await csvViewer.locator('input[placeholder="Search across all cells..."]').fill('Alice');
+  assert.match(await csvViewer.innerText(), /Showing 1 of 5 rows/,
+    'CSV viewer search should filter matching rows.');
+
+  const chartGenerator = await openTool('chart-generator');
+  await chartGenerator.locator('textarea').first().fill('Month,Revenue\n"Jan, Q1",10\nFeb,20');
+  await chartGenerator.locator('input[placeholder="Chart Title"]').fill('NOVA Revenue Audit');
+  await chartGenerator.locator('button').filter({ hasText: /^Line$/ }).click();
+  await chartGenerator.locator('svg#nova-chart-svg').waitFor({ state: 'visible' });
+  assert.match(await chartGenerator.innerText(), /NOVA Revenue Audit/,
+    'Chart generator should use the supplied title and render a chart.');
+  assert.match(await chartGenerator.locator('svg#nova-chart-svg').innerText(), /Jan, Q1/,
+    'Chart generator should preserve commas inside quoted CSV labels.');
+  await chartGenerator.locator('textarea').first().fill('Month,Revenue\n"Jan,10\nFeb,20');
+  await chartGenerator.getByRole('alert').waitFor({ state: 'visible' });
+  assert.match(await chartGenerator.getByRole('alert').innerText(), /unterminated quoted field/i,
+    'Chart generator should explain malformed quoted CSV input.');
+
+  const readability = await openTool('readability-checker');
+  const readabilityInput = readability.locator('textarea').first();
+  await readabilityInput.fill('The quick brown fox jumps over the lazy dog. This short sentence is easy to read.');
+  assert.match(await readability.innerText(), /Flesch Reading Ease/,
+    'Readability checker should display a reading-ease score.');
+  assert.match(await readability.locator('span.text-4xl').innerText(), /\d+(?:\.\d+)? \/ 100/,
+    'Readability checker should calculate a numeric score.');
+
+  const markdown = await openTool('markdown-editor');
+  await markdown.locator('textarea').first().fill('# NOVA Audit\n\n**Ready**');
+  await markdown.locator('h2').filter({ hasText: 'NOVA Audit' }).waitFor({ state: 'visible' });
+  assert.match(await markdown.innerText(), /Ready/,
+    'Markdown editor should render formatted preview content.');
+
+  const svgPreviewer = await openTool('svg-previewer');
+  await svgPreviewer.locator('textarea[placeholder*="Paste raw"]').fill('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="8" fill="#00aa88"/></svg>');
+  assert.ok(await svgPreviewer.locator('svg').count() > 0,
+    'SVG previewer should render sanitized vector markup.');
 
   // Developer tools suite: validate real data transformations and browser-generated values.
   const assertDeveloperOutput = async (slug: string, source: string, expected: string) => {

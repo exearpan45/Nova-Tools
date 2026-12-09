@@ -26,19 +26,53 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
   const [chartTitle, setChartTitle] = useState<string>('Revenue Growth Overview');
   const [chartPalette, setChartPalette] = useState<string>('#7657FF');
 
-  // Parse CSV rows
+  // Parse RFC 4180-style CSV records, including escaped quotes and quoted commas/newlines.
   const parsedData = useMemo(() => {
-    const lines = csvInput.trim().split('\n').filter(Boolean);
-    if (lines.length === 0) return { headers: [], rows: [] };
-    const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
-    const rows = lines.slice(1).map((line) =>
-      line.split(',').map((cell) => cell.trim().replace(/^"|"$/g, ''))
+    const source = csvInput.replace(/^\uFEFF/, '');
+    const records: string[][] = [];
+    let row: string[] = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < source.length; i += 1) {
+      const char = source[i];
+      if (char === '"') {
+        if (inQuotes && source[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        row.push(field.trim());
+        field = '';
+      } else if ((char === '\n' || char === '\r') && !inQuotes) {
+        if (char === '\r' && source[i + 1] === '\n') i += 1;
+        row.push(field.trim());
+        field = '';
+        if (row.some((cell) => cell !== '')) records.push(row);
+        row = [];
+      } else {
+        field += char;
+      }
+    }
+
+    row.push(field.trim());
+    if (row.some((cell) => cell !== '')) records.push(row);
+    if (inQuotes) return { headers: [], rows: [], error: 'CSV contains an unterminated quoted field.' };
+    if (records.length === 0) return { headers: [], rows: [], error: '' };
+
+    const headers = records[0].map((header) => header.replace(/^\uFEFF/, ''));
+    const rows = records.slice(1).map((record) =>
+      headers.map((_, index) => record[index] ?? '')
     );
-    return { headers, rows };
+    return { headers, rows, error: '' };
   }, [csvInput]);
 
   // Derived output based on tool
   const resultText = useMemo(() => {
+    if (parsedData.error) return parsedData.error;
+
     if (toolSlug === 'data-csv-to-json') {
       const { headers, rows } = parsedData;
       const jsonArr = rows.map((row) => {
@@ -230,6 +264,9 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
                   }))
                   .filter((r) => r.label && !isNaN(r.value));
 
+                if (parsedData.error) {
+                  return <span role="alert" className="text-xs text-rose-500">{parsedData.error}</span>;
+                }
                 if (rows.length === 0) {
                   return <span className="text-xs text-slate-400">Please provide valid data with labels and numeric values.</span>;
                 }

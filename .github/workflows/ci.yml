@@ -32,7 +32,7 @@ jobs:
       - name: Install Playwright Chromium for browser QA
         run: |
           npm install --no-save --package-lock=false playwright --legacy-peer-deps --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Browser test TypeScript check
         run: npm run lint:browser

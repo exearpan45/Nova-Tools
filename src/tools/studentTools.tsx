@@ -125,6 +125,12 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
 
   // Fraction Math
   const fractionResult = useMemo(() => {
+    // A fraction is undefined when either source denominator is zero.
+    // Division also requires a non-zero second numerator.
+    if (den1 === 0 || den2 === 0 || (fracOp === '/' && num2 === 0)) {
+      return { simplified: 'Undefined', decimal: 'Cannot divide by zero.' };
+    }
+
     let rNum = 0;
     let rDen = 1;
     if (fracOp === '+') {
@@ -136,19 +142,20 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
     } else if (fracOp === '*') {
       rNum = num1 * num2;
       rDen = den1 * den2;
-    } else if (fracOp === '/') {
+    } else {
       rNum = num1 * den2;
       rDen = den1 * num2;
     }
 
-    const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-    const divisor = Math.abs(gcd(rNum, rDen)) || 1;
-    const sNum = rNum / divisor;
-    const sDen = rDen / divisor;
+    const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+    const divisor = gcd(rNum, rDen) || 1;
+    const sign = rDen < 0 ? -1 : 1;
+    const sNum = (rNum / divisor) * sign;
+    const sDen = Math.abs(rDen / divisor);
 
     return {
       simplified: `${sNum} / ${sDen}`,
-      decimal: (rNum / (rDen || 1)).toFixed(4),
+      decimal: (rNum / rDen).toFixed(4),
     };
   }, [num1, den1, fracOp, num2, den2]);
 
@@ -254,13 +261,19 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
 
           <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20 text-center">
             <span className="text-xs text-violet-600 dark:text-violet-400 font-medium block mb-1">Result</span>
-            <span className="text-3xl font-extrabold font-mono text-violet-600 dark:text-violet-400">
+            <span className="text-4xl font-extrabold font-mono text-violet-600 dark:text-violet-400">
               {percMode === 'whatIs'
                 ? ((pVal1 / 100) * pVal2).toFixed(2)
                 : percMode === 'isWhat'
-                ? `${(((pVal1 || 0) / (pVal2 || 1)) * 100).toFixed(2)}%`
-                : `${((((pVal2 || 0) - (pVal1 || 0)) / (pVal1 || 1)) * 100).toFixed(2)}%`}
+                ? pVal2 === 0 ? 'N/A' : `${((pVal1 / pVal2) * 100).toFixed(2)}%`
+                : pVal1 === 0 ? 'N/A' : `${(((pVal2 - pVal1) / pVal1) * 100).toFixed(2)}%`}
             </span>
+            {percMode === 'isWhat' && pVal2 === 0 && (
+              <p role="status" className="mt-2 text-xs text-rose-600 dark:text-rose-400">Cannot divide by zero.</p>
+            )}
+            {percMode === 'increase' && pVal1 === 0 && (
+              <p role="status" className="mt-2 text-xs text-rose-600 dark:text-rose-400">Initial value cannot be zero.</p>
+            )}
           </div>
         </div>
       )}
