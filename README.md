@@ -181,7 +181,7 @@ The shared visual foundation lives in `src/styles/nova-design-system.css` and is
 The selected preference is stored in `nova_v2_settings`; the resolved appearance is mirrored to `novatools_theme` for the early page bootstrap. All tool processing remains browser-side unless a tool's description explicitly says otherwise.
 
 ### Release verification
-Run `npm run build` before publishing. This includes TypeScript checking, the 107-entry registry audit, route and math tests, sitemap generation, prerendering, and SEO output verification.
+Run `npm run build` before publishing. This includes TypeScript checking, the registry audit (which derives its total from the registry), route and math tests, sitemap generation, prerendering, and SEO output verification.
 
 
 ## 11. Release Version
