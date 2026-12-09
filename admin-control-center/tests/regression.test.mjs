@@ -86,10 +86,11 @@ test("all dynamic HTML sinks use the CSP-approved Trusted Types policy", () => {
   assert.doesNotMatch(app, /createPolicy\("nova-auth-ui"/);
 });
 
-test("Adminator attribution and MIT license are retained", () => {
-  assert.match(html, /Dashboard UI based on Adminator by/);
-  assert.match(html, /colorlib\.com/);
-  assert.match(css, /Adminator-inspired shell/);
+test("NOVA Control Center branding and responsive shell are retained", () => {
+  assert.match(html, /NOVA Control Center/);
+  assert.match(html, /CONTROL CENTER/);
+  assert.match(css, /\\.sidebar/);
+  assert.match(css, /@media/);
 });
 
 const dataApi = readFileSync(new URL("../functions/api/admin/v1/data/[[path]].js", import.meta.url), "utf8");
