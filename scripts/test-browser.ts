@@ -659,7 +659,7 @@ async function run() {
 
   const robotsGenerator = await openTool('robots-txt-generator');
   await robotsGenerator.locator('input[type="text"]').first().fill('NOVA-Bot');
-  await robotsGenerator.locator('textarea').fill('/private\n/admin');
+  await robotsGenerator.locator('textarea').first().fill('/private\n/admin');
   await robotsGenerator.locator('input[type="text"]').nth(1).fill('https://example.com/sitemap.xml');
   const robotsOutput = await robotsGenerator.locator('textarea[readonly]').inputValue();
   assert.match(robotsOutput, /User-agent: NOVA-Bot/);
