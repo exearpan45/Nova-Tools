@@ -53,6 +53,30 @@ async function rpc(name, payload) {
   });
 }
 
+const moderationCache = new Map();
+
+async function getRatingModeration(slug) {
+  const cached = moderationCache.get(slug);
+  if (cached && Date.now() - cached.checkedAt < 10000) return cached.action;
+  const url = env.SUPABASE_URL;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  const query = new URLSearchParams({
+    select: "action",
+    tool_slug: "eq." + slug,
+    order: "created_at.desc",
+    limit: "1",
+  });
+  const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/admin_moderation_actions?" + query.toString(), {
+    headers: { apikey: key, Authorization: "Bearer " + key, "Cache-Control": "no-store" },
+  });
+  if (!response.ok) throw new Error("Unable to read rating moderation state.");
+  const rows = await response.json();
+  const action = Array.isArray(rows) && rows[0] ? rows[0].action : null;
+  moderationCache.set(slug, { action, checkedAt: Date.now() });
+  return action;
+}
+
 function formatStats(row) {
   return {
     success: true,
@@ -93,6 +117,15 @@ export default async function handler(req, res) {
   const voterHash = createHash("sha256").update(voterId).digest("hex");
 
   try {
+    const moderationAction = await getRatingModeration(slug);
+    const ratingHidden = moderationAction === "hidden";
+    if (req.method === "POST" && ratingHidden) {
+      return res.status(423).json({ error: "Ratings for this tool are temporarily hidden by the site owner.", code: "RATINGS_HIDDEN", hidden: true });
+    }
+    if (req.method === "GET" && ratingHidden) {
+      return res.status(200).json({ ...formatStats(null), hidden: true });
+    }
+
     let response;
     if (req.method === "POST") {
       const rating = Number(body.rating);
