@@ -701,12 +701,18 @@ async function run() {
     'CSV viewer search should filter matching rows.');
 
   const chartGenerator = await openTool('chart-generator');
-  await chartGenerator.locator('textarea').first().fill('Month,Revenue\nJan,10\nFeb,20');
+  await chartGenerator.locator('textarea').first().fill('Month,Revenue\n"Jan, Q1",10\nFeb,20');
   await chartGenerator.locator('input[placeholder="Chart Title"]').fill('NOVA Revenue Audit');
   await chartGenerator.locator('button').filter({ hasText: /^Line$/ }).click();
   await chartGenerator.locator('svg#nova-chart-svg').waitFor({ state: 'visible' });
   assert.match(await chartGenerator.innerText(), /NOVA Revenue Audit/,
     'Chart generator should use the supplied title and render a chart.');
+  assert.match(await chartGenerator.locator('svg#nova-chart-svg').innerText(), /Jan, Q1/,
+    'Chart generator should preserve commas inside quoted CSV labels.');
+  await chartGenerator.locator('textarea').first().fill('Month,Revenue\n"Jan,10\nFeb,20');
+  await chartGenerator.getByRole('alert').waitFor({ state: 'visible' });
+  assert.match(await chartGenerator.getByRole('alert').innerText(), /unterminated quoted field/i,
+    'Chart generator should explain malformed quoted CSV input.');
 
   const readability = await openTool('readability-checker');
   const readabilityInput = readability.locator('textarea').first();
