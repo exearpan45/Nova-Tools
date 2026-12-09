@@ -3,7 +3,7 @@ import {
   Search, X, Star, ArrowRight, Sparkles, History, Layers, GitFork, Compass, Trash2
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
-import { TOOLS_DATA } from '../data/toolsData';
+import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { trackSearchPerformed } from '../utils/analytics';
 import { computeSearchScore } from '../utils/searchScoring';
@@ -37,6 +37,7 @@ const STUDIO_ITEMS = [
 
 
 export const GlobalSearchModal: React.FC = () => {
+  const { tools } = usePublicToolCatalog();
   const {
     searchOpen,
     setSearchOpen,
@@ -74,35 +75,35 @@ export const GlobalSearchModal: React.FC = () => {
     if (q.length < 3) return null;
 
     if (q.includes('loan') || q.includes('mortgage') || q.includes('emi') || q.includes('monthly payment')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'emi-calculator');
+      const tool = tools.find((t) => t.slug === 'emi-calculator');
       if (tool) return { tool, reason: 'Calculates monthly equated installments & loan amortization schedules.' };
     }
     if (q.includes('gst') || q.includes('tax') || q.includes('cgst') || q.includes('sgst')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'gst-calculator');
+      const tool = tools.find((t) => t.slug === 'gst-calculator');
       if (tool) return { tool, reason: 'Calculates GST amounts with inclusive/exclusive pricing & tax splits.' };
     }
     if (q.includes('shrink') || q.includes('compress photo') || q.includes('reduce image size') || q.includes('smaller image')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'image-compressor');
+      const tool = tools.find((t) => t.slug === 'image-compressor');
       if (tool) return { tool, reason: 'Compresses JPEG, PNG, and WebP files locally with zero quality loss.' };
     }
     if (q.includes('contrast') || q.includes('wcag') || q.includes('color blindness') || q.includes('accessible')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'contrast-checker' || t.slug === 'hex-color-tools');
+      const tool = tools.find((t) => t.slug === 'contrast-checker' || t.slug === 'hex-color-tools');
       if (tool) return { tool, reason: 'Audits foreground/background contrast compliance for WCAG standards.' };
     }
     if (q.includes('secret') || q.includes('encrypt') || q.includes('decrypt') || q.includes('aes')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'text-encrypt-decrypt');
+      const tool = tools.find((t) => t.slug === 'text-encrypt-decrypt');
       if (tool) return { tool, reason: 'Client-side PBKDF2 & AES-GCM 256-bit text encryption.' };
     }
     if (q.includes('combine pdf') || q.includes('merge pdf') || q.includes('join pdf')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'pdf-merger');
+      const tool = tools.find((t) => t.slug === 'pdf-merger');
       if (tool) return { tool, reason: 'Merges multiple PDF documents locally into a single clean file.' };
     }
     if (q.includes('qr') || q.includes('barcode') || q.includes('wifi qr')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'qr-generator');
+      const tool = tools.find((t) => t.slug === 'qr-generator');
       if (tool) return { tool, reason: 'Generates scannable QR codes for links, text, Wi-Fi, and contacts.' };
     }
     if (q.includes('format json') || q.includes('beautify json') || q.includes('pretty json')) {
-      const tool = TOOLS_DATA.find((t) => t.slug === 'json-formatter');
+      const tool = tools.find((t) => t.slug === 'json-formatter');
       if (tool) return { tool, reason: 'Validates, formats, and minifies JSON payloads with formatting checks.' };
     }
     return null;
@@ -129,12 +130,12 @@ export const GlobalSearchModal: React.FC = () => {
       }
 
       const recents = recentTools
-        .map((r) => TOOLS_DATA.find((t) => t.slug === r.slug))
+        .map((r) => tools.find((t) => t.slug === r.slug))
         .filter((t): t is NonNullable<typeof t> => Boolean(t));
       const baseTools =
         selectedFilter === 'all'
-          ? TOOLS_DATA
-          : TOOLS_DATA.filter((t) => t.suite === selectedFilter);
+          ? tools
+          : tools.filter((t) => t.suite === selectedFilter);
       const populars = baseTools.filter((t) => t.popular).slice(0, 8);
       const combined = Array.from(new Set([...(selectedFilter === 'all' ? recents : []), ...populars])).slice(0, 10);
 
@@ -226,7 +227,7 @@ export const GlobalSearchModal: React.FC = () => {
 
     // 2. All Tools
     if (selectedFilter !== 'studios') {
-      const pool = selectedFilter === 'all' ? TOOLS_DATA : TOOLS_DATA.filter((t) => t.suite === selectedFilter);
+      const pool = selectedFilter === 'all' ? tools : tools.filter((t) => t.suite === selectedFilter);
       pool.forEach((tool) => {
         const suite = SUITES_DATA[tool.suite] || SUITES_DATA.developer;
         const score = computeSearchScore(q, [tool.name, tool.keywords.join(' '), tool.description, suite.name]);
@@ -268,7 +269,7 @@ export const GlobalSearchModal: React.FC = () => {
     }
 
     return entries.slice(0, 18);
-  }, [query, selectedFilter, recentTools, favorites, workflows, smartAssistantMatch]);
+  }, [query, selectedFilter, recentTools, favorites, workflows, smartAssistantMatch, tools]);
 
   useEffect(() => {
     if (!query.trim()) return;
@@ -539,7 +540,7 @@ export const GlobalSearchModal: React.FC = () => {
             <span>esc close</span>
           </div>
           <span className="font-semibold text-cyan-600 dark:text-cyan-400">
-            {TOOLS_DATA.length} Tools · 11 Studios & Hubs
+            {tools.length} Tools · 11 Studios & Hubs
           </span>
         </div>
       </div>

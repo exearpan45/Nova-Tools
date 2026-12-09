@@ -4,13 +4,14 @@ import {
   Search, Grid, List, Star, Filter, ArrowRight, Sparkles, Check
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
-import { TOOLS_DATA } from '../data/toolsData';
+import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { ToolSuite } from '../types';
 import { ToolIcon } from '../components/ToolIcon';
 
 export const ToolsPage: React.FC = () => {
   const { currentPath, navigate, isFavorite, toggleFavorite, settings } = useNova();
+  const { tools } = usePublicToolCatalog();
 
   // Parse URL query parameter from currentPath
   const currentSuiteParam = useMemo(() => {
@@ -62,7 +63,7 @@ export const ToolsPage: React.FC = () => {
 
   // Filter tools
   const filteredTools = useMemo(() => {
-    return TOOLS_DATA.filter((tool) => {
+    return tools.filter((tool) => {
       const matchSuite = selectedSuite === 'all' || tool.suite === selectedSuite;
       const tokens = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
       const searchable = [tool.name, tool.description, tool.slug, ...tool.keywords].join(' ').toLowerCase();
@@ -75,7 +76,7 @@ export const ToolsPage: React.FC = () => {
       if (sortMode === 'favorites') return Number(isFavorite(b.slug)) - Number(isFavorite(a.slug)) || a.name.localeCompare(b.name);
       return Number(!!b.popular) - Number(!!a.popular) || a.name.localeCompare(b.name);
     });
-  }, [selectedSuite, searchQuery, favoritesOnly, sortMode, isFavorite]);
+  }, [selectedSuite, searchQuery, favoritesOnly, sortMode, isFavorite, tools]);
 
   return (
     <div className="nova-tools-directory space-y-5 sm:space-y-8 animate-page-enter min-w-0">
@@ -87,7 +88,7 @@ export const ToolsPage: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {selectedSuite === 'all'
-              ? `Browse all ${TOOLS_DATA.length} client-side utilities across 12 suites`
+              ? `Browse all ${tools.length} client-side utilities across 12 suites`
               : SUITES_DATA[selectedSuite].description}
           </p>
         </div>
@@ -135,7 +136,7 @@ export const ToolsPage: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
           {SUITE_LIST.map((suite) => {
-            const count = TOOLS_DATA.filter((tool) => tool.suite === suite.id).length;
+            const count = tools.filter((tool) => tool.suite === suite.id).length;
             return (
               <button
                 key={suite.id}
@@ -176,10 +177,10 @@ export const ToolsPage: React.FC = () => {
           onChange={(e) => handleSelectSuite(e.target.value as ToolSuite | 'all')}
           className="w-full min-h-11 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 text-sm font-semibold text-slate-800 dark:text-slate-100"
         >
-          <option value="all">All Tools ({TOOLS_DATA.length})</option>
+          <option value="all">All Tools ({tools.length})</option>
           {SUITE_LIST.map((suite) => (
             <option key={suite.id} value={suite.id}>
-              {suite.name} ({TOOLS_DATA.filter((tool) => tool.suite === suite.id).length})
+              {suite.name} ({tools.filter((tool) => tool.suite === suite.id).length})
             </option>
           ))}
         </select>
@@ -195,10 +196,10 @@ export const ToolsPage: React.FC = () => {
               : 'bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-cyan-500/50'
           }`}
         >
-          All Tools ({TOOLS_DATA.length})
+          All Tools ({tools.length})
         </button>
         {SUITE_LIST.map((suite) => {
-          const count = TOOLS_DATA.filter((t) => t.suite === suite.id).length;
+          const count = tools.filter((t) => t.suite === suite.id).length;
 
           return (
             <button
@@ -255,7 +256,7 @@ export const ToolsPage: React.FC = () => {
           </select>
         </label>
       </div>
-      <p className="text-[11px] text-slate-500 dark:text-slate-400" aria-live="polite">Showing {filteredTools.length} of {TOOLS_DATA.length} tools. Search by what you want to do, not just the tool name.</p>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400" aria-live="polite">Showing {filteredTools.length} of {tools.length} tools. Search by what you want to do, not just the tool name.</p>
 
       {/* Tools Content: Grid or List */}
       {filteredTools.length === 0 ? (

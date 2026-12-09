@@ -5,17 +5,18 @@ import {
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST } from '../data/suitesData';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
-import { TOOLS_DATA } from '../data/toolsData';
+import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { trackCategoryViewed } from '../utils/analytics';
 
 export const CategoriesPage: React.FC = () => {
   const { navigate, isFavorite, toggleFavorite } = useNova();
+  const { tools: catalogTools } = usePublicToolCatalog();
   const [filterText, setFilterText] = useState<string>('');
 
   const suiteCards = useMemo(() => {
     const q = filterText.trim().toLowerCase();
     return SUITE_LIST.map((suite) => {
-      const tools = TOOLS_DATA.filter((t) => t.suite === suite.id);
+      const tools = catalogTools.filter((t) => t.suite === suite.id);
       const featured = tools.filter((t) => t.popular || t.featured).slice(0, 3);
       const picks = featured.length > 0 ? featured : tools.slice(0, 3);
       return { suite, tools, picks };
@@ -27,7 +28,7 @@ export const CategoriesPage: React.FC = () => {
         entry.tools.some((t) => t.name.toLowerCase().includes(q))
       );
     });
-  }, [filterText]);
+  }, [filterText, catalogTools]);
 
   const handleOpenSuite = (suiteId: string) => {
     trackCategoryViewed(suiteId);
@@ -46,7 +47,7 @@ export const CategoriesPage: React.FC = () => {
             All 12 Utility Suites
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Browse {TOOLS_DATA.length} browser-native tools grouped by domain, workflow, and specialty.
+            Browse {catalogTools.length} browser-native tools grouped by domain, workflow, and specialty.
           </p>
         </div>
 

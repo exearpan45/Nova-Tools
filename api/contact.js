@@ -40,6 +40,43 @@ function allowedOrigin(origin) {
   }
 }
 
+
+async function saveInboxMessage(row) {
+  const url = env.SUPABASE_URL;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Shared NOVA inbox storage is not configured.");
+  const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/admin_contact_messages", {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify([row]),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("Inbox persistence failed (" + response.status + "): " + detail.slice(0, 180));
+  }
+}
+
+async function updateInboxDelivery(id, deliveryStatus) {
+  const url = env.SUPABASE_URL;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return;
+  await fetch(url.replace(/\/$/, "") + "/rest/v1/admin_contact_messages?id=eq." + encodeURIComponent(id), {
+    method: "PATCH",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({ delivery_status: deliveryStatus }),
+  });
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -85,9 +122,34 @@ export default async function handler(req, res) {
   }
   if (message.length < 10) return res.status(400).json({ error: "Please add a little more detail (at least 10 characters)." });
 
+  const ticketId = "NOVA-" + randomUUID().slice(0, 8).toUpperCase();
+  const messageId = randomUUID();
+  try {
+    await saveInboxMessage({
+      id: messageId,
+      ticket_id: ticketId,
+      category: categories[category],
+      sender_name: name,
+      sender_email: email,
+      message,
+      status: "unread",
+      delivery_status: "received",
+      created_at: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("NOVA contact message could not be saved:", error);
+    return res.status(503).json({ error: "The contact inbox is temporarily unavailable. Please try again shortly." });
+  }
+
   const apiKey = env.RESEND_API_KEY;
   if (!apiKey) {
-    return res.status(503).json({ error: "The email service is not configured yet. You can email exe.arpan45@gmail.com directly for now." });
+    return res.status(200).json({
+      success: true,
+      ticketId,
+      emailSent: false,
+      acknowledgementSent: false,
+      message: "Your message was safely saved. Email notifications are temporarily unavailable.",
+    });
   }
 
   const text = [
@@ -122,21 +184,24 @@ export default async function handler(req, res) {
     if (!response.ok) {
       const detail = await response.json().catch(() => ({}));
       const reason = (detail.message || detail.name || "").toLowerCase();
+      await updateInboxDelivery(messageId, "email_failed");
       if (response.status === 401) {
-        return res.status(503).json({ error: "The email service key needs to be checked. Please email exe.arpan45@gmail.com directly for now." });
+        return res.status(503).json({ error: "Your message was saved in the NOVA inbox, but the email service key needs to be checked." });
       }
       if (response.status === 403 || reason.includes("testing emails") || reason.includes("verified")) {
-        return res.status(503).json({ error: "Resend is still in testing mode. The owner must verify a sending domain before public messages can be delivered. Please email exe.arpan45@gmail.com directly for now." });
+        return res.status(503).json({ error: "Your message was saved in the NOVA inbox, but email delivery is still in testing mode." });
       }
       if (response.status === 429) {
-        return res.status(429).json({ error: "The email service is temporarily busy. Please try again in a few minutes." });
+        await updateInboxDelivery(messageId, "email_failed");
+        return res.status(429).json({ error: "Your message was saved in the NOVA inbox, but email delivery is temporarily busy." });
       }
-      return res.status(502).json({ error: "Your message could not be sent right now. Please try again later or email exe.arpan45@gmail.com directly." });
+      await updateInboxDelivery(messageId, "email_failed");
+      return res.status(502).json({ error: "Your message was saved in the NOVA inbox, but the notification email could not be sent." });
     }
 
     // Send a separate acknowledgement to the visitor after the owner notification succeeds.
     // Acknowledgement failure must not make an already-delivered contact message look lost.
-    const ticketId = "NOVA-" + randomUUID().slice(0, 8).toUpperCase();
+    await updateInboxDelivery(messageId, "email_sent");
     const firstName = name ? name.split(/\s+/)[0] : "there";
     const acknowledgementText = [
       "Hi " + firstName + ",",
@@ -183,10 +248,14 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
+      ticketId,
+      emailSent: true,
       acknowledgementSent,
       message: "Your message has been sent. Thanks for helping improve NOVA Tools!",
     });
-  } catch {
-    return res.status(502).json({ error: "The email service could not be reached. Please try again later or email exe.arpan45@gmail.com directly." });
+  } catch (error) {
+    await updateInboxDelivery(messageId, "email_failed").catch(() => {});
+    console.error("NOVA contact email delivery failed:", error);
+    return res.status(502).json({ error: "Your message was saved in the NOVA inbox, but the email service could not be reached." });
   }
 }
