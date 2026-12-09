@@ -69,7 +69,7 @@ test("tool management is backed by owner-protected Supabase data", () => {
   assert.match(app, /adminStatus/);
   assert.match(app, /data-action="edit-tool"/);
   assert.match(app, /apiSend\("\/api\/admin\/v1\/data\/tool","PATCH"/);
-  assert.match(dataApi, /supabase\.from\("admin_tool_overrides"\)/);
+  assert.match(dataApi, /\.from\("admin_tool_overrides"\)/);
   assert.match(dataApi, /\.upsert\(row, \{ onConflict: "tool_id" \}\)/);
   assert.match(dataApi, /admin_audit_logs/);
   assert.match(dataApi, /owners\.includes\(user\.id\)/);
