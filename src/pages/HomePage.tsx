@@ -10,7 +10,7 @@ import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDES } from '../data/guidesData';
 import { DEFAULT_WORKFLOWS } from '../data/workflowsData';
-import { TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
+import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import type { ToolSuite } from '../types';
 
 const studios = [
@@ -53,18 +53,20 @@ const homepageFaqs = [
 ];
 
 export const HomePage: React.FC = () => {
+  const { tools } = usePublicToolCatalog();
+  const toolsBySlug = useMemo(() => Object.fromEntries(tools.map((tool) => [tool.slug, tool])), [tools]);
   const { navigate, setSearchOpen, isFavorite, toggleFavorite, recentTools, favorites } = useNova();
   const [heroQuery, setHeroQuery] = useState('');
   const [catalogQuery, setCatalogQuery] = useState('');
   const [selectedSuite, setSelectedSuite] = useState<ToolSuite | 'all'>('all');
   const [visibleCount, setVisibleCount] = useState(12);
-  const totalTools = TOOLS_DATA.length;
+  const totalTools = tools.length;
 
   const heroMatches = useMemo(() => {
     const q = heroQuery.trim().toLowerCase();
     if (!q) return [];
     const words = q.split(/\s+/).filter(Boolean);
-    return TOOLS_DATA.filter((tool) => {
+    return tools.filter((tool) => {
       const haystack = [tool.name, tool.description, tool.slug, tool.category || '', ...tool.keywords].join(' ').toLowerCase();
       return words.every((word) => haystack.includes(word));
     }).slice(0, 5);
@@ -72,7 +74,7 @@ export const HomePage: React.FC = () => {
 
   const catalogTools = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase();
-    return TOOLS_DATA.filter((tool) => {
+    return tools.filter((tool) => {
       const suiteMatch = selectedSuite === 'all' || tool.suite === selectedSuite;
       const haystack = [tool.name, tool.description, tool.slug, tool.category || '', ...tool.keywords].join(' ').toLowerCase();
       const queryMatch = !q || q.split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
@@ -80,11 +82,11 @@ export const HomePage: React.FC = () => {
     }).sort((a, b) => Number(!!b.popular || !!b.featured) - Number(!!a.popular || !!a.featured) || a.name.localeCompare(b.name));
   }, [catalogQuery, selectedSuite]);
 
-  const favoritePreview = favorites.slice(0, 6).map((slug) => TOOLS_BY_SLUG.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
-  const recentPreview = recentTools.slice(0, 4).map((item) => TOOLS_BY_SLUG.get(item.slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
-  const quickLaunch = quickActions.map(({ slug }) => TOOLS_BY_SLUG.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool)).slice(0, 8);
+  const favoritePreview = favorites.slice(0, 6).map((slug) => toolsBySlug.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+  const recentPreview = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+  const quickLaunch = quickActions.map(({ slug }) => toolsBySlug.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool)).slice(0, 8);
   const featuredSuites = SUITE_LIST.map((suite) => {
-    const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite.id);
+    const suiteTools = tools.filter((tool) => tool.suite === suite.id);
     const picks = suiteTools.filter((tool) => tool.popular || tool.featured).slice(0, 4);
     return { suite, tools: suiteTools, picks: picks.length ? picks : suiteTools.slice(0, 4) };
   }).filter((entry) => entry.tools.length > 0).slice(0, 6);
@@ -189,7 +191,7 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-lg shadow-violet-950/5 focus-within:border-violet-400 dark:border-white/10 dark:bg-slate-900/80"><Search className="h-5 w-5 shrink-0 text-violet-500" /><input value={catalogQuery} onChange={(event) => { setCatalogQuery(event.target.value); setVisibleCount(12); }} placeholder="Search tools, keywords or tasks..." aria-label="Search all NOVA tools" className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white" />{catalogQuery && <button type="button" onClick={() => setCatalogQuery('')} aria-label="Clear catalogue search" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"><X className="h-4 w-4" /></button>}<span className="hidden text-[10px] font-semibold text-slate-400 sm:block">{catalogTools.length} matches</span></div>
         <div className="flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => { setSelectedSuite('all'); setVisibleCount(12); }} className={'rounded-full border px-3.5 py-2 text-[11px] font-bold transition ' + (selectedSuite === 'all' ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-600/20' : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300')}>All tools ({totalTools})</button>
-          {SUITE_LIST.map((suite) => { const count = TOOLS_DATA.filter((tool) => tool.suite === suite.id).length; return <button key={suite.id} type="button" onClick={() => { setSelectedSuite(suite.id); setVisibleCount(12); }} className={'rounded-full border px-3.5 py-2 text-[11px] font-bold transition ' + (selectedSuite === suite.id ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-600/20' : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300')}>{suite.name} ({count})</button>; })}
+          {SUITE_LIST.map((suite) => { const count = tools.filter((tool) => tool.suite === suite.id).length; return <button key={suite.id} type="button" onClick={() => { setSelectedSuite(suite.id); setVisibleCount(12); }} className={'rounded-full border px-3.5 py-2 text-[11px] font-bold transition ' + (selectedSuite === suite.id ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-600/20' : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300')}>{suite.name} ({count})</button>; })}
         </div>
         {catalogTools.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {catalogTools.slice(0, visibleCount).map((tool) => { const suite = SUITES_DATA[tool.suite]; const favorite = isFavorite(tool.slug); return <article key={tool.slug} className="group relative rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-lg dark:border-white/10 dark:bg-slate-900/65 dark:hover:border-violet-400/40"><div className="flex items-center justify-between gap-2"><span className="rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wider" style={{ color: suite.accentColor, backgroundColor: suite.accentColor + '18' }}>{suite.name}</span><button type="button" onClick={() => toggleFavorite(tool.slug)} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-400/10"><Star className={'h-4 w-4 ' + (favorite ? 'fill-amber-400 text-amber-400' : '')} /></button></div><button type="button" onClick={() => navigate('/tools/' + tool.slug)} className="mt-3 block w-full text-left"><h3 className="text-sm font-extrabold text-slate-900 group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">{tool.name}</h3><p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500 dark:text-slate-400">{tool.description}</p><span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 dark:text-violet-300">Open tool <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" /></span></button></article>; })}
@@ -208,7 +210,7 @@ export const HomePage: React.FC = () => {
       {/* CATEGORY DIRECTORY */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-800 dark:text-cyan-300">Find your starting point</p><h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Browse tools by category</h2><p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Every suite has its own focused collection and dedicated landing page.</p></div><button type="button" onClick={() => navigate('/categories')} className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">Browse all categories <ArrowRight className="h-3.5 w-3.5" /></button></div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{SUITE_LIST.map((suite) => { const tools = TOOLS_DATA.filter((tool) => tool.suite === suite.id); const picks = tools.filter((tool) => tool.popular || tool.featured).slice(0, 4); const shown = picks.length ? picks : tools.slice(0, 4); return <article key={suite.id} className="rounded-2xl border border-slate-200/80 bg-white/75 p-4 dark:border-white/10 dark:bg-slate-900/55"><button type="button" onClick={() => openSuite(suite.id)} className="flex w-full items-start justify-between gap-3 text-left"><span><span className="block text-sm font-extrabold text-slate-900 dark:text-white">{suite.name}</span><span className="mt-1 block text-[10px] leading-4 text-slate-500 dark:text-slate-400">{suite.description}</span></span><span className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold" style={{ color: suite.accentColor, backgroundColor: suite.accentColor + '18' }}>{tools.length}</span></button><div className="mt-3 space-y-1.5">{shown.map((tool) => <button key={tool.slug} type="button" onClick={() => navigate('/tools/' + tool.slug)} className="block w-full truncate text-left text-[11px] text-slate-600 transition hover:text-violet-600 dark:text-slate-300 dark:hover:text-cyan-200">· {tool.name}</button>)}</div><button type="button" onClick={() => openSuite(suite.id)} className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 dark:text-violet-300">View all {suite.name} <ArrowRight className="h-3 w-3" /></button></article>; })}</div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{SUITE_LIST.map((suite) => { const tools = tools.filter((tool) => tool.suite === suite.id); const picks = tools.filter((tool) => tool.popular || tool.featured).slice(0, 4); const shown = picks.length ? picks : tools.slice(0, 4); return <article key={suite.id} className="rounded-2xl border border-slate-200/80 bg-white/75 p-4 dark:border-white/10 dark:bg-slate-900/55"><button type="button" onClick={() => openSuite(suite.id)} className="flex w-full items-start justify-between gap-3 text-left"><span><span className="block text-sm font-extrabold text-slate-900 dark:text-white">{suite.name}</span><span className="mt-1 block text-[10px] leading-4 text-slate-500 dark:text-slate-400">{suite.description}</span></span><span className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold" style={{ color: suite.accentColor, backgroundColor: suite.accentColor + '18' }}>{tools.length}</span></button><div className="mt-3 space-y-1.5">{shown.map((tool) => <button key={tool.slug} type="button" onClick={() => navigate('/tools/' + tool.slug)} className="block w-full truncate text-left text-[11px] text-slate-600 transition hover:text-violet-600 dark:text-slate-300 dark:hover:text-cyan-200">· {tool.name}</button>)}</div><button type="button" onClick={() => openSuite(suite.id)} className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 dark:text-violet-300">View all {suite.name} <ArrowRight className="h-3 w-3" /></button></article>; })}</div>
       </section>
 
       {/* STUDIO + FLOW ECOSYSTEM */}
