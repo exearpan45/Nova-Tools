@@ -54,7 +54,7 @@ const homepageFaqs = [
 
 export const HomePage: React.FC = () => {
   const { tools: catalog } = usePublicToolCatalog();
-  const toolsBySlug = useMemo(() => new Map(catalog.map((tool) => [tool.slug, tool])), [tools]);
+  const toolsBySlug = useMemo(() => new Map(catalog.map((tool) => [tool.slug, tool])), [catalog]);
   const { navigate, setSearchOpen, isFavorite, toggleFavorite, recentTools, favorites } = useNova();
   const [heroQuery, setHeroQuery] = useState('');
   const [catalogQuery, setCatalogQuery] = useState('');
@@ -74,7 +74,7 @@ export const HomePage: React.FC = () => {
 
   const catalogTools = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase();
-    return tools.filter((tool) => {
+    return catalog.filter((tool) => {
       const suiteMatch = selectedSuite === 'all' || tool.suite === selectedSuite;
       const haystack = [tool.name, tool.description, tool.slug, tool.category || '', ...tool.keywords].join(' ').toLowerCase();
       const queryMatch = !q || q.split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
