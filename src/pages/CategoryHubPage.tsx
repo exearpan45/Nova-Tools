@@ -1,7 +1,7 @@
 import React from 'react';
 import type { FAQItem, ToolSuite } from '../types';
 import { SUITES_DATA } from '../data/suitesData';
-import { TOOLS_DATA } from '../data/toolsData';
+import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 
 interface CategoryHubPageProps {
   category?: string;
@@ -12,11 +12,12 @@ interface CategoryHubPageProps {
 }
 
 export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suite, title, description, faqs = [] }) => {
+  const { tools: visibleTools } = usePublicToolCatalog();
   const suiteInfo = suite ? SUITES_DATA[suite] : undefined;
   const categoryName = suiteInfo?.name || category || title;
   const tools = suite
-    ? TOOLS_DATA.filter((tool) => tool.suite === suite)
-    : TOOLS_DATA.filter((tool) => tool.category === category);
+    ? visibleTools.filter((tool) => tool.suite === suite)
+    : visibleTools.filter((tool) => tool.category === category);
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-7 px-4 py-8 sm:px-6 sm:py-12">
