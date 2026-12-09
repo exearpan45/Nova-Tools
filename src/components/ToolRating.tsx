@@ -12,6 +12,7 @@ interface RatingStats {
   average: number;
   count: number;
   userRating: number;
+  hidden?: boolean;
 }
 
 const VOTER_ID_KEY = 'nova-tools-rating-voter-id';
@@ -40,6 +41,7 @@ export const ToolRating: React.FC<ToolRatingProps> = ({ slug, toolName }) => {
   const [stats, setStats] = useState<RatingStats>({ average: 0, count: 0, userRating: 0 });
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
+  const [hidden, setHidden] = useState<boolean>(false);
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -58,6 +60,7 @@ export const ToolRating: React.FC<ToolRatingProps> = ({ slug, toolName }) => {
       .then(async (data: RatingStats) => {
         if (!active) return;
         setStats(data);
+        setHidden(Boolean(data.hidden));
         setRating(data.userRating || 0);
 
         // Preserve an existing local rating by migrating it once to the shared system.
@@ -86,6 +89,7 @@ export const ToolRating: React.FC<ToolRatingProps> = ({ slug, toolName }) => {
   }, [slug, showToast]);
 
   const handleRate = async (star: number) => {
+    if (hidden) return;
     const voterId = getVoterId();
     if (!voterId || saving) return;
     setSaving(true);
@@ -107,6 +111,14 @@ export const ToolRating: React.FC<ToolRatingProps> = ({ slug, toolName }) => {
       setSaving(false);
     }
   };
+
+  if (hidden) {
+    return (
+      <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400" role="status">
+        Community ratings are temporarily unavailable for this tool.
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1" title={toolName ? 'Rate ' + toolName : 'Rate this tool'}>
