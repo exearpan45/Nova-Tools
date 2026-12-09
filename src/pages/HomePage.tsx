@@ -80,7 +80,7 @@ export const HomePage: React.FC = () => {
       const queryMatch = !q || q.split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
       return suiteMatch && queryMatch;
     }).sort((a, b) => Number(!!b.popular || !!b.featured) - Number(!!a.popular || !!a.featured) || a.name.localeCompare(b.name));
-  }, [catalogQuery, selectedSuite]);
+  }, [catalogQuery, selectedSuite, catalog]);
 
   const favoritePreview = favorites.slice(0, 6).map((slug) => toolsBySlug.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
   const recentPreview = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
