@@ -9,7 +9,7 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&
 const state = {
   page:"overview", query:"", filter:"all", tools:[], catalogLoaded:false,
   catalogLoading:false, catalogError:"", catalogFetchedAt:"",
-  ratingSlug:"", ratingStats:{}, ratingLoading:false, ratingError:""
+  ratingSlug:"", ratingStats:{}, ratingLoading:false, ratingError:"", toolSaving:false
 };
 const navNames = {
   overview:"Overview", tools:"Tool Management", analytics:"Analytics",
@@ -56,7 +56,7 @@ function overview() {
 function toolsPage() {
   const query=state.query.trim().toLowerCase();
   const rows=state.tools.filter(tool=>{
-    const haystack=[tool.name,tool.slug,tool.category,tool.status,tool.suite,tool.implementationFile].join(" ").toLowerCase();
+    const haystack=[tool.name,tool.slug,tool.category,tool.status,tool.suite,tool.implementationFile,tool.adminStatus].join(" ").toLowerCase();
     const matches=haystack.includes(query);
     const status=String(tool.status||"").toLowerCase();
     const filtered=state.filter==="all" ||
@@ -65,15 +65,15 @@ function toolsPage() {
       (state.filter==="bug"&&/bug|block|fail|error/.test(status));
     return matches&&filtered;
   });
-  const body=state.catalogLoading?'<div class="empty"><b>Loading live catalog…</b><span>Fetching the current NOVA inventory.</span></div>':
+  const body=state.catalogLoading?'<div class="empty"><b>Loading live catalog…</b><span>Fetching production inventory and saved admin settings.</span></div>':
     state.catalogError?'<div class="empty error-state"><b>Catalog unavailable</b><span>'+escapeHTML(state.catalogError)+'</span><button class="btn" data-action="refresh-catalog">Try again</button></div>':
     !rows.length?'<div class="empty"><b>No matching tools</b><span>Try another search or status filter.</span></div>':
-    '<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Category</th><th>Suite</th><th>Status</th><th>Implementation</th></tr></thead><tbody>'+
-    rows.map(tool=>'<tr><td><div class="tool-name"><span class="tool-icon">✧</span><div><b>'+escapeHTML(tool.name)+'</b><small>/tools/'+escapeHTML(tool.slug)+'</small></div></div></td><td>'+escapeHTML(tool.category)+'</td><td>'+escapeHTML(tool.suite)+'</td><td><span class="tag '+(/verified/i.test(tool.status)?"green":/bug|block|fail|error/i.test(tool.status)?"red":"amber")+'">'+escapeHTML(tool.status)+'</span></td><td><small>'+escapeHTML(tool.implementationFile||"—")+'</small></td></tr>').join("")+
+    '<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Category</th><th>Suite</th><th>Audit status</th><th>Admin status</th><th>Visibility</th><th>Featured</th><th>Actions</th></tr></thead><tbody>'+
+    rows.map(tool=>'<tr><td><div class="tool-name"><span class="tool-icon">✧</span><div><b>'+escapeHTML(tool.name)+'</b><small>/tools/'+escapeHTML(tool.slug)+'</small></div></div></td><td>'+escapeHTML(tool.category)+'</td><td>'+escapeHTML(tool.suite)+'</td><td><span class="tag '+(/verified/i.test(tool.status)?"green":/bug|block|fail|error/i.test(tool.status)?"red":"amber")+'">'+escapeHTML(tool.status)+'</span></td><td><span class="tag '+(tool.adminStatus==="active"?"green":tool.adminStatus==="disabled"?"amber":"red")+'">'+escapeHTML(tool.adminStatus||"active")+'</span></td><td>'+((tool.adminVisible??true)?"Visible":"Hidden")+'</td><td>'+(tool.featured?"Yes":"No")+'</td><td><button class="btn" type="button" data-action="edit-tool" data-slug="'+escapeHTML(tool.slug)+'">Manage</button></td></tr>').join("")+
     '</tbody></table></div>';
-  return pageHead("Tool management","Live catalog from the NOVA Tools repository. This panel is read-only; it does not edit or publish tools.",button(state.catalogLoading?"Refreshing…":"Refresh catalog","refresh-catalog",true))+
-    '<div class="toolbar"><input class="search" id="toolSearch" type="search" aria-label="Search tools" placeholder="Search by name, category or status…" value="'+escapeHTML(state.query)+'"><select class="select" id="toolFilter" aria-label="Filter tool status"><option value="all" '+(state.filter==="all"?"selected":"")+'>All statuses</option><option value="verified" '+(state.filter==="verified"?"selected":"")+'>Verified</option><option value="audit" '+(state.filter==="audit"?"selected":"")+'>Needs review</option><option value="bug" '+(state.filter==="bug"?"selected":"")+'>Bug / blocked</option></select><span class="tag">'+(state.catalogLoaded?rows.length+" of "+state.tools.length+" tools":"Live data pending")+'</span></div>'+
-    '<section class="card table-card">'+body+'<div class="table-meta">Source: GitHub main · inventory.json'+(state.catalogFetchedAt?" · Updated "+escapeHTML(new Date(state.catalogFetchedAt).toLocaleString()):"")+'</div></section>';
+  return pageHead("Tool management","Manage NOVA tool availability, visibility and featured placement. Changes are saved to the admin database; source code and public publishing remain separate.",button(state.catalogLoading?"Refreshing…":"Refresh catalog","refresh-catalog",true))+
+    '<div class="toolbar"><input class="search" id="toolSearch" type="search" aria-label="Search tools" placeholder="Search by name, category or status…" value="'+escapeHTML(state.query)+'"><select class="select" id="toolFilter" aria-label="Filter tool audit status"><option value="all" '+(state.filter==="all"?"selected":"")+'>All audit statuses</option><option value="verified" '+(state.filter==="verified"?"selected":"")+'>Verified</option><option value="audit" '+(state.filter==="audit"?"selected":"")+'>Needs review</option><option value="bug" '+(state.filter==="bug"?"selected":"")+'>Bug / blocked</option></select><span class="tag">'+(state.catalogLoaded?rows.length+" of "+state.tools.length+" tools":"Live data pending")+'</span></div>'+
+    '<section class="card table-card">'+body+'<div class="table-meta">Sources: GitHub main inventory + Supabase admin overrides'+(state.catalogFetchedAt?" · Updated "+escapeHTML(new Date(state.catalogFetchedAt).toLocaleString()):"")+'</div></section>';
 }
 function ratingsPage() {
   const selected=state.tools.find(tool=>tool.slug===state.ratingSlug)||state.tools[0];
@@ -157,6 +157,45 @@ async function loadLiveCatalog() {
     if(state.catalogError) toast(state.catalogError,"error");
   }
 }
+async function apiSend(path,method,body) {
+  const response=await fetch(path,{method,credentials:"same-origin",headers:{"Accept":"application/json","Content-Type":"application/json","Cache-Control":"no-store"},body:JSON.stringify(body)});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(payload?.error?.message||"The request could not be completed.");
+  return payload.data||{};
+}
+function editTool(slug) {
+  const tool=state.tools.find(item=>item.slug===slug);
+  if(!tool) return;
+  const status=tool.adminStatus||"active";
+  modal("Manage "+tool.name,
+    '<p class="body-copy">These settings are stored in NOVA’s admin database. They do not change tool source code or publish a new production build.</p>'+
+    '<div class="field"><label for="toolAdminStatus">Availability</label><select class="select" id="toolAdminStatus"><option value="active" '+(status==="active"?"selected":"")+'>Active</option><option value="disabled" '+(status==="disabled"?"selected":"")+'>Disabled</option><option value="archived" '+(status==="archived"?"selected":"")+'>Archived</option></select></div>'+
+    '<label class="check-row"><input id="toolAdminVisible" type="checkbox" '+((tool.adminVisible??true)?"checked":"")+'> Show in public catalog (saved setting)</label>'+
+    '<label class="check-row"><input id="toolAdminFeatured" type="checkbox" '+(tool.featured?"checked":"")+'> Mark as featured</label>'+
+    '<div class="actions"><button class="btn" type="button" data-action="close-modal">Cancel</button><button class="btn primary" type="button" data-action="save-tool" data-slug="'+escapeHTML(tool.slug)+'">Save settings</button></div>'
+  );
+}
+async function saveToolOverride(slug) {
+  const action=document.querySelector('[data-action="save-tool"]');
+  if(!action||state.toolSaving) return;
+  state.toolSaving=true; action.disabled=true; action.textContent="Saving…";
+  try {
+    const data=await apiSend("/api/admin/v1/data/tool","PATCH",{
+      slug,
+      status:$("#toolAdminStatus").value,
+      isVisible:$("#toolAdminVisible").checked,
+      featured:$("#toolAdminFeatured").checked
+    });
+    $("#modal").close();
+    toast(data.auditLogged===false?"Tool settings saved; audit event could not be recorded.":"Tool settings saved to NOVA admin database.","success");
+    await loadLiveCatalog();
+  } catch(error) {
+    toast(error.message||"Tool settings could not be saved.","error");
+    action.disabled=false; action.textContent="Save settings";
+  } finally {
+    state.toolSaving=false;
+  }
+}
 async function loadRating(slug) {
   if(!slug) return;
   state.ratingSlug=slug; state.ratingLoading=true; state.ratingError="";
@@ -188,6 +227,9 @@ document.addEventListener("click",event=>{
   switch(action.dataset.action){
     case "refresh-catalog": loadLiveCatalog(); break;
     case "refresh-rating": if(state.ratingSlug) loadRating(state.ratingSlug); break;
+    case "edit-tool": editTool(action.dataset.slug); break;
+    case "save-tool": saveToolOverride(action.dataset.slug); break;
+    case "close-modal": $("#modal").close(); break;
     case "retry-render": render(); break;
     default: break;
   }
