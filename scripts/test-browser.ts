@@ -642,8 +642,8 @@ async function run() {
   assert.match(await urlParser.innerText(), /browser/, 'URL parser should expose query parameters.');
 
   const metaGenerator = await openTool('meta-tag-generator');
-  await metaGenerator.locator('input[type="text"]').first().fill('NOVA Audit Page');
-  await metaGenerator.locator('textarea').first().fill('A browser-tested metadata description for NOVA.');
+  await metaGenerator.locator('input[aria-label="Page Title"]').fill('NOVA Audit Page');
+  await metaGenerator.locator('textarea[aria-label="Page Description"]').fill('A browser-tested metadata description for NOVA.');
   assert.match(await metaGenerator.innerText(), /NOVA Audit Page/,
     'Meta tag generator should reflect the entered page title.');
   assert.match(await metaGenerator.locator('textarea[readonly]').first().inputValue(), /<title>NOVA Audit Page<\/title>/,
