@@ -28,7 +28,7 @@ export const CategoriesPage: React.FC = () => {
         entry.tools.some((t) => t.name.toLowerCase().includes(q))
       );
     });
-  }, [filterText]);
+  }, [filterText, catalogTools]);
 
   const handleOpenSuite = (suiteId: string) => {
     trackCategoryViewed(suiteId);
