@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/nova-control-center-standalone
+      - feature/nova-adminator-dashboard
     paths:
       - "admin-control-center/**"
       - "api/admin/v1/auth/**"
