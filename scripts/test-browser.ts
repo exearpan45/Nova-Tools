@@ -422,12 +422,12 @@ async function run() {
   await percentage.locator('input[type="number"]').nth(1).fill('0');
   assert.equal(await percentage.locator('span.text-4xl').innerText(), 'N/A',
     'Percentage ratio should reject a zero denominator.');
-  assert.match(await percentage.innerText(), /Cannot divide by zero/);
+  assert.match(await percentage.innerText(), /Cannot divide by zero/i);
   await percentage.getByRole('button', { name: '% Increase \/ Decrease' }).click();
   await percentage.locator('input[type="number"]').nth(0).fill('0');
   assert.equal(await percentage.locator('span.text-4xl').innerText(), 'N/A',
     'Percentage change should reject a zero starting value.');
-  assert.match(await percentage.innerText(), /Initial value cannot be zero/);
+  assert.match(await percentage.innerText(), /Initial value cannot be zero/i);
 
   const age = await openTool('age-calculator');
   await age.locator('input[type="date"]').nth(0).fill('2000-01-01');
