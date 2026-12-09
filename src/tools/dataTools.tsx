@@ -71,6 +71,8 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
 
   // Derived output based on tool
   const resultText = useMemo(() => {
+    if (parsedData.error) return parsedData.error;
+
     if (toolSlug === 'data-csv-to-json') {
       const { headers, rows } = parsedData;
       const jsonArr = rows.map((row) => {
