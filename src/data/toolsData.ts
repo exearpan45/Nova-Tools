@@ -3745,6 +3745,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     'fraction-calculator'
   ]
 },
+
 ];
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
