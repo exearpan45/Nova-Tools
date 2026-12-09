@@ -70,7 +70,7 @@ export const HomePage: React.FC = () => {
       const haystack = [tool.name, tool.description, tool.slug, tool.category || '', ...tool.keywords].join(' ').toLowerCase();
       return words.every((word) => haystack.includes(word));
     }).slice(0, 5);
-  }, [heroQuery]);
+  }, [heroQuery, catalog]);
 
   const catalogTools = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase();
