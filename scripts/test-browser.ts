@@ -423,7 +423,7 @@ async function run() {
   assert.equal(await percentage.locator('span.text-4xl').innerText(), 'N/A',
     'Percentage ratio should reject a zero denominator.');
   assert.match(await percentage.innerText(), /Cannot divide by zero/i);
-  await percentage.getByRole('button', { name: '% Increase \/ Decrease' }).click();
+  await percentage.getByRole('button', { name: 'Percentage Change from X to Y' }).click();
   await percentage.locator('input[type="number"]').nth(0).fill('0');
   assert.equal(await percentage.locator('span.text-4xl').innerText(), 'N/A',
     'Percentage change should reject a zero starting value.');
