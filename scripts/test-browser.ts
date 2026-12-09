@@ -611,7 +611,8 @@ async function run() {
   assert.match(await periodicTable.innerText(), /1\s*\/\s*118 elements highlighted/,
     'Periodic table search should isolate Iron.');
   await periodicTable.locator('button[title^="26 Iron"]').click();
-  assert.match(await periodicTable.innerText(), /Iron \(Fe\)/,
+  await periodicTable.getByRole('heading', { name: 'Iron', exact: true }).waitFor({ state: 'visible' });
+  assert.match(await periodicTable.innerText(), /Fe/,
     'Selecting an element should update its detail panel.');
 
   // Developer tools suite: validate real data transformations and browser-generated values.
