@@ -424,7 +424,7 @@ async function run() {
   assert.match(await percentage.getByRole('status').innerText(), /Cannot divide by zero/);
   await percentage.getByRole('button', { name: 'Percentage Change from X to Y' }).click();
   await percentage.locator('input[type="number"]').nth(0).fill('0');
-  assert.equal(await percentage.locator('span.text-3xl').innerText(), 'Undefined',
+  assert.equal(await percentage.getByText('Undefined', { exact: true }).innerText(), 'Undefined',
     'Percentage change should reject a zero starting value.');
 
   const age = await openTool('age-calculator');
