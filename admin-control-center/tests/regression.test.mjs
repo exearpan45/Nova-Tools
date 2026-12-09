@@ -62,3 +62,24 @@ test("all dynamic HTML sinks use the CSP-approved Trusted Types policy", () => {
   assert.match(app, /setHTML\(\$\("#modalBody"\)/);
   assert.doesNotMatch(app, /createPolicy\("nova-auth-ui"/);
 });
+
+const dataApi = readFileSync(new URL("../functions/api/admin/v1/data/[[path]].js", import.meta.url), "utf8");
+
+test("tool management is backed by owner-protected Supabase data", () => {
+  assert.match(app, /adminStatus/);
+  assert.match(app, /data-action="edit-tool"/);
+  assert.match(app, /apiSend\("\/api\/admin\/v1\/data\/tool","PATCH"/);
+  assert.match(dataApi, /supabase\.from\("admin_tool_overrides"\)/);
+  assert.match(dataApi, /\.upsert\(row, \{ onConflict: "tool_id" \}\)/);
+  assert.match(dataApi, /admin_audit_logs/);
+  assert.match(dataApi, /owners\.includes\(userData\.user\.id\)/);
+  assert.match(dataApi, /request\.headers\.get\("Origin"\)/);
+  assert.doesNotMatch(dataApi, /SUPABASE_SERVICE_ROLE_KEY/);
+});
+
+test("tool management keeps source code and publishing outside the metadata editor", () => {
+  assert.match(app, /source code and public publishing remain separate/);
+  assert.match(dataApi, /TOOL_NOT_FOUND/);
+  assert.match(dataApi, /pending_patch: patch/);
+  assert.match(css, /\.check-row/);
+});
