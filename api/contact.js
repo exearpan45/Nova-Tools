@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 const env = process.env || {};
 
-const INBOX = "exe.arpan45@gmail.com";
+const INBOX = env.RESEND_INBOX_EMAIL || "exe.arpan45@gmail.com";
 const FROM = env.RESEND_FROM_EMAIL || "NOVA Tools <onboarding@resend.dev>";
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS = 4;
@@ -80,6 +80,31 @@ async function updateInboxDelivery(id, deliveryStatus) {
   });
 }
 
+async function getSupportNotificationPreferences() {
+  const url = env.SUPABASE_URL;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  const fallback = { enabled: true, email: INBOX };
+  if (!url || !key) return fallback;
+  try {
+    const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/admin_settings?key=eq.support_ops_preferences&select=value&limit=1", {
+      headers: { apikey: key, Authorization: "Bearer " + key },
+    });
+    if (!response.ok) return fallback;
+    const rows = await response.json();
+    let value = rows?.[0]?.value;
+    if (typeof value === "string") {
+      try { value = JSON.parse(value); } catch { return fallback; }
+    }
+    if (!value || typeof value !== "object") return fallback;
+    const enabled = typeof value.emailNotificationsEnabled === "boolean" ? value.emailNotificationsEnabled : true;
+    const configuredEmail = typeof value.notificationEmail === "string" ? value.notificationEmail.trim() : "";
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(configuredEmail) ? configuredEmail : INBOX;
+    return { enabled, email };
+  } catch {
+    return fallback;
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -151,6 +176,7 @@ export default async function handler(req, res) {
   }
 
   const apiKey = env.RESEND_API_KEY;
+  const notificationPreferences = await getSupportNotificationPreferences();
   if (!apiKey) {
     return res.status(200).json({
       success: true,
@@ -175,43 +201,45 @@ export default async function handler(req, res) {
     "Sent from: https://nova-tools-dun.vercel.app/contact",
   ].join("\n");
 
+  let emailSent = false;
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM,
-        to: [INBOX],
-        reply_to: email,
-        subject: "[NOVA Tools] " + subject,
-        text,
-      }),
-    });
+    if (notificationPreferences.enabled) {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: FROM,
+          to: [notificationPreferences.email],
+          reply_to: email,
+          subject: "[NOVA Tools] " + subject,
+          text,
+        }),
+      });
 
-    if (!response.ok) {
-      const detail = await response.json().catch(() => ({}));
-      const reason = (detail.message || detail.name || "").toLowerCase();
-      await updateInboxDelivery(messageId, "email_failed");
-      if (response.status === 401) {
-        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but email notifications are temporarily unavailable." });
-      }
-      if (response.status === 403 || reason.includes("testing emails") || reason.includes("verified")) {
-        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but email delivery is still being configured." });
-      }
-      if (response.status === 429) {
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        const reason = (detail.message || detail.name || "").toLowerCase();
         await updateInboxDelivery(messageId, "email_failed");
-        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox. Email notification delivery is temporarily busy." });
+        if (response.status === 401) {
+          return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but email notifications are temporarily unavailable." });
+        }
+        if (response.status === 403 || reason.includes("testing emails") || reason.includes("verified")) {
+          return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but email delivery is still being configured." });
+        }
+        if (response.status === 429) {
+          return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox. Email notification delivery is temporarily busy." });
+        }
+        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but the notification email could not be sent." });
       }
-      await updateInboxDelivery(messageId, "email_failed");
-      return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but the notification email could not be sent." });
+
+      await updateInboxDelivery(messageId, "email_sent");
+      emailSent = true;
     }
 
-    // Send a separate acknowledgement to the visitor after the owner notification succeeds.
-    // Acknowledgement failure must not make an already-delivered contact message look lost.
-    await updateInboxDelivery(messageId, "email_sent");
+    // Customer acknowledgement is sent independently of the optional admin alert.
     const firstName = name ? name.split(/\s+/)[0] : "there";
     const acknowledgementText = [
       "Hi " + firstName + ",",
@@ -260,12 +288,12 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       ticketId,
-      emailSent: true,
+      emailSent,
       acknowledgementSent,
-      message: "Your message has been sent. Thanks for helping improve NOVA Tools!",
+      message: emailSent ? "Your message has been sent. Thanks for helping improve NOVA Tools!" : "Your message was received. Thanks for helping improve NOVA Tools!",
     });
   } catch (error) {
-    await updateInboxDelivery(messageId, "email_failed").catch(() => {});
+    if (notificationPreferences.enabled && !emailSent) await updateInboxDelivery(messageId, "email_failed").catch(() => {});
     console.error("NOVA contact email delivery failed:", error);
     return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but the email service could not be reached." });
   }
