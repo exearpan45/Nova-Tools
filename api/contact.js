@@ -165,6 +165,7 @@ export default async function handler(req, res) {
     "New message from the NOVA Tools contact form",
     "",
     "Topic: " + categories[category],
+    "Subject: " + subject,
     "Name: " + (name || "Not provided"),
     "Reply email: " + email,
     "",
@@ -195,17 +196,17 @@ export default async function handler(req, res) {
       const reason = (detail.message || detail.name || "").toLowerCase();
       await updateInboxDelivery(messageId, "email_failed");
       if (response.status === 401) {
-        return res.status(503).json({ error: "Your message was saved in the NOVA inbox, but the email service key needs to be checked." });
+        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but email notifications are temporarily unavailable." });
       }
       if (response.status === 403 || reason.includes("testing emails") || reason.includes("verified")) {
-        return res.status(503).json({ error: "Your message was saved in the NOVA inbox, but email delivery is still in testing mode." });
+        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but email delivery is still being configured." });
       }
       if (response.status === 429) {
         await updateInboxDelivery(messageId, "email_failed");
-        return res.status(429).json({ error: "Your message was saved in the NOVA inbox, but email delivery is temporarily busy." });
+        return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox. Email notification delivery is temporarily busy." });
       }
       await updateInboxDelivery(messageId, "email_failed");
-      return res.status(502).json({ error: "Your message was saved in the NOVA inbox, but the notification email could not be sent." });
+      return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but the notification email could not be sent." });
     }
 
     // Send a separate acknowledgement to the visitor after the owner notification succeeds.
@@ -266,6 +267,6 @@ export default async function handler(req, res) {
   } catch (error) {
     await updateInboxDelivery(messageId, "email_failed").catch(() => {});
     console.error("NOVA contact email delivery failed:", error);
-    return res.status(502).json({ error: "Your message was saved in the NOVA inbox, but the email service could not be reached." });
+    return res.status(200).json({ success: true, ticketId, emailSent: false, acknowledgementSent: false, message: "Your message was saved in the NOVA inbox, but the email service could not be reached." });
   }
 }
