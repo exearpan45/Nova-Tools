@@ -10,13 +10,13 @@ import { trackCategoryViewed } from '../utils/analytics';
 
 export const CategoriesPage: React.FC = () => {
   const { navigate, isFavorite, toggleFavorite } = useNova();
-  const { tools } = usePublicToolCatalog();
+  const { tools: catalogTools } = usePublicToolCatalog();
   const [filterText, setFilterText] = useState<string>('');
 
   const suiteCards = useMemo(() => {
     const q = filterText.trim().toLowerCase();
     return SUITE_LIST.map((suite) => {
-      const tools = tools.filter((t) => t.suite === suite.id);
+      const tools = catalogTools.filter((t) => t.suite === suite.id);
       const featured = tools.filter((t) => t.popular || t.featured).slice(0, 3);
       const picks = featured.length > 0 ? featured : tools.slice(0, 3);
       return { suite, tools, picks };
@@ -47,7 +47,7 @@ export const CategoriesPage: React.FC = () => {
             All 12 Utility Suites
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Browse {tools.length} browser-native tools grouped by domain, workflow, and specialty.
+            Browse {catalogTools.length} browser-native tools grouped by domain, workflow, and specialty.
           </p>
         </div>
 
