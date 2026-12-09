@@ -115,10 +115,10 @@ export const HomePage: React.FC = () => {
           <div className="relative z-10">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.24em] text-cyan-200/80">{totalTools}+ useful utilities · built for everyday work</p>
             <h1 className="max-w-3xl text-[2.8rem] font-extrabold leading-[.98] tracking-[-.06em] sm:text-6xl lg:text-[4.7rem]">
-              Your tools.
-              <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">Reimagined.</span>
+              Get more done.
+              <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">All in one place.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Compress, convert, calculate, create and organise — with a growing collection of free tools, focused studios and useful workflows in one place.</p>
+            <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">From everyday calculations and file conversions to creative projects and developer tasks, find the right tool and get straight to work in one simple, free workspace.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <button type="button" onClick={() => document.getElementById('nova-tool-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-cyan-50">Explore all tools <ArrowUpRight className="h-4 w-4" /></button>
               <button type="button" onClick={() => navigate('/workflows')} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-5 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10">Explore NOVA Flow <GitBranch className="h-4 w-4" /></button>
