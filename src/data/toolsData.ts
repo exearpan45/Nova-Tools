@@ -3744,7 +3744,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     'unit-converter',
     'fraction-calculator'
   ]
-},,
+},
   // Additional tools already backed by tested suite handlers
   {
     id: 'gst-calculator',
