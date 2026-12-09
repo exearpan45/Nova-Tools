@@ -269,7 +269,7 @@ export const GlobalSearchModal: React.FC = () => {
     }
 
     return entries.slice(0, 18);
-  }, [query, selectedFilter, recentTools, favorites, workflows, smartAssistantMatch]);
+  }, [query, selectedFilter, recentTools, favorites, workflows, smartAssistantMatch, tools]);
 
   useEffect(() => {
     if (!query.trim()) return;
