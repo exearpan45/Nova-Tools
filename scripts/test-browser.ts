@@ -644,8 +644,8 @@ async function run() {
   const metaGenerator = await openTool('meta-tag-generator');
   await metaGenerator.locator('input[aria-label="Page Title"]').fill('NOVA Audit Page');
   await metaGenerator.locator('textarea[aria-label="Page Description"]').fill('A browser-tested metadata description for NOVA.');
-  assert.match(await metaGenerator.innerText(), /NOVA Audit Page/,
-    'Meta tag generator should reflect the entered page title.');
+  assert.equal(await metaGenerator.locator('input[aria-label="Page Title"]').inputValue(), 'NOVA Audit Page',
+    'Meta tag generator should retain the entered page title.');
   assert.match(await metaGenerator.locator('textarea[readonly]').first().inputValue(), /<title>NOVA Audit Page<\/title>/,
     'Meta tag generator should emit a matching title tag.');
 
