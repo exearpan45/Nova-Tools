@@ -23,6 +23,7 @@ const SUITE_ICONS: Record<ToolSuite, React.ElementType> = {
   data: Database,
   writing: PenTool,
   utility: Wrench,
+  everyday: Wrench,
 };
 
 export const Sidebar: React.FC = () => {

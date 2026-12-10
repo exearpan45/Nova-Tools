@@ -1,4 +1,4 @@
-# NOVA Tools — Production Documentation
+# NOVA Tools 3.0 — Production Documentation
 
 > **Simple tools. Done well.**  
 > Free, fast tools for everyday tasks.
@@ -186,4 +186,13 @@ Run `npm run build` before publishing. This includes TypeScript checking, the re
 
 ## 11. Release Version
 
-The current product release is **NOVA Tools 2.0**. The public product and installable app name remains **NOVA Tools**. Release identity is shown in the Changelog, not appended to the application name.
+The current product release is **NOVA Tools 3.0**. The public product and installable app name remains **NOVA Tools**. Release identity is shown in the Changelog, not appended to the application name.
+
+### 3.0 summary
+
+- **158 working tools** across 13 suites. The new Everyday Toolkit adds 51 text, number, encoding, media and productivity tools.
+- **AMOLED is the default theme** (`amoled`, `dark`, `light`, `system`). Accent colour, text size and appearance defaults are stored in `nova_v2_settings`.
+- **New logo:** `public/nova-brand.svg`. The build regenerates the favicon, Apple touch icon, PWA icons and social preview from it.
+- **Adding an everyday tool:** add metadata to `src/data/everydayToolsData.ts` and a handler in `src/tools/everydayTools.tsx` (`src/tools/everydayMediaTools.tsx` for media/storage tools). The registry audit checks both files.
+- Verification details and remaining work: `docs/nova-3.0-status.md`.
+

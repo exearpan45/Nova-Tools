@@ -31,7 +31,7 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const toggleTheme = () => {
-    updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' });
+    updateSettings({ theme: settings.theme === 'light' ? 'amoled' : 'light' });
   };
 
   const miniAppOptions: { id: MiniAppId; label: string; icon: React.ElementType; color: string }[] = [
@@ -66,7 +66,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-100/70 dark:bg-slate-900/70 text-slate-600 hover:border-cyan-500/50 hover:bg-white dark:hover:bg-slate-900 transition-all text-xs shadow-inner group"
+            className="nova-hover-accent w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-100/70 dark:bg-slate-900/70 text-slate-600 hover:bg-white dark:hover:bg-slate-900 transition-all text-xs shadow-inner group"
             aria-label="Search tools"
           >
             <div className="flex items-center gap-2.5 truncate">
@@ -90,8 +90,8 @@ export const Navbar: React.FC = () => {
               onClick={() => setMiniMenuOpen((o) => !o)}
               className={`h-9 px-2.5 flex items-center gap-1.5 rounded-xl border transition-all text-xs font-semibold cursor-pointer shadow-xs ${
                 openMiniApps.length > 0
-                  ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-cyan-500/50'
+                  ? 'nova-accent-border nova-accent-text nova-accent-soft'
+                  : 'nova-hover-accent border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200'
               }`}
               aria-label="Open Mini Apps launcher"
               title="Floating Mini Apps"
@@ -136,11 +136,11 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
-            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
-            aria-label={settings.theme === 'dark' ? 'Use light mode' : 'Use dark mode'}
-            title={settings.theme === 'dark' ? 'Use light mode' : settings.theme === 'system' ? 'System theme active · choose dark mode' : 'Use dark mode'}
+            className="nova-hover-accent hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            aria-label={settings.theme === 'light' ? 'Use AMOLED dark mode' : 'Use light mode'}
+            title={settings.theme === 'light' ? 'Use AMOLED dark mode' : 'Use light mode'}
           >
-            {settings.theme === 'dark' ? (
+            {settings.theme !== 'light' ? (
               <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform" />
             ) : (
               <Moon className="w-4 h-4 text-cyan-600 dark:text-cyan-400 hover:-rotate-12 transition-transform" />
@@ -151,7 +151,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/settings')}
-            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:border-cyan-500/50 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="nova-hover-accent w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
             aria-label="Menu & Settings"
             title="Menu & Settings"
           >

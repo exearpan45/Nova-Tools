@@ -16,6 +16,7 @@ const SecurityTools = React.lazy(() => import('./securityTools').then((m) => ({ 
 const DataTools = React.lazy(() => import('./dataTools').then((m) => ({ default: m.DataTools })));
 const WritingTools = React.lazy(() => import('./writingTools').then((m) => ({ default: m.WritingTools })));
 const UtilityTools = React.lazy(() => import('./utilityTools').then((m) => ({ default: m.UtilityTools })));
+const EverydayTools = React.lazy(() => import('./everydayTools').then((m) => ({ default: m.EverydayTools })));
 
 const ToolLoadingFallback: React.FC = () => (
   <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 animate-pulse">
@@ -61,6 +62,8 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
         return <WritingTools toolSlug={slug} />;
       case 'utility':
         return <UtilityTools toolSlug={slug} />;
+      case 'everyday':
+        return <EverydayTools toolSlug={slug} />;
       default:
         return <DeveloperTools toolSlug={slug} />;
     }

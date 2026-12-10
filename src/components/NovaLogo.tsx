@@ -26,7 +26,7 @@ export const NovaLogo: React.FC<NovaLogoProps> = ({
   return (
     <div className={`inline-flex items-center ${current.gap} select-none ${className}`}>
       <img
-        src="/nova-brand.svg?v=nova-brand-20261204-v5"
+        src="/nova-brand.svg?v=nova-brand-20261210-v6"
         alt=""
         aria-hidden="true"
         width={current.icon}

@@ -5,5 +5,6 @@ export type ResolvedTheme = 'dark' | 'light';
 
 export function resolveTheme(preference: ThemeId, prefersDark: boolean): ResolvedTheme {
   if (preference === 'system') return prefersDark ? 'dark' : 'light';
+  if (preference === 'amoled') return 'dark';
   return preference;
 }

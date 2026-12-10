@@ -1,4 +1,5 @@
 import { ToolDefinition, ToolCategory, ToolSuite } from '../types';
+import { EVERYDAY_TOOLS } from './everydayToolsData';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   // Calculators
@@ -3764,7 +3765,7 @@ const CATEGORY_TO_SUITE: Record<string, ToolSuite> = {
   'Developer Tools': 'developer'
 };
 
-export const TOOLS_DATA: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
+const MAPPED_CORE_TOOLS: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
   ...tool,
   suite: (({
     'image-compressor': 'image', 'image-resizer': 'image',
@@ -3831,6 +3832,8 @@ export const TOOLS_DATA: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
     ? 'developer'
     : CATEGORY_TO_SUITE[tool.category || ''] || 'utility')) as ToolSuite,
 }));
+
+export const TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS];
 
 export const TOOLS_BY_SLUG: Map<string, ToolDefinition> = new Map(
   TOOLS_DATA.map((tool) => [tool.slug, tool])

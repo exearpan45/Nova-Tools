@@ -1,7 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
-<rect width="512" height="512" rx="138" fill="#101426"/>
-<defs><linearGradient id="nova" x1="86" y1="75" x2="416" y2="447" gradientUnits="userSpaceOnUse"><stop stop-color="#72f0f2"/><stop offset=".48" stop-color="#8b83ff"/><stop offset="1" stop-color="#d99bff"/></linearGradient><linearGradient id="orbit" x1="96" y1="384" x2="416" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#42d8e8"/><stop offset="1" stop-color="#b99aff"/></linearGradient></defs>
-<path d="M117 384V133c0-20 25-29 38-14l202 231c14 15 39 6 39-14V128" stroke="url(#nova)" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M96 421C188 443 328 400 416 91" stroke="url(#orbit)" stroke-width="19" stroke-linecap="round"/>
-<circle cx="411" cy="91" r="31" fill="#b9f7ff"/><circle cx="411" cy="91" r="57" stroke="#72eaf4" stroke-opacity=".28" stroke-width="8"/>
+  <defs>
+    <linearGradient id="novaMark" x1="112" y1="96" x2="404" y2="416" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset=".52" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#34F5C5"/>
+    </linearGradient>
+    <radialGradient id="novaHalo" cx="0" cy="0" r="1" gradientTransform="translate(256 236) rotate(90) scale(212)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="#05060A"/>
+  <rect x="1" y="1" width="510" height="510" rx="123" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="2"/>
+  <circle cx="256" cy="236" r="212" fill="url(#novaHalo)"/>
+  <circle cx="256" cy="256" r="176" stroke="url(#novaMark)" stroke-opacity=".22" stroke-width="3"/>
+  <path d="M256 92L294 218L420 256L294 294L256 420L218 294L92 256L218 218L256 92Z" fill="url(#novaMark)"/>
+  <circle cx="256" cy="256" r="46" fill="#05060A"/>
+  <circle cx="256" cy="256" r="22" fill="url(#novaMark)"/>
 </svg>

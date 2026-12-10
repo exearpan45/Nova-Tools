@@ -77,7 +77,7 @@ if (!adsTxt.includes('google.com, pub-3171742470969015, DIRECT, f08c47fec0942fa0
   fail('ads.txt does not contain the configured AdSense publisher record.');
 }
 if (!favicon.includes('<svg')) fail('The SVG brand favicon is missing or invalid.');
-if (!indexHtml.includes('nova-brand-20261204-v5')) fail('The homepage is not using the refreshed NOVA brand asset version.');
+if (!indexHtml.includes('nova-brand-20261210-v6')) fail('The homepage is not using the refreshed NOVA brand asset version.');
 const imagePdfRedirect = (vercelConfig.redirects || []).find((rule) => rule.source === '/tools/image-to-pdf');
 if (!imagePdfRedirect || imagePdfRedirect.destination !== '/tools/jpg-to-pdf' || imagePdfRedirect.permanent !== true) {
   fail('The public Image to PDF route must permanently redirect to the registered JPG-to-PDF tool page.');
@@ -256,11 +256,16 @@ const toolsSource = fs.readFileSync(path.join(root, 'src/data/toolsData.ts'), 'u
 const quickActionBlock = homeSource.match(/const quickActions = \[([\s\S]*?)\];/);
 if (!quickActionBlock) fail('Could not locate the homepage quick actions list.');
 const shortcutSlugs = [...quickActionBlock[1].matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
+const everydaySource = fs.readFileSync(path.join(root, 'src/data/everydayToolsData.ts'), 'utf8');
+const expectedSlugs = new Set([toolsSource, everydaySource]
+  .flatMap((text) => [...text.matchAll(/\bslug:\s*['"]([a-z0-9-]+)['"]/g)].map((match) => match[1])));
 const registeredSlugs = new Set(fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
 const brokenShortcuts = shortcutSlugs.filter((slug) => !registeredSlugs.has(slug));
 if (shortcutSlugs.length === 0) fail('Homepage quick actions list is empty.');
 if (brokenShortcuts.length > 0) fail(`Homepage shortcuts point to missing tools: ${brokenShortcuts.join(', ')}`);
-if (registeredSlugs.size !== 107) fail('Expected 107 registered tools; found ' + registeredSlugs.size + '.');
+if (registeredSlugs.size !== expectedSlugs.size) fail('Expected ' + expectedSlugs.size + ' registered tools; found ' + registeredSlugs.size + '.');
+const missingRoutes = [...expectedSlugs].filter((slug) => !registeredSlugs.has(slug));
+if (missingRoutes.length) fail('Registered tools have no prerendered route: ' + missingRoutes.slice(0, 8).join(', '));
 for (const [label, html] of [['homepage', homeHtml], ['tools directory', toolsDirectoryHtml]]) {
   const linkedSlugs = new Set([...html.matchAll(/href="([^"]+)"/g)]
     .map((match) => match[1])
@@ -268,7 +273,7 @@ for (const [label, html] of [['homepage', homeHtml], ['tools directory', toolsDi
     .map((href) => href.slice('/tools/'.length)));
   const missing = [...registeredSlugs].filter((slug) => !linkedSlugs.has(slug));
   if (missing.length) fail(label + ' is missing crawlable links to ' + missing.length + ' registered tools: ' + missing.slice(0, 8).join(', '));
-  if (linkedSlugs.size < 107) fail(label + ' does not expose all 107 tools as semantic anchors.');
+  if (linkedSlugs.size < expectedSlugs.size - 1) fail(label + ' does not expose the registered tools as semantic anchors.');
 }
 
 

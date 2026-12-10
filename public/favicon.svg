@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
-  <rect width="48" height="48" rx="13" fill="#101426"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <defs>
-    <linearGradient id="nova" x1="8" y1="7" x2="39" y2="42" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#72f0f2"/>
-      <stop offset=".48" stop-color="#8b83ff"/>
-      <stop offset="1" stop-color="#d99bff"/>
+    <linearGradient id="novaMark" x1="112" y1="96" x2="404" y2="416" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset=".52" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#34F5C5"/>
     </linearGradient>
-    <linearGradient id="orbit" x1="10" y1="36" x2="39" y2="11" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#42d8e8"/>
-      <stop offset="1" stop-color="#b99aff"/>
-    </linearGradient>
+    <radialGradient id="novaHalo" cx="0" cy="0" r="1" gradientTransform="translate(256 236) rotate(90) scale(212)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <path d="M11 36V12.5C11 10.57 13.38 9.67 14.65 11.12L33.35 32.48C34.62 33.93 37 33.03 37 31.1V12" stroke="url(#nova)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M9 39.5C17.5 41.5 30.5 37.5 39 8.5" stroke="url(#orbit)" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="38.5" cy="8.5" r="3" fill="#b9f7ff"/>
-  <circle cx="38.5" cy="8.5" r="5.5" stroke="#72eaf4" stroke-opacity=".28"/>
+  <rect width="512" height="512" rx="124" fill="#05060A"/>
+  <rect x="1" y="1" width="510" height="510" rx="123" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="2"/>
+  <circle cx="256" cy="236" r="212" fill="url(#novaHalo)"/>
+  <circle cx="256" cy="256" r="176" stroke="url(#novaMark)" stroke-opacity=".22" stroke-width="3"/>
+  <path d="M256 92L294 218L420 256L294 294L256 420L218 294L92 256L218 218L256 92Z" fill="url(#novaMark)"/>
+  <circle cx="256" cy="256" r="46" fill="#05060A"/>
+  <circle cx="256" cy="256" r="22" fill="url(#novaMark)"/>
 </svg>

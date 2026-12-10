@@ -133,6 +133,18 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
     accentText: 'text-sky-600 dark:text-sky-400',
     badgeBg: 'bg-sky-500/20 text-sky-700 dark:text-sky-300',
   },
+  everyday: {
+    id: 'everyday',
+    name: 'Everyday Toolkit',
+    icon: 'Wrench',
+    description: 'Practical text, number, encoding, date and file utilities that finish small jobs quickly.',
+    gradient: 'from-cyan-500 via-teal-500 to-emerald-500',
+    accentColor: '#14b8a6',
+    accentBg: 'bg-teal-500/10 dark:bg-teal-500/15',
+    accentBorder: 'border-teal-500/30',
+    accentText: 'text-teal-600 dark:text-teal-300',
+    badgeBg: 'bg-teal-500/20 text-teal-700 dark:text-teal-300',
+  },
   utility: {
     id: 'utility',
     name: 'Everyday Utility',

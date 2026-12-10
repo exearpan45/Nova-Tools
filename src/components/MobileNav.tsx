@@ -42,7 +42,7 @@ export const MobileNav: React.FC = () => {
             aria-label={item.id === 'quick' ? `Quick access to favorites${favorites.length ? `, ${favorites.length} saved tools` : ''}` : item.label}
             className={`flex flex-1 min-w-0 max-w-[88px] flex-col items-center justify-center h-[54px] px-0.5 rounded-xl text-[9px] min-[380px]:text-[10px] font-medium transition-all active:scale-95 relative ${
               isActive
-                ? 'text-cyan-700 dark:text-cyan-300 font-bold'
+                ? 'nova-accent-text font-bold'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
@@ -50,11 +50,12 @@ export const MobileNav: React.FC = () => {
               <Icon
                 aria-hidden="true"
                 className={`w-[17px] h-[17px] mb-0.5 transition-transform ${
-                  isActive ? 'scale-110 text-cyan-600 dark:text-cyan-400 stroke-[2.4]' : 'stroke-[1.8]'
+                  isActive ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
                 }`}
+                style={isActive ? { color: 'var(--nova-accent)' } : undefined}
               />
               {item.badge !== undefined && item.badge > 0 && (
-                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 flex items-center justify-center text-[8px] font-mono font-bold rounded-full bg-cyan-500 text-white leading-none">
+                <span className="nova-accent-bg absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 flex items-center justify-center text-[8px] font-mono font-bold rounded-full leading-none">
                   {item.badge}
                 </span>
               )}

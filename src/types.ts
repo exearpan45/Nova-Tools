@@ -10,7 +10,8 @@ export type ToolSuite =
   | 'security'
   | 'data'
   | 'writing'
-  | 'utility';
+  | 'utility'
+  | 'everyday';
 
 export type ToolCategory =
   | 'Calculators'
@@ -85,11 +86,13 @@ export interface WorkflowDefinition {
   estimatedTime: string;
 }
 
-export type ThemeId = 'dark' | 'light' | 'system';
+export type ThemeId = 'amoled' | 'dark' | 'light' | 'system';
+export type FontSizeId = 'sm' | 'md' | 'lg';
 
 export interface UserSettings {
   theme: ThemeId;
   accentColor: string;
+  fontSize: FontSizeId;
   animations: boolean;
   compactMode: boolean;
   defaultSuite: ToolSuite | 'all';

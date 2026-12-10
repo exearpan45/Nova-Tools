@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Palette, Sliders, Shield, Eye, Trash2, Heart, Moon, Sun, Monitor, Smartphone,
-  Download, Share, Check, Keyboard, Compass, Database, Cpu
+  Download, Share, Check, Keyboard, Compass, Database, Cpu, RotateCcw
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
@@ -36,19 +36,38 @@ export const SettingsPage: React.FC = () => {
   const [pendingClear, setPendingClear] = useState<string | null>(null);
 
   const themes: { id: ThemeId; name: string; desc: string; icon: React.ElementType }[] = [
-    { id: 'system', name: 'System', desc: 'Follow your device appearance', icon: Monitor },
+    { id: 'amoled', name: 'AMOLED Dark', desc: 'True black surfaces, default', icon: Moon },
+    { id: 'dark', name: 'Standard Dark', desc: 'Midnight navy surfaces', icon: Moon },
     { id: 'light', name: 'Light', desc: 'Clean, crisp daylight contrast', icon: Sun },
-    { id: 'dark', name: 'Dark', desc: 'Midnight with violet and cyan accents', icon: Moon },
+    { id: 'system', name: 'System', desc: 'Follow your device appearance', icon: Monitor },
   ];
 
   const accentColors = [
-    { name: 'Cyan Spark', hex: '#06b6d4' },
-    { name: 'Electric Blue', hex: '#3b82f6' },
-    { name: 'Cyber Violet', hex: '#8b5cf6' },
-    { name: 'Neon Magenta', hex: '#ec4899' },
-    { name: 'Obsidian Emerald', hex: '#10b981' },
-    { name: 'Sunset Amber', hex: '#f59e0b' },
+    { name: 'Blue', hex: '#3b82f6' },
+    { name: 'Indigo', hex: '#6366f1' },
+    { name: 'Purple', hex: '#8b5cf6' },
+    { name: 'Violet', hex: '#a855f7' },
+    { name: 'Cyan', hex: '#06b6d4' },
+    { name: 'Green', hex: '#22c55e' },
+    { name: 'Emerald', hex: '#10b981' },
+    { name: 'Orange', hex: '#f97316' },
+    { name: 'Red', hex: '#ef4444' },
+    { name: 'Pink', hex: '#ec4899' },
   ];
+
+  const resetAppearance = () => {
+    updateSettings({
+      theme: 'amoled',
+      accentColor: '#8b5cf6',
+      fontSize: 'md',
+      compactMode: false,
+      animations: true,
+      reducedMotion: false,
+      highContrast: false,
+      ambientLighting: true,
+    });
+    showToast('Appearance reset to NOVA defaults.', 'success');
+  };
 
   const executeClear = (key: string) => {
     switch (key) {
@@ -80,6 +99,7 @@ export const SettingsPage: React.FC = () => {
         clearRecentSearches();
         localStorage.removeItem('nova_v2_favorites');
         localStorage.removeItem('nova_v2_settings');
+        localStorage.removeItem('novatools_theme');
         localStorage.removeItem('nova_workspace_note');
         localStorage.removeItem('nova_workspace_tasks');
         window.location.reload();
@@ -129,7 +149,7 @@ export const SettingsPage: React.FC = () => {
 
         <div className="space-y-2.5">
           <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Theme Mode</span>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {themes.map((t) => {
               const isSelected = settings.theme === t.id;
               const Icon = t.icon;
@@ -140,12 +160,12 @@ export const SettingsPage: React.FC = () => {
                   onClick={() => updateSettings({ theme: t.id })}
                   className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left flex items-start justify-between gap-2 sm:gap-4 transition-all active:scale-[0.98] ${
                     isSelected
-                      ? 'border-cyan-500 bg-cyan-500/5 ring-1 sm:ring-2 ring-cyan-500/20 shadow-xs'
+                      ? 'nova-accent-border nova-accent-soft ring-2 nova-accent-ring shadow-xs'
                       : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-start gap-2.5 sm:gap-3">
-                    <div className={`p-2 rounded-lg sm:rounded-xl shrink-0 ${isSelected ? 'bg-cyan-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                    <div className={`p-2 rounded-lg sm:rounded-xl shrink-0 ${isSelected ? 'nova-accent-bg' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
@@ -153,7 +173,7 @@ export const SettingsPage: React.FC = () => {
                       <span className="text-[10px] sm:text-xs text-slate-400 block mt-0.5 line-clamp-1">{t.desc}</span>
                     </div>
                   </div>
-                  {isSelected && <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-500 shrink-0 mt-0.5" />}
+                  {isSelected && <Check className="nova-accent-text w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 mt-0.5" />}
                 </button>
               );
             })}
@@ -162,21 +182,26 @@ export const SettingsPage: React.FC = () => {
 
         <div className="space-y-3 pt-2">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Accent Color</span>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {accentColors.map((color) => (
               <button
                 key={color.hex}
                 type="button"
                 onClick={() => updateSettings({ accentColor: color.hex })}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-medium hover:scale-105 transition-transform"
+                aria-pressed={settings.accentColor === color.hex}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium hover:scale-105 transition-transform ${
+                  settings.accentColor === color.hex
+                    ? 'border-[var(--nova-accent)] ring-1 ring-[var(--nova-accent)]/30'
+                    : 'border-slate-200 dark:border-slate-800'
+                } bg-slate-50 dark:bg-slate-950`}
               >
                 <span className="w-3.5 h-3.5 rounded-full shadow" style={{ backgroundColor: color.hex }} />
                 <span>{color.name}</span>
-                {settings.accentColor === color.hex && <Check className="w-3 h-3 text-slate-900 dark:text-white" />}
+                {settings.accentColor === color.hex && <Check className="w-3 h-3 nova-accent-text" />}
               </button>
             ))}
             <div className="flex items-center gap-2 ml-auto">
-              <span className="text-xs text-slate-400">Custom Hex:</span>
+              <span className="text-xs text-slate-400">Custom colour:</span>
               <input
                 type="color"
                 value={settings.accentColor}
@@ -184,6 +209,34 @@ export const SettingsPage: React.FC = () => {
                 className="w-8 h-8 rounded-lg cursor-pointer"
                 aria-label="Custom accent color"
               />
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/60">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Text size</span>
+            <div className="flex flex-wrap gap-2">
+              {([{ id: 'sm', label: 'Small' }, { id: 'md', label: 'Default' }, { id: 'lg', label: 'Large' }] as const).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => updateSettings({ fontSize: option.id })}
+                  aria-pressed={settings.fontSize === option.id}
+                  className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
+                    settings.fontSize === option.id
+                      ? 'nova-accent-border nova-accent-soft nova-accent-text'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={resetAppearance}
+                className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-slate-300"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Reset appearance
+              </button>
             </div>
           </div>
         </div>

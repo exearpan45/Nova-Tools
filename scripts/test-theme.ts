@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { resolveTheme } from '../src/utils/theme';
 
-const cases: Array<[ 'dark' | 'light' | 'system', boolean, 'dark' | 'light' ]> = [
+const cases: Array<[ 'amoled' | 'dark' | 'light' | 'system', boolean, 'dark' | 'light' ]> = [
   ['system', true, 'dark'],
   ['system', false, 'light'],
   ['dark', true, 'dark'],
   ['dark', false, 'dark'],
   ['light', true, 'light'],
   ['light', false, 'light'],
+  ['amoled', true, 'dark'],
+  ['amoled', false, 'dark'],
 ];
 
 for (const [preference, prefersDark, expected] of cases) {

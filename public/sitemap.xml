@@ -13,6 +13,7 @@
   <url><loc>https://nova-tools-dun.vercel.app/qr-studio</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/focus</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/learning-hub</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/browser-utilities</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/workflows</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/changelog</loc></url>
@@ -24,6 +25,36 @@
   <url><loc>https://nova-tools-dun.vercel.app/cookie-policy</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/terms</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/disclaimer</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/image-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/pdf-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/text-typography-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/student-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/web-network-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/design-css-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/security-crypto-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/data-table-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/writing-markdown-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/everyday-utility-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/convert-images-to-pdf</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/merge-pdf-files-in-order</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/extract-pages-from-pdf</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/compress-images-for-web</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/choose-jpeg-png-webp-avif</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/resize-images-without-distortion</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/create-and-test-website-qr-codes</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/make-a-wifi-qr-code-safely</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/format-and-validate-json</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/convert-csv-to-json</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/base64-is-encoding-not-encryption</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/check-file-integrity-with-sha256</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/create-unique-passwords</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/compare-two-text-versions</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/clean-and-sort-text-lines</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/count-words-and-characters</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/build-css-gradients</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/check-colour-contrast</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/convert-units-and-data-sizes</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/guides/plan-a-balanced-study-session</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/calculator</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/percentage-calculator</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/age-calculator</loc></url>
@@ -131,4 +162,55 @@
   <url><loc>https://nova-tools-dun.vercel.app/tools/file-inspector</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/chart-generator</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/periodic-table</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/sentence-case-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/text-repeater</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/word-frequency-counter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/line-numbering-tool</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/email-extractor</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/url-extractor</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/remove-punctuation</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/css-minifier</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/javascript-minifier</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/xml-formatter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/html-to-text</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/simple-interest-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/compound-interest-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/profit-loss-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/average-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/ratio-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/percentage-change-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/prime-number-checker</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/factorial-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/gcd-lcm-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/number-to-words</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/scientific-notation-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/working-days-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pressure-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/energy-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/power-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/angle-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/frequency-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/fuel-economy-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/word-density-checker</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/unit-price-calculator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/base64-to-image</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/favicon-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/image-metadata-viewer</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pdf-page-counter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pdf-metadata-viewer</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pdf-watermark</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/world-clock</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/countdown-timer</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pin-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/username-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/random-date-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/sitemap-xml-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/utm-builder</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/rot13-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/morse-code-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/binary-text-converter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/hmac-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/crc32-checksum</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/checklist-maker</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/daily-task-planner</loc></url>
 </urlset>

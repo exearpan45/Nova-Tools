@@ -129,8 +129,9 @@ interface NovaContextType {
 }
 
 const DEFAULT_SETTINGS: UserSettings = {
-  theme: 'system',
-  accentColor: '#06b6d4',
+  theme: 'amoled',
+  accentColor: '#8b5cf6',
+  fontSize: 'md',
   animations: true,
   compactMode: false,
   defaultSuite: 'all',
@@ -159,7 +160,11 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!stored && (directTheme === 'light' || directTheme === 'dark')) {
         parsed.theme = directTheme;
       }
-      if (!['dark', 'light', 'system'].includes(parsed.theme)) parsed.theme = 'system';
+      if (!['amoled', 'dark', 'light', 'system'].includes(parsed.theme)) parsed.theme = 'amoled';
+      if (!['sm', 'md', 'lg'].includes(parsed.fontSize)) parsed.fontSize = 'md';
+      if (typeof parsed.accentColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(parsed.accentColor)) {
+        parsed.accentColor = DEFAULT_SETTINGS.accentColor;
+      }
       return parsed;
     } catch {
       return DEFAULT_SETTINGS;
@@ -319,13 +324,16 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = () => {
       const themeMode = resolveTheme(settings.theme, media.matches);
+      const isAmoled = settings.theme === 'amoled';
       doc.classList.toggle('dark', themeMode === 'dark');
       doc.classList.toggle('light', themeMode === 'light');
-      doc.style.setProperty('background-color', themeMode === 'light' ? '#f8fafc' : '#080D1C', 'important');
+      doc.classList.toggle('amoled', isAmoled);
+      doc.dataset.fontSize = settings.fontSize;
+      doc.style.setProperty('background-color', themeMode === 'light' ? '#f8fafc' : isAmoled ? '#000000' : '#080D1C', 'important');
       doc.style.setProperty('color-scheme', themeMode, 'important');
       try { localStorage.setItem('novatools_theme', themeMode); } catch {}
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-      if (metaThemeColor) metaThemeColor.setAttribute('content', themeMode === 'light' ? '#f8fafc' : '#080D1C');
+      if (metaThemeColor) metaThemeColor.setAttribute('content', themeMode === 'light' ? '#f8fafc' : isAmoled ? '#000000' : '#080D1C');
     };
     applyTheme();
     if (settings.theme === 'system') media.addEventListener('change', applyTheme);
@@ -335,6 +343,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     doc.classList.toggle('high-contrast', !!settings.highContrast);
     doc.classList.toggle('ambient-lighting', settings.ambientLighting !== false);
     doc.style.setProperty('--nova-accent', settings.accentColor);
+    doc.style.setProperty('--nova-accent-soft', settings.accentColor + '24');
     return () => media.removeEventListener('change', applyTheme);
   }, [settings]);
 

@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const registryPath = resolve('src/data/toolsData.ts');
-const source = readFileSync(registryPath, 'utf8');
-const entries = [...source.matchAll(/\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"]/g)]
-  .map((match) => ({ id: match[1], slug: match[2], name: match[3], description: match[4] }));
+const registryPaths = ['src/data/toolsData.ts', 'src/data/everydayToolsData.ts'];
+const registrySources = registryPaths.map((file) => ({ file, source: readFileSync(resolve(file), 'utf8') }));
+const source = registrySources[0].source;
+const entryPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"]/g;
+const entries = registrySources.flatMap(({ file, source: text }) => [...text.matchAll(entryPattern)]
+  .map((match) => ({ file, id: match[1], slug: match[2], name: match[3], description: match[4] })));
 
 const errors = [];
 const warnings = [];
@@ -52,7 +54,7 @@ if (iconMapStart < 0 || iconMapOpen < 0 || iconMapEnd < 0) {
     iconSource.slice(iconMapOpen + 1, iconMapEnd).split(',').map((name) => name.trim()).filter(Boolean)
   );
   const registryIcons = [
-    ...[...source.matchAll(/icon:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]),
+    ...registrySources.flatMap(({ source: text }) => [...text.matchAll(/icon:\s*['"]([^'"]+)['"]/g)].map((match) => match[1])),
     ...[...suiteSource.matchAll(/icon:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]),
   ];
   for (const icon of new Set(registryIcons)) {
@@ -90,8 +92,9 @@ for (const suite of declaredSuites) {
 }
 
 // Verify every registered tool is routed to a suite component that handles its slug.
-const implementationEntries = [...source.matchAll(/\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"][\s\S]*?category:\s*['"]([^'"]+)['"]/g)]
-  .map((match) => ({ id: match[1], slug: match[2], name: match[3], category: match[5] }));
+const implementationPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"][\s\S]*?category:\s*['"]([^'"]+)['"]/g;
+const implementationEntries = registrySources.flatMap(({ file, source: text }) => [...text.matchAll(implementationPattern)]
+  .map((match) => ({ file, id: match[1], slug: match[2], name: match[3], category: match[5] })));
 const explicitSuiteBlock = source.match(/\(\(\{([\s\S]*?)\}\s+as Record<string, ToolSuite>\)\[tool\.id\]/);
 const explicitSuiteMap = new Map(
   explicitSuiteBlock
@@ -118,13 +121,16 @@ const componentBySuite = {
   data: 'dataTools',
   writing: 'writingTools',
   utility: 'utilityTools',
+  everyday: 'everydayTools',
 };
 const componentSources = new Map();
 for (const [suite, component] of Object.entries(componentBySuite)) {
   componentSources.set(suite, readFileSync(resolve(`src/tools/${component}.tsx`), 'utf8'));
 }
 for (const tool of implementationEntries) {
-  const suite = explicitSuiteMap.get(tool.id)
+  const suite = tool.file === 'src/data/everydayToolsData.ts'
+    ? 'everyday'
+    : explicitSuiteMap.get(tool.id)
     || (tool.id === 'qr-generator' ? 'web'
       : tool.id === 'temperature-converter' ? 'calculators'
       : tool.id === 'uuid-generator' || tool.id === 'timestamp-converter' ? 'developer'

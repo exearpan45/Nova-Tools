@@ -556,3 +556,98 @@ footer { min-height: 11.5rem; }
 
 /* Reveal the footer only after the hydrated page has completed its first layout. */
 #root:not([data-layout-ready="true"]) footer { visibility: hidden; }
+
+
+/* NOVA 3.0: AMOLED-first surfaces, live accent colour and readable type scale. */
+:root {
+  --nova-accent: #8b5cf6;
+  --nova-accent-soft: rgba(139, 92, 246, .16);
+  --nova-accent-contrast: #ffffff;
+  accent-color: var(--nova-accent);
+}
+
+html[data-font-size="sm"] { font-size: 15px; }
+html[data-font-size="lg"] { font-size: 17px; }
+
+html.amoled,
+html.amoled body {
+  background-color: #000000 !important;
+  color: #f4f5fb;
+  color-scheme: dark;
+}
+html.amoled body {
+  background-image: none !important;
+}
+html.amoled #root > div,
+html.amoled main { background-color: #000000 !important; }
+html.amoled header {
+  background-color: rgba(0, 0, 0, .94) !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+html.amoled aside {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+html.amoled footer {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+html.amoled main [class*="dark:bg-slate-9"],
+html.amoled main [class*="dark:bg-slate-8"],
+html.amoled main [class*="dark:bg-[#"],
+html.amoled aside [class*="dark:bg-slate-9"],
+html.amoled header [class*="dark:bg-slate-9"] {
+  background-color: #060608 !important;
+}
+html.amoled main [class*="dark:border-white"] ,
+html.amoled main [class*="dark:border-slate-"] {
+  border-color: rgba(255, 255, 255, .09) !important;
+}
+html.amoled .nova-home-hero {
+  background: radial-gradient(ellipse at 50% -10%, rgba(139, 92, 246, .22), transparent 55%), #000000 !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+}
+html.amoled .nova-tool-card,
+html.amoled .nova-suite-card {
+  background: #060608 !important;
+  border-color: rgba(255, 255, 255, .10) !important;
+}
+html.amoled input,
+html.amoled select,
+html.amoled textarea {
+  background-color: #0a0a0d !important;
+  color: #f4f5fb;
+}
+
+/* Accent utilities. Every control uses the colour chosen in Settings. */
+.nova-accent-text { color: var(--nova-accent) !important; }
+.nova-accent-bg { background-color: var(--nova-accent) !important; color: var(--nova-accent-contrast) !important; }
+.nova-accent-soft { background-color: var(--nova-accent-soft) !important; }
+.nova-accent-border { border-color: var(--nova-accent) !important; }
+.nova-hover-accent:hover { border-color: var(--nova-accent) !important; }
+.nova-accent-ring { box-shadow: 0 0 0 3px var(--nova-accent-soft) !important; }
+.nova-accent-button {
+  background-color: var(--nova-accent);
+  color: var(--nova-accent-contrast);
+  border-radius: .85rem;
+  font-weight: 700;
+}
+.nova-accent-button:hover { filter: brightness(1.08); }
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--nova-accent);
+}
+
+:focus-visible,
+main button:focus-visible,
+main a:focus-visible,
+header button:focus-visible {
+  outline-color: var(--nova-accent) !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--nova-accent) !important;
+  box-shadow: 0 0 0 3px var(--nova-accent-soft) !important;
+}
