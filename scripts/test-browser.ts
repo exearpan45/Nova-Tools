@@ -170,7 +170,7 @@ async function run() {
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
   assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.9/, 'Service worker must invalidate the previous logo cache.');
 
-  const heroDescription = page.getByText('Compress, convert, calculate, create and organise — with a growing collection of free tools, focused studios and useful workflows in one place.');
+  const heroDescription = page.getByText('From everyday calculations and file conversions to creative projects and developer tasks, find the right tool and get straight to work in one simple, free workspace.');
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
