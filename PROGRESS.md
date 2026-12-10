@@ -27,8 +27,9 @@
 - [x] Admin `tsc --noEmit`, `vite build` and 17 tests pass.
 - [x] Registry change test: 158 → add 159 → rename/category/description updated → remove 158, no duplicates.
 - [x] Admin commit `262ff27` ready locally.
-- [ ] Admin push/deploy blocked: this workspace has no credentials for `exearpan45/nova-tools-admin`.
-- [ ] Production admin UI check (needs owner login after deploy).
+- [x] Admin deployed: commit `97bca10`; deploy trigger `14c51e3`.
+- [x] Production admin Tools page serves the registry label, last-sync time and 60 s refresh.
+- [ ] Owner-login UI check of the 158 count and activation workflow.
 
 ## Test data
 
