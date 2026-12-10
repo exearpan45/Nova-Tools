@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# generated canonical tool registry (built by generate-tool-registry.ts)
+public/registry/
