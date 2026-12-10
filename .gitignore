@@ -9,3 +9,4 @@ coverage/
 
 # generated canonical tool registry (built by generate-tool-registry.ts)
 public/registry/
+/nova-tools-admin/
