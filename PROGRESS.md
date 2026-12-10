@@ -1,4 +1,25 @@
-# NOVA Tools / NOVA Admin sync — progress
+# NOVA Tools — progress
+
+## Ask NOVA 2.0 — four features (2026-12-10)
+
+- [x] Audited existing Ask NOVA: local rule-based retrieval in `src/components/NovaHelpBot.tsx`; no AI endpoint or model configured (`GEMINI_API_KEY` is listed but unused).
+- [x] Safe maths parser `src/features/askNova/math.ts`: no `eval`, precedence, functions, factorial, percent, modulo, division-by-zero guard.
+- [x] `src/features/askNova/assistant.ts`: GST, EMI, interest, discount, percentage change, equations, units, dates, text, JSON/regex/error help, live-registry routing, conversation context, NOVA Flow with carried results and kept outputs.
+- [x] `src/features/askNova/documents.ts`: PDF (pdfjs, 40 pages), TXT, MD, CSV, JSON and DOCX (zip reader, `DecompressionStream`); 10 MB limit; extractive summary, key points, Q&A, table extraction.
+- [x] `src/features/askNova/RichText.tsx`: code blocks with copy buttons, markdown tables and inline formatting.
+- [x] `NovaHelpBot.tsx` upgraded: mode chips, multiline input (Enter / Shift+Enter), upload, copy/regenerate/stop, timestamps, localStorage conversations with new, rename, delete, history; tool guide tabs preserved.
+- [x] `scripts/test-asknova.ts` added to the build: 36 checks pass.
+- [x] `npx tsc --noEmit` and `npm run build` pass (158 tool routes, 213 sitemap URLs, SEO verify).
+- [x] Local browser check: GST, NOVA Flow discount→GST, Developer JSON with copy button, CSV upload, summary and table extraction.
+- [ ] Live deployment verification.
+
+### Limits (honest)
+
+- No language model is connected: free-form writing, translation, code generation and general knowledge are not available. Ask NOVA says so and offers local alternatives.
+- Documents are processed in the browser only; nothing is uploaded. Scanned PDFs without selectable text need OCR and are rejected with a message.
+- Flow steps run only capabilities that exist locally; a failed step is marked failed and earlier outputs stay.
+
+## NOVA Tools / NOVA Admin sync — progress
 
 ## Chosen architecture
 
