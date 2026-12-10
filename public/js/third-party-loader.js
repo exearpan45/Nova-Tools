@@ -1,4 +1,12 @@
 (function () {
+  function trustedScriptUrl(url) {
+    var policy = window.__novaTrustedTypes;
+    if (policy && typeof policy.createScriptURL === 'function') {
+      return policy.createScriptURL(url);
+    }
+    return url;
+  }
+
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
@@ -41,7 +49,7 @@
     if (document.querySelector('script[data-nova-ga]')) return;
     var script = document.createElement('script');
     script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-X5PB7K7H9N';
+    script.src = trustedScriptUrl('https://www.googletagmanager.com/gtag/js?id=G-X5PB7K7H9N');
     script.setAttribute('data-nova-ga', 'true');
     document.head.appendChild(script);
   });
@@ -52,7 +60,7 @@
     var script = document.createElement('script');
     script.async = true;
     script.crossOrigin = 'anonymous';
-    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3171742470969015';
+    script.src = trustedScriptUrl('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3171742470969015');
     script.setAttribute('data-nova-adsense', 'true');
     document.head.appendChild(script);
   });

@@ -214,7 +214,7 @@ for (const route of guideRoutes) {
   }
 }
 if (guideRoutes.length !== 20) fail('Expected 20 original guide routes.');
-if (!serviceWorker.includes('nova-tools-v2.9-brand-20261204-v5')) fail('Service worker cache version was not refreshed.');
+if (!serviceWorker.includes('nova-tools-v3.0-brand-20261210-v6')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
   fail('Private dashboard route must be marked noindex, follow.');
