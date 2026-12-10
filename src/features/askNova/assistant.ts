@@ -25,7 +25,7 @@ export interface AskOptions {
 }
 
 const numbersIn = (text: string): number[] =>
-  (text.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) || []).map((value) => Number(value.replace(/,/g, ''))).filter(Number.isFinite);
+  (text.match(/\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || []).map((value) => Number(value.replace(/,/g, ''))).filter(Number.isFinite);
 
 const percentIn = (text: string): number | null => {
   const match = text.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/i);

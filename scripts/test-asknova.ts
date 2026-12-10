@@ -36,7 +36,7 @@ const ask = (text: string, mode: Parameters<typeof runNovaAssistant>[1] = { mode
 const gst = await ask('18% GST on ₹2,500');
 ok('GST computes 450 and total 2,950', gst.text.includes('450') && gst.text.includes('2,950') && (gst.steps?.length || 0) >= 3);
 const emi = await ask('EMI for ₹5,00,000 at 8.5% for 20 years');
-ok('EMI returns a monthly amount and steps', /Monthly EMI/.test(emi.text) && (emi.steps?.length || 0) >= 3);
+ok('EMI reads Indian grouping and returns about 4,339 for 240 months', emi.text.includes('4,339') && emi.text.includes('240 months') && (emi.steps?.length || 0) >= 3);
 const si = await ask('simple interest on ₹10,000 at 7.5% for 3 years');
 ok('simple interest is 2,250', si.text.includes('2,250'));
 const ci = await ask('compound interest on ₹10,000 at 10% for 2 years');
