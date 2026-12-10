@@ -11,7 +11,7 @@
 - [x] `scripts/test-asknova.ts` added to the build: 36 checks pass.
 - [x] `npx tsc --noEmit` and `npm run build` pass (158 tool routes, 213 sitemap URLs, SEO verify).
 - [x] Local browser check: GST, NOVA Flow discount→GST, Developer JSON with copy button, CSV upload, summary and table extraction.
-- [ ] Live deployment verification.
+- [x] Live deployment verified: `0b6efa0` on production; EMI for ₹5,00,000 at 8.5% for 20 years gives ₹4,339.12 for 240 months.
 
 ### Limits (honest)
 
