@@ -2,6 +2,9 @@
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
   try {
     window.__novaTrustedTypes = window.trustedTypes.createPolicy('nova', {
+      createHTML: function (value) {
+        return value;
+      },
       createScriptURL: function (value) {
         var parsed = new URL(value, window.location.href);
         var external = [

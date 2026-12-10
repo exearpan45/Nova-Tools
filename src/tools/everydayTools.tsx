@@ -86,6 +86,14 @@ const num = (value: string): number => Number.parseFloat(value);
 const round = (value: number, places = 6) => Math.round((value + Number.EPSILON) * 10 ** places) / 10 ** places;
 const fmt = (value: number) => Number.isFinite(value) ? value.toLocaleString(undefined, { maximumFractionDigits: 6 }) : '—';
 
+/** Some browsers require TrustedHTML for DOMParser under this site's CSP. */
+const trustedHtml = (value: string): string => {
+  const policy = (window as unknown as { __novaTrustedTypes?: { createHTML?: (input: string) => unknown } }).__novaTrustedTypes;
+  return policy?.createHTML ? (policy.createHTML(value) as string) : value;
+};
+
+const localIsoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 /* ---------------------------------- text ---------------------------------- */
 
 const SentenceCaseTool: React.FC = () => {
@@ -122,7 +130,7 @@ const TextRepeaterTool: React.FC = () => {
         <Field label="Repeat count (1–500)"><input type="number" min={1} max={500} className={INPUT} value={count} onChange={(e) => setCount(Number(e.target.value))} /></Field>
         <Field label="Separator">
           <select className={INPUT} value={separator} onChange={(e) => setSeparator(e.target.value)}>
-            <option value="\n">New line</option>
+            <option value={'\n'}>New line</option>
             <option value=" ">Space</option>
             <option value=", ">Comma</option>
             <option value="">None</option>
@@ -331,7 +339,8 @@ const XmlFormatterTool: React.FC = () => {
   const run = () => {
     setError('');
     setOut('');
-    const doc = new DOMParser().parseFromString(input.trim(), 'application/xml');
+    if (!input.trim()) { setError('Enter XML to format.'); return; }
+    const doc = new DOMParser().parseFromString(trustedHtml(input.trim()), 'application/xml');
     if (doc.querySelector('parsererror')) {
       setError('This is not valid XML. Check for unclosed tags, quotes, or stray characters.');
       return;
@@ -375,7 +384,7 @@ const HtmlToTextTool: React.FC = () => {
     if (typeof DOMParser === 'undefined') {
       return input.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     }
-    const doc = new DOMParser().parseFromString(input, 'text/html');
+    const doc = new DOMParser().parseFromString(trustedHtml(input), 'text/html');
     doc.querySelectorAll('br').forEach((node) => node.replaceWith('\n'));
     doc.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr').forEach((node) => node.append('\n'));
     return (doc.body.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -575,9 +584,10 @@ const PrimeCheckerTool: React.FC = () => {
 };
 
 const FactorialTool: React.FC = () => {
-  const [value, setValue] = useState(20);
+  const [value, setValue] = useState('20');
   const result = useMemo(() => {
-    const n = Math.floor(value);
+    if (value.trim() === '') return { error: 'Enter a whole number of 0 or more.' };
+    const n = Math.floor(Number(value));
     if (!Number.isFinite(n) || n < 0) return { error: 'Enter a whole number of 0 or more.' };
     if (n > 10000) return { error: 'Use 10,000 or fewer to keep the browser responsive.' };
     let total = 1n;
@@ -586,8 +596,8 @@ const FactorialTool: React.FC = () => {
   }, [value]);
   return (
     <Panel>
-      <Field label="n"><input type="number" min={0} max={10000} className={INPUT} value={value} onChange={(e) => setValue(Number(e.target.value))} /></Field>
-      {'error' in result ? <ErrorNote>{result.error}</ErrorNote> : <Output value={result.value} label={`${Math.floor(value)}!`} filename="nova-factorial.txt" />}
+      <Field label="n"><input type="number" min={0} max={10000} className={INPUT} value={value} onChange={(e) => setValue(e.target.value)} /></Field>
+      {'error' in result ? <ErrorNote>{result.error}</ErrorNote> : <Output value={result.value} label={`${Math.floor(Number(value))}!`} filename="nova-factorial.txt" />}
       <p className="text-[11px] text-slate-500 dark:text-slate-400">Uses exact integer arithmetic (BigInt), so no rounding is applied.</p>
     </Panel>
   );
@@ -630,19 +640,21 @@ const threeDigitsToWords = (value: number): string => {
 const NumberToWordsTool: React.FC = () => {
   const [value, setValue] = useState('1234567');
   const words = useMemo(() => {
-    const cleaned = value.replace(/[^0-9-]/g, '');
-    if (!cleaned || cleaned === '-') return '';
+    const cleaned = value.replace(/,/g, '').trim();
+    if (!cleaned || cleaned === '-' || !/^-?\d*\.?\d*$/.test(cleaned)) return 'Enter a whole number or a decimal, such as 42 or 12.5.';
     const negative = cleaned.startsWith('-');
-    const digits = cleaned.replace(/-/g, '');
-    if (digits.length > 15) return 'Please use a number below 1,000,000,000,000,000.';
-    let n = Number(digits);
+    const [wholeRaw, fractionRaw = ''] = cleaned.replace(/-/g, '').split('.');
+    const digits = `${wholeRaw || '0'}${fractionRaw}`;
+    if (digits.replace(/^0+/, '').length > 15) return 'Please use a number below 1,000,000,000,000,000.';
+    let n = Number(wholeRaw || '0');
     if (!Number.isSafeInteger(n)) return 'That number is too large to read exactly.';
-    if (n === 0) return 'zero';
+    const fraction = fractionRaw ? ' point ' + fractionRaw.split('').map((digit) => ONES[Number(digit)]).join(' ') : '';
+    if (n === 0 && !fractionRaw.replace(/0+$/, '')) return 'zero';
     const scales = ['', ' thousand', ' million', ' billion', ' trillion'];
     const chunks: number[] = [];
     while (n > 0) { chunks.push(n % 1000); n = Math.floor(n / 1000); }
     const text = chunks.map((chunk, index) => chunk ? threeDigitsToWords(chunk) + scales[index] : '').filter(Boolean).reverse().join(', ');
-    return (negative ? 'minus ' : '') + text;
+    return (negative ? 'minus ' : '') + (text || 'zero') + fraction;
   }, [value]);
   return (
     <Panel>
@@ -685,7 +697,7 @@ const ScientificNotationTool: React.FC = () => {
 };
 
 const WorkingDaysTool: React.FC = () => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localIsoDate(new Date());
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(today);
   const [holidays, setHolidays] = useState('');
@@ -701,7 +713,7 @@ const WorkingDaysTool: React.FC = () => {
     let guard = 0;
     while (cursor <= late && guard < 20000) {
       const day = cursor.getDay();
-      const iso = cursor.toISOString().slice(0, 10);
+      const iso = localIsoDate(cursor);
       if (day === 0 || day === 6) weekend += 1;
       else if (!holidaySet.has(iso)) business += 1;
       cursor.setDate(cursor.getDate() + 1);

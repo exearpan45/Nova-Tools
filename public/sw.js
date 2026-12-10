@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nova-tools-v3.0-brand-20261210-v6';
+const CACHE_NAME = 'nova-tools-v3.0-brand-20261210-v7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

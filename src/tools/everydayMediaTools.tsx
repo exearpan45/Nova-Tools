@@ -66,6 +66,8 @@ const fmtSize = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
+const localIsoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 const randomInt = (max: number) => {
   if (max <= 0) return 0;
   const limit = Math.floor(0xffffffff / max) * max;
@@ -547,7 +549,7 @@ export const UsernameGeneratorTool: React.FC = () => {
 };
 
 export const RandomDateTool: React.FC = () => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localIsoDate(new Date());
   const [start, setStart] = useState('2020-01-01');
   const [end, setEnd] = useState(today);
   const [count, setCount] = useState(5);
@@ -564,7 +566,7 @@ export const RandomDateTool: React.FC = () => {
     let guard = 0;
     while (unique.size < amount && guard < amount * 50 && max > min) {
       const time = min + randomInt(Math.max(1, Math.floor((max - min) / 86400000) + 1)) * 86400000;
-      unique.add(new Date(time).toISOString().slice(0, 10));
+      unique.add(localIsoDate(new Date(time)));
       guard += 1;
     }
     setError('');
@@ -594,7 +596,7 @@ export const SitemapGeneratorTool: React.FC = () => {
   const [error, setError] = useState('');
   const build = () => {
     const list = urls.split(/\s+/).map((item) => item.trim()).filter(Boolean);
-    if (!list.length) { setError('Add at least one URL.'); return; }
+    if (!list.length) { setError('Add at least one URL.'); setOut(''); return; }
     const invalid = list.find((item) => {
       try { const url = new URL(item); return !/^https?:$/.test(url.protocol); } catch { return true; }
     });
@@ -636,6 +638,7 @@ export const UtmBuilderTool: React.FC = () => {
     try {
       const url = new URL(base);
       if (!/^https?:$/.test(url.protocol)) return { error: 'Use a full http or https URL.' };
+      if (!source.trim() || !medium.trim() || !campaign.trim()) return { error: 'Source, medium and campaign are required.' };
       const pairs: [string, string][] = [['utm_source', source], ['utm_medium', medium], ['utm_campaign', campaign], ['utm_term', term], ['utm_content', content]];
       pairs.forEach(([key, value]) => { if (value.trim()) url.searchParams.set(key, value.trim()); else url.searchParams.delete(key); });
       return { url: url.toString() };
@@ -903,7 +906,7 @@ export const ChecklistMakerTool: React.FC = () => {
 type PlanTask = { id: string; time: string; title: string; priority: 'low' | 'normal' | 'high'; done: boolean };
 
 export const DailyPlannerTool: React.FC = () => {
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localIsoDate(new Date()));
   const [tasks, setTasks] = useState<PlanTask[]>(() => readList<PlanTask>('nova_everyday_planner', []));
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('09:00');
