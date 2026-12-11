@@ -58,6 +58,7 @@ export interface ToolDefinition {
 
 export interface SuiteInfo {
   id: ToolSuite;
+  order?: number;
   name: string;
   icon: string;
   description: string;

@@ -64,13 +64,22 @@ const tools = (TOOLS_DATA as unknown as Record<string, unknown>[]).map((tool) =>
   };
 });
 
-const suites = Object.values(SUITES_DATA as unknown as Record<string, Record<string, unknown>>).map((suite) => ({
-  id: String(suite.id),
-  name: String(suite.name),
-  icon: String(suite.icon || 'Layers'),
-  description: String(suite.description || ''),
-  accentColor: String(suite.accentColor || '#6366f1'),
-}));
+const suiteToolCounts = new Map<string, number>();
+for (const tool of tools) {
+  suiteToolCounts.set(tool.suite, (suiteToolCounts.get(tool.suite) || 0) + 1);
+}
+
+const suites = Object.values(SUITES_DATA as unknown as Record<string, Record<string, unknown>>)
+  .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
+  .map((suite, index) => ({
+    id: String(suite.id),
+    name: String(suite.name),
+    icon: String(suite.icon || 'Layers'),
+    description: String(suite.description || ''),
+    accentColor: String(suite.accentColor || '#6366f1'),
+    order: Number(suite.order ?? index),
+    toolCount: suiteToolCounts.get(String(suite.id)) || 0,
+  }));
 
 const guides = (GUIDES as unknown as Record<string, unknown>[]).map((guide) => ({
   slug: String(guide.slug),

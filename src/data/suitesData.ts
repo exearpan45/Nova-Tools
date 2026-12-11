@@ -3,6 +3,7 @@ import { SuiteInfo, ToolSuite } from '../types';
 export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   image: {
     id: 'image',
+    order: 0,
     name: 'Image Studio',
     icon: 'Image',
     description: 'Compress and resize images directly in your browser.',
@@ -15,6 +16,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   pdf: {
     id: 'pdf',
+    order: 1,
     name: 'PDF & Files',
     icon: 'FileText',
     description: 'Merge and split PDFs, extract or rotate pages, and inspect local file metadata.',
@@ -27,6 +29,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   text: {
     id: 'text',
+    order: 2,
     name: 'Text & Typography',
     icon: 'Type',
     description: 'Counts, case conversions, line cleaner, diff comparison, find & replace, and sorting.',
@@ -39,6 +42,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   developer: {
     id: 'developer',
+    order: 3,
     name: 'Developer Tools',
     icon: 'Code2',
     description: 'Live HTML/CSS/JS playground, file hex & hash inspector, JSON formatters, JWT decoder, regex tester, and Base64 tools.',
@@ -51,6 +55,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   student: {
     id: 'student',
+    order: 4,
     name: 'Student & Academic',
     icon: 'GraduationCap',
     description: 'Interactive 118-element periodic table, CGPA/GPA calculators, Pomodoro study timers, fractions, and scientific math.',
@@ -63,6 +68,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   calculators: {
     id: 'calculators',
+    order: 5,
     name: 'Calculators',
     icon: 'Calculator',
     description: 'Precision calculators for percentage, discount, profit, BMI, speed, dates, and science.',
@@ -75,6 +81,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   web: {
     id: 'web',
+    order: 6,
     name: 'Web & Network',
     icon: 'Globe',
     description: 'Customize QR codes with PNG/SVG export, parse URLs, inspect WCAG contrast, and generate SEO meta tags.',
@@ -87,6 +94,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   design: {
     id: 'design',
+    order: 7,
     name: 'Design & CSS',
     icon: 'Palette',
     description: 'Create CSS gradient backgrounds and copy ready-to-use styles.',
@@ -99,6 +107,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   security: {
     id: 'security',
+    order: 8,
     name: 'Security & Crypto',
     icon: 'ShieldCheck',
     description: 'Generate strong random passwords with configurable character options.',
@@ -111,6 +120,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   data: {
     id: 'data',
+    order: 9,
     name: 'Data & Tables',
     icon: 'Database',
     description: 'Generate interactive SVG/PNG charts from CSV, inspect tabular data, extract columns, and convert formats.',
@@ -123,6 +133,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   writing: {
     id: 'writing',
+    order: 10,
     name: 'Writing & Markdown',
     icon: 'PenTool',
     description: 'Review text readability and basic sentence statistics.',
@@ -135,6 +146,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   everyday: {
     id: 'everyday',
+    order: 11,
     name: 'Everyday Toolkit',
     icon: 'Wrench',
     description: 'Practical text, number, encoding, date and file utilities that finish small jobs quickly.',
@@ -147,6 +159,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   kit: {
     id: 'kit',
+    order: 12,
     name: 'NOVA Workshop',
     icon: 'Wrench',
     description: 'Practical converters, checkers and money or time calculators that finish a real job on one screen.',
@@ -159,6 +172,7 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
   utility: {
     id: 'utility',
+    order: 13,
     name: 'Everyday Utility',
     icon: 'Wrench',
     description: 'Convert common units and time values, and generate random numbers.',
@@ -171,4 +185,13 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
 };
 
-export const SUITE_LIST = Object.values(SUITES_DATA);
+export const SUITE_LIST = Object.values(SUITES_DATA).sort(
+  (a, b) => (a.order ?? 0) - (b.order ?? 0)
+);
+
+/** Flat list of valid suite ids. The admin suite registry reads the same ids. */
+export const SUITE_IDS: ToolSuite[] = SUITE_LIST.map((suite) => suite.id);
+
+export function isSuiteId(id: string): id is ToolSuite {
+  return (SUITE_IDS as string[]).includes(id);
+}
