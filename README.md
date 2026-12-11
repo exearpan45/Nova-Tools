@@ -119,6 +119,16 @@ Once registered, the tool automatically appears in:
 
 ---
 
+## 4.1 Admin Control Center
+
+`nova-tools-admin/` is a separate Express and React app. It keeps the existing email and password login, the Supabase owner table and the audit log. This build adds three real sections:
+
+- **Suite Registry** — one server module (`server/suites.ts`) merges the published suite list with the admin overrides and computes live counts for each suite.
+- **Suite management** — name, description, icon, accent colour, order and visibility, with a live tool count and a sample of the tools in each suite.
+- **Tool management** — filter and edit each tool, and run bulk enable, disable, show, hide, feature or a queued suite move.
+
+Suite overrides go to Supabase when Supabase is configured. The SQLite file is only the local preview store, because a Vercel function cannot write to its own filesystem. The public suite list stays in `src/data/suitesData.ts`; a change there needs a public deploy. See `nova-tools-admin/PROGRESS.md` for the checks that ran.
+
 ## 5. SEO & Search Console Readiness
 
 * **Canonical URLs:** All routes have dynamic canonical tags pointing to `https://nova-tools-dun.vercel.app/` or `https://nova-tools-dun.vercel.app/tools/{slug}`.
