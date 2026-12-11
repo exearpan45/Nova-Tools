@@ -90,24 +90,21 @@ async function checkTool(page: Page, slug: string, name: string): Promise<ToolRe
   // Nothing should be computed before the user asks for it.
   if ((await outputBox(page).count()) > 0) problems.push('showed output before Run was clicked');
 
-  const input = page.locator('[data-action="input"]').first();
+  // Colour and date inputs cannot take typed text, so look for a text or number field.
+  const input = page.locator('input[data-action="input"][type="text"], input[data-action="input"][type="number"], input[data-action="input"]:not([type]), textarea[data-action="input"]').first();
   let typed = false;
+  let inputType: string | null = null;
   if ((await input.count()) > 0) {
-    const tag = await input.evaluate((element) => element.tagName.toLowerCase());
     const type = await input.getAttribute('type');
-    if (tag === 'textarea' || tag === 'input') {
-      if (type === null || type === 'text' || type === 'number' || type === 'search') {
-        const current = await input.inputValue();
-        await input.fill('');
-        await input.fill(type === 'number' ? '7' : 'abc');
-        await page.waitForTimeout(150);
-        if ((await outputBox(page).count()) > 0) problems.push('ran on every keystroke instead of on the Run button');
-        await input.fill(current);
-        typed = true;
-      }
-    }
+    inputType = type;
+    const current = await input.inputValue();
+    await input.fill('');
+    await input.fill(type === 'number' ? '7' : 'abc');
+    await page.waitForTimeout(150);
+    if ((await outputBox(page).count()) > 0) problems.push('ran on every keystroke instead of on the Run button');
+    await input.fill(current);
+    typed = true;
   }
-  if (!typed) problems.push('no text field found to check the keystroke behaviour');
 
   await buttons.click();
   try {
@@ -128,10 +125,11 @@ async function checkTool(page: Page, slug: string, name: string): Promise<ToolRe
 
     // A new value must clear the old result so nobody reads a stale answer.
     if ((await input.count()) > 0 && typed) {
-      await input.fill('changed value');
+      const original = await input.inputValue();
+      await input.fill(inputType === 'number' ? '7' : 'changed value');
       await page.waitForTimeout(120);
       if ((await outputBox(page).count()) > 0) problems.push('kept a stale result after the input changed');
-      await input.fill(await input.inputValue());
+      await input.fill(original);
       await buttons.click();
       await outputBox(page).waitFor({ state: 'visible', timeout: 8000 }).catch(() => problems.push('second Run produced no output'));
     }

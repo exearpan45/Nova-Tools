@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { ToolDefinition } from '../types';
 import { RefreshCw } from 'lucide-react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { LAB_TOOL_SLUGS } from '../data/novaLabToolsData';
 
 // Lazy-loaded suite components for optimal code-splitting & performance
 const ImageTools = React.lazy(() => import('./imageTools').then((m) => ({ default: m.ImageTools })));
@@ -18,6 +19,7 @@ const WritingTools = React.lazy(() => import('./writingTools').then((m) => ({ de
 const UtilityTools = React.lazy(() => import('./utilityTools').then((m) => ({ default: m.UtilityTools })));
 const EverydayTools = React.lazy(() => import('./everydayTools').then((m) => ({ default: m.EverydayTools })));
 const NovaKitTools = React.lazy(() => import('./novaKitTools').then((m) => ({ default: m.NovaKitTools })));
+const NovaLabTools = React.lazy(() => import('./novaLabTools').then((m) => ({ default: m.NovaLabTools })));
 
 const ToolLoadingFallback: React.FC = () => (
   <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 animate-pulse">
@@ -38,6 +40,8 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   const { suite, slug } = tool;
 
   const renderSuite = () => {
+    // Lab tools keep their real suite, so route them by slug before the suite switch.
+    if (LAB_TOOL_SLUGS.has(slug)) return <NovaLabTools toolSlug={slug} />;
     switch (suite) {
       case 'image':
         return <ImageTools toolSlug={slug} />;

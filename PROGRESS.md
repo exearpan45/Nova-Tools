@@ -1,5 +1,34 @@
 # NOVA Tools — progress
 
+## Batch 2 of the platform programme — NOVA Lab (2026-12-11)
+
+### Added: 96 working tools
+
+- Registry: `src/data/novaLabToolsData.ts`. Engine: `src/tools/novaLabTools.tsx`.
+- PDF (9): page numberer, Bates numberer, page-size report, numbering preview, print margins, booklet order, page scale, pages per sheet, bleed size.
+- Image (10): cropper, DPI resizer, format converter, DPI calculator, print size, megapixels, crop ratio, screen PPI, contain/cover fit, batch size planner.
+- Converters (24): YAML, JSON, CSV, XML, SQL, Markdown, HTML, INI, properties, JSON Lines, JSON Schema, TypeScript, fixed width, TSV and column picking.
+- Education (24): GPA, grade scale, CGPA, attendance, pass marks, final score, percentile, z-score, study planner, reading time, projections, curves and test scoring.
+- Business (29): margin, markup, tax, discount, invoice, late fee, commission, payroll, depreciation, loans, NPV, future and present value, rental yield, CAC, LTV, churn, conversion, ROAS, EOQ, reorder point, turnover, runway and unit price.
+- No new dependency. PDF work uses the existing pdf-lib; image work uses the canvas.
+- Each tool keeps its real suite, so the public suite counts and the admin registry stay correct.
+
+### Verification that ran
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | Pass |
+| Registry audit | Pass — 320 entries, unique IDs and slugs |
+| `npm run test:lab` | Pass — 16 checks, 90 compute cases, 96 server renders, PDF stamp and page-size tests |
+| `npm run test:kit` | Pass — 11 checks, 66 tools |
+| `npm run build` | Pass — 320 tool routes, 376 sitemap URLs, 385 HTML files |
+| SEO verifier | Pass |
+
+### Not done in this batch
+
+- The admin panel addendum (17 sections) is not started. The existing admin still reads the generated registry.
+- The 96 new tools were checked by tests and the build. A browser pass covered the Workshop suite; the Lab file tools were checked in the browser separately.
+
 ## Batch 1 of the platform programme — NOVA Workshop (2026-12-11)
 
 ### Audit

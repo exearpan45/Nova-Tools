@@ -24,11 +24,11 @@ function downloadText(filename: string, text: string, type = 'text/plain;charset
 
 /* ---------------------------------- helpers --------------------------------- */
 
-type Values = Record<string, string>;
-interface KitResult { value: string; label?: string; error?: boolean }
+export type Values = Record<string, string>;
+export interface KitResult { value: string; label?: string; error?: boolean }
 type Compute = (values: Values) => string | KitResult;
 
-interface FieldSpec {
+export interface FieldSpec {
   key: string;
   label: string;
   kind: 'text' | 'textarea' | 'number' | 'select' | 'color' | 'checkbox' | 'date' | 'datetime';
@@ -42,7 +42,7 @@ interface FieldSpec {
   step?: number;
 }
 
-interface KitSpec { fields: FieldSpec[]; compute: Compute }
+export interface KitSpec { fields: FieldSpec[]; compute: Compute }
 
 const round = (value: number, places = 6) => Math.round((value + Number.EPSILON) * 10 ** places) / 10 ** places;
 const fmt = (value: number, places = 2) => Number.isFinite(value) ? value.toLocaleString(undefined, { maximumFractionDigits: places }) : '—';
@@ -1374,9 +1374,9 @@ export const KIT_SPECS: Record<string, KitSpec> = {
 
 /* ---------------------------------- component -------------------------------- */
 
-interface KitRunnerProps { spec: KitSpec; toolSlug: string }
+export interface KitRunnerProps { spec: KitSpec; toolSlug: string }
 
-const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
+export const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
   const defaults = useMemo(
     () => Object.fromEntries(spec.fields.map((field) => [field.key, field.value ?? ''])) as Values,
     [spec],

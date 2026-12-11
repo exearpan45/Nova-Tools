@@ -259,7 +259,8 @@ if (!quickActionBlock) fail('Could not locate the homepage quick actions list.')
 const shortcutSlugs = [...quickActionBlock[1].matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
 const everydaySource = fs.readFileSync(path.join(root, 'src/data/everydayToolsData.ts'), 'utf8');
 const kitSource = fs.readFileSync(path.join(root, 'src/data/novaKitToolsData.ts'), 'utf8');
-const expectedSlugs = new Set([toolsSource, everydaySource, kitSource]
+const labSource = fs.readFileSync(path.join(root, 'src/data/novaLabToolsData.ts'), 'utf8');
+const expectedSlugs = new Set([toolsSource, everydaySource, kitSource, labSource]
   .flatMap((text) => [...text.matchAll(/\bslug:\s*['"]([a-z0-9-]+)['"]/g)].map((match) => match[1])));
 const registeredSlugs = new Set(fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
 const brokenShortcuts = shortcutSlugs.filter((slug) => !registeredSlugs.has(slug));

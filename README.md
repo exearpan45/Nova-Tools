@@ -190,6 +190,12 @@ Workshop tools run when you press **Run tool**. They do not recalculate on every
 
 `npm run test:kit:browser` opens every Workshop tool in Chromium and checks the page, the keystroke rule, the output, Copy, Download, Reset and the error message. It needs a browser once: `npx playwright install chromium`, then start the preview server with `npm run preview`.
 
+### NOVA Lab
+
+`src/data/novaLabToolsData.ts` holds the metadata for 96 tools and `src/tools/novaLabTools.tsx` holds their handlers. PDF page numbering, Bates numbering and page-size reports use pdf-lib on the file you choose. Image crop, DPI resample and format conversion use the browser canvas. The other tools are converters, education calculators and business calculators. Every tool keeps its real suite (PDF, Image, Data, Developer, Student or Calculators), so the suite counts stay correct.
+
+`npm run test:lab` checks the registry, runs one real case for each of the 90 compute tools, stamps a three-page PDF and renders all 96 tools on the server. The build runs it after the Workshop tests.
+
 ### Release verification
 Run `npm run build` before publishing. This includes TypeScript checking, the registry audit (which derives its total from the registry), route and math tests, sitemap generation, prerendering, and SEO output verification.
 
@@ -200,7 +206,7 @@ The current product release is **NOVA Tools 3.0**. The public product and instal
 
 ### 3.0 summary
 
-- **224 working tools** across 14 suites. The NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools.
+- **320 working tools** across 14 suites. NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools. NOVA Lab adds 96 PDF page-numbering and page-maths tools, image DPI and crop tools, file converters, education utilities and business utilities.
 - **AMOLED is the default theme** (`amoled`, `dark`, `light`, `system`). Accent colour, text size and appearance defaults are stored in `nova_v2_settings`.
 - **New logo:** `public/nova-brand.svg`. The build regenerates the favicon, Apple touch icon, PWA icons and social preview from it.
 - **Adding an everyday tool:** add metadata to `src/data/everydayToolsData.ts` and a handler in `src/tools/everydayTools.tsx` (`src/tools/everydayMediaTools.tsx` for media/storage tools). The registry audit checks both files.
