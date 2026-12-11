@@ -180,6 +180,12 @@ The shared visual foundation lives in `src/styles/nova-design-system.css` and is
 
 The selected preference is stored in `nova_v2_settings`; the resolved appearance is mirrored to `novatools_theme` for the early page bootstrap. All tool processing remains browser-side unless a tool's description explicitly says otherwise.
 
+### NOVA Workshop
+
+`src/data/novaKitToolsData.ts` holds tool metadata. `src/tools/novaKitTools.tsx` holds one compute function for each tool and a shared accessible panel with run, reset, copy and download.
+
+`npm run test:kit` checks every slug has a handler, every handler has a registry entry, and 66 real input/output cases. The build runs it with the other tests.
+
 ### Release verification
 Run `npm run build` before publishing. This includes TypeScript checking, the registry audit (which derives its total from the registry), route and math tests, sitemap generation, prerendering, and SEO output verification.
 
@@ -190,7 +196,7 @@ The current product release is **NOVA Tools 3.0**. The public product and instal
 
 ### 3.0 summary
 
-- **158 working tools** across 13 suites. The new Everyday Toolkit adds 51 text, number, encoding, media and productivity tools.
+- **224 working tools** across 14 suites. The NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools.
 - **AMOLED is the default theme** (`amoled`, `dark`, `light`, `system`). Accent colour, text size and appearance defaults are stored in `nova_v2_settings`.
 - **New logo:** `public/nova-brand.svg`. The build regenerates the favicon, Apple touch icon, PWA icons and social preview from it.
 - **Adding an everyday tool:** add metadata to `src/data/everydayToolsData.ts` and a handler in `src/tools/everydayTools.tsx` (`src/tools/everydayMediaTools.tsx` for media/storage tools). The registry audit checks both files.

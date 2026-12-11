@@ -145,6 +145,18 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
     accentText: 'text-teal-600 dark:text-teal-300',
     badgeBg: 'bg-teal-500/20 text-teal-700 dark:text-teal-300',
   },
+  kit: {
+    id: 'kit',
+    name: 'NOVA Workshop',
+    icon: 'Wrench',
+    description: 'Practical converters, checkers and money or time calculators that finish a real job on one screen.',
+    gradient: 'from-violet-500 via-purple-500 to-fuchsia-500',
+    accentColor: '#8b5cf6',
+    accentBg: 'bg-violet-500/10 dark:bg-violet-500/15',
+    accentBorder: 'border-violet-500/30',
+    accentText: 'text-violet-600 dark:text-violet-400',
+    badgeBg: 'bg-violet-500/20 text-violet-700 dark:text-violet-300',
+  },
   utility: {
     id: 'utility',
     name: 'Everyday Utility',

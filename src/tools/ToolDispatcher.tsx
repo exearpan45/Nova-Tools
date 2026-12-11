@@ -17,6 +17,7 @@ const DataTools = React.lazy(() => import('./dataTools').then((m) => ({ default:
 const WritingTools = React.lazy(() => import('./writingTools').then((m) => ({ default: m.WritingTools })));
 const UtilityTools = React.lazy(() => import('./utilityTools').then((m) => ({ default: m.UtilityTools })));
 const EverydayTools = React.lazy(() => import('./everydayTools').then((m) => ({ default: m.EverydayTools })));
+const NovaKitTools = React.lazy(() => import('./novaKitTools').then((m) => ({ default: m.NovaKitTools })));
 
 const ToolLoadingFallback: React.FC = () => (
   <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 animate-pulse">
@@ -64,6 +65,8 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
         return <UtilityTools toolSlug={slug} />;
       case 'everyday':
         return <EverydayTools toolSlug={slug} />;
+      case 'kit':
+        return <NovaKitTools toolSlug={slug} />;
       default:
         return <DeveloperTools toolSlug={slug} />;
     }

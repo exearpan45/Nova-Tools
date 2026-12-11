@@ -143,6 +143,18 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     ]
   },
   {
+    suite: 'kit',
+    path: '/workshop-tools',
+    name: 'NOVA Workshop',
+    title: 'NOVA Workshop — Free Converters, Checkers and Calculators | NOVA Tools',
+    description: 'Use practical browser tools for identifiers, JSON, XML, Base32, Base58, colour, time zones, pricing, pay and security checks.',
+    faqs: [
+      { question: 'Do Workshop tools send my data to a server?', answer: 'No. Each Workshop tool runs in your browser. File and text inputs are not uploaded by these tools.' },
+      { question: 'Why do some results say they are estimates?', answer: 'Money and time tools use the values and rates you enter. They do not fetch live rates, taxes or bank data, so treat the result as an estimate.' },
+      { question: 'Can Workshop tools replace a professional check?', answer: 'No. Identifier, card and IBAN checks validate form and checksums only. They do not prove that an account, card or mailbox exists.' }
+    ]
+  },
+  {
     suite: 'utility',
     path: '/everyday-utility-tools',
     name: 'Everyday Utility',

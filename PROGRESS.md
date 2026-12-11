@@ -1,5 +1,57 @@
 # NOVA Tools — progress
 
+## Batch 1 of the platform programme — NOVA Workshop (2026-12-11)
+
+### Audit
+
+- Stack: React 19, Vite 8, TypeScript, Tailwind 4. No server database in the public repo. Supabase is used by `nova-tools-admin`, not the public site.
+- Before this batch: 158 tools, 13 suites, 20 guides, 213 sitemap URLs.
+- The public catalogue is generated from `src/data/toolsData.ts` plus `everydayToolsData.ts`; the admin reads `public/registry/tools.json`.
+- Hardcoded count fixed: the Tools directory now reads `SUITE_LIST.length` instead of "12 suites".
+- The SEO build verifier reads the tool data files, so new registry files must be added to its expected-slug list. It now includes `novaKitToolsData.ts`.
+- Root `tsconfig.json` no longer type-checks `nova-tools-admin`: the admin is a separate package with its own dependencies and tsconfig.
+
+### Added: 66 working tools in a new NOVA Workshop suite
+
+- Registry: `src/data/novaKitToolsData.ts`.
+- Engine and UI: `src/tools/novaKitTools.tsx`. Each tool has its own compute function; the shared panel adds run, reset, copy, download, live results, visible error messages and example defaults.
+- Groups: 13 text tools, 19 developer and web tools, 8 encoding and colour converters, 5 date and time tools, 11 money and everyday calculators, 4 security checkers and 2 format helpers.
+- Examples: identifier case conversion, HTML minify, XML and JSON conversion, query strings, cron preview, CSS specificity, MIME lookup, RFC 4648 Base32, Bitcoin Base58, Unicode escapes, CSV and Markdown tables, WCAG contrast, colour shades, PX and REM, aspect ratio, ISO week numbers, time-zone conversion, tip and salary splits, CAGR, ROI, break-even, inflation, savings goals, standard deviation, running pace, electricity cost, passphrases, Luhn card checks, IBAN mod-97 and email syntax.
+- Suite landing page: `/workshop-tools`, with FAQ structured data and crawlable tool links.
+- No new dependency. All work runs in the browser.
+
+### Verification that ran
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | Pass |
+| Registry audit | Pass — 224 entries, 224 unique IDs and slugs |
+| `npm run test:kit` | Pass — 11 checks, 66 tools, 66 server renders |
+| Existing tests (routing, math, theme, everyday, Ask NOVA) | Pass inside the build |
+| `npm run build` | Pass |
+| Prerendered tool routes | 224 |
+| SEO verifier | Pass — 280 sitemap URLs, 289 HTML files, canonicals and schema |
+
+### Not verified
+
+- The cloud browser shows "Sign-in required" for the local dev host, so clicks, copy, download and the live panels were not checked in a browser. The tools were checked by type checking, 66 direct input/output assertions, server rendering and the production build.
+- Mobile layout of the new panels was not inspected.
+- The live Vercel site still serves the previous release until this commit is deployed.
+
+### Limits that remain
+
+- The PRD target is 320 tools. This batch reaches 224. It does not claim 320.
+- The batch does not include the full visual redesign, new studios, a new global search or a ZIP package.
+- No paid API, model or service was added.
+
+### Next batch (in PRD order)
+
+1. 96 more genuinely distinct tools, mainly PDF page numbering, image DPI and crop, file converters, education and business utilities. Do not duplicate existing handlers.
+2. Full visual pass on the home page, tool page and mobile navigation, then a visual review in a browser.
+3. Studio grouping and workflow presets that reuse this suite.
+4. Owner-login check of the admin count (224) and activation workflow.
+5. Final ZIP and a refreshed README and tool-health report.
+
 ## Ask NOVA 2.0 — four features (2026-12-10)
 
 - [x] Audited existing Ask NOVA: local rule-based retrieval in `src/components/NovaHelpBot.tsx`; no AI endpoint or model configured (`GEMINI_API_KEY` is listed but unused).

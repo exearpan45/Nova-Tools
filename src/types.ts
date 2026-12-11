@@ -11,7 +11,8 @@ export type ToolSuite =
   | 'data'
   | 'writing'
   | 'utility'
-  | 'everyday';
+  | 'everyday'
+  | 'kit';
 
 export type ToolCategory =
   | 'Calculators'

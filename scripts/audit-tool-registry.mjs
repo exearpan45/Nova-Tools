@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const registryPaths = ['src/data/toolsData.ts', 'src/data/everydayToolsData.ts'];
+const registryPaths = ['src/data/toolsData.ts', 'src/data/everydayToolsData.ts', 'src/data/novaKitToolsData.ts'];
 const registrySources = registryPaths.map((file) => ({ file, source: readFileSync(resolve(file), 'utf8') }));
 const source = registrySources[0].source;
 const entryPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"]/g;
@@ -122,6 +122,7 @@ const componentBySuite = {
   writing: 'writingTools',
   utility: 'utilityTools',
   everyday: 'everydayTools',
+  kit: 'novaKitTools',
 };
 const componentSources = new Map();
 for (const [suite, component] of Object.entries(componentBySuite)) {
@@ -130,6 +131,8 @@ for (const [suite, component] of Object.entries(componentBySuite)) {
 for (const tool of implementationEntries) {
   const suite = tool.file === 'src/data/everydayToolsData.ts'
     ? 'everyday'
+    : tool.file === 'src/data/novaKitToolsData.ts'
+    ? 'kit'
     : explicitSuiteMap.get(tool.id)
     || (tool.id === 'qr-generator' ? 'web'
       : tool.id === 'temperature-converter' ? 'calculators'

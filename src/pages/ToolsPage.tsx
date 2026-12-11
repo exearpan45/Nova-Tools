@@ -88,7 +88,7 @@ export const ToolsPage: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {selectedSuite === 'all'
-              ? `Browse all ${tools.length} client-side utilities across 12 suites`
+              ? `Browse all ${tools.length} client-side utilities across ${SUITE_LIST.length} suites`
               : SUITES_DATA[selectedSuite].description}
           </p>
         </div>

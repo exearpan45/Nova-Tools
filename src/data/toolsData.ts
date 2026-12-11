@@ -1,5 +1,6 @@
 import { ToolDefinition, ToolCategory, ToolSuite } from '../types';
 import { EVERYDAY_TOOLS } from './everydayToolsData';
+import { NOVA_KIT_TOOLS } from './novaKitToolsData';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   // Calculators
@@ -3833,7 +3834,7 @@ const MAPPED_CORE_TOOLS: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
     : CATEGORY_TO_SUITE[tool.category || ''] || 'utility')) as ToolSuite,
 }));
 
-export const TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS];
+export const TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS];
 
 export const TOOLS_BY_SLUG: Map<string, ToolDefinition> = new Map(
   TOOLS_DATA.map((tool) => [tool.slug, tool])

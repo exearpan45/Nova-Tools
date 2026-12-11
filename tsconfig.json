@@ -27,6 +27,7 @@
     "noEmit": true
   },
   "exclude": [
-    "scripts/test-browser.ts"
+    "scripts/test-browser.ts",
+    "nova-tools-admin"
   ]
 }
