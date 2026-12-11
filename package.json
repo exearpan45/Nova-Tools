@@ -27,7 +27,8 @@
     "test:camera-errors": "tsx scripts/test-camera-errors.ts",
     "registry:build": "tsx generate-tool-registry.ts",
     "test:asknova": "tsx scripts/test-asknova.ts",
-    "test:kit": "tsx scripts/test-novakit.ts"
+    "test:kit": "tsx scripts/test-novakit.ts",
+    "test:kit:browser": "tsx scripts/test-novakit-browser.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

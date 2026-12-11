@@ -28,6 +28,7 @@
   },
   "exclude": [
     "scripts/test-browser.ts",
+    "scripts/test-novakit-browser.ts",
     "nova-tools-admin"
   ]
 }

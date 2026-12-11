@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, RefreshCw } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 
@@ -1386,6 +1386,7 @@ const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
   const [result, setResult] = useState<KitResult | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
+  // Heavy tools such as the cron helper must run only when asked, not on every keystroke.
   const run = React.useCallback(() => {
     try {
       const output = spec.compute(values);
@@ -1395,11 +1396,10 @@ const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
     }
   }, [spec, values]);
 
-  useEffect(() => {
-    run();
-  }, [run]);
-
-  const update = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }));
+  const update = (key: string, value: string) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setResult(null);
+  };
   const reset = () => { setValues(defaults); setResult(null); };
 
   const copy = async () => {

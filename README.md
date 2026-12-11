@@ -186,6 +186,10 @@ The selected preference is stored in `nova_v2_settings`; the resolved appearance
 
 `npm run test:kit` checks every slug has a handler, every handler has a registry entry, and 66 real input/output cases. The build runs it with the other tests.
 
+Workshop tools run when you press **Run tool**. They do not recalculate on every keystroke, so heavy tools such as the cron helper stay cheap to type in. Changing an input clears the old result so nobody reads a stale answer.
+
+`npm run test:kit:browser` opens every Workshop tool in Chromium and checks the page, the keystroke rule, the output, Copy, Download, Reset and the error message. It needs a browser once: `npx playwright install chromium`, then start the preview server with `npm run preview`.
+
 ### Release verification
 Run `npm run build` before publishing. This includes TypeScript checking, the registry audit (which derives its total from the registry), route and math tests, sitemap generation, prerendering, and SEO output verification.
 

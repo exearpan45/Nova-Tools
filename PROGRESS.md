@@ -32,11 +32,21 @@
 | Prerendered tool routes | 224 |
 | SEO verifier | Pass — 280 sitemap URLs, 289 HTML files, canonicals and schema |
 
+### Browser pass (2026-12-11, after the first commit)
+
+A real Chromium pass ran over all 66 Workshop tools on the local dev host.
+
+- 66 of 66 pages loaded, showed their own heading, and produced output from the default example values when **Run tool** was pressed.
+- No tool showed a result before Run was pressed, and no tool recalculated while text or numbers were typed. The old live-run effect was removed from `src/tools/novaKitTools.tsx`; changing a value now clears the previous result.
+- Copy, Download and Reset were checked on a sample across the groups (`cron-expression-helper`, `base32-encoder`, `tip-calculator`): the Copy button confirms, the download file is named after the tool, and Reset clears the result.
+- Bad input shows a readable error message (checked on the cron helper and the tip calculator with a negative value).
+- The cron page at a 390 px width did not scroll sideways. Desktop and mobile screenshots were reviewed.
+- No page errors were raised by the Workshop pages.
+
 ### Not verified
 
-- The cloud browser shows "Sign-in required" for the local dev host, so clicks, copy, download and the live panels were not checked in a browser. The tools were checked by type checking, 66 direct input/output assertions, server rendering and the production build.
-- Mobile layout of the new panels was not inspected.
-- The live Vercel site still serves the previous release until this commit is deployed.
+- The live Vercel site still serves the previous release until this commit is deployed. Production pages are checked after the push.
+- The browser pass ran on the local dev build. The repeatable script is `scripts/test-novakit-browser.ts` (`npm run test:kit:browser`), but this machine has no Chromium system libraries, so the local script itself was executed through the cloud browser instead of the CLI.
 
 ### Limits that remain
 
