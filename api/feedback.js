@@ -140,6 +140,73 @@ async function submitToolRating(slug, rating, visitorHash) {
   }
 }
 
+async function feedbackNotificationPreferences() {
+  const fallbackEmail = clean(env.RESEND_INBOX_EMAIL, 254) || "exe.arpan45@gmail.com";
+  try {
+    const response = await supabaseFetch(
+      "/rest/v1/admin_settings?key=eq.support_ops_preferences&select=value&limit=1",
+      { method: "GET", headers: { Prefer: "return=representation" } }
+    );
+    if (!response.ok) return { enabled: true, email: fallbackEmail };
+    const rows = await response.json();
+    let value = rows?.[0]?.value;
+    if (typeof value === "string") {
+      try { value = JSON.parse(value); } catch { return { enabled: true, email: fallbackEmail }; }
+    }
+    if (!value || typeof value !== "object") return { enabled: true, email: fallbackEmail };
+    const enabled = typeof value.emailNotificationsEnabled === "boolean" ? value.emailNotificationsEnabled : true;
+    const configuredEmail = typeof value.notificationEmail === "string" ? value.notificationEmail.trim() : "";
+    const email = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(configuredEmail) ? configuredEmail : fallbackEmail;
+    return { enabled, email };
+  } catch {
+    return { enabled: true, email: fallbackEmail };
+  }
+}
+
+async function sendFeedbackNotification(details) {
+  const apiKey = clean(env.RESEND_API_KEY, 500);
+  if (!apiKey) return false;
+  const preferences = await feedbackNotificationPreferences();
+  if (!preferences.enabled || !preferences.email) return false;
+  const from = clean(env.RESEND_FROM_EMAIL, 254) || "NOVA Tools <onboarding@resend.dev>";
+  const text = [
+    "New feedback received on NOVA Tools",
+    "",
+    "Type: " + details.type,
+    "Rating: " + details.rating + " / 5",
+    "Section: " + details.section,
+    "Feedback category: " + (details.category || "Not specified"),
+    "Comment: " + (details.comment || "No written comment"),
+    "Page: " + details.pagePath,
+    "Device: " + details.device,
+    "Submitted: " + details.submittedAt,
+    "",
+    "Visitor identifiers and IP addresses are intentionally excluded.",
+  ].join("\\n");
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [preferences.email],
+        subject: "[NOVA Tools] New " + details.type + " feedback",
+        text,
+      }),
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      console.error("NOVA feedback Resend notification failed:", response.status, detail.slice(0, 180));
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("NOVA feedback Resend notification error:", error);
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -217,7 +284,17 @@ export default async function handler(req, res) {
         return res.status(503).json({ error: "Feedback is temporarily unavailable." });
       }
       const ratingSynced = await submitToolRating(slug, rating, visitorHash);
-      return res.status(200).json({ success: true, ratingSynced });
+      const emailSent = await sendFeedbackNotification({
+        type: "tool",
+        rating,
+        section: slug,
+        category,
+        comment,
+        pagePath,
+        device,
+        submittedAt: now,
+      });
+      return res.status(200).json({ success: true, ratingSynced, emailSent });
     }
 
     if (type === "website") {
@@ -251,7 +328,17 @@ export default async function handler(req, res) {
         console.error("NOVA website feedback failed:", response.status, detail.slice(0, 240));
         return res.status(503).json({ error: "Feedback is temporarily unavailable." });
       }
-      return res.status(200).json({ success: true });
+      const emailSent = await sendFeedbackNotification({
+        type: "website",
+        rating: helpfulness,
+        section: pagePath,
+        category: reason,
+        comment,
+        pagePath,
+        device,
+        submittedAt: now,
+      });
+      return res.status(200).json({ success: true, emailSent });
     }
 
     return res.status(400).json({ error: "Choose a feedback type: tool or website." });
