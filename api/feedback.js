@@ -156,7 +156,7 @@ async function feedbackNotificationPreferences() {
     if (!value || typeof value !== "object") return { enabled: true, email: fallbackEmail };
     const enabled = typeof value.emailNotificationsEnabled === "boolean" ? value.emailNotificationsEnabled : true;
     const configuredEmail = typeof value.notificationEmail === "string" ? value.notificationEmail.trim() : "";
-    const email = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(configuredEmail) ? configuredEmail : fallbackEmail;
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(configuredEmail) ? configuredEmail : fallbackEmail;
     return { enabled, email };
   } catch {
     return { enabled: true, email: fallbackEmail };
@@ -182,7 +182,7 @@ async function sendFeedbackNotification(details) {
     "Submitted: " + details.submittedAt,
     "",
     "Visitor identifiers and IP addresses are intentionally excluded.",
-  ].join("\\n");
+  ].join("\n");
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
