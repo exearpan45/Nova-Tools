@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertCircle, RotateCcw, Home } from 'lucide-react';
+import { reportNOVAClientIssue } from '../utils/activityReporter';
 
 interface Props {
   children: ReactNode;
@@ -24,6 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    reportNOVAClientIssue(error);
     console.error('Uncaught error in component tree:', error, errorInfo);
     this.setState({ componentStack: errorInfo.componentStack || '' });
   }
