@@ -747,3 +747,56 @@ body,
     scroll-behavior: auto !important;
   }
 }
+
+/* NOVA mobile dock: floating glass navigation with clear active state. */
+.nova-mobile-dock { pointer-events: none; }
+.nova-mobile-dock-surface {
+  pointer-events: auto;
+  min-height: 66px;
+  background: rgba(250, 250, 255, .88);
+  border-color: rgba(100, 116, 139, .18);
+  box-shadow: 0 -8px 32px rgba(15, 23, 42, .08), 0 12px 36px rgba(15, 23, 42, .12), inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+}
+html.dark .nova-mobile-dock-surface,
+html.amoled .nova-mobile-dock-surface {
+  background: rgba(11, 15, 29, .86);
+  border-color: rgba(160, 174, 220, .16);
+  box-shadow: 0 -8px 32px rgba(0,0,0,.28), 0 12px 36px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.055);
+}
+.nova-mobile-dock-item { color: #64748b; }
+html.dark .nova-mobile-dock-item,
+html.amoled .nova-mobile-dock-item { color: #a5b1cc; }
+.nova-mobile-dock-item.is-active { color: var(--nova-accent); }
+.nova-mobile-dock-active-glow {
+  position: absolute;
+  inset: -7px -10px;
+  border-radius: 999px;
+  background: var(--nova-accent-soft);
+  filter: blur(5px);
+}
+.nova-mobile-dock-indicator {
+  position: absolute;
+  bottom: 1px;
+  width: 13px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--nova-accent);
+  box-shadow: 0 0 10px var(--nova-accent-soft);
+}
+.nova-mobile-dock-badge {
+  color: var(--nova-accent-contrast);
+  background: var(--nova-accent);
+  box-shadow: 0 2px 8px var(--nova-accent-soft);
+}
+@media (max-width: 380px) {
+  .nova-mobile-dock { padding-left: 8px; padding-right: 8px; }
+  .nova-mobile-dock-surface { min-height: 62px; padding: 4px; gap: 0; }
+  .nova-mobile-dock-item { font-size: 9px; }
+  .nova-mobile-dock-item svg { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-mobile-dock-item,
+  .nova-mobile-dock-item svg { transition: none !important; }
+}
