@@ -168,7 +168,8 @@ async function run() {
   const manifest = await manifestResponse.json();
   assert.ok(manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-192x192.png?v=nova-brand-20261210-v6')) && manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-512x512.png?v=nova-brand-20261210-v6')), 'PWA manifest must reference the versioned current-brand icons.');
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
-  assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.9/, 'Service worker must invalidate the previous logo cache.');
+  assert.match(await serviceWorkerResponse.text(), /const CACHE_NAME = 'nova-tools-v[0-9]+\.[0-9]+-[^']+';/, 'Service worker must use a versioned cache namespace so activation invalidates older cached assets.');
+  assert.match(await serviceWorkerResponse.text(), /keys\.filter\(\(key\) => key !== CACHE_NAME\)\.map\(\(key\) => caches\.delete\(key\)\)/, 'Service worker activation must delete every cache namespace except the current one.');
 
   const heroDescription = page.getByText('Compress, convert, calculate, create and organise — with a growing collection of free tools, focused studios and useful workflows in one place.');
   await heroDescription.waitFor({ state: 'visible' });
