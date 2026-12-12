@@ -171,7 +171,7 @@ async function run() {
   assert.match(await serviceWorkerResponse.text(), /const CACHE_NAME = 'nova-tools-v[0-9]+\.[0-9]+-[^']+';/, 'Service worker must use a versioned cache namespace so activation invalidates older cached assets.');
   assert.match(await serviceWorkerResponse.text(), /keys\.filter\(\(key\) => key !== CACHE_NAME\)\.map\(\(key\) => caches\.delete\(key\)\)/, 'Service worker activation must delete every cache namespace except the current one.');
 
-  const heroDescription = page.getByText('Compress, convert, calculate, create and organise — with a growing collection of free tools, focused studios and useful workflows in one place.');
+  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the task in your own words.' });
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
