@@ -30,6 +30,7 @@ const STATIC_ROUTES = [
   '/changelog',
   '/whats-new',
   '/tools',
+  '/visual-finder',
   '/about',
   '/contact',
   '/privacy-policy',

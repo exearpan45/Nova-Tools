@@ -70,7 +70,7 @@ const STATIC_PAGES: StaticPage[] = [
   {
     path: '/categories',
     title: 'Categories Explorer — NOVA Tools',
-    description: 'Browse all 12 curated utility suites covering images, PDFs, developer tools, calculators, security, data, design, and writing.'
+    description: 'Browse every curated NOVA utility suite covering images, PDFs, developer tools, calculators, security, data, design, writing and everyday tasks.'
   },
   {
     path: '/file-studio',
@@ -141,6 +141,11 @@ const STATIC_PAGES: StaticPage[] = [
     path: '/whats-new',
     title: "What's New — NOVA Tools",
     description: 'Explore recent NOVA Tools updates, improvements, and newly available features.'
+  },
+  {
+    path: '/visual-finder',
+    title: 'NOVA Visual Finder — Describe the Task, Find the Tool',
+    description: 'Describe what you want to do in plain words. NOVA Visual Finder searches every registered NOVA Tools utility by purpose, keyword, synonym and common spelling.'
   },
   {
     path: '/tools',

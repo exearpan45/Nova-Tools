@@ -245,6 +245,11 @@
       "regions": [
         "bom1"
       ]
+    },
+    "api/tool-visuals.js": {
+      "regions": [
+        "bom1"
+      ]
     }
   }
 }
