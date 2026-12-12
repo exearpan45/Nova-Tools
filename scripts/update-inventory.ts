@@ -15,6 +15,9 @@ const componentBySuite: Record<string, string> = {
   data: 'src/tools/dataTools.tsx',
   writing: 'src/tools/writingTools.tsx',
   utility: 'src/tools/utilityTools.tsx',
+  everyday: 'src/tools/everydayTools.tsx',
+  novaKit: 'src/tools/novaKitTools.tsx',
+  novaLab: 'src/tools/novaLabTools.tsx',
 };
 
 const browserVerified: Record<string, string> = {
