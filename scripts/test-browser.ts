@@ -645,7 +645,7 @@ async function run() {
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
-  const quickAccessLink = mobileNav.getByRole('button', { name: /Quick access to favorites/i });
+  const quickAccessLink = mobileNav.getByRole('button', { name: /Saved tools/i });
   await quickAccessLink.waitFor({ state: 'visible' });
   assert.equal(await mobileNav.getByRole('button').count(), 6,
     'Mobile navigation should show six compact destinations including Quick Access.');
