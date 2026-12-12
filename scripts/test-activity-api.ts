@@ -73,14 +73,15 @@ async function main() {
   });
 
   {
-    const payload = { source: 'github', category: 'tools', areas: ['Tool catalogue', 'Tool experiences'], commit: 'abc123def456' };
+    const payload = { source: 'github', category: 'tools', areas: ['Tool catalogue', 'Tool experiences'], addedTools: ['JSON Formatter'], commit: 'abc123def456' };
     const signature = 'sha256=' + createHmac('sha256', 'test-webhook-secret').update(stable(payload)).digest('hex');
     await withFetch(false, async (calls) => {
       const res = makeRes();
       await handler(makeReq(payload, { origin: undefined as unknown as string, 'x-nova-signature': signature }) as never, res as never);
       assert.equal(res.statusCode, 201);
       const row = (calls.find((call) => call.method === 'POST')!.body as Array<Record<string, unknown>>)[0];
-      assert.equal(row.title, 'NOVA tool catalogue changed');
+      assert.equal(row.title, 'A new tool was added to NOVA');
+      assert.match(String(row.message), /New tools added: JSON Formatter/);
       assert.match(String(row.message), /Areas changed: Tool catalogue, Tool experiences/);
       assert.doesNotMatch(String(row.message), /src\/|\.tsx|\.ts/);
     });
