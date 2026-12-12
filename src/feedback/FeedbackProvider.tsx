@@ -178,14 +178,16 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
     }
   }, []);
 
-  const openToolPrompt = useCallback(() => {
+  const openToolPrompt = useCallback((manual = false) => {
     if (!toolSlug || !config.toolFeedbackEnabled) return;
     if (modalOpen) return;
     const sentAt = readNumber(TOOL_SENT_PREFIX + toolSlug);
     const cooldownMs = config.toolPromptCooldownHours * 3600_000;
     if (sentAt && Date.now() - sentAt < cooldownMs) return;
     const lastPrompt = readNumber(TOOL_PROMPT_PREFIX + toolSlug);
-    if (lastPrompt && Date.now() - lastPrompt < cooldownMs) return;
+    // Automatic prompts respect the configured cooldown. An explicit visitor
+    // request from the visible "Give feedback" button must always be honoured.
+    if (!manual && lastPrompt && Date.now() - lastPrompt < cooldownMs) return;
     writeNumber(TOOL_PROMPT_PREFIX + toolSlug, Date.now());
     setRating(0);
     setComment('');
@@ -204,6 +206,17 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
       openToolPrompt();
     }, Math.max(500, config.toolPromptDelayMs));
   }, [toolSlug, config.toolFeedbackEnabled, config.toolPromptDelayMs, markToolUsed, openToolPrompt]);
+
+  useEffect(() => {
+    if (!toolSlug || !config.toolFeedbackEnabled) return;
+    const onManualFeedback = (event: Event) => {
+      const detail = (event as CustomEvent<{ slug?: string }>).detail;
+      if (detail?.slug && detail.slug !== toolSlug) return;
+      openToolPrompt(true);
+    };
+    window.addEventListener('nova:feedback:open', onManualFeedback as EventListener);
+    return () => window.removeEventListener('nova:feedback:open', onManualFeedback as EventListener);
+  }, [toolSlug, config.toolFeedbackEnabled, openToolPrompt]);
 
   useEffect(() => {
     if (!toolSlug || !config.toolFeedbackEnabled) return;

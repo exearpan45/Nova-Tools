@@ -92,6 +92,16 @@ export const ToolRating: React.FC<ToolRatingProps> = ({ slug, toolName }) => {
     if (hidden) return;
     const voterId = getVoterId();
     if (!voterId || saving) return;
+    const previousRating = rating;
+    const previousStats = stats;
+    const nextCount = previousRating > 0 ? stats.count : stats.count + 1;
+    const nextAverage = nextCount > 0
+      ? ((stats.average * stats.count) - (previousRating || 0) + star) / nextCount
+      : star;
+    // Optimistic update: the selected star and aggregate respond immediately.
+    setRating(star);
+    setStats({ ...stats, average: Number(nextAverage.toFixed(2)), count: nextCount, userRating: star });
+    setToolRating(slug, star);
     setSaving(true);
     try {
       const response = await fetch('/api/ratings', {
@@ -99,13 +109,17 @@ export const ToolRating: React.FC<ToolRatingProps> = ({ slug, toolName }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug, voterId, rating: star }),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Could not save rating');
       setStats(data);
       setRating(data.userRating || star);
       setToolRating(slug, star);
       showToast('Your rating has been shared with the NOVA community.', 'success');
     } catch (error) {
+      // Roll back the optimistic state if the server rejects the write.
+      setRating(previousRating);
+      setStats(previousStats);
+      if (previousRating > 0) setToolRating(slug, previousRating);
       showToast(error instanceof Error ? error.message : 'Could not save rating.', 'error');
     } finally {
       setSaving(false);

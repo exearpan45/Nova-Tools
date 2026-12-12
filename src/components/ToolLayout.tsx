@@ -21,7 +21,8 @@ import {
   Printer,
   History,
   Trash2,
-  Copy
+  Copy,
+  MessageSquare
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { isToolFavorite, toggleFavoriteToolSlug } from '../utils/storage';
@@ -303,6 +304,15 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         {/* 5-Star Rating & Reading Time */}
         <div className="pt-0.5 flex flex-wrap items-center gap-2 sm:gap-3">
           <ToolRating slug={tool.slug} toolName={tool.name} />
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('nova:feedback:open', { detail: { slug: tool.slug } }))}
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-violet-300/70 bg-violet-50 px-3 py-1.5 text-[11px] font-semibold text-violet-700 transition-colors hover:border-violet-400 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
+            aria-label={`Give feedback about ${tool.name}`}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            Give feedback
+          </button>
           <span className="text-neutral-300 dark:text-neutral-700 hidden sm:inline" aria-hidden="true">•</span>
           <span
             className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800/70 text-neutral-600 dark:text-neutral-300 text-[11px] font-medium"

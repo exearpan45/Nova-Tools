@@ -73,7 +73,17 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
       <div className={`flex flex-1 flex-col px-4 ${compact ? 'pb-3 pt-3.5' : 'pb-4 pt-4'}`}>
         <div className="flex items-start justify-between gap-2">
           <h3 className="min-w-0 text-sm font-extrabold leading-5 tracking-tight text-slate-900 transition-colors group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">
-            {tool.name}
+            <a
+              href={`/tools/${tool.slug}`}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onOpen(tool.slug);
+              }}
+              className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            >
+              {tool.name}
+            </a>
           </h3>
           {onToggleFavorite && (
             <button

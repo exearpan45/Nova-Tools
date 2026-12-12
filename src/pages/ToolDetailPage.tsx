@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import '../styles/nova-tool-redesign.css';
 import {
-  ArrowLeft, Star, ShieldCheck, Share2, Sparkles, ChevronRight
+  ArrowLeft, Star, ShieldCheck, Share2, Sparkles, ChevronRight, MessageSquare
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { ToolDefinition } from '../types';
@@ -122,9 +122,18 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
             {tool.description}
           </p>
-          <div className="pt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>Community rating</span>
             <ToolRating slug={tool.slug} toolName={tool.name} />
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('nova:feedback:open', { detail: { slug: tool.slug } }))}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-violet-300/70 bg-violet-50 px-3 py-1.5 text-[11px] font-semibold text-violet-700 transition-colors hover:border-violet-400 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
+              aria-label={`Give feedback about ${tool.name}`}
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              Give feedback
+            </button>
           </div>
         </div>
 
