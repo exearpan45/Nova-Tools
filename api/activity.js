@@ -91,7 +91,7 @@ function clientEvent(body) {
   const errorName = clean(body.errorName, 40).replace(/[^a-zA-Z0-9_]/g, "");
   if (!["tool_error", "feature_error"].includes(kind)) return null;
   if (kind === "tool_error" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
-  const label = slug ? slug.replace(/-/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : "NOVA feature";
+  const label = slug ? slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ") : "NOVA feature";
   const featureLabel = feature || "NOVA workspace";
   const fingerprint = createHash("sha256").update([kind, slug, featureLabel, errorName].join("|")).digest("hex").slice(0, 18);
   if (kind === "tool_error") {
