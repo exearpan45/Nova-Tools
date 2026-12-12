@@ -113,7 +113,8 @@ function githubEvent(body) {
   const category = clean(body.category, 20);
   if (!["tools", "feature", "system", "content"].includes(category)) return null;
   const commit = clean(body.commit, 12);
-  const files = Array.isArray(body.files) ? body.files.slice(0, 8).map((item) => clean(item, 80)).filter(Boolean) : [];
+  const allowedAreas = new Set(["Tool catalogue", "Tool experiences", "Workspace and navigation", "Feedback and ratings", "Website services", "Visual design", "Site content", "Site configuration"]);
+  const areas = Array.isArray(body.areas) ? [...new Set(body.areas.map((item) => clean(item, 50)).filter((item) => allowedAreas.has(item)))].slice(0, 8) : [];
   const title = category === "tools" ? "NOVA tool catalogue changed"
     : category === "feature" ? "A NOVA feature was updated"
     : category === "content" ? "NOVA website content changed"
@@ -122,7 +123,7 @@ function githubEvent(body) {
     : category === "feature" ? "website feature"
     : category === "content" ? "website content"
     : "website system";
-  const detail = files.length ? " Areas changed: " + files.join(", ") + "." : "";
+  const detail = areas.length ? " Areas changed: " + areas.join(", ") + "." : "";
   return {
     title,
     message: "A new " + categoryText + " update was pushed to the main NOVA project. Vercel will publish the update automatically; check the live website after deployment finishes." + detail + (commit ? " Update reference: " + commit + "." : ""),
