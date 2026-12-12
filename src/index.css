@@ -651,3 +651,39 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--nova-accent) !important;
   box-shadow: 0 0 0 3px var(--nova-accent-soft) !important;
 }
+
+/* LIVE CATALOGUE: collection transitions and the 10-second progress bar. */
+@keyframes novaCatalogEnter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes novaCatalogProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.nova-catalog-enter {
+  animation: novaCatalogEnter 420ms cubic-bezier(.16, 1, .3, 1) both;
+  will-change: transform, opacity;
+}
+.nova-catalog-progress {
+  transform-origin: left center;
+  animation-name: novaCatalogProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-iteration-count: 1;
+}
+.nova-live-catalog .nova-visual-card {
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-catalog-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+  .nova-catalog-progress {
+    animation: none !important;
+    transform: scaleX(0);
+  }
+}

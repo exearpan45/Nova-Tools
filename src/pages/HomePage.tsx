@@ -1,18 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Clock3, GitBranch, History,
-  LayoutGrid, Search, ShieldCheck, Sparkles, Star, WandSparkles, X,
+  LayoutGrid, Search, ShieldCheck, Sparkles, Star, WandSparkles,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDES } from '../data/guidesData';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
-import { searchTools } from '../discovery/toolSearch';
 import { getTrendingSlugs } from '../discovery/toolVisuals';
 import { VisualFinder } from '../components/VisualFinder';
 import { ToolVisualCard } from '../components/ToolVisualCard';
 import { CategoryExplorer } from '../components/CategoryExplorer';
+import { LiveCatalog } from '../components/LiveCatalog';
 import type { ToolSuite } from '../types';
 
 const studios = [
@@ -47,26 +47,7 @@ const homepageFaqs = [
 export const HomePage: React.FC = () => {
   const { tools } = usePublicToolCatalog();
   const { navigate, setSearchOpen, isFavorite, toggleFavorite, recentTools, clearRecent } = useNova();
-  const [catalogQuery, setCatalogQuery] = useState('');
-  const [selectedSuite, setSelectedSuite] = useState<ToolSuite | 'all'>('all');
-  const [visibleCount, setVisibleCount] = useState(12);
   const totalTools = tools.length;
-
-  const searchResults = useMemo(
-    () => (catalogQuery.trim() ? searchTools(tools, catalogQuery, { suite: selectedSuite === 'all' ? undefined : selectedSuite, limit: 200 }) : []),
-    [catalogQuery, selectedSuite, tools],
-  );
-
-  const catalogTools = useMemo(() => {
-    const base = catalogQuery.trim()
-      ? searchResults.map((result) => result.tool)
-      : tools.filter((tool) => selectedSuite === 'all' || tool.suite === selectedSuite);
-    if (catalogQuery.trim()) return base;
-    return [...base].sort((a, b) =>
-      Number(!!b.featured) - Number(!!a.featured)
-      || Number(!!b.popular) - Number(!!a.popular)
-      || a.name.localeCompare(b.name));
-  }, [catalogQuery, searchResults, selectedSuite, tools]);
 
   const toolsBySlug = useMemo(() => new Map(tools.map((tool) => [tool.slug, tool])), [tools]);
   const recent = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter(Boolean);
@@ -284,67 +265,14 @@ export const HomePage: React.FC = () => {
         <CategoryExplorer tools={tools} limit={6} onOpenSuite={openSuite} onOpenTool={(slug) => navigate(`/tools/${slug}`)} />
       </section>
 
-      {/* VISUAL DIRECTORY */}
-      <section id="nova-tool-catalogue" className="scroll-mt-6 space-y-5">
-        <div className="text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[.24em] text-violet-700 dark:text-violet-300">The complete collection</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Explore all {totalTools} tools.</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">Search by task, keyword or name. Every card opens its real registered route.</p>
-        </div>
-
-        <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-lg shadow-violet-950/5 focus-within:border-violet-400 dark:border-white/10 dark:bg-slate-900/80">
-          <WandSparkles className="h-5 w-5 shrink-0 text-violet-500" />
-          <input
-            value={catalogQuery}
-            onChange={(event) => { setCatalogQuery(event.target.value); setVisibleCount(12); }}
-            placeholder="Try “make my photo smaller” or “convert pdf to word”…"
-            aria-label="Search all NOVA tools"
-            className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
-          />
-          {catalogQuery && <button type="button" onClick={() => setCatalogQuery('')} aria-label="Clear catalogue search" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"><X className="h-4 w-4" /></button>}
-          <span className="hidden text-[10px] font-semibold text-slate-400 sm:block">{catalogTools.length} matches</span>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => { setSelectedSuite('all'); setVisibleCount(12); }} className={`rounded-full border px-3.5 py-2 text-[11px] font-bold transition ${selectedSuite === 'all' ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-600/20' : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300'}`}>
-            All tools ({totalTools})
-          </button>
-          {SUITE_LIST.map((suite) => {
-            const count = tools.filter((tool) => tool.suite === suite.id).length;
-            if (count === 0) return null;
-            return (
-              <button key={suite.id} type="button" onClick={() => { setSelectedSuite(suite.id); setVisibleCount(12); }} className={`rounded-full border px-3.5 py-2 text-[11px] font-bold transition ${selectedSuite === suite.id ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-600/20' : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300'}`}>
-                {suite.name} ({count})
-              </button>
-            );
-          })}
-        </div>
-
-        {catalogTools.length ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {catalogTools.slice(0, visibleCount).map((tool) => (
-              <ToolVisualCard key={tool.slug} tool={tool} favorite={isFavorite(tool.slug)} onToggleFavorite={toggleFavorite} onOpen={(slug) => navigate(`/tools/${slug}`)} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-white/15">
-            <p className="text-sm font-bold text-slate-800 dark:text-white">No tools match “{catalogQuery}”.</p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Try fewer words, a different task, or browse a category.</p>
-            <button type="button" onClick={() => { setCatalogQuery(''); setSelectedSuite('all'); }} className="mt-3 rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-bold text-white">Clear filters</button>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          {visibleCount < catalogTools.length && (
-            <button type="button" onClick={() => setVisibleCount((count) => count + 12)} className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-5 py-2.5 text-xs font-bold text-violet-700 transition hover:bg-violet-50 dark:border-violet-400/30 dark:bg-slate-900 dark:text-violet-200 dark:hover:bg-violet-400/10">
-              Load more tools <ChevronDown className="h-4 w-4" />
-            </button>
-          )}
-          <button type="button" onClick={() => navigate('/tools')} className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-violet-700">
-            Open full directory <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </section>
+      {/* LIVE CATALOGUE (auto-rotating collections + searchable directory) */}
+      <LiveCatalog
+        tools={tools}
+        isFavorite={isFavorite}
+        onToggleFavorite={toggleFavorite}
+        onOpenTool={(slug) => navigate(`/tools/${slug}`)}
+        onOpenSuite={openSuite}
+      />
 
       {/* STUDIOS */}
       <section className="space-y-5">
