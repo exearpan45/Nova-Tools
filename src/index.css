@@ -717,3 +717,33 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   .nova-hero-catalog-page { animation: none !important; }
 }
+
+/* NOVA global smooth scrolling: viewport, route content and nested scroll areas. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nova-scroll-offset, 5rem);
+  scrollbar-gutter: stable;
+}
+body,
+#root,
+#root main,
+[data-scroll-container],
+.overflow-auto,
+.overflow-y-auto,
+.overflow-x-auto {
+  scroll-behavior: smooth;
+  overscroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  #root,
+  #root main,
+  [data-scroll-container],
+  .overflow-auto,
+  .overflow-y-auto,
+  .overflow-x-auto {
+    scroll-behavior: auto !important;
+  }
+}
