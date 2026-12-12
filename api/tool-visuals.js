@@ -1,3 +1,5 @@
+import { notifyAdminActivity } from "../server/activityNotifications.js";
+
 const env = process.env || {};
 
 function clean(value, max = 500) {
@@ -28,6 +30,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ visuals: [], configured: false, fetchedAt: new Date().toISOString() });
   }
 
+  let storeStatus = 0;
   try {
     const response = await fetch(
       url.replace(/\/$/, "") +
@@ -36,7 +39,7 @@ export default async function handler(req, res) {
         headers: { apikey: key, Authorization: "Bearer " + key, "Cache-Control": "no-store" },
       },
     );
-    if (!response.ok) throw new Error("Visual store responded HTTP " + response.status);
+    if (!response.ok) { storeStatus = response.status; throw new Error("Visual store responded HTTP " + response.status); }
     const rows = await response.json();
     const visuals = (Array.isArray(rows) ? rows : [])
       .filter((row) => row && typeof row.slug === "string")
@@ -53,6 +56,15 @@ export default async function handler(req, res) {
     return res.status(200).json({ visuals, configured: true, fetchedAt: new Date().toISOString() });
   } catch (error) {
     console.error("NOVA tool visuals API error:", error);
+    void notifyAdminActivity({
+      title: storeStatus === 404 ? "Tool illustration library needs setup" : "Tool illustration service needs attention",
+      message: storeStatus === 404
+        ? "NOVA could not find its saved tool illustration library in the database. The main tool catalogue remains available, but custom illustrations may not load. Check the visual library setup in Supabase."
+        : "NOVA could not load the saved tool illustrations. The main tool catalogue remains available, but some custom visuals may be missing. Check the visual service and its database connection.",
+      severity: "warning", relatedType: "system",
+      relatedId: storeStatus === 404 ? "tool-visuals-library-missing" : "tool-visuals-service-error",
+      dedupeMinutes: 60,
+    });
     return res.status(200).json({ visuals: [], configured: false, fetchedAt: new Date().toISOString() });
   }
 }
