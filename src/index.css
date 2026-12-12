@@ -687,3 +687,17 @@ input:focus, select:focus, textarea:focus {
     transform: scaleX(0);
   }
 }
+
+
+/* NOVA feedback modal: quick, lightweight entrance motion with mobile-safe rise. */
+@keyframes novaFeedbackBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes novaFeedbackDialogIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.nova-feedback-backdrop { animation: novaFeedbackBackdropIn 180ms ease-out both; }
+.nova-feedback-dialog { transform-origin: 50% 85%; animation: novaFeedbackDialogIn 260ms cubic-bezier(.2,.8,.2,1) both; will-change: opacity, transform; }
+.nova-feedback-dialog form > div { animation: novaFeedbackDialogIn 300ms cubic-bezier(.2,.8,.2,1) both; }
+.nova-feedback-dialog form > div:nth-child(2) { animation-delay: 25ms; }
+.nova-feedback-dialog form > div:nth-child(3) { animation-delay: 45ms; }
+@media (prefers-reduced-motion: reduce) { .nova-feedback-backdrop, .nova-feedback-dialog, .nova-feedback-dialog form > div { animation: none !important; will-change: auto; } }
