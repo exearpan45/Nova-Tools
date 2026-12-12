@@ -179,7 +179,7 @@ async function run() {
   await page.setViewportSize({ width: 1365, height: 900 });
 
   // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
-  const heroSearch = page.getByRole('textbox', { name: 'What would you like to do?' });
+  const heroSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
   await heroSearch.fill('image compressor');
   await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
   await heroSearch.fill('');
