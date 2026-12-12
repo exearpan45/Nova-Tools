@@ -1,0 +1,547 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, ChevronDown, Star, X } from 'lucide-react';
+
+interface FeedbackConfig {
+  toolFeedbackEnabled: boolean;
+  allowToolComments: boolean;
+  toolPromptDelayMs: number;
+  toolPromptCooldownHours: number;
+  websiteFeedbackEnabled: boolean;
+  websiteExitIntentEnabled: boolean;
+  websiteMinTimeOnPageMs: number;
+  websiteCooldownDays: number;
+}
+
+const DEFAULT_CONFIG: FeedbackConfig = {
+  toolFeedbackEnabled: true,
+  allowToolComments: true,
+  toolPromptDelayMs: 2500,
+  toolPromptCooldownHours: 72,
+  websiteFeedbackEnabled: true,
+  websiteExitIntentEnabled: true,
+  websiteMinTimeOnPageMs: 15000,
+  websiteCooldownDays: 14,
+};
+
+const VOTER_KEY = 'nova-tools-rating-voter-id';
+const TOOL_SENT_PREFIX = 'nova-tool-feedback-sent:';
+const TOOL_PROMPT_PREFIX = 'nova-tool-feedback-prompt:';
+const WEBSITE_SENT_KEY = 'nova-website-feedback-sent';
+const USED_TOOL_KEY = 'nova-feedback-used-tool';
+
+const TOOL_CATEGORIES: Array<{ value: string; label: string }> = [
+  { value: 'general', label: 'General feedback' },
+  { value: 'praise', label: 'It worked well' },
+  { value: 'bug', label: 'Something went wrong' },
+  { value: 'feature', label: 'Missing a feature' },
+  { value: 'other', label: 'Other' },
+];
+
+const WEBSITE_REASONS: Array<{ value: string; label: string }> = [
+  { value: 'found-what-i-needed', label: 'I found what I needed' },
+  { value: 'missing-tool', label: 'A tool I need is missing' },
+  { value: 'too-slow', label: 'The site felt slow' },
+  { value: 'confusing', label: 'The site was confusing' },
+  { value: 'privacy', label: 'I have privacy concerns' },
+  { value: 'other', label: 'Other reason' },
+];
+
+function getVisitorId(): string {
+  try {
+    let id = localStorage.getItem(VOTER_KEY);
+    if (!id) {
+      id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+          });
+      localStorage.setItem(VOTER_KEY, id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
+
+function readNumber(key: string): number {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? Number(raw) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeNumber(key: string, value: number): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    /* storage is optional */
+  }
+}
+
+function deviceCategory(): 'mobile' | 'tablet' | 'desktop' {
+  if (typeof window === 'undefined') return 'desktop';
+  const width = window.innerWidth;
+  if (width <= 767) return 'mobile';
+  if (width <= 1024) return 'tablet';
+  return 'desktop';
+}
+
+function emptyStars(rating: number, onPick: (value: number) => void, label: string) {
+  return (
+    <div className="flex items-center gap-1.5" role="group" aria-label={label}>
+      {[1, 2, 3, 4, 5].map((value) => (
+        <button
+          key={value}
+          type="button"
+          onClick={() => onPick(value)}
+          aria-label={`${value} star${value > 1 ? 's' : ''}`}
+          aria-pressed={rating === value}
+          className="rounded-lg p-1.5 transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+        >
+          <Star className={'h-7 w-7 ' + (rating >= value ? 'fill-amber-400 text-amber-400' : 'text-slate-600')} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+interface FeedbackProviderProps {
+  path: string;
+  toolName?: string;
+}
+
+export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolName }) => {
+  const toolSlug = useMemo(() => {
+    if (!path.startsWith('/tools/')) return '';
+    return path.slice('/tools/'.length).split(/[/?#]/)[0];
+  }, [path]);
+
+  const [config, setConfig] = useState<FeedbackConfig>(DEFAULT_CONFIG);
+  const [modal, setModal] = useState<'tool' | 'website' | null>(null);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [category, setCategory] = useState('general');
+  const [reason, setReason] = useState('found-what-i-needed');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const [showReasonDetails, setShowReasonDetails] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const promptTimer = useRef<number | null>(null);
+  const pageEnteredAt = useRef<number>(Date.now());
+  const armedOnHide = useRef<number>(0);
+  const modalOpen = modal !== null;
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 6000);
+    fetch('/api/feedback', { signal: controller.signal, headers: { Accept: 'application/json' } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { config?: Partial<FeedbackConfig> } | null) => {
+        if (active && data?.config) setConfig({ ...DEFAULT_CONFIG, ...data.config });
+      })
+      .catch(() => {
+        /* defaults stay in place when the endpoint is unreachable */
+      })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    pageEnteredAt.current = Date.now();
+    setModal(null);
+    setDone(false);
+    setError('');
+    setRating(0);
+    setComment('');
+    if (promptTimer.current) {
+      window.clearTimeout(promptTimer.current);
+      promptTimer.current = null;
+    }
+  }, [path]);
+
+  const markToolUsed = useCallback(() => {
+    try {
+      sessionStorage.setItem(USED_TOOL_KEY, '1');
+    } catch {
+      /* session storage is optional */
+    }
+  }, []);
+
+  const openToolPrompt = useCallback(() => {
+    if (!toolSlug || !config.toolFeedbackEnabled) return;
+    if (modalOpen) return;
+    const sentAt = readNumber(TOOL_SENT_PREFIX + toolSlug);
+    const cooldownMs = config.toolPromptCooldownHours * 3600_000;
+    if (sentAt && Date.now() - sentAt < cooldownMs) return;
+    const lastPrompt = readNumber(TOOL_PROMPT_PREFIX + toolSlug);
+    if (lastPrompt && Date.now() - lastPrompt < cooldownMs) return;
+    writeNumber(TOOL_PROMPT_PREFIX + toolSlug, Date.now());
+    setRating(0);
+    setComment('');
+    setCategory('general');
+    setError('');
+    setDone(false);
+    setModal('tool');
+  }, [toolSlug, config.toolFeedbackEnabled, config.toolPromptCooldownHours, modalOpen]);
+
+  const signalToolSuccess = useCallback(() => {
+    if (!toolSlug || !config.toolFeedbackEnabled) return;
+    markToolUsed();
+    if (promptTimer.current) window.clearTimeout(promptTimer.current);
+    promptTimer.current = window.setTimeout(() => {
+      promptTimer.current = null;
+      openToolPrompt();
+    }, Math.max(500, config.toolPromptDelayMs));
+  }, [toolSlug, config.toolFeedbackEnabled, config.toolPromptDelayMs, markToolUsed, openToolPrompt]);
+
+  useEffect(() => {
+    if (!toolSlug || !config.toolFeedbackEnabled) return;
+
+    let lastSignal = 0;
+    const fire = (event?: Event) => {
+      const detail = (event as CustomEvent<{ slug?: string }> | undefined)?.detail;
+      if (detail?.slug && detail.slug !== toolSlug) return;
+      const now = Date.now();
+      if (now - lastSignal < 1200) return;
+      lastSignal = now;
+      signalToolSuccess();
+    };
+
+    const onScratchpad = (event: Event) => fire(event);
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const primary = target.closest('[data-action="primary"]');
+      if (primary) fire();
+    };
+
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of Array.from(record.addedNodes)) {
+          if (!(node instanceof HTMLElement)) continue;
+          const output = node.matches('[data-action="output"]')
+            ? node
+            : node.querySelector('[data-action="output"]');
+          const download = node.matches('a[download]') ? node : node.querySelector('a[download]');
+          const blobImage = node.matches('img[src^="blob:"]') ? node : node.querySelector('img[src^="blob:"]');
+          if (
+            (output instanceof HTMLElement && (output.textContent || '').trim().length > 0) ||
+            download ||
+            blobImage
+          ) {
+            fire();
+            return;
+          }
+        }
+      }
+    });
+
+    window.addEventListener('nova:scratchpad:update', onScratchpad);
+    document.addEventListener('click', onClick, true);
+    const root = document.querySelector('main') || document.body;
+    observer.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      window.removeEventListener('nova:scratchpad:update', onScratchpad);
+      document.removeEventListener('click', onClick, true);
+      observer.disconnect();
+      if (promptTimer.current) {
+        window.clearTimeout(promptTimer.current);
+        promptTimer.current = null;
+      }
+    };
+  }, [toolSlug, config.toolFeedbackEnabled, signalToolSuccess]);
+
+  const canShowWebsiteFeedback = useCallback(() => {
+    if (!config.websiteFeedbackEnabled || !config.websiteExitIntentEnabled) return false;
+    if (path === '/feedback' || path.startsWith('/admin')) return false;
+    try {
+      if (sessionStorage.getItem(USED_TOOL_KEY) === '1') return false;
+    } catch {
+      /* ignore */
+    }
+    if (toolSlug) return false;
+    if (Date.now() - pageEnteredAt.current < config.websiteMinTimeOnPageMs) return false;
+    const sentAt = readNumber(WEBSITE_SENT_KEY);
+    if (sentAt && Date.now() - sentAt < config.websiteCooldownDays * 86400_000) return false;
+    return true;
+  }, [
+    config.websiteFeedbackEnabled,
+    config.websiteExitIntentEnabled,
+    config.websiteMinTimeOnPageMs,
+    config.websiteCooldownDays,
+    path,
+    toolSlug,
+  ]);
+
+  const openWebsitePrompt = useCallback(() => {
+    if (modalOpen || !canShowWebsiteFeedback()) return;
+    writeNumber(WEBSITE_SENT_KEY, Date.now());
+    setRating(0);
+    setComment('');
+    setReason('found-what-i-needed');
+    setError('');
+    setDone(false);
+    setShowReasonDetails(false);
+    setModal('website');
+  }, [modalOpen, canShowWebsiteFeedback]);
+
+  useEffect(() => {
+    const onMouseOut = (event: MouseEvent) => {
+      if (event.clientY > 4) return;
+      const related = event.relatedTarget as Node | null;
+      if (related) return;
+      if (canShowWebsiteFeedback()) openWebsitePrompt();
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        armedOnHide.current = Date.now();
+        return;
+      }
+      if (armedOnHide.current && Date.now() - armedOnHide.current > 3000) {
+        armedOnHide.current = 0;
+        if (canShowWebsiteFeedback()) openWebsitePrompt();
+      }
+    };
+
+    document.addEventListener('mouseout', onMouseOut);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('mouseout', onMouseOut);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [canShowWebsiteFeedback, openWebsitePrompt]);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setModal(null);
+    };
+    document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(() => closeRef.current?.focus(), 40);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [modalOpen]);
+
+  const close = () => {
+    setModal(null);
+    setBusy(false);
+    setError('');
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    if (rating < 1) {
+      setError('Choose a star rating to continue.');
+      return;
+    }
+    const visitorId = getVisitorId();
+    if (!visitorId) {
+      setError('Your browser blocked local storage. Feedback needs a temporary visitor ID.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    try {
+      const payload = modal === 'tool'
+        ? {
+            type: 'tool',
+            slug: toolSlug,
+            rating,
+            comment: config.allowToolComments ? comment.trim().slice(0, 2000) : '',
+            category,
+            visitorId,
+            pagePath: path,
+            device: deviceCategory(),
+          }
+        : {
+            type: 'website',
+            helpfulness: rating,
+            reason,
+            comment: comment.trim().slice(0, 2000),
+            visitorId,
+            pagePath: path,
+            device: deviceCategory(),
+          };
+      const response = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Could not send feedback.');
+      if (modal === 'tool') writeNumber(TOOL_SENT_PREFIX + toolSlug, Date.now());
+      setDone(true);
+      window.setTimeout(() => setModal(null), 2200);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send feedback.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!modal) return null;
+
+  const title = modal === 'tool'
+    ? `How was ${toolName || 'this tool'}?`
+    : 'Before you go, can you help us?';
+  const subtitle = modal === 'tool'
+    ? 'Your rating helps other visitors pick the right tool.'
+    : 'Your feedback helps us improve NOVA Tools. This takes about ten seconds.';
+
+  return (
+    <div
+      className="fixed inset-0 z-[200] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nova-feedback-title"
+        className="w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#0D1322] text-slate-100 shadow-2xl"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400">NOVA Feedback</p>
+            <h2 id="nova-feedback-title" className="mt-1 text-lg font-semibold leading-tight">{title}</h2>
+            <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={close}
+            aria-label="Close feedback"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {done ? (
+          <div className="px-5 py-10 text-center">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
+            <p className="mt-3 text-sm font-semibold">Thank you for your feedback.</p>
+            <p className="mt-1 text-xs text-slate-400">It is now in the NOVA review queue.</p>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-4 px-5 py-5">
+            <div>
+              <p className="mb-2 text-xs font-semibold text-slate-300">
+                {modal === 'tool' ? 'Your rating' : 'How helpful was this page?'}
+              </p>
+              {emptyStars(rating, setRating, modal === 'tool' ? 'Tool rating' : 'Website helpfulness')}
+            </div>
+
+            {modal === 'website' && (
+              <div>
+                <label htmlFor="nova-feedback-reason" className="mb-1 block text-xs font-semibold text-slate-300">
+                  Why are you leaving?
+                </label>
+                <div className="relative">
+                  <select
+                    id="nova-feedback-reason"
+                    value={reason}
+                    onChange={(event) => {
+                      setReason(event.target.value);
+                      setShowReasonDetails(true);
+                    }}
+                    className="w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                  >
+                    {WEBSITE_REASONS.map((item) => (
+                      <option key={item.value} value={item.value}>{item.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                </div>
+              </div>
+            )}
+
+            {modal === 'tool' && (
+              <div>
+                <label htmlFor="nova-feedback-category" className="mb-1 block text-xs font-semibold text-slate-300">
+                  Feedback type
+                </label>
+                <div className="relative">
+                  <select
+                    id="nova-feedback-category"
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                    className="w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                  >
+                    {TOOL_CATEGORIES.map((item) => (
+                      <option key={item.value} value={item.value}>{item.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                </div>
+              </div>
+            )}
+
+            {modal === 'tool' && !config.allowToolComments ? null : (
+              <div>
+                <label htmlFor="nova-feedback-comment" className="mb-1 block text-xs font-semibold text-slate-300">
+                  Comment <span className="font-normal text-slate-500">(optional)</span>
+                </label>
+                <textarea
+                  id="nova-feedback-comment"
+                  rows={3}
+                  maxLength={2000}
+                  value={comment}
+                  onChange={(event) => setComment(event.target.value)}
+                  placeholder={modal === 'tool' ? 'What worked, or what should we fix?' : 'Tell us what would help you.'}
+                  className="w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                />
+              </div>
+            )}
+
+            {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={close}
+                className="text-xs font-medium text-slate-400 underline-offset-2 hover:text-slate-200 hover:underline"
+              >
+                Not now
+              </button>
+              <button
+                type="submit"
+                disabled={busy || rating < 1}
+                className="inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              >
+                {busy ? 'Sending…' : 'Send feedback'}
+              </button>
+            </div>
+            <p className="text-[10px] leading-4 text-slate-500">
+              No account is needed. Only a random visitor ID, your rating, device type and the page are stored.
+            </p>
+            {showReasonDetails && modal === 'website' && (
+              <span className="sr-only" aria-live="polite">Reason updated.</span>
+            )}
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
