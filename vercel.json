@@ -240,6 +240,11 @@
       "regions": [
         "bom1"
       ]
+    },
+    "api/feedback.js": {
+      "regions": [
+        "bom1"
+      ]
     }
   }
 }

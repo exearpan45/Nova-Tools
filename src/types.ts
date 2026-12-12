@@ -40,7 +40,9 @@ export interface ToolDefinition {
   suite: ToolSuite;
   category?: ToolCategory | string;
   keywords: string[];
+  synonyms?: string[];
   icon: string;
+  illustration?: string;
   popular?: boolean;
   featured?: boolean;
   isLocal?: boolean;

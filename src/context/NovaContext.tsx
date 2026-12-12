@@ -16,6 +16,7 @@ import { TOOLS_BY_SLUG } from '../data/toolsData';
 import { playSound } from '../utils/soundEffects';
 import { trackFavoriteToggled } from '../utils/analytics';
 import { resolveTheme } from '../utils/theme';
+import { recordToolOpen } from '../discovery/toolVisuals';
 
 export const DEFAULT_WIDGET_LAYOUT: WorkspaceWidgetConfig[] = [
   { id: 'welcome', label: 'Welcome Overview', visible: true },
@@ -372,6 +373,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!settings.keepHistory) return;
     const tool = TOOLS_BY_SLUG.get(slug);
     if (!tool) return;
+    recordToolOpen(slug);
 
     setRecentTools((prev) => {
       const filtered = prev.filter((item) => item.slug !== slug);

@@ -1,0 +1,58 @@
+const env = process.env || {};
+
+function clean(value, max = 500) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function list(value, max = 20, itemMax = 60) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item) => typeof item === "string")
+    .map((item) => item.trim().slice(0, itemMax))
+    .filter(Boolean)
+    .slice(0, max);
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  const url = env.SUPABASE_URL;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    return res.status(200).json({ visuals: [], configured: false, fetchedAt: new Date().toISOString() });
+  }
+
+  try {
+    const response = await fetch(
+      url.replace(/\/$/, "") +
+        "/rest/v1/admin_tool_visuals?select=slug,description,keywords,synonyms,category,icon,illustration_url,status,updated_at&status=eq.published&order=updated_at.desc&limit=1000",
+      {
+        headers: { apikey: key, Authorization: "Bearer " + key, "Cache-Control": "no-store" },
+      },
+    );
+    if (!response.ok) throw new Error("Visual store responded HTTP " + response.status);
+    const rows = await response.json();
+    const visuals = (Array.isArray(rows) ? rows : [])
+      .filter((row) => row && typeof row.slug === "string")
+      .map((row) => ({
+        slug: clean(row.slug, 100),
+        description: clean(row.description, 400),
+        keywords: list(row.keywords),
+        synonyms: list(row.synonyms),
+        category: clean(row.category, 60),
+        icon: clean(row.icon, 40),
+        illustration: clean(row.illustration_url, 500),
+        updated_at: clean(row.updated_at, 40),
+      }));
+    return res.status(200).json({ visuals, configured: true, fetchedAt: new Date().toISOString() });
+  } catch (error) {
+    console.error("NOVA tool visuals API error:", error);
+    return res.status(200).json({ visuals: [], configured: false, fetchedAt: new Date().toISOString() });
+  }
+}

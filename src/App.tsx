@@ -12,9 +12,11 @@ const MiniAppsManager = React.lazy(() => import('./components/MiniAppsManager').
 const ExperienceModals = React.lazy(() => import('./components/ExperienceModals').then((module) => ({ default: module.ExperienceModals })));
 import { SmartDropZone } from './components/SmartDropZone';
 import { NovaHelpBot } from './components/NovaHelpBot';
+import { FeedbackProvider } from './feedback/FeedbackProvider';
 
 // Route-level code splitting keeps the initial workspace small on slower devices.
 const HomePage = React.lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const VisualFinderPage = React.lazy(() => import('./pages/VisualFinderPage').then((module) => ({ default: module.VisualFinderPage })));
 const DashboardPage = React.lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })));
 const WorkspacePage = React.lazy(() => import('./pages/WorkspacePage').then((module) => ({ default: module.WorkspacePage })));
 const CategoriesPage = React.lazy(() => import('./pages/CategoriesPage').then((module) => ({ default: module.CategoriesPage })));
@@ -69,6 +71,9 @@ const AppContent: React.FC = () => {
 
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
+  const activeTool = normalizedPath.startsWith('/tools/')
+    ? TOOLS_BY_SLUG.get(normalizedPath.slice('/tools/'.length))
+    : undefined;
 
   // Router resolver
   const renderCurrentView = () => {
@@ -135,6 +140,8 @@ const AppContent: React.FC = () => {
         return <ChangelogPage />;
       case '/tools':
         return <ToolsPage />;
+      case '/visual-finder':
+        return <VisualFinderPage />;
       case '/calculators':
         return <CategoryHubPage category="Calculators" title="Free Online Calculators" description="Free online calculators for percentages, dates, BMI, discounts, grades, scientific maths and everyday calculations." />;
       case '/converters':
@@ -212,6 +219,9 @@ const AppContent: React.FC = () => {
 
       {/* Lightweight, site-data-grounded floating help assistant */}
       <NovaHelpBot />
+
+      {/* Centralised tool feedback and website exit-intent feedback */}
+      <FeedbackProvider path={normalizedPath} toolName={activeTool?.name} />
     </div>
   );
 };

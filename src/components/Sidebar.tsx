@@ -33,6 +33,7 @@ export const Sidebar: React.FC = () => {
   const coreLinks = [
     { id: 'home', label: 'Home', icon: Home, path: '/' },
     { id: 'tools', label: 'Explore Tools', icon: Grid, path: '/tools' },
+    { id: 'visual-finder', label: 'Visual Finder', icon: Sparkles, path: '/visual-finder' },
     { id: 'categories', label: 'Categories', icon: Compass, path: '/categories' },
     { id: 'workspace', label: 'Workspace', icon: LayoutDashboard, path: '/workspace' },
     { id: 'workflows', label: 'NOVA Flow', icon: GitFork, path: '/workflows' },

@@ -6,7 +6,8 @@ import { useNova } from '../context/NovaContext';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { trackSearchPerformed } from '../utils/analytics';
-import { computeSearchScore } from '../utils/searchScoring';
+import { scorePlainText } from '../discovery/toolSearch';
+import { ToolIcon } from './ToolIcon';
 
 interface SearchEntry {
   id: string;
@@ -19,6 +20,7 @@ interface SearchEntry {
   isFavorite?: boolean;
   score: number;
   suite?: string;
+  toolSlug?: string;
 }
 
 const STUDIO_ITEMS = [
@@ -152,6 +154,7 @@ export const GlobalSearchModal: React.FC = () => {
           isFavorite: favorites.includes(tool.slug),
           score: 50,
           suite: tool.suite,
+          toolSlug: tool.slug,
         });
       });
 
@@ -175,7 +178,7 @@ export const GlobalSearchModal: React.FC = () => {
     // 1. Studios
     if (selectedFilter === 'all' || selectedFilter === 'studios') {
       STUDIO_ITEMS.forEach((s) => {
-        const score = computeSearchScore(q, [s.title, s.subtitle, s.keywords, s.badge]);
+        const score = scorePlainText(q, [s.title, s.subtitle, s.keywords, s.badge]);
         if (score > 0) {
           entries.push({
             id: s.id,
@@ -192,7 +195,7 @@ export const GlobalSearchModal: React.FC = () => {
 
       // Suites
       SUITE_LIST.forEach((suite) => {
-        const score = computeSearchScore(q, [suite.name, suite.description, suite.id]);
+        const score = scorePlainText(q, [suite.name, suite.description, suite.id]);
         if (score > 0) {
           entries.push({
             id: `suite-${suite.id}`,
@@ -209,7 +212,7 @@ export const GlobalSearchModal: React.FC = () => {
 
       // Workflows
       workflows.forEach((wf) => {
-        const score = computeSearchScore(q, [wf.title, wf.description, wf.category]);
+        const score = scorePlainText(q, [wf.title, wf.description, wf.category]);
         if (score > 0) {
           entries.push({
             id: `wf-${wf.id}`,
@@ -230,7 +233,7 @@ export const GlobalSearchModal: React.FC = () => {
       const pool = selectedFilter === 'all' ? tools : tools.filter((t) => t.suite === selectedFilter);
       pool.forEach((tool) => {
         const suite = SUITES_DATA[tool.suite] || SUITES_DATA.developer;
-        const score = computeSearchScore(q, [tool.name, tool.keywords.join(' '), tool.description, suite.name]);
+        const score = scorePlainText(q, [tool.name, [...tool.keywords, ...(tool.synonyms || [])].join(' '), tool.description, suite.name]);
         if (score > 0) {
           entries.push({
             id: `tool-${tool.slug}`,
@@ -243,6 +246,7 @@ export const GlobalSearchModal: React.FC = () => {
             isFavorite: favorites.includes(tool.slug),
             score: score + (favorites.includes(tool.slug) ? 8 : 0),
             suite: tool.suite,
+            toolSlug: tool.slug,
           });
         }
       });
@@ -476,7 +480,9 @@ export const GlobalSearchModal: React.FC = () => {
                       className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-bold"
                       style={{ backgroundColor: `${item.accentColor}18`, color: item.accentColor }}
                     >
-                      <KindIcon className="w-4 h-4" />
+                      {item.kind === 'tool' && item.toolSlug
+                        ? <ToolIcon name={tools.find((tool) => tool.slug === item.toolSlug)?.icon || 'Wrench'} className="w-4 h-4" />
+                        : <KindIcon className="w-4 h-4" />}
                     </div>
                     <div className="truncate min-w-0">
                       <div className="flex items-center gap-2">

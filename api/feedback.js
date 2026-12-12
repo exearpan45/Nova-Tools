@@ -1,0 +1,262 @@
+import { createHash } from "node:crypto";
+
+const env = process.env || {};
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_REQUESTS = 40;
+const attempts = new Map();
+
+const DEFAULT_CONFIG = {
+  toolFeedbackEnabled: true,
+  allowToolComments: true,
+  toolPromptDelayMs: 2500,
+  toolPromptCooldownHours: 72,
+  websiteFeedbackEnabled: true,
+  websiteExitIntentEnabled: true,
+  websiteMinTimeOnPageMs: 15000,
+  websiteCooldownDays: 14,
+};
+
+const TOOL_CATEGORIES = ["general", "bug", "feature", "praise", "other"];
+const WEBSITE_REASONS = [
+  "found-what-i-needed",
+  "missing-tool",
+  "too-slow",
+  "confusing",
+  "privacy",
+  "other",
+];
+
+export function clean(value, max = 200) {
+  return typeof value === "string"
+    ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max)
+    : "";
+}
+
+export function validSlug(value) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 100;
+}
+
+export function deviceFromUserAgent(userAgent) {
+  const ua = String(userAgent || "").toLowerCase();
+  if (/ipad|tablet|playbook|silk/.test(ua)) return "tablet";
+  if (/mobi|iphone|ipod|android.*mobile|windows phone/.test(ua)) return "mobile";
+  return "desktop";
+}
+
+export function normaliseConfig(value) {
+  const source = value && typeof value === "object" ? value : {};
+  const number = (raw, fallback, min, max) => {
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+  };
+  return {
+    toolFeedbackEnabled: source.toolFeedbackEnabled !== false,
+    allowToolComments: source.allowToolComments !== false,
+    toolPromptDelayMs: number(source.toolPromptDelayMs, DEFAULT_CONFIG.toolPromptDelayMs, 500, 30000),
+    toolPromptCooldownHours: number(source.toolPromptCooldownHours, DEFAULT_CONFIG.toolPromptCooldownHours, 1, 720),
+    websiteFeedbackEnabled: source.websiteFeedbackEnabled !== false,
+    websiteExitIntentEnabled: source.websiteExitIntentEnabled !== false,
+    websiteMinTimeOnPageMs: number(source.websiteMinTimeOnPageMs, DEFAULT_CONFIG.websiteMinTimeOnPageMs, 3000, 120000),
+    websiteCooldownDays: number(source.websiteCooldownDays, DEFAULT_CONFIG.websiteCooldownDays, 1, 365),
+  };
+}
+
+function allowedOrigin(origin) {
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" && (
+      url.hostname === "nova-tools-dun.vercel.app" ||
+      (url.hostname.startsWith("nova-tools-") && url.hostname.endsWith(".vercel.app"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function rateLimited(req) {
+  const forwarded = req.headers["x-forwarded-for"];
+  const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded || "unknown")
+    .toString().split(",")[0].trim().slice(0, 80);
+  const now = Date.now();
+  const recent = (attempts.get(ip) || []).filter((time) => now - time < WINDOW_MS);
+  if (recent.length >= MAX_REQUESTS) return true;
+  recent.push(now);
+  attempts.set(ip, recent);
+  return false;
+}
+
+function supabaseHeaders() {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  return {
+    apikey: key,
+    Authorization: "Bearer " + key,
+    "Content-Type": "application/json",
+    Prefer: "resolution=merge-duplicates,return=minimal",
+  };
+}
+
+async function supabaseFetch(pathAndQuery, init = {}) {
+  const url = env.SUPABASE_URL;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Feedback storage is not configured.");
+  return fetch(url.replace(/\/$/, "") + pathAndQuery, {
+    ...init,
+    headers: { ...supabaseHeaders(), ...(init.headers || {}) },
+  });
+}
+
+async function readConfig() {
+  try {
+    const response = await supabaseFetch(
+      "/rest/v1/admin_settings?key=eq.feedback_config&select=value&limit=1",
+      { method: "GET", headers: { Prefer: "return=representation" } }
+    );
+    if (!response.ok) return DEFAULT_CONFIG;
+    const rows = await response.json();
+    let value = rows?.[0]?.value;
+    if (typeof value === "string") {
+      try { value = JSON.parse(value); } catch { return DEFAULT_CONFIG; }
+    }
+    return normaliseConfig(value);
+  } catch {
+    return DEFAULT_CONFIG;
+  }
+}
+
+async function submitToolRating(slug, rating, visitorHash) {
+  try {
+    const response = await supabaseFetch("/rest/v1/rpc/submit_tool_rating", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        p_tool_slug: slug,
+        p_rating: rating,
+        p_voter_id_hash: visitorHash,
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Vary", "Origin");
+
+  const origin = req.headers.origin;
+  if (typeof origin === "string" && origin && !allowedOrigin(origin)) {
+    return res.status(403).json({ error: "This request origin is not allowed." });
+  }
+
+  if (req.method === "GET") {
+    const config = await readConfig();
+    return res.status(200).json({ success: true, config });
+  }
+
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  if (rateLimited(req)) {
+    return res.status(429).json({ error: "Too many feedback requests. Please try again later." });
+  }
+
+  const body = typeof req.body === "string"
+    ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })()
+    : (req.body || {});
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return res.status(400).json({ error: "Invalid request body." });
+  }
+
+  const type = clean(body.type, 20);
+  const visitorId = clean(body.visitorId, 80);
+  if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
+    return res.status(400).json({ error: "Invalid visitor identifier." });
+  }
+  const visitorHash = createHash("sha256").update(visitorId).digest("hex");
+  const device = deviceFromUserAgent(req.headers["user-agent"]);
+  const pagePath = clean(body.pagePath, 200) || "/";
+  const config = await readConfig();
+
+  try {
+    if (type === "tool") {
+      if (!config.toolFeedbackEnabled) {
+        return res.status(403).json({ error: "Tool feedback is currently turned off." });
+      }
+      const slug = clean(body.slug, 100);
+      const rating = Number(body.rating);
+      if (!validSlug(slug)) return res.status(400).json({ error: "Invalid tool identifier." });
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return res.status(400).json({ error: "Choose a rating from 1 to 5." });
+      }
+      const category = TOOL_CATEGORIES.includes(clean(body.category, 20)) ? clean(body.category, 20) : "general";
+      const comment = config.allowToolComments ? clean(body.comment, 2000) : "";
+      const now = new Date().toISOString();
+      const response = await supabaseFetch("/rest/v1/nova_tool_feedback?on_conflict=tool_slug,visitor_hash", {
+        method: "POST",
+        body: JSON.stringify([{
+          tool_slug: slug,
+          rating,
+          comment: comment || null,
+          category,
+          visitor_hash: visitorHash,
+          device_category: device,
+          page_path: pagePath,
+          status: "new",
+          internal_note: "",
+          created_at: now,
+          updated_at: now,
+        }]),
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        console.error("NOVA tool feedback RPC failed:", response.status, detail.slice(0, 240));
+        return res.status(503).json({ error: "Feedback is temporarily unavailable." });
+      }
+      const ratingSynced = await submitToolRating(slug, rating, visitorHash);
+      return res.status(200).json({ success: true, ratingSynced });
+    }
+
+    if (type === "website") {
+      if (!config.websiteFeedbackEnabled) {
+        return res.status(403).json({ error: "Website feedback is currently turned off." });
+      }
+      const helpfulness = Number(body.helpfulness);
+      if (!Number.isInteger(helpfulness) || helpfulness < 1 || helpfulness > 5) {
+        return res.status(400).json({ error: "Choose a helpfulness rating from 1 to 5." });
+      }
+      const reason = WEBSITE_REASONS.includes(clean(body.reason, 40)) ? clean(body.reason, 40) : "other";
+      const comment = clean(body.comment, 2000);
+      const now = new Date().toISOString();
+      const response = await supabaseFetch("/rest/v1/nova_website_feedback?on_conflict=visitor_hash,page_path", {
+        method: "POST",
+        body: JSON.stringify([{
+          helpfulness,
+          reason,
+          comment: comment || null,
+          visitor_hash: visitorHash,
+          device_category: device,
+          page_path: pagePath,
+          status: "new",
+          internal_note: "",
+          created_at: now,
+          updated_at: now,
+        }]),
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        console.error("NOVA website feedback failed:", response.status, detail.slice(0, 240));
+        return res.status(503).json({ error: "Feedback is temporarily unavailable." });
+      }
+      return res.status(200).json({ success: true });
+    }
+
+    return res.status(400).json({ error: "Choose a feedback type: tool or website." });
+  } catch (error) {
+    console.error("NOVA feedback API error:", error);
+    return res.status(503).json({ error: "Feedback is temporarily unavailable." });
+  }
+}
