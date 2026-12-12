@@ -85,11 +85,13 @@ async function duplicateExists(relatedType, relatedId) {
 function clientEvent(body) {
   const kind = clean(body.kind, 30);
   const slug = clean(body.slug, 100);
-  const feature = clean(body.feature, 60);
+  const requestedFeature = clean(body.feature, 60);
+  const allowedFeatures = new Set(["NOVA Workspace", "NOVA Flow", "Developer Lab", "Design Studio", "QR Studio", "NOVA Dashboard", "Visual Finder", "Learning Hub", "Focus tools", "Tool catalogue", "NOVA website"]);
+  const feature = allowedFeatures.has(requestedFeature) ? requestedFeature : "NOVA website";
   const errorName = clean(body.errorName, 40).replace(/[^a-zA-Z0-9_]/g, "");
   if (!["tool_error", "feature_error"].includes(kind)) return null;
   if (kind === "tool_error" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
-  const label = clean(body.toolName, 80) || (slug ? slug.replace(/-/g, " ") : "NOVA feature");
+  const label = slug ? slug.replace(/-/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : "NOVA feature";
   const featureLabel = feature || "NOVA workspace";
   const fingerprint = createHash("sha256").update([kind, slug, featureLabel, errorName].join("|")).digest("hex").slice(0, 18);
   if (kind === "tool_error") {
