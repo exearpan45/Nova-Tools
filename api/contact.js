@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { notifyAdminActivity } from "../server/activityNotifications.js";
 
 const env = process.env || {};
 
@@ -172,6 +173,7 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error("NOVA contact message could not be saved:", error);
+    void notifyAdminActivity({ title: "NOVA contact inbox needs attention", message: "A visitor tried to send a contact message, but NOVA could not save it to the inbox. Check the contact database connection so enquiries are not missed.", severity: "error", relatedType: "system", relatedId: "contact-inbox-storage-error" });
     return res.status(503).json({ error: "The contact inbox is temporarily unavailable. Please try again shortly." });
   }
 
