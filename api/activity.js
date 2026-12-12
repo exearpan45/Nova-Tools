@@ -116,9 +116,13 @@ function githubEvent(body) {
   const category = clean(body.category, 20);
   if (!["tools", "feature", "system", "content"].includes(category)) return null;
   const commit = clean(body.commit, 12);
+  const addedTools = Array.isArray(body.addedTools) ? body.addedTools.slice(0, 6).map((item) => clean(item, 70)).filter(Boolean) : [];
+  const removedTools = Array.isArray(body.removedTools) ? body.removedTools.slice(0, 6).map((item) => clean(item, 70)).filter(Boolean) : [];
   const allowedAreas = new Set(["Tool catalogue", "Tool experiences", "Workspace and navigation", "Feedback and ratings", "Website services", "Visual design", "Site content", "Site configuration"]);
   const areas = Array.isArray(body.areas) ? [...new Set(body.areas.map((item) => clean(item, 50)).filter((item) => allowedAreas.has(item)))].slice(0, 8) : [];
-  const title = category === "tools" ? "NOVA tool catalogue changed"
+  const title = category === "tools" && addedTools.length ? (addedTools.length === 1 ? "A new tool was added to NOVA" : addedTools.length + " new tools were added to NOVA")
+    : category === "tools" && removedTools.length ? (removedTools.length === 1 ? "A tool was removed from NOVA" : "Tools were removed from NOVA")
+    : category === "tools" ? "NOVA tool catalogue changed"
     : category === "feature" ? "A NOVA feature was updated"
     : category === "content" ? "NOVA website content changed"
     : "NOVA website system updated";
@@ -127,9 +131,10 @@ function githubEvent(body) {
     : category === "content" ? "website content"
     : "website system";
   const detail = areas.length ? " Areas changed: " + areas.join(", ") + "." : "";
+  const toolDetail = addedTools.length ? " New tools added: " + addedTools.join(", ") + "." : removedTools.length ? " Tools removed: " + removedTools.join(", ") + "." : "";
   return {
     title,
-    message: "A new " + categoryText + " update was pushed to the main NOVA project. Vercel will attempt to publish the update automatically; check the deployment result before treating it as live." + detail + (commit ? " Update reference: " + commit + "." : ""),
+    message: "A new " + categoryText + " update was pushed to the main NOVA project." + toolDetail + " Vercel will attempt to publish the update automatically; check the deployment result before treating it as live." + detail + (commit ? " Update reference: " + commit + "." : ""),
     severity: "info",
     related_type: category === "tools" ? "tool" : category === "feature" ? "feature" : "system",
     related_id: commit || "main-update",
