@@ -87,7 +87,9 @@ function formatStats(row) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+  // Rating summaries are visitor-specific (userRating), so only permit a short private browser cache.
+  // POST responses remain uncacheable; GET refreshes automatically after this short window.
+  res.setHeader("Cache-Control", req.method === "GET" ? "private, max-age=5, stale-while-revalidate=10" : "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Vary", "Origin");
 
