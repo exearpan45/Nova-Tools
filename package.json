@@ -8,7 +8,7 @@
     "sitemap": "tsx generate-sitemap.ts",
     "generate:sitemap": "tsx generate-sitemap.ts",
     "prerender": "tsx scripts/prerender.ts",
-    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
+    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
@@ -31,6 +31,7 @@
     "test:lab": "tsx scripts/test-novalab.ts",
     "test:feedback": "tsx scripts/test-feedback.ts",
     "test:feedback:api": "tsx scripts/test-feedback-api.ts",
+    "test:activity:api": "tsx scripts/test-activity-api.ts",
     "test:discovery": "tsx scripts/test-visual-discovery.ts",
     "test:visuals:api": "tsx scripts/test-tool-visuals-api.ts",
     "test:kit:browser": "tsx scripts/test-novakit-browser.ts"
