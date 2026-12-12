@@ -41,9 +41,13 @@ jobs:
           paths = [line.strip() for line in raw.splitlines() if line.strip()]
 
           areas = set()
+          added_tools = set()
+          removed_tools = set()
+          import re
+          record_pattern = re.compile(r"slug:\s*['\"]([^'\"]+)['\"].{0,160}?name:\s*['\"]([^'\"]+)['\"]", re.S)
           for path in paths:
               lower = path.lower()
-              if lower.startswith(("src/data/tools", "src/tools/", "src/components/tools/")) or "toolregistry" in lower:
+              if lower.startswith(("src/data/tools", "src/data/everydaytools", "src/data/novakittools", "src/data/novalabtools", "src/tools/", "src/components/tools/")) or "toolregistry" in lower:
                   areas.add("Tool catalogue")
               elif lower.startswith(("src/feedback/", "api/feedback", "api/ratings")):
                   areas.add("Feedback and ratings")
@@ -60,6 +64,22 @@ jobs:
               else:
                   areas.add("Site configuration")
 
+              if lower.startswith("src/data/") and "tool" in lower:
+                  try:
+                      after_text = open(path, encoding="utf-8").read()
+                  except OSError:
+                      after_text = ""
+                  before_text = ""
+                  if before and set(before) != {"0"}:
+                      try:
+                          before_text = subprocess.check_output(["git", "show", before + ":" + path], text=True, stderr=subprocess.DEVNULL)
+                      except subprocess.CalledProcessError:
+                          before_text = ""
+                  before_records = {slug: name for slug, name in record_pattern.findall(before_text)}
+                  after_records = {slug: name for slug, name in record_pattern.findall(after_text)}
+                  added_tools.update(name for slug, name in after_records.items() if slug not in before_records)
+                  removed_tools.update(name for slug, name in before_records.items() if slug not in after_records)
+
           priority = ["Tool catalogue", "Feedback and ratings", "Workspace and navigation", "Tool experiences", "Website services", "Visual design", "Site content", "Site configuration"]
           ordered_areas = [area for area in priority if area in areas][:8]
           category = "tools" if "Tool catalogue" in areas else ("content" if areas and areas <= {"Site content"} else ("feature" if areas & {"Tool experiences", "Workspace and navigation", "Visual design", "Feedback and ratings"} else "system"))
@@ -68,6 +88,8 @@ jobs:
               "source": "github",
               "category": category,
               "areas": ordered_areas,
+              "addedTools": sorted(added_tools)[:6],
+              "removedTools": sorted(removed_tools)[:6],
               "commit": after[:12],
           }
           canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
