@@ -1,0 +1,83 @@
+name: NOVA Activity Alerts
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  notify-admin:
+    name: Notify NOVA Control Center
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the change
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Send a human-readable activity alert
+        env:
+          NOVA_ACTIVITY_WEBHOOK_SECRET: ${{ secrets.NOVA_ACTIVITY_WEBHOOK_SECRET }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, hmac, json, os, subprocess, urllib.request
+
+          secret = os.environ.get("NOVA_ACTIVITY_WEBHOOK_SECRET", "")
+          if not secret:
+              print("NOVA_ACTIVITY_WEBHOOK_SECRET is not configured; admin change alerts are waiting for the one-time secret setup.")
+              raise SystemExit(0)
+
+          before = os.environ["BEFORE_SHA"]
+          after = os.environ["AFTER_SHA"]
+          if before and set(before) != {"0"}:
+              raw = subprocess.check_output(["git", "diff", "--name-only", before, after], text=True)
+          else:
+              raw = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", after], text=True)
+          paths = [line.strip() for line in raw.splitlines() if line.strip()]
+
+          areas = set()
+          for path in paths:
+              lower = path.lower()
+              if lower.startswith(("src/data/tools", "src/tools/", "src/components/tools/")) or "toolregistry" in lower:
+                  areas.add("Tool catalogue")
+              elif lower.startswith(("src/feedback/", "api/feedback", "api/ratings")):
+                  areas.add("Feedback and ratings")
+              elif lower.startswith(("src/context/", "src/app", "src/components/navbar", "src/components/sidebar", "src/components/mobilenav")):
+                  areas.add("Workspace and navigation")
+              elif lower.startswith(("src/components/", "src/pages/")):
+                  areas.add("Tool experiences")
+              elif lower.startswith("api/"):
+                  areas.add("Website services")
+              elif lower.endswith((".css", ".scss")) or "tailwind" in lower:
+                  areas.add("Visual design")
+              elif lower.startswith(("public/", "src/data/")):
+                  areas.add("Site content")
+              else:
+                  areas.add("Site configuration")
+
+          priority = ["Tool catalogue", "Feedback and ratings", "Workspace and navigation", "Tool experiences", "Website services", "Visual design", "Site content", "Site configuration"]
+          ordered_areas = [area for area in priority if area in areas][:8]
+          category = "tools" if "Tool catalogue" in areas else ("content" if areas and areas <= {"Site content"} else ("feature" if areas & {"Tool experiences", "Workspace and navigation", "Visual design", "Feedback and ratings"} else "system"))
+
+          payload = {
+              "source": "github",
+              "category": category,
+              "areas": ordered_areas,
+              "commit": after[:12],
+          }
+          canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+          signature = "sha256=" + hmac.new(secret.encode(), canonical, hashlib.sha256).hexdigest()
+          request = urllib.request.Request(
+              "https://nova-tools-dun.vercel.app/api/activity",
+              data=json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode(),
+              headers={"Content-Type": "application/json", "X-NOVA-Signature": signature},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=15) as response:
+              print("NOVA Control Center activity alert:", response.status, response.read().decode()[:300])
+          PY
