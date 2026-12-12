@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { notifyAdminActivity } from "../server/activityNotifications.js";
 
 const env = process.env || {};
 const WINDOW_MS = 15 * 60 * 1000;
@@ -149,6 +150,7 @@ export default async function handler(req, res) {
     if (!response.ok) {
       const detail = await response.text();
       console.error("NOVA ratings RPC failed:", response.status, detail.slice(0, 300));
+      void notifyAdminActivity({ title: "Community ratings need attention", message: "NOVA could not load or save community rating information. Tool pages may temporarily show incomplete ratings. Check the rating database service.", severity: "warning", relatedType: "system", relatedId: "community-ratings-service-error" });
       return res.status(503).json({ error: "Community ratings are temporarily unavailable." });
     }
 
@@ -157,6 +159,7 @@ export default async function handler(req, res) {
     return res.status(200).json(formatStats(row));
   } catch (error) {
     console.error("NOVA ratings API error:", error);
+    void notifyAdminActivity({ title: "Community ratings service needs attention", message: "NOVA encountered a server-side problem while reading or updating community ratings. Check the rating service and database connection.", severity: "warning", relatedType: "system", relatedId: "community-ratings-service-error" });
     return res.status(503).json({ error: "Community ratings are temporarily unavailable." });
   }
 }
