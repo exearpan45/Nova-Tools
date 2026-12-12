@@ -250,6 +250,11 @@
       "regions": [
         "bom1"
       ]
+    },
+    "api/activity.js": {
+      "regions": [
+        "bom1"
+      ]
     }
   }
 }
