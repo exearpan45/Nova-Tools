@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Clock3, GitBranch, History,
-  LayoutGrid, Search, ShieldCheck, Sparkles, Star, WandSparkles,
+  ChevronLeft, ChevronRight, LayoutGrid, Search, ShieldCheck, Sparkles, Star, WandSparkles,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
@@ -48,6 +48,21 @@ export const HomePage: React.FC = () => {
   const { tools } = usePublicToolCatalog();
   const { navigate, setSearchOpen, isFavorite, toggleFavorite, recentTools, clearRecent } = useNova();
   const totalTools = tools.length;
+  const [heroPage, setHeroPage] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroCatalogTools = useMemo(() => {
+    const preferred = [...tools.filter((tool) => tool.featured), ...tools.filter((tool) => tool.popular)];
+    const ordered = [...preferred, ...tools.filter((tool) => !preferred.some((item) => item.slug === tool.slug))];
+    return ordered;
+  }, [tools]);
+  const heroPageCount = Math.max(1, Math.ceil(heroCatalogTools.length / 3));
+  const heroPageTools = heroCatalogTools.slice((heroPage % heroPageCount) * 3, (heroPage % heroPageCount) * 3 + 3);
+
+  useEffect(() => {
+    if (heroPaused || heroPageCount <= 1) return;
+    const timer = window.setInterval(() => setHeroPage((page) => (page + 1) % heroPageCount), 5000);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, heroPageCount]);
 
   const toolsBySlug = useMemo(() => new Map(tools.map((tool) => [tool.slug, tool])), [tools]);
   const recent = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter(Boolean);
@@ -118,12 +133,18 @@ export const HomePage: React.FC = () => {
           <div className="relative mx-auto hidden w-full max-w-[520px] lg:block">
             <div className="absolute inset-x-6 top-4 h-[calc(100%-2rem)] rotate-[-5deg] rounded-3xl border border-white/10 bg-gradient-to-br from-violet-500/20 via-transparent to-cyan-400/10" aria-hidden="true" />
             <div className="relative rotate-[2deg] rounded-3xl border border-white/10 bg-[#0B1222]/80 p-5 shadow-2xl backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200/70">Live catalogue</span>
-                <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-200">Synced</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200/70">Live catalogue</span>
+                  <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-200">Live</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button type="button" aria-label="Previous catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page - 1 + heroPageCount) % heroPageCount); }} className="rounded-lg border border-white/10 bg-white/[.05] p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                  <button type="button" aria-label="Next catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page + 1) % heroPageCount); }} className="rounded-lg border border-white/10 bg-white/[.05] p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"><ChevronRight className="h-3.5 w-3.5" /></button>
+                </div>
               </div>
-              <div className="mt-4 space-y-2">
-                {editorialPicks.slice(0, 3).map((tool, index) => {
+              <div key={heroPage} className="nova-hero-catalog-page mt-4 space-y-2" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
+                {heroPageTools.map((tool, index) => {
                   const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
                   return (
                     <button key={tool.slug} type="button" onClick={() => navigate(`/tools/${tool.slug}`)} className="flex w-full items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.03] p-3 text-left transition hover:border-white/20 hover:bg-white/[.06]">
@@ -138,6 +159,12 @@ export const HomePage: React.FC = () => {
                     </button>
                   );
                 })}
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-[9px] font-medium text-slate-500">Page {heroPage + 1} / {heroPageCount} · 3 tools per page</span>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: heroPageCount }).slice(0, 8).map((_, dot) => <button key={dot} type="button" aria-label={`Go to catalogue page ${dot + 1}`} onClick={() => { setHeroPaused(true); setHeroPage(dot); }} className={`h-1.5 rounded-full transition-all ${dot === heroPage ? 'w-5 bg-cyan-300' : 'w-1.5 bg-white/25 hover:bg-white/50'}`} />)}
+                </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {SUITE_LIST.slice(0, 5).map((suite) => (
