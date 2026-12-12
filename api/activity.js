@@ -126,7 +126,7 @@ function githubEvent(body) {
   const detail = areas.length ? " Areas changed: " + areas.join(", ") + "." : "";
   return {
     title,
-    message: "A new " + categoryText + " update was pushed to the main NOVA project. Vercel will publish the update automatically; check the live website after deployment finishes." + detail + (commit ? " Update reference: " + commit + "." : ""),
+    message: "A new " + categoryText + " update was pushed to the main NOVA project. Vercel will attempt to publish the update automatically; check the deployment result before treating it as live." + detail + (commit ? " Update reference: " + commit + "." : ""),
     severity: "info",
     related_type: category === "tools" ? "tool" : category === "feature" ? "feature" : "system",
     related_id: commit || "main-update",
