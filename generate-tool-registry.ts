@@ -82,6 +82,7 @@ const suites = Object.values(SUITES_DATA as unknown as Record<string, Record<str
     accentColor: String(suite.accentColor || '#6366f1'),
     order: Number(suite.order ?? index),
     toolCount: suiteToolCounts.get(String(suite.id)) || 0,
+    visible: suite.visible !== false,
   }));
 
 const guides = (GUIDES as unknown as Record<string, unknown>[]).map((guide) => ({
