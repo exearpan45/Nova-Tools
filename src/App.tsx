@@ -79,6 +79,26 @@ const AppContent: React.FC = () => {
     notificationsOpen,
   } = useNova();
 
+  const [siteConfig, setSiteConfig] = React.useState({
+    siteName: 'NOVA Tools',
+    siteDescription: '',
+    announcementBanner: { enabled: false, text: '', linkUrl: '' },
+    maintenanceMode: false,
+    featureFlags: { guidesEnabled: true },
+  });
+  React.useEffect(() => {
+    let active = true;
+    fetch('/site-config.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((config) => { if (active && config && typeof config === 'object') setSiteConfig((current) => ({
+        ...current, ...config,
+        announcementBanner: { ...current.announcementBanner, ...(config.announcementBanner || {}) },
+        featureFlags: { ...current.featureFlags, ...(config.featureFlags || {}) },
+      })); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   const [assistantReady, setAssistantReady] = React.useState(false);
   React.useEffect(() => {
     const enable = () => setAssistantReady(true);
@@ -102,6 +122,15 @@ const AppContent: React.FC = () => {
 
   // Router resolver
   const renderCurrentView = () => {
+    if (siteConfig.maintenanceMode) {
+      return <section className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center text-center">
+        <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-2 text-xs font-semibold text-indigo-500">NOVA maintenance</div>
+        <h1 className="mt-5 text-3xl font-bold">We’ll be back shortly.</h1>
+        <p className="mt-3 text-sm leading-6 text-slate-500">{siteConfig.siteName} is temporarily unavailable while an update is being applied. Please check again soon.</p>
+      </section>;
+    }
+    if (!siteConfig.featureFlags.guidesEnabled && (normalizedPath === '/guides' || normalizedPath.startsWith('/guides/'))) return <HomePage />;
+
     // 1. Tool detail page: /tools/:slug
     if (normalizedPath.startsWith('/tools/')) {
       const slug = normalizedPath.slice('/tools/'.length);
@@ -217,6 +246,11 @@ const AppContent: React.FC = () => {
         }`}
       >
         <Navbar />
+        {siteConfig.announcementBanner.enabled && siteConfig.announcementBanner.text && (
+          <div className="mx-3 mt-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-medium text-indigo-700 dark:text-indigo-200 sm:mx-6 lg:mx-8">
+            {siteConfig.announcementBanner.linkUrl ? <a href={siteConfig.announcementBanner.linkUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{siteConfig.announcementBanner.text}</a> : siteConfig.announcementBanner.text}
+          </div>
+        )}
 
         <main
           className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 md:py-10"
