@@ -14,6 +14,7 @@ import { ToolVisualCard } from '../components/ToolVisualCard';
 import { CategoryExplorer } from '../components/CategoryExplorer';
 import { LiveCatalog } from '../components/LiveCatalog';
 import type { ToolSuite } from '../types';
+import { CmsContentFeed } from '../components/CmsContentFeed';
 
 const studios = [
   { title: 'File Studio', description: 'Convert, inspect and organise documents and files.', path: '/file-studio', tag: 'FILES' },
@@ -184,6 +185,8 @@ export const HomePage: React.FC = () => {
           <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-400">Studios</div></div>
         </div>
       </section>
+
+      <CmsContentFeed variant="home" />
 
       {/* RECENT + EDITOR PICKS */}
       <section className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
