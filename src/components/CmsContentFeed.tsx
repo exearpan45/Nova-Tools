@@ -9,7 +9,6 @@ type CmsEntry = {
   excerpt?: string;
   body?: string;
   featured?: boolean;
-  author?: string;
   publishedAt: string;
 };
 
@@ -67,7 +66,7 @@ export const CmsContentFeed: React.FC<CmsContentFeedProps> = ({ variant = 'timel
     <section className={variant === 'home' ? 'space-y-4' : 'space-y-5'} aria-labelledby={variant === 'home' ? 'nova-cms-home-title' : 'nova-cms-timeline-title'}>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-600 dark:text-cyan-300">Published by NOVA</div>
+          <div className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-600 dark:text-cyan-300">Published by Developer</div>
           <h2 id={variant === 'home' ? 'nova-cms-home-title' : 'nova-cms-timeline-title'} className="mt-1 text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
             {variant === 'home' ? 'Latest from NOVA' : 'Latest announcements & updates'}
           </h2>
@@ -98,7 +97,7 @@ export const CmsContentFeed: React.FC<CmsContentFeedProps> = ({ variant = 'timel
                   {item.body}
                 </div>
               )}
-              <div className="mt-3 text-[10px] text-slate-400">{item.author ? `Published by ${item.author}` : 'NOVA Tools'}</div>
+              <div className="mt-3 text-[10px] text-slate-400">Published by Developer</div>
             </article>
           );
         })}
