@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "audit:registry": "node scripts/audit-tool-registry.mjs",
-    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
+    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:titles && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
     "clean": "rm -rf dist server.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "generate:sitemap": "tsx generate-sitemap.ts",
@@ -34,6 +34,7 @@
     "test:routing": "tsx scripts/test-routing.ts",
     "test:search": "tsx scripts/test-search-scoring.ts",
     "test:theme": "tsx scripts/test-theme.ts",
+    "test:titles": "tsx scripts/test-document-title.ts",
     "test:visuals:api": "tsx scripts/test-tool-visuals-api.ts",
     "verify:seo": "node scripts/verify-seo-build.mjs"
   },
