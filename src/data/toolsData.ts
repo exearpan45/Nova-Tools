@@ -3835,7 +3835,20 @@ const MAPPED_CORE_TOOLS: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
     : CATEGORY_TO_SUITE[tool.category || ''] || 'utility')) as ToolSuite,
 }));
 
-export const TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS, ...NOVA_LAB_TOOLS];
+import adminOverridesRaw from './adminToolOverrides.json?raw';
+
+type AdminToolOverride = Partial<ToolDefinition> & { status?: 'active' | 'disabled' | 'archived'; visible?: boolean };
+type AdminToolOverrideManifest = { schemaVersion: number; overrides: Record<string, AdminToolOverride>; revisions: Array<Record<string, unknown>> };
+const ADMIN_TOOL_OVERRIDE_MANIFEST = JSON.parse(adminOverridesRaw) as AdminToolOverrideManifest;
+
+export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS, ...NOVA_LAB_TOOLS]
+  .map((tool) => ({ ...tool, ...(ADMIN_TOOL_OVERRIDE_MANIFEST.overrides[tool.id] || {}) }));
+
+// The admin registry uses ALL_TOOLS_DATA so hidden/disabled entries remain recoverable.
+// Public navigation and search use only active, visible tools.
+export const TOOLS_DATA: ToolDefinition[] = ALL_TOOLS_DATA.filter(
+  (tool) => tool.status !== 'disabled' && tool.status !== 'archived' && tool.visible !== false
+);
 
 export const TOOLS_BY_SLUG: Map<string, ToolDefinition> = new Map(
   TOOLS_DATA.map((tool) => [tool.slug, tool])
