@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { TOOLS_DATA } from './src/data/toolsData';
+import { ALL_TOOLS_DATA as TOOLS_DATA } from './src/data/toolsData';
 import { SUITES_DATA } from './src/data/suitesData';
 import { GUIDES } from './src/data/guidesData';
 
@@ -30,6 +30,8 @@ const stableToolFields = (tool: Record<string, unknown>) => ({
   relatedSlugs: tool.relatedSlugs,
   popular: Boolean(tool.popular),
   featured: Boolean(tool.featured),
+  status: tool.status || 'active',
+  visible: tool.visible !== false,
 });
 
 const tools = (TOOLS_DATA as unknown as Record<string, unknown>[]).map((tool) => {
@@ -46,7 +48,8 @@ const tools = (TOOLS_DATA as unknown as Record<string, unknown>[]).map((tool) =>
     route: `/tools/${tool.slug}`,
     url: `${PUBLIC_URL}/tools/${tool.slug}`,
     icon: String(tool.icon || 'Wrench'),
-    status: 'active',
+    status: tool.status === 'disabled' || tool.status === 'archived' ? tool.status : 'active',
+    visible: tool.visible !== false,
     implementation: tool.isLocal === false ? 'server' : 'available',
     isLocal: tool.isLocal !== false,
     requiresServer: Boolean(tool.requiresServer),
