@@ -23,6 +23,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   const [outputFormat, setOutputFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
   const [processedUrl, setProcessedUrl] = useState<string | null>(null);
   const [processedSize, setProcessedSize] = useState<number>(0);
+  const [processedWidth, setProcessedWidth] = useState<number>(0);
+  const [processedHeight, setProcessedHeight] = useState<number>(0);
+  const [processError, setProcessError] = useState<string>('');
+  const formatPickedRef = useRef<boolean>(false);
   const [targetSizeValue, setTargetSizeValue] = useState<number>(200);
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [compressionMessage, setCompressionMessage] = useState<string>('');
@@ -56,17 +60,35 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
 
   // Set default format based on tool
   useEffect(() => {
+    formatPickedRef.current = false;
     if (toolSlug === 'jpg-to-png' || toolSlug === 'webp-to-png') setOutputFormat('image/png');
     else if (toolSlug === 'png-to-jpg' || toolSlug === 'webp-to-jpg') setOutputFormat('image/jpeg');
     else if (toolSlug === 'jpg-to-webp' || toolSlug === 'png-to-webp') setOutputFormat('image/webp');
     else if (toolSlug === 'image-grayscale') setIsGrayscale(true);
   }, [toolSlug]);
 
+  // Free the last preview URL when the tool closes.
+  useEffect(() => () => {
+    setProcessedUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+  }, []);
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setImageFile(file);
     setOriginalSize(file.size);
+    setProcessError('');
+    // Keep the original format for the compressor so transparency and quality
+    // are not lost by default. The user can still pick another format.
+    if (!formatPickedRef.current && !toolSlug.includes('to-') && toolSlug !== 'image-format-converter') {
+      const type = file.type.toLowerCase();
+      if (type === 'image/png') setOutputFormat('image/png');
+      else if (type === 'image/webp') setOutputFormat('image/webp');
+      else if (type === 'image/jpeg') setOutputFormat('image/jpeg');
+    }
 
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -87,17 +109,21 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     reader.readAsDataURL(file);
   };
 
+  const clampDimension = (value: number) => (Number.isFinite(value) && value > 0 ? Math.min(20000, Math.round(value)) : 1);
+
   const handleWidthChange = (w: number) => {
-    setResizeWidth(w);
+    const width = clampDimension(w);
+    setResizeWidth(width);
     if (lockAspect && imgNaturalWidth > 0) {
-      setResizeHeight(Math.round((w / imgNaturalWidth) * imgNaturalHeight));
+      setResizeHeight(clampDimension((width / imgNaturalWidth) * imgNaturalHeight));
     }
   };
 
   const handleHeightChange = (h: number) => {
-    setResizeHeight(h);
+    const height = clampDimension(h);
+    setResizeHeight(height);
     if (lockAspect && imgNaturalHeight > 0) {
-      setResizeWidth(Math.round((h / imgNaturalHeight) * imgNaturalWidth));
+      setResizeWidth(clampDimension((height / imgNaturalHeight) * imgNaturalWidth));
     }
   };
 
@@ -109,6 +135,21 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       const targetH = toolSlug === 'image-resizer' ? Math.max(1, Math.floor(resizeHeight)) : img.naturalHeight || img.height;
       const targetBytes = Math.max(1, targetSizeValue) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
       const isTargetCompression = toolSlug === 'image-compressor';
+
+      // The file already meets the target size: return it unchanged instead of
+      // making a new, larger file and calling that compression.
+      if (isTargetCompression && imageFile && imageFile.size <= targetBytes) {
+        setProcessedSize(imageFile.size);
+        setProcessedWidth(img.naturalWidth || img.width);
+        setProcessedHeight(img.naturalHeight || img.height);
+        setCompressionMessage(`This image is already ${formatBytes(imageFile.size)}, below your ${targetSizeValue} ${targetSizeUnit} target. NOVA kept the original file, so quality is unchanged.`);
+        setProcessedUrl((previous) => {
+          if (previous) URL.revokeObjectURL(previous);
+          return URL.createObjectURL(imageFile);
+        });
+        return;
+      }
+
       let bestBlob: Blob | null = null;
       let bestWidth = targetW;
       let bestHeight = targetH;
@@ -153,12 +194,18 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             break;
           }
         }
+        // Release the scratch canvas early; large photos can hold tens of MB.
+        canvas.width = 0;
+        canvas.height = 0;
         if (bestBlob && (!isTargetCompression || bestBlob.size <= targetBytes)) break;
         if (!isTargetCompression) break;
       }
 
       if (sequence !== processSequenceRef.current || !bestBlob) return;
       setProcessedSize(bestBlob.size);
+      setProcessedWidth(bestWidth);
+      setProcessedHeight(bestHeight);
+      setProcessError('');
       setCompressionMessage(isTargetCompression
         ? bestBlob.size <= targetBytes
           ? `Target reached: ${formatBytes(bestBlob.size)} (target ${targetSizeValue} ${targetSizeUnit}). Dimensions may be reduced to meet the size.`
@@ -170,11 +217,12 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       });
     };
 
+    const showError = (error: unknown) => setProcessError(error instanceof Error ? error.message : 'Could not process this image.');
     if (sourceImg) {
-      void run().catch((error) => setCompressionMessage(error instanceof Error ? error.message : 'Could not process this image.'));
+      void run().catch(showError);
     } else if (imageSrc) {
-      img.onload = () => { void run().catch((error) => setCompressionMessage(error instanceof Error ? error.message : 'Could not process this image.')); };
-      img.onerror = () => setCompressionMessage('This image format could not be opened by your browser. Try JPG, PNG, or WebP.');
+      img.onload = () => { void run().catch(showError); };
+      img.onerror = () => setProcessError('This image format could not be opened by your browser. Try JPG, PNG, or WebP.');
       img.src = imageSrc;
     }
   };
@@ -375,10 +423,12 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                    Output: {formatBytes(processedSize)}
-                    {originalSize > 0 && (
+                    Output: {processedWidth > 0 ? `${processedWidth} × ${processedHeight}px · ` : ''}{formatBytes(processedSize)}
+                    {originalSize > 0 && processedSize !== originalSize && (
                       <span className="ml-1 text-[11px] font-normal">
-                        ({Math.round(((originalSize - processedSize) / originalSize) * 100)}% saved)
+                        {processedSize < originalSize
+                          ? `(${Math.round(((originalSize - processedSize) / originalSize) * 100)}% smaller)`
+                          : `(${Math.round(((processedSize - originalSize) / originalSize) * 100)}% larger)`}
                       </span>
                     )}
                   </span>
@@ -389,9 +439,33 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => {
+                  setQuality(80);
+                  setRotation(0);
+                  setFlipH(false);
+                  setFlipV(false);
+                  setBlurVal(5);
+                  setIsGrayscale(toolSlug === 'image-grayscale');
+                  setTargetSizeValue(toolSlug === 'image-compressor' ? 200 : targetSizeValue);
+                  if (imgNaturalWidth > 0) {
+                    setResizeWidth(imgNaturalWidth);
+                    setResizeHeight(imgNaturalHeight);
+                  }
+                  setProcessError('');
+                }}
+                className="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                Reset adjustments
+              </button>
+              <button
+                onClick={() => {
                   setImageFile(null);
                   setImageSrc(null);
                   setProcessedUrl(null);
+                  setProcessedSize(0);
+                  setProcessedWidth(0);
+                  setProcessedHeight(0);
+                  setProcessError('');
+                  if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
                 className="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
@@ -411,6 +485,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
 
           {compressionMessage && toolSlug === 'image-compressor' && (
             <div role="status" className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">{compressionMessage}</div>
+          )}
+
+          {processError && (
+            <div role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">{processError}</div>
           )}
 
           {/* Tool Specific Config Controls */}
@@ -437,6 +515,9 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Target file size</label>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">NOVA will lower quality and, if needed, image dimensions to get as close as possible.</p>
+                    {outputFormat === 'image/png' && (
+                      <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">PNG is lossless, so a target size may not be reachable. Choose WebP or JPEG for a big size drop, or keep PNG to protect transparency.</p>
+                    )}
                   </div>
                   <div className="flex gap-2 items-center">
                     <input aria-label="Target image size" type="number" min="1" max={targetSizeUnit === 'MB' ? 100 : 102400} value={targetSizeValue} onChange={(e) => setTargetSizeValue(Math.max(1, Number(e.target.value) || 1))} className="w-24 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
@@ -451,7 +532,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 {(['image/jpeg', 'image/png', 'image/webp'] as const).map((fmt) => (
                   <button
                     key={fmt}
-                    onClick={() => setOutputFormat(fmt)}
+                    onClick={() => { formatPickedRef.current = true; setOutputFormat(fmt); }}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg uppercase tracking-wider transition-colors ${
                       outputFormat === fmt
                         ? 'bg-cyan-500 text-white shadow-sm'
@@ -499,6 +580,9 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 />
                 Maintain aspect ratio
               </label>
+              {(resizeWidth > imgNaturalWidth || resizeHeight > imgNaturalHeight) && (
+                <p className="text-[11px] text-amber-600 dark:text-amber-400">This size is larger than the original image ({imgNaturalWidth} × {imgNaturalHeight}px). The browser can scale it up, but it cannot add real detail.</p>
+              )}
             </div>
           )}
 

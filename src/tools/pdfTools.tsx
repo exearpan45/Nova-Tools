@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { parsePdfPageRanges } from '../utils/pdfPageRanges';
+import { buildSplitGroups } from '../utils/pdfSplitPlan';
 import { moveArrayItem } from '../utils/moveArrayItem';
 
 interface PdfProps {
@@ -21,6 +22,14 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   const [resultFileName, setResultFileName] = useState<string>('output.pdf');
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [progressMsg, setProgressMsg] = useState<string>('');
+
+  // Split results: separate files when the splitter runs in separate mode.
+  const [splitResults, setSplitResults] = useState<{ name: string; url: string; pages: number }[]>([]);
+  const [splitSeparate, setSplitSeparate] = useState<boolean>(false);
+
+  // Page count for each loaded PDF, shown in the merger list.
+  const [filePageCounts, setFilePageCounts] = useState<number[]>([]);
 
   // Split & Extract states
   const [pageRange, setPageRange] = useState<string>('1');
@@ -43,6 +52,24 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   const [renameCase, setRenameCase] = useState<'none' | 'lower' | 'upper'>('none');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  /** Publish one prepared PDF and free the previous preview URL. */
+  const publishResult = (bytes: Uint8Array, fileName: string) => {
+    const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
+    setResultUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return URL.createObjectURL(blob);
+    });
+    setResultFileName(fileName);
+    return blob;
+  };
+
+  const clearSplitResults = () => {
+    setSplitResults((previous) => {
+      previous.forEach((item) => URL.revokeObjectURL(item.url));
+      return [];
+    });
+  };
 
   const moveSelectedFile = (index: number, direction: -1 | 1) => {
     const nextFiles = moveArrayItem(files, index, direction);
@@ -81,6 +108,8 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     }
     setErrorMsg(null);
     setStatusMessage('');
+    setProgressMsg('');
+    clearSplitResults();
     setSourcePdfUrl((previous) => {
       if (previous) URL.revokeObjectURL(previous);
       const pdf = selected.find((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
@@ -108,22 +137,44 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       calculateHashes(first);
     }
 
-    if (first.type === 'application/pdf' || first.name.endsWith('.pdf')) {
+    // Read every PDF so the file list can show page counts before any action.
+    const counts: number[] = [];
+    const isPdfFile = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (selected.some(isPdfFile)) {
       try {
         const { PDFDocument } = await import('pdf-lib');
-        const buffer = new Uint8Array(await first.arrayBuffer());
-        const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-        setTotalPages(doc.getPageCount());
-        setPdfMeta({
-          title: doc.getTitle() || '',
-          author: doc.getAuthor() || '',
-          subject: doc.getSubject() || '',
-          creator: doc.getCreator() || '',
-        });
+        let firstDoc: any = null;
+        for (const file of selected) {
+          if (!isPdfFile(file)) {
+            counts.push(0);
+            continue;
+          }
+          try {
+            const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), { ignoreEncryption: true });
+            counts.push(doc.getPageCount());
+            if (!firstDoc) firstDoc = doc;
+          } catch {
+            counts.push(0);
+          }
+        }
+        if (firstDoc) {
+          setTotalPages(firstDoc.getPageCount());
+          setPdfMeta({
+            title: firstDoc.getTitle() || '',
+            author: firstDoc.getAuthor() || '',
+            subject: firstDoc.getSubject() || '',
+            creator: firstDoc.getCreator() || '',
+          });
+        }
+        const unreadable = counts.some((count) => count === 0);
+        if (unreadable && ['pdf-merger', 'pdf-splitter', 'pdf-page-rotator', 'pdf-compressor', 'pdf-page-extractor', 'pdf-page-deleter'].includes(toolSlug)) {
+          setErrorMsg('One or more files are not readable PDFs, or are password-protected. Remove them and try again.');
+        }
       } catch (err: any) {
         console.warn('Could not parse PDF metadata:', err?.stack || err);
       }
     }
+    setFilePageCounts(counts);
   };
 
   const calculateHashes = async (file: File) => {
@@ -225,20 +276,22 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     try {
       const { PDFDocument, RotationTypes } = await import('pdf-lib');
       if (toolSlug === 'pdf-merger') {
+        if (files.length < 2) throw new Error('Select at least two PDF files to merge.');
         const mergedDoc = await PDFDocument.create();
+        let mergedPages = 0;
         for (const file of files) {
           const buffer = new Uint8Array(await file.arrayBuffer());
           const doc = await PDFDocument.load(buffer);
+          if (doc.getPageCount() === 0) throw new Error(`${file.name} has no pages, so it cannot be merged.`);
+          setProgressMsg(`Adding ${file.name} (${mergedPages + 1}–${mergedPages + doc.getPageCount()} pages)…`);
           const pageIndices = doc.getPageIndices();
           const copiedPages = await mergedDoc.copyPages(doc, pageIndices);
           copiedPages.forEach((page) => mergedDoc.addPage(page));
+          mergedPages += copiedPages.length;
         }
         const pdfBytes = await mergedDoc.save();
-        const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
-        const mergedUrl = URL.createObjectURL(blob);
-        setResultUrl(mergedUrl);
-        setResultFileName('merged-document.pdf');
-        setStatusMessage(`Successfully combined ${files.length} PDF files.`);
+        publishResult(pdfBytes, 'merged-document.pdf');
+        setStatusMessage(`Merged ${files.length} files into one PDF with ${mergedPages} pages. Check the order in the preview, then download.`);
       } else if (toolSlug === 'jpg-to-pdf') {
         const pdfDoc = await PDFDocument.create();
         for (const file of files) {
@@ -292,10 +345,8 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
         }
         const bytes = await pdfDoc.save();
-        const blob = new Blob([bytes as any], { type: 'application/pdf' });
-        setResultUrl(URL.createObjectURL(blob));
-        setResultFileName('converted-images.pdf');
-        setStatusMessage(`Converted ${files.length} images into a clean PDF.`);
+        publishResult(bytes, 'converted-images.pdf');
+        setStatusMessage(`Converted ${files.length} images into a ${pdfDoc.getPageCount()}-page PDF. Each page uses the image's own size and quality.`);
       } else if (toolSlug === 'pdf-page-rotator') {
         const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
@@ -306,75 +357,110 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           page.setRotation({ type: RotationTypes.Degrees, angle: (page.getRotation().angle + rotationAngle) % 360 });
         }
         const bytes = await doc.save();
-        const blob = new Blob([bytes as any], { type: 'application/pdf' });
-        setResultUrl(URL.createObjectURL(blob));
-        setResultFileName('rotated-document.pdf');
-        setStatusMessage(`Rotated ${selectedPages.length} selected page(s) by ${rotationAngle}°.`);
+        publishResult(bytes, 'rotated-document.pdf');
+        setStatusMessage(`Rotated ${selectedPages.length} of ${pages.length} page(s) by ${rotationAngle}°. Other pages are unchanged.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
         const buffer = new Uint8Array(await files[0].arrayBuffer());
         const sourceDoc = await PDFDocument.load(buffer);
-        const targetDoc = await PDFDocument.create();
+        const separate = toolSlug === 'pdf-splitter' && splitSeparate;
 
         // Validate every 1-based page number/range before creating output.
-        const indicesArray = parsePdfPageRanges(pageRange, sourceDoc.getPageCount());
+        const selected = parsePdfPageRanges(pageRange, sourceDoc.getPageCount());
+        const groups = buildSplitGroups(selected, separate);
+        clearSplitResults();
 
-        const pages = await targetDoc.copyPages(sourceDoc, indicesArray);
-        pages.forEach((p) => targetDoc.addPage(p));
+        const produced: { name: string; url: string; pages: number }[] = [];
+        for (const group of groups) {
+          const targetDoc = await PDFDocument.create();
+          const copied = await targetDoc.copyPages(sourceDoc, group.indices);
+          copied.forEach((page) => targetDoc.addPage(page));
+          const bytes = await targetDoc.save();
+          const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
+          produced.push({ name: group.name, url: URL.createObjectURL(blob), pages: group.indices.length });
+        }
 
-        const bytes = await targetDoc.save();
-        const blob = new Blob([bytes as any], { type: 'application/pdf' });
-        setResultUrl(URL.createObjectURL(blob));
-        setResultFileName('extracted-pages.pdf');
-        setStatusMessage(`Extracted ${pages.length} pages successfully.`);
+        if (produced.length === 0) throw new Error('No pages were selected.');
+        setResultUrl((previous) => {
+          if (previous) URL.revokeObjectURL(previous);
+          return produced[0].url;
+        });
+        setResultFileName(produced[0].name);
+        if (separate) {
+          setSplitResults(produced);
+          setStatusMessage(`Split ${produced.length} selected page(s) into ${produced.length} separate PDF files. Use the download buttons below.`);
+        } else {
+          setSplitResults([]);
+          setStatusMessage(`${toolSlug === 'pdf-splitter' ? 'Split' : 'Extracted'} ${produced[0].pages} page(s) into one PDF. Check the preview, then download.`);
+        }
       } else if (toolSlug === 'pdf-compressor') {
         const targetBytes = Math.max(1, targetSizeValue) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
+        const originalBytes = new Uint8Array(await files[0].arrayBuffer());
         let bytes: Uint8Array;
-        let targetReached: boolean;
+        let targetReached = false;
+        let keptOriginal = false;
         if (rasterizeForCompression) {
           const compressed = await createRasterizedPdf(files[0], targetBytes);
           bytes = compressed.bytes;
           targetReached = compressed.targetReached;
+          if (bytes.byteLength >= originalBytes.byteLength) {
+            bytes = originalBytes;
+            keptOriginal = true;
+            targetReached = originalBytes.byteLength <= targetBytes;
+          }
         } else {
-          const buffer = new Uint8Array(await files[0].arrayBuffer());
-          const doc = await PDFDocument.load(buffer);
+          const doc = await PDFDocument.load(originalBytes);
           // Preserve selectable text and vector content in the default safe mode.
           bytes = await doc.save({ useObjectStreams: true });
+          // Never hand back a larger file and call it compression.
           targetReached = bytes.byteLength <= targetBytes;
+          if (bytes.byteLength >= originalBytes.byteLength) {
+            bytes = originalBytes;
+            keptOriginal = true;
+            targetReached = originalBytes.byteLength <= targetBytes;
+          }
         }
-        const blob = new Blob([bytes as any], { type: 'application/pdf' });
-        setResultUrl((previous) => {
-          if (previous) URL.revokeObjectURL(previous);
-          return URL.createObjectURL(blob);
-        });
-        setResultFileName('compressed-document.pdf');
-        const reduction = files[0].size > 0 ? Math.round((1 - blob.size / files[0].size) * 100) : 0;
-        setStatusMessage(targetReached
-          ? `Target reached: ${formatBytes(blob.size)} (target ${targetSizeValue} ${targetSizeUnit}). Size change: ${reduction}%. ${rasterizeForCompression ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`
-          : `Best result: ${formatBytes(blob.size)}; target was ${targetSizeValue} ${targetSizeUnit}. ${rasterizeForCompression ? 'Even the lowest tested page quality did not reach the target.' : 'Try enabling rasterized compression to shrink image-heavy PDFs; this turns each page into an image and removes selectable text.'} Size change: ${reduction}%.`);
+        publishResult(bytes, 'compressed-document.pdf');
+        const reduction = files[0].size > 0 ? Math.round((1 - bytes.byteLength / files[0].size) * 100) : 0;
+        const sizeNote = `Original ${formatBytes(files[0].size)} → ${formatBytes(bytes.byteLength)} (${reduction >= 0 ? reduction + '% smaller' : Math.abs(reduction) + '% larger'}).`;
+        if (keptOriginal) {
+          setStatusMessage(`${sizeNote} This PDF is already well optimised, so NOVA kept your original file instead of making it bigger. ${rasterizeForCompression ? '' : 'Turn on rasterized compression to shrink scanned pages, but text will no longer be selectable.'}`);
+        } else if (targetReached) {
+          setStatusMessage(`Target reached. ${sizeNote} ${rasterizeForCompression ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`);
+        } else {
+          setStatusMessage(`Smallest result found. ${sizeNote} ${rasterizeForCompression ? 'Even the lowest tested page quality did not reach the target.' : 'Try rasterized compression for image-heavy PDFs; this turns each page into an image and removes selectable text.'}`);
+        }
       } else if (toolSlug === 'pdf-page-deleter') {
         const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
-        if (doc.getPageCount() <= 1) {
-          throw new Error('This PDF has only one page. Deleting it would create an invalid empty PDF, so the page was kept.');
+        const pageCount = doc.getPageCount();
+        const toDelete = parsePdfPageRanges(pageRange, pageCount);
+        if (toDelete.length >= pageCount) {
+          throw new Error(`You selected all ${pageCount} pages. Keep at least one page, or use the splitter first.`);
         }
-        const pageToDelete = Number(pageRange) - 1;
-        if (Number.isInteger(pageToDelete) && pageToDelete >= 0 && pageToDelete < doc.getPageCount()) {
-          doc.removePage(pageToDelete);
-          const bytes = await doc.save();
-          const blob = new Blob([bytes as any], { type: 'application/pdf' });
-          setResultUrl(URL.createObjectURL(blob));
-          setResultFileName('page-removed.pdf');
-          setStatusMessage(`Removed page ${pageToDelete + 1}.`);
-        } else {
-          throw new Error('Invalid page number to delete.');
-        }
+        // Remove from the highest page number down so earlier indexes stay valid.
+        [...toDelete].sort((a, b) => b - a).forEach((index) => doc.removePage(index));
+        const bytes = await doc.save();
+        publishResult(bytes, 'page-removed.pdf');
+        const removedLabel = toDelete.length === 1 ? 'page' : 'pages';
+        setStatusMessage(`Removed ${toDelete.length} ${removedLabel} (${toDelete.map((index) => index + 1).join(', ')}). ${doc.getPageCount()} page(s) remain.`);
       }
     } catch (err: any) {
       console.error('PDF operation failed:', err?.stack || err);
       setErrorMsg(err.message || 'Error processing document. Ensure file is not password-protected.');
     } finally {
       setIsProcessing(false);
+      setProgressMsg('');
     }
+  };
+
+  const actionLabel: Record<string, string> = {
+    'pdf-merger': 'Merge PDFs',
+    'pdf-splitter': splitSeparate ? 'Split into separate PDFs' : 'Split PDF',
+    'pdf-page-extractor': 'Extract pages',
+    'pdf-page-deleter': 'Remove selected pages',
+    'pdf-page-rotator': 'Rotate pages',
+    'jpg-to-pdf': 'Convert images to PDF',
+    'pdf-compressor': 'Compress PDF',
   };
 
   const formatBytes = (bytes: number) => {
@@ -441,6 +527,9 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                   setImagePreviewUrls((previous) => { previous.forEach((url) => URL.revokeObjectURL(url)); return []; });
                   setFileHashes(null);
                   setFileDetails(null);
+                  setFilePageCounts([]);
+                  setProgressMsg('');
+                  clearSplitResults();
                 }}
                 className="text-xs text-rose-600 dark:text-rose-400 hover:underline"
               >
@@ -458,7 +547,10 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                     <span className="font-medium text-slate-900 dark:text-white truncate">{f.name}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-2">
-                    <span className="text-slate-500 font-mono">{formatBytes(f.size)}</span>
+                    <span className="text-slate-500 font-mono">
+                      {formatBytes(f.size)}
+                      {filePageCounts[i] > 0 ? ` · ${filePageCounts[i]} page${filePageCounts[i] === 1 ? '' : 's'}` : ''}
+                    </span>
                     {(toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf') && files.length > 1 && (
                       <div className="flex items-center gap-1">
                         <button
@@ -550,22 +642,37 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                 placeholder="1, 2, 4-6"
                 className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
+              {toolSlug === 'pdf-splitter' && (
+                <fieldset className="space-y-2">
+                  <legend className="text-xs font-semibold text-slate-700 dark:text-slate-200">Split mode</legend>
+                  <label className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="split-mode" checked={!splitSeparate} onChange={() => setSplitSeparate(false)} className="mt-0.5 accent-rose-500" />
+                    <span><strong>One PDF with the selected pages</strong><br /><span className="text-slate-500 dark:text-slate-400">Keeps the selected pages together in one file.</span></span>
+                  </label>
+                  <label className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="split-mode" checked={splitSeparate} onChange={() => setSplitSeparate(true)} className="mt-0.5 accent-rose-500" />
+                    <span><strong>Separate PDF for each page</strong><br /><span className="text-slate-500 dark:text-slate-400">Gives one small PDF per selected page, each with its own download button.</span></span>
+                  </label>
+                </fieldset>
+              )}
             </div>
           )}
 
           {toolSlug === 'pdf-page-deleter' && (
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Page Number to Remove (1 to {totalPages})
-              </label>
+                              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Pages to Remove (Total: {totalPages} pages)
+                </label>
               <input
-                type="number"
-                min="1"
-                max={totalPages}
+                type="text"
+                inputMode="numeric"
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
-                className="w-32 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                placeholder="1, 3, 5-8"
+                aria-label="Pages to remove"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
+              <p className="text-[11px] text-slate-500">Enter one page, a list, or ranges. At least one page must remain.</p>
             </div>
           )}
 
@@ -620,10 +727,14 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                   </>
                 ) : (
                   <>
-                    <FileText className="w-4 h-4" /> Run Operation
+                    <FileText className="w-4 h-4" /> {actionLabel[toolSlug] || 'Run Operation'}
                   </>
                 )}
               </button>
+
+              {progressMsg && (
+                <span role="status" className="text-xs text-slate-600 dark:text-slate-300">{progressMsg}</span>
+              )}
 
               {resultUrl && (
                 <a
@@ -652,8 +763,25 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
             </section>
           )}
 
+          {splitResults.length > 0 && (
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-4" aria-label="Split PDF downloads">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Separate files ({splitResults.length})</h3>
+              <ul className="mt-2 space-y-2">
+                {splitResults.map((item) => (
+                  <li key={item.name} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700/60 px-3 py-2 text-xs">
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{item.name} <span className="text-slate-500">· {item.pages} page</span></span>
+                    <a href={item.url} download={item.name} className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-2.5 py-1.5 font-semibold text-white hover:bg-rose-500">
+                      <Download className="h-3.5 w-3.5" /> Download
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] text-slate-500">Each file is ready in your browser. Save the ones you need.</p>
+            </section>
+          )}
+
           {statusMessage && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2 font-medium">
+            <div role="status" className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2 font-medium">
               <Check className="w-4 h-4" /> {statusMessage}
             </div>
           )}
