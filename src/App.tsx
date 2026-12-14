@@ -84,8 +84,25 @@ const AppContent: React.FC = () => {
     siteDescription: '',
     announcementBanner: { enabled: false, text: '', linkUrl: '' },
     maintenanceMode: false,
-    featureFlags: { guidesEnabled: true },
+    featureFlags: { guidesEnabled: true, ratingsEnabled: true, contactFormEnabled: true, pwaEnabled: true },
   });
+  React.useEffect(() => {
+    if (siteConfig.siteDescription) {
+      let description = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
+      if (!description) { description = document.createElement('meta'); description.name = 'description'; document.head.appendChild(description); }
+      description.content = siteConfig.siteDescription;
+    }
+    if (siteConfig.siteName) {
+      let siteName = document.querySelector('meta[property="og:site_name"]') as HTMLMetaElement | null;
+      if (!siteName) { siteName = document.createElement('meta'); siteName.setAttribute('property', 'og:site_name'); document.head.appendChild(siteName); }
+      siteName.content = siteConfig.siteName;
+    }
+    const icon = document.querySelector('link[rel="icon"]') as HTMLLinkElement | null;
+    if (icon && typeof (siteConfig as { logoUrl?: string }).logoUrl === 'string' && (siteConfig as { logoUrl?: string }).logoUrl) {
+      icon.href = (siteConfig as { logoUrl: string }).logoUrl;
+    }
+  }, [siteConfig.siteDescription, siteConfig.siteName, siteConfig.logoUrl]);
+
   React.useEffect(() => {
     let active = true;
     fetch('/site-config.json?ts=' + Date.now(), { cache: 'no-store' })
@@ -130,6 +147,10 @@ const AppContent: React.FC = () => {
       </section>;
     }
     if (!siteConfig.featureFlags.guidesEnabled && (normalizedPath === '/guides' || normalizedPath.startsWith('/guides/'))) return <HomePage />;
+    if (!siteConfig.featureFlags.contactFormEnabled && normalizedPath === '/contact') {
+      return <section className="mx-auto flex min-h-[45vh] max-w-xl flex-col items-center justify-center text-center"><h1 className="text-2xl font-bold">Contact is temporarily unavailable</h1><p className="mt-3 text-sm text-slate-500">Please check back later.</p></section>;
+    }
+
 
     // 1. Tool detail page: /tools/:slug
     if (normalizedPath.startsWith('/tools/')) {
@@ -285,7 +306,7 @@ const AppContent: React.FC = () => {
       <React.Suspense fallback={null}>{assistantReady && <NovaHelpBot />}</React.Suspense>
 
       {/* Centralised tool feedback and website exit-intent feedback */}
-      <FeedbackProvider path={normalizedPath} toolName={activeTool?.name} />
+      {siteConfig.featureFlags.ratingsEnabled !== false && <FeedbackProvider path={normalizedPath} toolName={activeTool?.name} />}
     </div>
   );
 };
