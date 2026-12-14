@@ -72,6 +72,7 @@ export interface SuiteInfo {
   accentBorder: string;
   accentText: string;
   badgeBg: string;
+  visible?: boolean;
 }
 
 export interface WorkflowStep {
