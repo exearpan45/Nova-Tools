@@ -16,6 +16,7 @@ import { TOOLS_BY_SLUG } from '../data/toolsData';
 import { playSound } from '../utils/soundEffects';
 import { trackFavoriteToggled } from '../utils/analytics';
 import { resolveTheme } from '../utils/theme';
+import { applyPerformanceMode, resolvePerformancePreference } from '../perf/performanceMode';
 import { recordToolOpen } from '../discovery/toolVisuals';
 
 export const DEFAULT_WIDGET_LAYOUT: WorkspaceWidgetConfig[] = [
@@ -143,6 +144,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   highContrast: false,
   soundEffects: false,
   ambientLighting: true,
+  performanceMode: 'auto',
 };
 
 const NovaContext = createContext<NovaContextType | undefined>(undefined);
@@ -345,6 +347,9 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     doc.classList.toggle('ambient-lighting', settings.ambientLighting !== false);
     doc.style.setProperty('--nova-accent', settings.accentColor);
     doc.style.setProperty('--nova-accent-soft', settings.accentColor + '24');
+    // LOW / BALANCED / FULL visual budget. AUTO reads coarse browser hints only.
+    const preference = settings.performanceMode ?? 'auto';
+    applyPerformanceMode(resolvePerformancePreference(preference), preference === 'auto' ? 'auto' : 'manual');
     return () => media.removeEventListener('change', applyTheme);
   }, [settings]);
 

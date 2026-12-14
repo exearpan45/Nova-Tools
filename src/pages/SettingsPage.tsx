@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Palette, Sliders, Shield, Eye, Trash2, Heart, Moon, Sun, Monitor, Smartphone,
-  Download, Share, Check, Keyboard, Compass, Database, Cpu, RotateCcw
+  Download, Share, Check, Keyboard, Compass, Database, Cpu, RotateCcw, Gauge, Zap, Leaf, Sparkles
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
 import { ThemeId } from '../types';
 import { SUITE_LIST } from '../data/suitesData';
+import { currentPerformanceMode, MODE_EVENT, type PerformanceMode } from '../perf/performanceMode';
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -34,6 +35,23 @@ export const SettingsPage: React.FC = () => {
   const { showToast } = useToast();
 
   const [pendingClear, setPendingClear] = useState<string | null>(null);
+  const [resolvedPerf, setResolvedPerf] = useState<PerformanceMode>(currentPerformanceMode);
+
+  useEffect(() => {
+    const onChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ mode: PerformanceMode }>).detail;
+      if (detail?.mode) setResolvedPerf(detail.mode);
+    };
+    window.addEventListener(MODE_EVENT, onChange);
+    return () => window.removeEventListener(MODE_EVENT, onChange);
+  }, []);
+
+  const performanceOptions: { id: 'auto' | PerformanceMode; name: string; desc: string; icon: React.ElementType }[] = [
+    { id: 'auto', name: 'Automatic', desc: 'NOVA picks a mode from safe browser hints', icon: Zap },
+    { id: 'low', name: 'Low resource', desc: 'Minimal effects, fastest tools', icon: Leaf },
+    { id: 'balanced', name: 'Balanced', desc: 'Normal animation and rendering', icon: Gauge },
+    { id: 'full', name: 'Full experience', desc: 'All visual effects and transitions', icon: Sparkles },
+  ];
 
   const themes: { id: ThemeId; name: string; desc: string; icon: React.ElementType }[] = [
     { id: 'amoled', name: 'AMOLED Dark', desc: 'True black surfaces, default', icon: Moon },
@@ -276,6 +294,58 @@ export const SettingsPage: React.FC = () => {
             <input type="checkbox" checked={settings.ambientLighting !== false} onChange={(e) => updateSettings({ ambientLighting: e.target.checked })} className="rounded text-violet-500 focus:ring-violet-500" />
           </label>
         </div>
+      </section>
+
+      {/* Performance Section */}
+      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold shrink-0">
+            <Gauge className="w-4 h-4 sm:w-5 sm:h-5" />
+          </div>
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Performance mode</h2>
+            <p className="text-[11px] sm:text-xs text-slate-400">
+              Controls animation and visual effects. No tool is ever disabled by a mode.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          {performanceOptions.map((option) => {
+            const selected = (settings.performanceMode ?? 'auto') === option.id;
+            const Icon = option.icon;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => updateSettings({ performanceMode: option.id })}
+                aria-pressed={selected}
+                className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left flex items-start justify-between gap-3 transition-colors ${
+                  selected
+                    ? 'nova-accent-border nova-accent-soft ring-2 nova-accent-ring'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <div className={`p-2 rounded-lg shrink-0 ${selected ? 'nova-accent-bg' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white block">{option.name}</span>
+                    <span className="text-[10px] sm:text-xs text-slate-400 block mt-0.5">{option.desc}</span>
+                  </div>
+                </div>
+                {selected && <Check className="nova-accent-text w-3.5 h-3.5 shrink-0 mt-0.5" />}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-[11px] text-slate-500 dark:text-slate-400" role="status">
+          Active now: <strong className="text-slate-700 dark:text-slate-200">{resolvedPerf.toUpperCase()}</strong>
+          {settings.performanceMode === 'auto' || !settings.performanceMode ? ' (chosen automatically)' : ' (chosen by you)'}.
+          Browsers do not report exact memory, so NOVA uses memory, CPU core and connection hints, plus one frame-rate sample.
+        </p>
       </section>
 
       {/* Experience & Shortcuts Section (Feature 16) */}

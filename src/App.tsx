@@ -11,8 +11,12 @@ const GlobalSearchModal = React.lazy(() => import('./components/GlobalSearchModa
 const MiniAppsManager = React.lazy(() => import('./components/MiniAppsManager').then((module) => ({ default: module.MiniAppsManager })));
 const ExperienceModals = React.lazy(() => import('./components/ExperienceModals').then((module) => ({ default: module.ExperienceModals })));
 import { SmartDropZone } from './components/SmartDropZone';
-import { NovaHelpBot } from './components/NovaHelpBot';
 import { FeedbackProvider } from './feedback/FeedbackProvider';
+// Ask NOVA carries the assistant engines and document parsers. It downloads
+// after the first paint so tool pages start faster on slow devices.
+const NovaHelpBot = React.lazy(() =>
+  import('./components/NovaHelpBot').then((module) => ({ default: module.NovaHelpBot })),
+);
 
 // Route-level code splitting keeps the initial workspace small on slower devices.
 const HomePage = React.lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
@@ -68,6 +72,15 @@ const AppContent: React.FC = () => {
     shortcutsOpen,
     notificationsOpen,
   } = useNova();
+
+  const [assistantReady, setAssistantReady] = React.useState(false);
+  React.useEffect(() => {
+    const enable = () => setAssistantReady(true);
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+      .requestIdleCallback;
+    if (typeof idle === 'function') idle(enable, { timeout: 4000 });
+    else window.setTimeout(enable, 2200);
+  }, []);
 
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
@@ -218,7 +231,7 @@ const AppContent: React.FC = () => {
       <OfflineIndicator />
 
       {/* Lightweight, site-data-grounded floating help assistant */}
-      <NovaHelpBot />
+      <React.Suspense fallback={null}>{assistantReady && <NovaHelpBot />}</React.Suspense>
 
       {/* Centralised tool feedback and website exit-intent feedback */}
       <FeedbackProvider path={normalizedPath} toolName={activeTool?.name} />

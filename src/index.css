@@ -687,3 +687,77 @@ input:focus, select:focus, textarea:focus {
     transform: scaleX(0);
   }
 }
+
+/* ==========================================================================
+   PERFORMANCE MODES
+   LOW removes effects that cost paint time on budget phones (2 GB RAM) and
+   older 4 GB laptops. It never hides content or disables a tool.
+   ========================================================================== */
+
+/* A fixed background is re-painted on every scroll on low-end mobile GPUs. */
+@media (max-width: 767px) {
+  html.dark body,
+  html.light body {
+    background-attachment: scroll;
+  }
+}
+
+html[data-perf="low"] body {
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
+
+html[data-perf="low"] .nova-glass,
+html[data-perf="low"] header,
+html[data-perf="low"] aside,
+html[data-perf="low"] .nova-workflow-banner,
+html[data-perf="low"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Decorative light blobs are the most expensive non-essential effect. */
+html[data-perf="low"] [class*="blur-["] {
+  filter: none !important;
+  opacity: 0.3;
+}
+
+html[data-perf="low"] .nova-home-hero,
+html[data-perf="low"] main section,
+html[data-perf="low"] .nova-tool-card,
+html[data-perf="low"] .nova-suite-card,
+html[data-perf="low"] .nova-tool-workbench {
+  box-shadow: none !important;
+}
+
+html[data-perf="low"] .animate-ambient-glow,
+html[data-perf="low"] .animate-page-enter,
+html[data-perf="low"] .animate-tool-enter,
+html[data-perf="low"] .nova-home-hero > div[aria-hidden="true"],
+html[data-perf="low"] .nova-home-hero > h1 span,
+html[data-perf="low"] .nova-catalog-enter,
+html[data-perf="low"] main .grid > div[class*="rounded-2xl"][class*="border"] {
+  animation: none !important;
+  will-change: auto !important;
+}
+
+html[data-perf="low"] main .grid > div[class*="rounded-2xl"][class*="border"] {
+  transform: none !important;
+  text-shadow: none !important;
+  transition: border-color 90ms linear !important;
+}
+
+html[data-perf="low"] *,
+html[data-perf="low"] *::before,
+html[data-perf="low"] *::after {
+  transition-duration: 90ms !important;
+}
+
+/* Keep the catalogue progress bar: it tells the user when the next set comes. */
+html[data-perf="low"] .nova-catalog-progress {
+  animation-duration: inherit !important;
+}
+
+html[data-perf="low"] html {
+  scroll-behavior: auto;
+}

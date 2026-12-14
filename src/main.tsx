@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import App from './App.tsx';
+import { initPerformanceMode } from './perf/performanceMode';
 import './index.css';
 import './styles/nova-design-system.css';
 
@@ -9,6 +10,10 @@ const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('NOVA Tools root element is missing.');
 }
+
+// Pick the visual budget before the first paint so slow devices never start
+// with the heaviest effects.
+initPerformanceMode();
 
 const root = createRoot(rootElement);
 

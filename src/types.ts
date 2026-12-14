@@ -92,6 +92,7 @@ export interface WorkflowDefinition {
 
 export type ThemeId = 'amoled' | 'dark' | 'light' | 'system';
 export type FontSizeId = 'sm' | 'md' | 'lg';
+export type { PerformancePreference, PerformanceMode } from './perf/performanceMode';
 
 export interface UserSettings {
   theme: ThemeId;
@@ -107,6 +108,8 @@ export interface UserSettings {
   highContrast: boolean;
   soundEffects?: boolean;
   ambientLighting?: boolean;
+  /** Automatic by default. Users can force LOW, BALANCED or FULL in Settings. */
+  performanceMode?: import('./perf/performanceMode').PerformancePreference;
 }
 
 export interface RecentToolItem {

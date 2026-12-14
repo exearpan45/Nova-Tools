@@ -52,7 +52,16 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
   const [query, setQuery] = useState('');
   const [selectedSuite, setSelectedSuite] = useState<ToolSuite | 'all'>('all');
   const [visibleCount, setVisibleCount] = useState(12);
+  const [pageHidden, setPageHidden] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
+
+  // A hidden tab must not keep a rotation timer alive.
+  useEffect(() => {
+    const onVisibility = () => setPageHidden(document.hidden);
+    onVisibility();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   const collections = useMemo(() => buildCatalogCollections(tools, seed), [tools, seed]);
   const total = collections.length;
@@ -65,7 +74,7 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
     return tools.filter((tool) => selectedSuite === 'all' || tool.suite === selectedSuite);
   }, [query, searchActive, selectedSuite, tools]);
 
-  const rotationPaused = paused || hovered || searchActive || !rotationEnabled || reducedMotion;
+  const rotationPaused = paused || hovered || searchActive || !rotationEnabled || reducedMotion || pageHidden;
 
   const goTo = useCallback((next: number) => {
     if (total === 0) return;

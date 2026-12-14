@@ -86,7 +86,12 @@ if (!quickActionBlock) {
 
 const suiteType = typesSource.match(/export type ToolSuite =([\s\S]*?);/);
 const declaredSuites = suiteType ? [...suiteType[1].matchAll(/'([^']+)'/g)].map((match) => match[1]) : [];
-const dispatchedSuites = new Set([...dispatcherSource.matchAll(/case '([^']+)'\s*:/g)].map((match) => match[1]));
+// The dispatcher maps each suite to a lazy loader (`image: () => import(...)`),
+// so accept either that map or a legacy switch case.
+const dispatchedSuites = new Set([
+  ...[...dispatcherSource.matchAll(/case '([^']+)'\s*:/g)].map((match) => match[1]),
+  ...[...dispatcherSource.matchAll(/^\s{2}([a-z]+):\s*\(\)\s*=>\s*import\(/gm)].map((match) => match[1]),
+]);
 for (const suite of declaredSuites) {
   if (!dispatchedSuites.has(suite)) errors.push(`Tool suite has no dispatcher case: ${suite}`);
 }
