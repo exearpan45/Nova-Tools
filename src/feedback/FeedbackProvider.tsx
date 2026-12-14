@@ -422,7 +422,7 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      className="nova-feedback-backdrop fixed inset-0 z-[200] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -432,7 +432,7 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
         role="dialog"
         aria-modal="true"
         aria-labelledby="nova-feedback-title"
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#0D1322] text-slate-100 shadow-2xl"
+        className="nova-feedback-dialog w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#0D1322] text-slate-100 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
           <div>

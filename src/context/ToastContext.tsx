@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { Check, Download, AlertCircle, Info } from 'lucide-react';
+import { reportNOVAClientIssue } from '../utils/activityReporter';
 
 export type ToastType = 'copied' | 'downloaded' | 'success' | 'info' | 'error';
 
@@ -21,6 +22,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
+    if (type === 'error') reportNOVAClientIssue(new Error('UserVisibleToolError'));
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev.slice(-2), { id, message, type }]); // Keep at most 3
 

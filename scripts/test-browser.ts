@@ -30,6 +30,22 @@ async function waitForServer() {
   throw new Error('Vite preview server did not become ready within 45 seconds.');
 }
 
+async function mockOptionalAdminApis(page: Page) {
+  // Vite preview serves the client bundle only; Vercel serverless functions are tested separately.
+  // Return empty, valid payloads for optional admin overrides so browser QA measures UI behavior,
+  // not expected 404s from API routes that do not exist in the static preview server.
+  await page.route('**/api/tool-overrides', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ overrides: [], configured: false }),
+  }));
+  await page.route('**/api/tool-visuals', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ visuals: [], configured: false }),
+  }));
+}
+
 async function createPdf(rotations: number[]) {
   const document = await PDFDocument.create();
   for (const rotation of rotations) {
@@ -60,6 +76,7 @@ async function run() {
   await waitForServer();
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  await mockOptionalAdminApis(page);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
 
@@ -168,9 +185,10 @@ async function run() {
   const manifest = await manifestResponse.json();
   assert.ok(manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-192x192.png?v=nova-brand-20261210-v6')) && manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-512x512.png?v=nova-brand-20261210-v6')), 'PWA manifest must reference the versioned current-brand icons.');
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
-  assert.match(await serviceWorkerResponse.text(), /nova-tools-v2\.9/, 'Service worker must invalidate the previous logo cache.');
+  assert.match(await serviceWorkerResponse.text(), /const CACHE_NAME = 'nova-tools-v[0-9]+\.[0-9]+-[^']+';/, 'Service worker must use a versioned cache namespace so activation invalidates older cached assets.');
+  assert.match(await serviceWorkerResponse.text(), /keys\.filter\(\(key\) => key !== CACHE_NAME\)\.map\(\(key\) => caches\.delete\(key\)\)/, 'Service worker activation must delete every cache namespace except the current one.');
 
-  const heroDescription = page.getByText('Compress, convert, calculate, create and organise — with a growing collection of free tools, focused studios and useful workflows in one place.');
+  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the task in your own words.' });
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
@@ -178,7 +196,7 @@ async function run() {
   await page.setViewportSize({ width: 1365, height: 900 });
 
   // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
-  const heroSearch = page.getByRole('textbox', { name: 'What would you like to do?' });
+  const heroSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
   await heroSearch.fill('image compressor');
   await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
   await heroSearch.fill('');
@@ -642,9 +660,10 @@ async function run() {
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
-  const quickAccessLink = mobileNav.getByRole('button', { name: /Quick access to favorites/i });
+  const quickAccessLink = mobileNav.getByRole('button', { name: /Saved tools/i });
   await quickAccessLink.waitFor({ state: 'visible' });
   assert.equal(await mobileNav.getByRole('button').count(), 6,
     'Mobile navigation should show six compact destinations including Quick Access.');

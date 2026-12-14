@@ -51,6 +51,7 @@ import { GuideDetailPage } from './pages/GuideDetailPage';
 // Data
 import { TOOLS_BY_SLUG } from './data/toolsData';
 import { normalizeRoutePath } from './utils/routing';
+import { installNOVAActivityMonitoring } from './utils/activityReporter';
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="flex min-h-[42vh] items-center justify-center" role="status" aria-live="polite">
@@ -62,6 +63,8 @@ const RouteLoadingFallback: React.FC = () => (
 );
 
 const AppContent: React.FC = () => {
+  React.useEffect(() => installNOVAActivityMonitoring(), []);
+
   const {
     currentPath,
     navigate,

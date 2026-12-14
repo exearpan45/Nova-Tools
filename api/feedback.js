@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { notifyAdminActivity } from "../server/activityNotifications.js";
 
 const env = process.env || {};
 const WINDOW_MS = 15 * 60 * 1000;
@@ -281,9 +282,11 @@ export default async function handler(req, res) {
       if (!response.ok) {
         const detail = await response.text();
         console.error("NOVA tool feedback RPC failed:", response.status, detail.slice(0, 240));
+        void notifyAdminActivity({ title: "Tool feedback could not be saved", message: "A visitor tried to submit feedback, but NOVA could not save it. The feedback form may be temporarily unavailable. Check the feedback database connection.", severity: "error", relatedType: "system", relatedId: "tool-feedback-storage-error" });
         return res.status(503).json({ error: "Feedback is temporarily unavailable." });
       }
       const ratingSynced = await submitToolRating(slug, rating, visitorHash);
+      if (!ratingSynced) void notifyAdminActivity({ title: "Community rating sync needs attention", message: "A visitor feedback entry was saved, but its community rating did not sync. Check the rating service before assuming the public average is up to date.", severity: "warning", relatedType: "system", relatedId: "tool-rating-sync-error" });
       const emailSent = await sendFeedbackNotification({
         type: "tool",
         rating,
@@ -326,6 +329,7 @@ export default async function handler(req, res) {
       if (!response.ok) {
         const detail = await response.text();
         console.error("NOVA website feedback failed:", response.status, detail.slice(0, 240));
+        void notifyAdminActivity({ title: "Website feedback could not be saved", message: "A visitor tried to submit website feedback, but NOVA could not save it. Check the website feedback database connection.", severity: "error", relatedType: "system", relatedId: "website-feedback-storage-error" });
         return res.status(503).json({ error: "Feedback is temporarily unavailable." });
       }
       const emailSent = await sendFeedbackNotification({
@@ -344,6 +348,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Choose a feedback type: tool or website." });
   } catch (error) {
     console.error("NOVA feedback API error:", error);
+    void notifyAdminActivity({ title: "NOVA feedback service needs attention", message: "The feedback service encountered a server-side problem while processing a submission. Check the feedback service and database connection.", severity: "error", relatedType: "system", relatedId: "feedback-service-error" });
     return res.status(503).json({ error: "Feedback is temporarily unavailable." });
   }
 }

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "audit:registry": "node scripts/audit-tool-registry.mjs",
-    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
+    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
     "clean": "rm -rf dist server.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "generate:sitemap": "tsx generate-sitemap.ts",
@@ -17,6 +17,7 @@
     "qa:tools": "tsx scripts/qa-tools.ts",
     "registry:build": "tsx generate-tool-registry.ts",
     "sitemap": "tsx generate-sitemap.ts",
+    "test:activity:api": "tsx scripts/test-activity-api.ts",
     "test:asknova": "tsx scripts/test-asknova.ts",
     "test:browser": "tsx scripts/test-browser.ts",
     "test:camera-errors": "tsx scripts/test-camera-errors.ts",
@@ -41,12 +42,13 @@
     "@vitejs/plugin-react": "^6.1.1",
     "dompurify": "^3.4.16",
     "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^4.10.38",
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {
     "@types/dompurify": "^3.2.0",
