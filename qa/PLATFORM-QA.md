@@ -3,10 +3,10 @@
 ## Scope of this round
 
 - Tool inventory: 320 tools read from `inventory.json` (65 core tools plus studio, lab, kit and utility tools).
-- Tools changed in this round: 6. PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
+- Tools changed in this round: 8. PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
 - Shared code added: `src/utils/pdfSplitPlan.ts` (split plan), `scripts/test-pdf-operations.ts` (unit checks), `npm run test:pdf-ops` (runs in the build).
 - Browser QA: local production build, Chromium, real files (4-page PDF, 240 × 160 PNG with transparency).
-- Not done in this round: individual redesign of the other 314 tools. Their UI, logic and tests were not changed.
+- Not done in this round: individual redesign of the other 312 tools. Their UI, logic and tests were not changed.
 
 ## What changed and why
 
@@ -39,11 +39,18 @@
 | Type check | `tsc --noEmit` | PASS |
 | Console errors on 6 PDF/image tool pages | Browser | PASS — none |
 
+## Desktop and mobile QA
+
+- Desktop (1366 × 900) and mobile (390 × 844) on the live site: PDF Splitter, PDF Page Deleter, Image Compressor and Image Resizer open, show the right tab title, and have no sideways scroll.
+- Mobile splitter: file list, page count and both split modes are visible and reachable.
+- Live downloads checked in Node: `page-removed.pdf` has 2 pages, a split file has 1 page, the compressed image is PNG 240 × 160 with transparency.
+- Live smoke check (`npm run smoke:live`): PASS — 4 key pages and all 12 footer link targets.
+
 ## Known limitations
 
 1. **PDF protection/encryption and PDF-to-image are not built.** No such tool exists in the repository, and adding encrypted-PDF writing needs a different library. Not faked.
 2. **PDF page reordering does not exist as a tool.** Only file order in the merger can be changed.
 3. **Text-preserving compression is limited.** It removes unused objects, but it cannot recompress embedded images. Scanned PDFs need rasterize mode, which caps at 80 pages and removes selectable text.
 4. **No background removal, OCR or animated-image tools.** Their backends do not exist.
-5. **Remaining 311 tools were not individually upgraded.** This round covered the PDF and image repair plus the shared helpers.
+5. **Remaining 312 tools were not individually upgraded.** This round covered the PDF and image repair plus the shared helpers.
 6. **Vercel dashboard status is not readable** without a token. Deployment was checked from the live site.
