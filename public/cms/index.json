@@ -1,0 +1,13 @@
+[
+  {
+    "id": "98a6a139-794d-49f7-ad3e-1e6df73971aa",
+    "title": "NOVA CSM test",
+    "slug": "nova-cms-test",
+    "type": "announcement",
+    "excerpt": "it was a test",
+    "body": "i am testing the feature",
+    "featured": false,
+    "author": "exe.arpan45@gmail.com",
+    "publishedAt": "2026-12-14T13:12:11.269Z"
+  }
+]
