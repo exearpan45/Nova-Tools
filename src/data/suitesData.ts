@@ -1,6 +1,7 @@
 import { SuiteInfo, ToolSuite } from '../types';
+import ADMIN_SUITE_MANIFEST from './adminSuiteOverrides.json';
 
-export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
+const BASE_SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   image: {
     id: 'image',
     order: 0,
@@ -185,7 +186,13 @@ export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = {
   },
 };
 
-export const SUITE_LIST = Object.values(SUITES_DATA).sort(
+type AdminSuiteManifest = { schemaVersion: number; overrides: Record<string, Partial<SuiteInfo> & { visible?: boolean }>; revisions: Array<Record<string, unknown>> };
+const ADMIN_SUITE_MANIFEST_TYPED = ADMIN_SUITE_MANIFEST as AdminSuiteManifest;
+export const SUITES_DATA: Record<ToolSuite, SuiteInfo> = Object.fromEntries(
+  Object.entries(BASE_SUITES_DATA).map(([id, suite]) => [id, { ...suite, ...(ADMIN_SUITE_MANIFEST_TYPED.overrides[id] || {}) }])
+) as Record<ToolSuite, SuiteInfo>;
+
+export const SUITE_LIST = Object.values(SUITES_DATA).filter((suite) => suite.visible !== false).sort(
   (a, b) => (a.order ?? 0) - (b.order ?? 0)
 );
 

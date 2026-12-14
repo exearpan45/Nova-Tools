@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "overrides": {
+    "image": {
+      "name": "Image Studio",
+      "description": "Compress and resize images directly in your browser.",
+      "icon": "Image",
+      "accentColor": "#06b6d4",
+      "order": 0,
+      "visible": true
+    }
+  },
+  "revisions": [
+    {
+      "id": "a2b13108-8894-425c-927d-30efeea3f24e",
+      "suiteId": "image",
+      "actor": "exe.arpan45@gmail.com",
+      "createdAt": "2026-12-14T13:45:32.841Z",
+      "before": null,
+      "after": {
+        "name": "Image Studio",
+        "description": "Compress and resize images directly in your browser.",
+        "icon": "Image",
+        "accentColor": "#06b6d4",
+        "order": 0,
+        "visible": true
+      },
+      "action": "update"
+    },
+    {
+      "id": "36f9eabb-59f7-40e1-a1e3-c745f223d18a",
+      "suiteId": "image",
+      "actor": "exe.arpan45@gmail.com",
+      "createdAt": "2026-12-14T13:45:35.146Z",
+      "before": {
+        "name": "Image Studio",
+        "description": "Compress and resize images directly in your browser.",
+        "icon": "Image",
+        "accentColor": "#06b6d4",
+        "order": 0,
+        "visible": true
+      },
+      "after": {
+        "name": "Image Studio",
+        "description": "Compress and resize images directly in your browser.",
+        "icon": "Image",
+        "accentColor": "#06b6d4",
+        "order": 0,
+        "visible": true
+      },
+      "action": "update"
+    }
+  ]
+}
