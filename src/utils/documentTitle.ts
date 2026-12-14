@@ -34,6 +34,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/recent': 'Recently Used',
   '/settings': 'Settings',
   '/about': 'About',
+  '/creator': 'Creator',
   '/contact': 'Contact',
   '/privacy': 'Privacy',
   '/privacy-policy': 'Privacy',

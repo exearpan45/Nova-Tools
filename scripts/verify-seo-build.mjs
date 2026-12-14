@@ -176,9 +176,17 @@ const calculatorHtml = read('tools/calculator/index.html');
 if (!calculatorHtml.includes('<h1>Calculator</h1>') || !calculatorHtml.includes('How to use the Calculator')) {
   fail('Tool-page SEO fallback content is missing or not route-specific.');
 }
-for (const route of ['/about', '/privacy-policy', '/contact', '/changelog']) {
+for (const route of ['/about', '/creator', '/privacy-policy', '/contact', '/changelog']) {
   if (!locs.includes(BASE_URL + route)) fail('Trust/content route is missing from the sitemap: ' + route);
 }
+const creatorHtml = read('creator/index.html');
+if (!creatorHtml.includes('<h1>Meet the Creator</h1>') || !creatorHtml.includes('Arpan Goswami')) {
+  fail('Creator page is missing its heading, creator name, or prerendered content.');
+}
+if (!creatorHtml.includes('rel="canonical" href="' + BASE_URL + '/creator"')) {
+  fail('Creator page canonical URL is missing or incorrect.');
+}
+if (/name="robots"\s+content="noindex/i.test(creatorHtml)) fail('Creator page must stay indexable.');
 
 const suiteRoutes = [
   '/image-tools', '/pdf-tools', '/text-typography-tools', '/developer-tools',

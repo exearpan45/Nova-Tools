@@ -41,6 +41,7 @@ const SettingsPage = React.lazy(() => import('./pages/SettingsPage').then((modul
 import {
   AboutPage, ContactPage, PrivacyPage, TermsPage, DisclaimerPage, CookiePolicyPage
 } from './pages/StaticPages';
+import { CreatorPage } from './pages/CreatorPage';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ConsentBanner } from './components/ConsentBanner';
 import { CategoryHubPage } from './pages/CategoryHubPage';
@@ -186,6 +187,8 @@ const AppContent: React.FC = () => {
         return <SettingsPage />;
       case '/about':
         return <AboutPage onNavigate={navigate} />;
+      case '/creator':
+        return <CreatorPage onNavigate={navigate} />;
       case '/contact':
         return <ContactPage onNavigate={navigate} />;
       case '/privacy':

@@ -26,6 +26,7 @@ const pages: Record<string, string> = {
   '/tools': 'Tools',
   '/guides': 'Guides',
   '/about': 'About',
+  '/creator': 'Creator',
   '/contact': 'Contact',
   '/privacy-policy': 'Privacy',
   '/terms': 'Terms',

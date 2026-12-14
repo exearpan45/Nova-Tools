@@ -159,6 +159,11 @@ const STATIC_PAGES: StaticPage[] = [
     description: 'Learn about NOVA Tools, an independent collection of browser-based calculators, file utilities, text tools, and developer helpers created by Arpan Goswami.'
   },
   {
+    path: '/creator',
+    title: 'Meet the Creator — NOVA Tools',
+    description: 'Meet Arpan Goswami, the creator and developer of NOVA Tools. Read about his interest in web development, software, artificial intelligence and practical digital products.'
+  },
+  {
     path: '/contact',
     title: 'Contact — NOVA Tools',
     description: 'Use the NOVA Tools contact form to report a bug, suggest a feature, share feedback, or send a general enquiry directly to the site maintainer.'
@@ -538,6 +543,21 @@ const STATIC_SEO_CONTENT: Record<string, {
       { title: 'Find the details behind a change', body: 'A feature announcement is a starting point, not a substitute for the instructions on the tool itself. Open the relevant page to see its current controls and examples. If an update changes a workflow you use regularly, test it with a non-sensitive sample first and report any unexpected behaviour with the browser and steps needed to reproduce it.' }
     ],
     links: [{ label: 'Read the changelog', path: '/changelog' }, { label: 'Browse all tools', path: '/tools' }, { label: 'Contact', path: '/contact' }]
+  },
+  '/creator': {
+    intro: 'NOVA Tools is created and maintained by Arpan Goswami. He builds and refines the tools, the interfaces and the written guidance on the site.',
+    sections: [
+      { title: 'About the creator', body: 'Arpan Goswami is interested in technology, web development and software development. His work on NOVA Tools focuses on practical browser utilities that complete a small task quickly, with clear labels and instructions.' },
+      { title: 'Skills and interests', body: 'The areas he works with include Python, HTML, web development, software development, interface design, artificial intelligence, and technology in general. These are working interests and skills, not claims of certification or formal qualification.' },
+      { title: 'Connect', body: 'Verified profiles, the portfolio and the contact address are listed on the creator page. The GitHub profile and the portfolio open in a new browser tab so the current NOVA Tools page stays open.' },
+      { title: 'How the project is built', body: 'The working principles are simple: build useful products, keep technology accessible, focus on performance, improve continuously, and learn through experimentation. Feedback about a confusing step or a broken page is used to plan the next release.' }
+    ],
+    links: [
+      { label: 'GitHub profile', path: 'https://github.com/exearpan45' },
+      { label: 'Portfolio', path: 'https://exearpan45.github.io/exearpan45' },
+      { label: 'About NOVA Tools', path: '/about' },
+      { label: 'Contact', path: '/contact' }
+    ]
   },
   '/contact': {
     intro: 'Use the NOVA Tools contact form to send a bug report, feature suggestion, feedback, or general enquiry directly to the site maintainer.',

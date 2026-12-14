@@ -1,6 +1,7 @@
 import React from 'react';
-import { Github, HeartHandshake, ShieldCheck, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
+import { CREATOR } from '../data/creatorData';
 
 interface FooterProps {
   onNavigate?: (path: string) => void;
@@ -23,6 +24,7 @@ const EXPLORE: FooterLink[] = [
 const COMPANY: FooterLink[] = [
   { id: 'footer-link-about', label: 'About', path: '/about' },
   { id: 'footer-link-contact', label: 'Contact', path: '/contact' },
+  { id: 'footer-link-creator', label: `Creator – ${CREATOR.displayName}`, path: CREATOR.path },
 ];
 
 const LEGAL: FooterLink[] = [
@@ -33,7 +35,7 @@ const LEGAL: FooterLink[] = [
 ];
 
 const linkClass =
-  'inline-flex min-h-10 items-center rounded-md text-sm text-slate-600 transition-colors hover:text-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-400 dark:hover:text-violet-300';
+  'inline-flex min-h-9 items-center rounded text-[13px] leading-5 text-slate-600 transition-colors hover:text-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-400 dark:hover:text-violet-300 sm:min-h-7';
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { navigate } = useNova();
@@ -45,10 +47,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     handleNav(path);
   };
 
-  const renderColumn = (title: string, links: FooterLink[]) => (
-    <nav aria-label={title} className="space-y-1.5">
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-500">{title}</h2>
-      <ul className="space-y-0.5">
+  const renderColumn = (title: string, links: FooterLink[], twoColumnsOnMobile = false) => (
+    <nav aria-label={title} className="space-y-1">
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-500">{title}</h2>
+      <ul className={twoColumnsOnMobile ? 'grid grid-cols-2 gap-x-4 sm:block' : undefined}>
         {links.map((link) => (
           <li key={link.id}>
             <a
@@ -67,58 +69,51 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
   return (
     <footer className="no-print mt-auto w-full border-t border-slate-200/80 bg-white dark:border-white/[.07] dark:bg-[#05070f]">
-      <div className="mx-auto w-full max-w-7xl px-4 py-9 sm:px-6 sm:py-11 lg:px-8">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-x-10">
+      <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-x-8">
           {/* Brand */}
-          <div className="col-span-2 space-y-3 md:col-span-4 lg:col-span-1">
+          <div className="col-span-2 space-y-2 md:col-span-4 lg:col-span-1">
             <a
               href="/"
               onClick={(event) => go(event, '/')}
-              className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
               aria-label="NOVA Tools home"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
-              <span className="text-base font-black tracking-tight text-slate-950 dark:text-white">
+              <span className="text-sm font-black tracking-tight text-slate-950 dark:text-white">
                 NOVA <span className="text-violet-600 dark:text-violet-300">Tools</span>
               </span>
             </a>
-            <p className="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
-              A single place for practical browser tools: documents, images, text, developer utilities, calculations,
-              guides and the NOVA workspace.
+            <p className="max-w-xs text-xs leading-5 text-slate-600 dark:text-slate-400">
+              Practical browser tools for files, images, text, developers and everyday work.
             </p>
-            <p className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-500">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden="true" />
-              Many tools run in your browser. Where a feature uses an external service, its page says so.
-            </p>
-            <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500">
-              <HeartHandshake className="h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
-              Built and improved in public, one release at a time.
+            <p className="max-w-xs text-[11px] leading-4 text-slate-500 dark:text-slate-500">
+              Many tools run in your browser. Pages that use an external service say so.
             </p>
           </div>
 
           {renderColumn('Explore', EXPLORE)}
           {renderColumn('Company', COMPANY)}
-          {renderColumn('Legal', LEGAL)}
+          {renderColumn('Legal', LEGAL, true)}
         </div>
 
-        <div className="mt-9 flex flex-col gap-3 border-t border-slate-200/80 pt-5 text-xs text-slate-500 dark:border-white/[.07] dark:text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} NOVA Tools. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <a href="/privacy-policy" onClick={(event) => go(event, '/privacy-policy')} className="inline-flex min-h-10 items-center hover:text-violet-600 dark:hover:text-violet-300">Privacy</a>
-            <a href="/terms" onClick={(event) => go(event, '/terms')} className="inline-flex min-h-10 items-center hover:text-violet-600 dark:hover:text-violet-300">Terms</a>
-            <a href="/cookie-policy" onClick={(event) => go(event, '/cookie-policy')} className="inline-flex min-h-10 items-center hover:text-violet-600 dark:hover:text-violet-300">Cookies</a>
+        <div className="mt-4 flex flex-col gap-2 border-t border-slate-200/80 pt-3 text-xs text-slate-500 dark:border-white/[.07] dark:text-slate-500 sm:mt-5 sm:pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+          <p className="leading-5">
+            © {year} NOVA Tools. All rights reserved. | Created and maintained by{' '}
             <a
-              href="https://github.com/exearpan45/Nova-Tools"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 hover:text-violet-600 dark:hover:text-violet-300"
+              href={CREATOR.path}
+              onClick={(event) => go(event, CREATOR.path)}
+              className="underline-offset-2 transition-colors hover:text-violet-600 hover:underline dark:hover:text-violet-300"
             >
-              <Github className="h-3.5 w-3.5" aria-hidden="true" /> Source
+              {CREATOR.name}
             </a>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-0">
+            <a href="/privacy-policy" onClick={(event) => go(event, '/privacy-policy')} className="inline-flex min-h-9 items-center hover:text-violet-600 dark:hover:text-violet-300 sm:min-h-7">Privacy</a>
+            <a href="/terms" onClick={(event) => go(event, '/terms')} className="inline-flex min-h-9 items-center hover:text-violet-600 dark:hover:text-violet-300 sm:min-h-7">Terms</a>
+            <a href="/cookie-policy" onClick={(event) => go(event, '/cookie-policy')} className="inline-flex min-h-9 items-center hover:text-violet-600 dark:hover:text-violet-300 sm:min-h-7">Cookies</a>
           </div>
         </div>
       </div>

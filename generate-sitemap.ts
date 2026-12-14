@@ -32,6 +32,7 @@ const STATIC_ROUTES = [
   '/tools',
   '/visual-finder',
   '/about',
+  '/creator',
   '/contact',
   '/privacy-policy',
   '/cookie-policy',
