@@ -549,11 +549,12 @@ const STATIC_SEO_CONTENT: Record<string, {
     sections: [
       { title: 'About the creator', body: 'Arpan Goswami is interested in technology, web development and software development. His work on NOVA Tools focuses on practical browser utilities that complete a small task quickly, with clear labels and instructions.' },
       { title: 'Skills and interests', body: 'The areas he works with include Python, HTML, web development, software development, interface design, artificial intelligence, and technology in general. These are working interests and skills, not claims of certification or formal qualification.' },
-      { title: 'Connect', body: 'Verified profiles, the portfolio and the contact address are listed on the creator page. The GitHub profile and the portfolio open in a new browser tab so the current NOVA Tools page stays open.' },
+      { title: 'Connect', body: 'Verified profiles, the portfolio and the contact address are listed on the creator page. GitHub, Instagram and the portfolio open in a new browser tab so the current NOVA Tools page stays open.' },
       { title: 'How the project is built', body: 'The working principles are simple: build useful products, keep technology accessible, focus on performance, improve continuously, and learn through experimentation. Feedback about a confusing step or a broken page is used to plan the next release.' }
     ],
     links: [
       { label: 'GitHub profile', path: 'https://github.com/exearpan45' },
+      { label: 'Instagram profile', path: 'https://www.instagram.com/_arpan.x/' },
       { label: 'Portfolio', path: 'https://exearpan45.github.io/exearpan45' },
       { label: 'About NOVA Tools', path: '/about' },
       { label: 'Contact', path: '/contact' }

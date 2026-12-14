@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  ArrowUpRight, Brain, Code2, Cpu, Github, Globe, Layers, Mail,
-  Palette, Sparkles, Terminal, Wand2
+  ArrowUpRight, Brain, Code2, Cpu, Github, Globe, Instagram, Layers, Mail,
+  Palette, Terminal, Wand2
 } from 'lucide-react';
 import { CREATOR } from '../data/creatorData';
 
@@ -206,7 +206,7 @@ export const CreatorPage: React.FC<CreatorPageProps> = ({ onNavigate }) => {
             </span>
           </a>
 
-          {instagram ? (
+          {instagram && (
             <a
               href={instagram}
               target="_blank"
@@ -214,30 +214,18 @@ export const CreatorPage: React.FC<CreatorPageProps> = ({ onNavigate }) => {
               className={`${cardClass} group flex items-start gap-3 transition-colors hover:border-violet-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500`}
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300">
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
+                <Instagram className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
                   Instagram
-                  <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
                 <span className="mt-1 block break-words text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  {instagram.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                  {CREATOR.instagramHandle}
                 </span>
               </span>
             </a>
-          ) : (
-            <div className={`${cardClass} flex items-start gap-3 sm:col-span-2`}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">Instagram</span>
-                <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  No verified Instagram profile is listed yet. The card appears here once a confirmed account is added.
-                </span>
-              </span>
-            </div>
           )}
         </div>
       </section>

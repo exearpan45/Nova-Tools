@@ -16,5 +16,6 @@ export const CREATOR = {
   portfolio: 'https://exearpan45.github.io/exearpan45',
   email: 'exe.arpan45@gmail.com',
   /** Leave empty until a verified profile URL exists; the card stays hidden. */
-  instagram: '',
+  instagram: 'https://www.instagram.com/_arpan.x/',
+  instagramHandle: '@_arpan.x',
 } as const;
