@@ -15,12 +15,30 @@ export interface Guide {
   relatedLinks: { label: string; path: string }[];
 }
 
+/**
+ * The nine public guide categories, in display order.
+ * Every guide must use one of these names so the filter bar stays fixed.
+ */
+export const GUIDE_CATEGORIES = [
+  'Getting Started',
+  'PDF Tools',
+  'Image Tools',
+  'Text Tools',
+  'Developer Tools',
+  'Productivity',
+  'NOVA Workspace',
+  'NOVA Flow',
+  'Ask NOVA AI',
+] as const;
+
+export type GuideCategory = (typeof GUIDE_CATEGORIES)[number];
+
 export const GUIDES: Guide[] = [
   {
     slug: 'convert-images-to-pdf',
     title: 'How to Convert Images to PDF in Your Browser',
     description: 'A practical workflow for combining JPG, PNG and other supported images into one PDF while checking page order, orientation and output quality.',
-    category: 'PDF & Images',
+    category: 'PDF Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Prepare the source images', paragraphs: ['Collect the images you want to include and give them clear filenames before selecting them. If the pages belong in a particular order, sort them first so it is easier to review the sequence in the converter.', 'Check that each file opens normally and uses a supported image format. Very large photographs can use substantial browser memory, so start with a small sample if you are unsure how your device will handle the batch.'] },
@@ -33,7 +51,7 @@ export const GUIDES: Guide[] = [
     slug: 'merge-pdf-files-in-order',
     title: 'How to Merge PDF Files in the Correct Order',
     description: 'Learn how to combine several PDF documents, arrange pages before merging and verify the final file without losing the originals.',
-    category: 'PDF & Files',
+    category: 'PDF Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Plan the document sequence', paragraphs: ['Decide which document should appear first and which should appear last. A simple filename prefix such as 01, 02 and 03 can make the intended order easier to see when you select multiple files.', 'Open each source PDF once to confirm that it is the right document and that its pages are readable. If you need only a few pages from a large file, extract those pages before merging.'] },
@@ -46,7 +64,7 @@ export const GUIDES: Guide[] = [
     slug: 'extract-pages-from-pdf',
     title: 'How to Extract Specific Pages from a PDF',
     description: 'Understand page ranges, single-page selections and the checks to make before sharing an extracted PDF.',
-    category: 'PDF & Files',
+    category: 'PDF Tools',
     readingTime: '3 min read',
     sections: [
       { heading: 'Identify the pages you need', paragraphs: ['Open the PDF and note the page numbers shown by the reader. Printed page labels can differ from the PDF file page index when a document contains a cover, preface or Roman-numbered section.', 'Write down the exact pages or ranges before opening the extractor. This reduces mistakes when a document contains many pages or several separate sections.'] },
@@ -59,7 +77,7 @@ export const GUIDES: Guide[] = [
     slug: 'compress-images-for-web',
     title: 'How to Compress Images for a Faster Website',
     description: 'Choose sensible image dimensions and quality settings to reduce page weight while keeping images clear on common screens.',
-    category: 'Image Processing',
+    category: 'Image Tools',
     readingTime: '5 min read',
     sections: [
       { heading: 'Start with the display size', paragraphs: ['An image does not need to be several thousand pixels wide if it will only appear in a small card. Estimate the largest display size and export close to the pixel dimensions your layout actually needs.', 'Keep an untouched source copy. If you later change the page layout or need a larger image, the original gives you room to export again without repeatedly recompressing an already compressed file.'] },
@@ -72,7 +90,7 @@ export const GUIDES: Guide[] = [
     slug: 'choose-jpeg-png-webp-avif',
     title: 'JPEG vs PNG vs WebP vs AVIF: Which Image Format Should You Choose?',
     description: 'Compare common image formats by transparency, photographic detail, file size and browser or platform compatibility.',
-    category: 'Image Processing',
+    category: 'Image Tools',
     readingTime: '5 min read',
     sections: [
       { heading: 'Understand the main differences', paragraphs: ['JPEG is widely supported and often suitable for photographs. PNG supports lossless images and transparency, which makes it useful for logos, interface graphics and screenshots with sharp edges.', 'WebP supports lossy and lossless compression and transparency. AVIF can produce compact images, but the best choice depends on the browsers, editing tools and publishing systems your audience uses.'] },
@@ -85,7 +103,7 @@ export const GUIDES: Guide[] = [
     slug: 'resize-images-without-distortion',
     title: 'How to Resize an Image Without Stretching or Distorting It',
     description: 'Use aspect ratios, proportional dimensions and careful previews to resize an image while preserving its original shape.',
-    category: 'Image Processing',
+    category: 'Image Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Understand the aspect ratio', paragraphs: ['An image aspect ratio describes the relationship between its width and height. If the width and height are both changed by the same scale factor, the image keeps its original proportions.', 'For example, an image that is twice as wide as it is tall has a 2:1 ratio. If you choose a new width, calculate the height using the same ratio rather than entering unrelated values.'] },
@@ -98,7 +116,7 @@ export const GUIDES: Guide[] = [
     slug: 'create-and-test-website-qr-codes',
     title: 'How to Create and Test a QR Code for a Website',
     description: 'Create a QR code for a web address, choose readable styling and verify the destination before printing or sharing it.',
-    category: 'QR & Web',
+    category: 'Productivity',
     readingTime: '3 min read',
     sections: [
       { heading: 'Prepare the destination URL', paragraphs: ['Copy the complete website address and check that it opens correctly in a browser. Use the public page you intend people to visit rather than a private editing or preview address.', 'Keep the URL as short and clear as practical. Long addresses can create denser QR patterns, which may be harder to scan when printed very small.'] },
@@ -111,7 +129,7 @@ export const GUIDES: Guide[] = [
     slug: 'make-a-wifi-qr-code-safely',
     title: 'How to Make a Wi-Fi QR Code and Share It Carefully',
     description: 'Create a QR code for a wireless network, check the network details and understand when it is appropriate to share it.',
-    category: 'QR & Web',
+    category: 'Productivity',
     readingTime: '3 min read',
     sections: [
       { heading: 'Confirm the network details', paragraphs: ['Before creating a Wi-Fi QR code, confirm the exact network name and security type with the network owner. Network names are case-sensitive on some devices, so copy the details rather than guessing.', 'Only create a code for a network you are authorised to share. Do not use a public sign or an untrusted device to expose a private network password.'] },
@@ -137,7 +155,7 @@ export const GUIDES: Guide[] = [
     slug: 'convert-csv-to-json',
     title: 'How to Convert CSV Data to JSON',
     description: 'Prepare a CSV file, understand headers and quoted values, then convert rows into JSON objects and verify the output.',
-    category: 'Data & Tables',
+    category: 'Developer Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Check the CSV structure', paragraphs: ['A typical CSV file contains one row of column headings followed by data rows. Check that each row has the expected number of fields and that quoted values are closed correctly.', 'Commas can appear inside a quoted field, so splitting every line at every comma is not a reliable CSV parsing method. Use a parser that respects quoted fields and escaped quotation marks.'] },
@@ -163,7 +181,7 @@ export const GUIDES: Guide[] = [
     slug: 'check-file-integrity-with-sha256',
     title: 'How to Check File Integrity with a SHA-256 Checksum',
     description: 'Learn how to calculate a file hash and compare it with a trusted checksum without confusing integrity checks with malware detection.',
-    category: 'Security & Files',
+    category: 'Developer Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Understand what a checksum tells you', paragraphs: ['A cryptographic hash produces a fixed-length digest from file contents. If the file changes, its digest will usually change as well, which makes a checksum useful for comparing two copies.', 'A matching hash is meaningful only when the reference checksum comes from a source you trust. A hash copied from the same untrusted download page does not independently establish that the file is genuine.'] },
@@ -176,7 +194,7 @@ export const GUIDES: Guide[] = [
     slug: 'create-unique-passwords',
     title: 'How to Create and Manage Unique Passwords',
     description: 'Learn why password uniqueness matters, how random generation helps and why a password manager is useful for keeping credentials separate.',
-    category: 'Security & Privacy',
+    category: 'Productivity',
     readingTime: '4 min read',
     sections: [
       { heading: 'Use a different password for each account', paragraphs: ['Reusing the same password across multiple websites creates a chain of risk: if one service is compromised, the same password may be tried elsewhere. Unique credentials limit that kind of reuse.', 'A longer random password is generally harder to guess than a short predictable phrase. Avoid personal details, common patterns and small changes to an old password.'] },
@@ -215,7 +233,7 @@ export const GUIDES: Guide[] = [
     slug: 'count-words-and-characters',
     title: 'How Word and Character Counters Work',
     description: 'Understand common word-count and character-count rules, including spaces, line breaks and differences between writing platforms.',
-    category: 'Writing & Text',
+    category: 'Text Tools',
     readingTime: '3 min read',
     sections: [
       { heading: 'Know which count you need', paragraphs: ['A word count usually estimates the number of word-like groups in a passage. A character count may include spaces and punctuation, or exclude spaces depending on the selected mode.', 'Different publishing platforms can use slightly different counting rules for contractions, hyphenated words, emojis and non-Latin scripts. Treat an online count as a useful estimate unless the destination platform provides its own official counter.'] },
@@ -228,7 +246,7 @@ export const GUIDES: Guide[] = [
     slug: 'build-css-gradients',
     title: 'How to Build a CSS Gradient That Fits Your Interface',
     description: 'Learn how colour stops, direction and contrast work together when creating a reusable CSS gradient background.',
-    category: 'Design & CSS',
+    category: 'Developer Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Choose a purpose and direction', paragraphs: ['Decide whether the gradient is a subtle surface, a decorative accent or a strong visual feature. A gentle direction and a small number of related colours can work well behind interface content.', 'Linear gradients move along an angle or direction, while radial gradients spread from a chosen point. Choose the type that supports the layout instead of adding colour without a clear purpose.'] },
@@ -241,7 +259,7 @@ export const GUIDES: Guide[] = [
     slug: 'check-colour-contrast',
     title: 'How to Check Colour Contrast for Readable Interfaces',
     description: 'Use contrast ratios as one part of an accessible colour system and review text, controls and focus states in their real layout.',
-    category: 'Accessibility & Design',
+    category: 'Developer Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Understand foreground and background', paragraphs: ['Contrast describes the difference in perceived brightness between text or interface elements and the surface behind them. A low contrast combination can be difficult for many people to read, especially at small sizes.', 'Check the actual foreground and background pair used by the component. Gradients, transparency, images and hover states can change the effective colours.'] },
@@ -254,7 +272,7 @@ export const GUIDES: Guide[] = [
     slug: 'convert-units-and-data-sizes',
     title: 'How to Convert Units and Understand Data Sizes',
     description: 'Avoid common mistakes when converting measurements, time values and digital storage units by checking labels and number bases.',
-    category: 'Everyday Utilities',
+    category: 'Productivity',
     readingTime: '4 min read',
     sections: [
       { heading: 'Check the unit before calculating', paragraphs: ['A number is meaningful only when its unit is clear. Write down the starting unit and the target unit before converting, and check whether the conversion is exact or an approximation.', 'For physical measurements, use the same unit system throughout a calculation. Mixing metres and centimetres or hours and minutes without converting first can produce a result that is off by a factor.'] },
@@ -267,7 +285,7 @@ export const GUIDES: Guide[] = [
     slug: 'plan-a-balanced-study-session',
     title: 'How to Plan a Balanced Study Session with a Timer',
     description: 'Break a study task into manageable steps, use a timer flexibly and leave room for review and breaks.',
-    category: 'Student & Academic',
+    category: 'Productivity',
     readingTime: '4 min read',
     sections: [
       { heading: 'Choose one clear task', paragraphs: ['Start by writing down what you want to understand or finish. A specific task such as reviewing one concept or solving a short set of practice problems is easier to begin than a vague goal to study everything.', 'Estimate the work realistically and divide a large topic into smaller steps. A timer is a planning aid; it should not become pressure to work continuously or ignore how you feel.'] },

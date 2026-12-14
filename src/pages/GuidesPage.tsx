@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Search, BookOpen, ArrowRight } from 'lucide-react';
-import { GUIDES } from '../data/guidesData';
+import { GUIDE_CATEGORIES, GUIDES } from '../data/guidesData';
 
 export const GuidesPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All topics');
-  const categories = useMemo(() => ['All topics', ...Array.from(new Set(GUIDES.map((guide) => guide.category)))], []);
+  // Keep the filter bar in the agreed order, even when a category has no guides.
+  const categories = useMemo(() => ['All topics', ...GUIDE_CATEGORIES], []);
   const filteredGuides = useMemo(() => {
     const term = query.trim().toLowerCase();
     return GUIDES.filter((guide) => {
