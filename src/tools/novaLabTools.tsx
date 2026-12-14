@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, RefreshCw, Upload } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { withPngDpi } from '../utils/imageMeta';
 import { KitRunner, type KitSpec, type Values } from './novaKitTools';
 
 /**
@@ -1751,6 +1752,8 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
       { key: 'y', label: 'Top (px)', kind: 'number' as const, value: '0' },
       { key: 'width', label: 'Width (px)', kind: 'number' as const, value: '600' },
       { key: 'height', label: 'Height (px)', kind: 'number' as const, value: '400' },
+      { key: 'format', label: 'Output format', kind: 'select' as const, value: 'image/png', options: [{ value: 'image/png', label: 'PNG (keeps transparency)' }, { value: 'image/jpeg', label: 'JPEG (smaller, no transparency)' }, { value: 'image/webp', label: 'WebP' }] },
+      { key: 'quality', label: 'Quality (JPEG and WebP)', kind: 'number' as const, value: '90' },
     ];
     if (slug === 'image-dpi-resizer') return [
       { key: 'inches', label: 'Print width (inches)', kind: 'number' as const, value: '6' },
@@ -1769,10 +1772,21 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
     setValues({});
     setMessage('');
     setError('');
-    setDownload(null);
+    setDownload((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return null;
+    });
     setFile(null);
     if (inputRef.current) inputRef.current.value = '';
   };
+
+  // Release the result preview when the tool closes.
+  useEffect(() => () => {
+    setDownload((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return null;
+    });
+  }, []);
 
   const pick = (next: File | null) => {
     setDownload(null);
@@ -1786,7 +1800,10 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
   };
 
   const save = (blob: Blob, name: string) => {
-    setDownload({ name, url: URL.createObjectURL(blob), size: blob.size });
+    setDownload((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return { name, url: URL.createObjectURL(blob), size: blob.size };
+    });
   };
 
   const run = async () => {
@@ -1821,45 +1838,73 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         if (!context) throw new Error('This browser cannot draw on a canvas.');
+        const encode = async (format: string, qualityPercent: number) => {
+          if (!Number.isFinite(qualityPercent) || qualityPercent < 1 || qualityPercent > 100) {
+            throw new Error('Quality must be between 1 and 100.');
+          }
+          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format, qualityPercent / 100));
+          if (!blob) throw new Error('The browser cannot write that format. Try PNG.');
+          return blob;
+        };
+        const extensionFor = (format: string) => (format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg');
+        const sizeKb = (bytes: number) => `${Math.round((bytes / 1024) * 10) / 10} KB`;
+
         if (slug === 'image-crop-tool') {
-          const x = Math.max(0, Math.round(Number(current('x')) || 0));
-          const y = Math.max(0, Math.round(Number(current('y')) || 0));
+          const x = Math.round(Number(current('x')) || 0);
+          const y = Math.round(Number(current('y')) || 0);
           const width = Math.round(Number(current('width')) || 0);
           const height = Math.round(Number(current('height')) || 0);
+          if (x < 0 || y < 0) throw new Error('Left and top values cannot be negative.');
           if (width < 1 || height < 1) throw new Error('Width and height must be at least 1 pixel.');
-          if (x + width > bitmap.width || y + height > bitmap.height) throw new Error(`The crop box is outside the image (${bitmap.width} × ${bitmap.height}).`);
+          if (x + width > bitmap.width || y + height > bitmap.height) {
+            throw new Error(`The crop box is outside the image (${bitmap.width} × ${bitmap.height}). Move it left or up, or use a smaller size.`);
+          }
+          const format = current('format');
           canvas.width = width;
           canvas.height = height;
+          if (format === 'image/jpeg') {
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, width, height);
+          }
           context.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
-          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-          if (!blob) throw new Error('The browser could not create the image.');
-          save(blob, `${slug}.png`);
-          setMessage(`Cropped ${width} × ${height} px from a ${bitmap.width} × ${bitmap.height} image.`);
+          const blob = await encode(format, Number(current('quality')) || 90);
+          save(blob, `cropped.${extensionFor(format)}`);
+          setMessage(`Cropped ${width} × ${height} px from a ${bitmap.width} × ${bitmap.height} image.\nOutput: ${extensionFor(format).toUpperCase()}, ${sizeKb(blob.size)}.`);
         } else if (slug === 'image-dpi-resizer') {
           const inches = Number(current('inches')) || 0;
           const dpi = Number(current('dpi')) || 0;
           if (inches <= 0 || dpi <= 0) throw new Error('Enter a print width and a DPI above zero.');
+          if (dpi > 2400) throw new Error('Use a DPI value of 2400 or less.');
           const width = Math.round(inches * dpi);
           const height = Math.round((bitmap.height / bitmap.width) * width);
+          if (width < 1 || height < 1) throw new Error('That print size is too small to make an image.');
+          if (width * height > 40_000_000) {
+            throw new Error(`That would be ${width} × ${height} px (${Math.round((width * height) / 1e6)} megapixels). Keep it under 40 megapixels so the browser does not run out of memory.`);
+          }
           canvas.width = width;
           canvas.height = height;
           context.imageSmoothingQuality = 'high';
           context.drawImage(bitmap, 0, 0, width, height);
-          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-          if (!blob) throw new Error('The browser could not create the image.');
-          save(blob, `${slug}.png`);
-          setMessage(`Resampled to ${width} × ${height} px, which prints ${inches} inches wide at ${dpi} DPI.`);
+          const png = await encode('image/png', 100);
+          // Canvas output has no DPI field, so write a real pHYs chunk.
+          const withDpi = withPngDpi(new Uint8Array(await png.arrayBuffer()), dpi);
+          const blob = new Blob([withDpi as unknown as BlobPart], { type: 'image/png' });
+          save(blob, 'print-size.png');
+          setMessage(`Resampled to ${width} × ${height} px (${sizeKb(blob.size)}).\nThe PNG now records ${dpi} DPI, so it prints ${inches} inches wide.`);
         } else {
           const format = current('format');
-          const quality = Math.max(0.1, Math.min(1, (Number(current('quality')) || 85) / 100));
           canvas.width = bitmap.width;
           canvas.height = bitmap.height;
+          if (format === 'image/jpeg') {
+            // JPEG has no transparency; fill white so transparent areas do not turn black.
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+          }
           context.drawImage(bitmap, 0, 0);
-          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format, quality));
-          if (!blob) throw new Error('The browser cannot write that format. Try PNG.');
-          const extension = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
-          save(blob, `${slug}.${extension}`);
-          setMessage(`Converted to ${extension.toUpperCase()} at ${Math.round((blob.size / 1024) * 10) / 10} KB.`);
+          const blob = await encode(format, Number(current('quality')) || 85);
+          const extension = extensionFor(format);
+          save(blob, `converted.${extension}`);
+          setMessage(`Converted to ${extension.toUpperCase()} at ${bitmap.width} × ${bitmap.height} px.\nOriginal ${sizeKb(file.size)} → output ${sizeKb(blob.size)}.`);
         }
       }
     } catch (caught) {
@@ -1925,6 +1970,13 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
             )}
           </div>
           <pre data-action="output" className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-white/10 dark:bg-black/40 dark:text-slate-200">{message}</pre>
+          {download && /\.(png|jpe?g|webp)$/i.test(download.name) && (
+            <img
+              src={download.url}
+              alt="Preview of the generated image"
+              className="max-h-64 w-auto rounded-xl border border-slate-200 object-contain dark:border-white/10"
+            />
+          )}
         </div>
       )}
     </div>

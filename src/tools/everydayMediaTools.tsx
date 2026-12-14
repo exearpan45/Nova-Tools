@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { aspectRatio, readImageDpi } from '../utils/imageMeta';
 
 const PANEL = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-white/10 dark:bg-[#08080b]';
 const INPUT = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 dark:border-white/10 dark:bg-black/40 dark:text-white';
@@ -209,35 +210,136 @@ export const UnitPriceTool: React.FC = () => {
   );
 };
 
+interface ImageInfo {
+  name: string;
+  type: string;
+  format: string;
+  size: number;
+  modified: string;
+  width: number;
+  height: number;
+  ratio: string;
+  dpi: string;
+  preview: string;
+}
+
+/** Read the file signature so the format is right even when the MIME type is empty. */
+function detectFormat(bytes: Uint8Array): string {
+  const starts = (values: number[]) => values.every((value, index) => bytes[index] === value);
+  if (starts([0x89, 0x50, 0x4e, 0x47])) return 'PNG';
+  if (starts([0xff, 0xd8, 0xff])) return 'JPEG';
+  if (starts([0x47, 0x49, 0x46, 0x38])) return 'GIF';
+  if (starts([0x52, 0x49, 0x46, 0x46]) && String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP') return 'WebP';
+  if (starts([0x42, 0x4d])) return 'BMP';
+  if (String.fromCharCode(...bytes.subarray(4, 8)) === 'ftyp') return 'AVIF or HEIF';
+  return 'Unknown';
+}
+
 export const ImageMetadataTool: React.FC = () => {
-  const [info, setInfo] = useState<{ name: string; type: string; size: number; modified: string; width: number; height: number; preview: string } | null>(null);
+  const [info, setInfo] = useState<ImageInfo | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => () => { if (info?.preview) URL.revokeObjectURL(info.preview); }, [info]);
-  const onFile = (file: File | undefined) => {
+  const [copied, setCopied] = useState(false);
+  const previewRef = useRef<string | null>(null);
+
+  useEffect(() => () => { if (previewRef.current) URL.revokeObjectURL(previewRef.current); }, []);
+
+  const onFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setError('Choose an image file.'); return; }
     setError('');
+    if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp|gif|bmp|avif|heic)$/i.test(file.name)) {
+      setError('Choose an image file such as PNG, JPEG, WebP, GIF or AVIF.');
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setError('Use an image smaller than 50 MB.');
+      return;
+    }
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const format = detectFormat(bytes);
+    if (format === 'Unknown') {
+      setError('This file does not look like a supported image.');
+      return;
+    }
+    const dpi = readImageDpi(bytes);
+
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     const preview = URL.createObjectURL(file);
+    previewRef.current = preview;
     const image = new Image();
-    image.onload = () => setInfo({ name: file.name, type: file.type || 'Unknown', size: file.size, modified: new Date(file.lastModified).toLocaleString(), width: image.naturalWidth, height: image.naturalHeight, preview });
-    image.onerror = () => { setError('The image dimensions could not be read.'); URL.revokeObjectURL(preview); };
+    image.onload = () => setInfo({
+      name: file.name,
+      type: file.type || 'Not reported by the browser',
+      format,
+      size: file.size,
+      modified: new Date(file.lastModified).toLocaleString(),
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+      ratio: aspectRatio(image.naturalWidth, image.naturalHeight),
+      dpi: dpi ? `${dpi.x} × ${dpi.y} DPI (${dpi.source})` : 'Not stored in this file',
+      preview,
+    });
+    image.onerror = () => {
+      setError('The image dimensions could not be read. The file may be damaged.');
+      URL.revokeObjectURL(preview);
+      previewRef.current = null;
+    };
     image.src = preview;
   };
+
+  const report = info
+    ? [
+        `File: ${info.name}`,
+        `Format: ${info.format}`,
+        `MIME type: ${info.type}`,
+        `Size: ${fmtSize(info.size)} (${info.size.toLocaleString()} bytes)`,
+        `Dimensions: ${info.width} × ${info.height} px`,
+        `Aspect ratio: ${info.ratio}`,
+        `Megapixels: ${((info.width * info.height) / 1e6).toFixed(2)}`,
+        `DPI: ${info.dpi}`,
+        `Last modified: ${info.modified}`,
+      ].join('\n')
+    : '';
+
+  const copyReport = async () => {
+    if (!report) return;
+    if (await copyToClipboard(report)) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }
+  };
+
   return (
     <Panel>
-      <Field label="Image file"><input type="file" accept="image/*" className={INPUT} onChange={(e) => onFile(e.target.files?.[0])} /></Field>
+      <Field label="Image file" hint="PNG, JPEG, WebP, GIF, BMP or AVIF. The file stays on your device.">
+        <input type="file" accept="image/*" className={INPUT} onChange={(e) => onFile(e.target.files?.[0])} />
+      </Field>
       {error && <ErrorNote>{error}</ErrorNote>}
       {info && (
-        <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
-          <img src={info.preview} alt={info.name} className="max-h-44 w-full rounded-xl border border-slate-200 object-contain dark:border-white/10" />
-          <dl className="grid grid-cols-2 gap-2 text-xs">
-            {[['File name', info.name], ['MIME type', info.type], ['Size', fmtSize(info.size)], ['Dimensions', `${info.width} × ${info.height}`], ['Megapixels', ((info.width * info.height) / 1e6).toFixed(2)], ['Last modified', info.modified]].map(([key, value]) => (
-              <div key={key} className="rounded-lg border border-slate-200 p-2 dark:border-white/10"><dt className="text-[10px] uppercase tracking-wide text-slate-500">{key}</dt><dd className="mt-0.5 break-words font-semibold text-slate-800 dark:text-slate-100">{value}</dd></div>
-            ))}
-          </dl>
+        <div className="space-y-3">
+          <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+            <img src={info.preview} alt={info.name} className="max-h-44 w-full rounded-xl border border-slate-200 object-contain dark:border-white/10" />
+            <dl className="grid grid-cols-2 gap-2 text-xs">
+              {[['File name', info.name], ['Format', info.format], ['Size', fmtSize(info.size)], ['Dimensions', `${info.width} × ${info.height}`], ['Aspect ratio', info.ratio], ['Megapixels', ((info.width * info.height) / 1e6).toFixed(2)], ['DPI', info.dpi], ['Last modified', info.modified]].map(([key, value]) => (
+                <div key={key} className="rounded-lg border border-slate-200 p-2 dark:border-white/10"><dt className="text-[10px] uppercase tracking-wide text-slate-500">{key}</dt><dd className="mt-0.5 break-words font-semibold text-slate-800 dark:text-slate-100">{value}</dd></div>
+              ))}
+            </dl>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={BTN2} onClick={copyReport}>
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy report'}
+            </button>
+            <a
+              className={BTN2}
+              href={`data:text/plain;charset=utf-8,${encodeURIComponent(report)}`}
+              download={`${info.name.replace(/\.[^.]+$/, '')}-metadata.txt`}
+            >
+              <Download className="h-3.5 w-3.5" /> Download report
+            </a>
+          </div>
         </div>
       )}
-      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Shows browser-reported file data and pixel dimensions. Camera EXIF fields such as GPS are not read or displayed.</p>
+      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">DPI is read from the PNG pHYs chunk, the JPEG JFIF header or the JPEG EXIF block. Camera EXIF fields such as GPS are not read or displayed.</p>
     </Panel>
   );
 };
