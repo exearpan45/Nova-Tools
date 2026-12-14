@@ -1,0 +1,21 @@
+{
+  "siteName": "NOVA Tools",
+  "siteDescription": "Free online tools for everyday tasks.",
+  "publicUrl": "https://nova-tools-dun.vercel.app",
+  "logoUrl": "",
+  "contactEmail": "",
+  "githubRepoUrl": "https://github.com/exearpan45/Nova-Tools",
+  "announcementBanner": {
+    "enabled": false,
+    "text": "",
+    "linkUrl": ""
+  },
+  "maintenanceMode": false,
+  "defaultTheme": "dark",
+  "featureFlags": {
+    "ratingsEnabled": true,
+    "contactFormEnabled": true,
+    "guidesEnabled": true,
+    "pwaEnabled": true
+  }
+}
