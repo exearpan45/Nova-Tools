@@ -15,7 +15,7 @@ const categories = {
   feedback: "Feedback",
   general: "General enquiry",
   support: "Technical support",
-  partnership: "Partnership",
+  partnership: "Business and collaboration",
   privacy: "Privacy / legal",
 };
 
@@ -147,6 +147,7 @@ export default async function handler(req, res) {
   const message = clean(body.message, 5000);
 
   if (!categories[category]) return res.status(400).json({ error: "Choose a valid message topic." });
+  if (name.length < 2) return res.status(400).json({ error: "Please add your full name (at least 2 characters)." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     return res.status(400).json({ error: "Enter a valid email address so we can reply." });
   }

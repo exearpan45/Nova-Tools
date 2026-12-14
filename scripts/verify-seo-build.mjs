@@ -109,9 +109,19 @@ if (writingToolsSource.includes("'<h1 class=")) {
 
 const seoSource = fs.readFileSync(path.join(root, 'src/utils/seo.ts'), 'utf8');
 if (!seoSource.includes("querySelectorAll('link[rel=\"canonical\"]')") ||
-    !seoSource.includes('querySelectorAll(selector)') ||
-    !seoSource.includes("querySelectorAll('title')")) {
+    !seoSource.includes('querySelectorAll(selector)')) {
   fail('Client-side SEO must update existing head elements and remove duplicates.');
+}
+if (/document\.title\s*=/.test(seoSource)) {
+  fail('SEO metadata helper must not set the browser tab title; documentTitle owns it.');
+}
+const titleSource = fs.readFileSync(path.join(root, 'src/utils/documentTitle.ts'), 'utf8');
+if (!titleSource.includes('document.title = title') || !titleSource.includes("const ROUTE_TITLES") ||
+    !titleSource.includes('TOOLS_BY_SLUG')) {
+  fail('The central document title manager is missing or does not resolve routes and tools.');
+}
+if (!indexHtml.includes('<title>NOVA Tools</title>')) {
+  fail('The base HTML document title must be NOVA Tools.');
 }
 
 let manifest;

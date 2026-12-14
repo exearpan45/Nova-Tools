@@ -6,6 +6,7 @@ import { SUITES_DATA } from '../src/data/suitesData';
 import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
 import { GUIDES } from '../src/data/guidesData';
 import { DEFAULT_WORKFLOWS } from '../src/data/workflowsData';
+import { titleForPath } from '../src/utils/documentTitle';
 import type { ToolSuite } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -201,8 +202,15 @@ const STATIC_PAGES: StaticPage[] = [
 function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite, guideSlug?: string): string {
   let html = template;
 
-  // Replace title
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${title}</title>`);
+  // The tab title is the short route name (one route = one title). The richer
+  // SEO phrasing stays in og:title, the description, canonical and JSON-LD.
+  let tabTitle = 'NOVA Tools';
+  try {
+    tabTitle = titleForPath(new URL(canonicalUrl).pathname);
+  } catch {
+    tabTitle = 'NOVA Tools';
+  }
+  html = html.replace(/<title>.*?<\/title>/i, `<title>${tabTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`);
 
   // Replace meta description
   html = html.replace(

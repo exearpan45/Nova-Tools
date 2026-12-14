@@ -15,12 +15,9 @@ const BASE_URL = 'https://nova-tools-dun.vercel.app';
 export function updatePageSeo(options: RouteSeoOptions): void {
   const { title, description, canonicalPath, tool } = options;
 
-  // Keep exactly one title element and update it in place.
-  const titleElements = document.head.querySelectorAll('title');
-  const titleElement = titleElements[0] || document.createElement('title');
-  titleElement.textContent = title;
-  if (!titleElement.parentElement) document.head.appendChild(titleElement);
-  titleElements.forEach((element, index) => { if (index > 0) element.remove(); });
+  // The browser tab title is owned by utils/documentTitle.ts. This helper keeps
+  // the search metadata (OG/Twitter titles, description, canonical, JSON-LD)
+  // separate and must not overwrite the tab title.
 
   // 2. Helper to set or create meta tag
   const setMeta = (selector: string, attr: string, value: string) => {

@@ -42,6 +42,7 @@ import {
   AboutPage, ContactPage, PrivacyPage, TermsPage, DisclaimerPage, CookiePolicyPage
 } from './pages/StaticPages';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { ConsentBanner } from './components/ConsentBanner';
 import { CategoryHubPage } from './pages/CategoryHubPage';
 import { SUITE_LANDING_PAGES } from './data/suiteLandingPages';
 import { GUIDES } from './data/guidesData';
@@ -51,6 +52,7 @@ import { GuideDetailPage } from './pages/GuideDetailPage';
 // Data
 import { TOOLS_BY_SLUG } from './data/toolsData';
 import { normalizeRoutePath } from './utils/routing';
+import { applyDocumentTitle } from './utils/documentTitle';
 import { installNOVAActivityMonitoring } from './utils/activityReporter';
 
 const RouteLoadingFallback: React.FC = () => (
@@ -87,6 +89,12 @@ const AppContent: React.FC = () => {
 
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
+
+  // One owner for the browser tab title. It never changes the SEO title in the
+  // prerendered HTML, meta description, canonical URL or structured data.
+  React.useEffect(() => {
+    applyDocumentTitle(normalizedPath);
+  }, [normalizedPath]);
   const activeTool = normalizedPath.startsWith('/tools/')
     ? TOOLS_BY_SLUG.get(normalizedPath.slice('/tools/'.length))
     : undefined;
@@ -232,6 +240,9 @@ const AppContent: React.FC = () => {
 
       {/* Offline Status Badge for PWA */}
       <OfflineIndicator />
+
+      {/* Optional analytics and ads wait for an explicit choice */}
+      <ConsentBanner />
 
       {/* Lightweight, site-data-grounded floating help assistant */}
       <React.Suspense fallback={null}>{assistantReady && <NovaHelpBot />}</React.Suspense>

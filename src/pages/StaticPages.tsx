@@ -8,12 +8,13 @@ import {
 import { useToast } from '../context/ToastContext';
 import { copyToClipboard } from '../utils/clipboard';
 import { SUITE_LIST } from '../data/suitesData';
+import { TOOLS_DATA } from '../data/toolsData';
 
 interface StaticPageProps {
   onNavigate: (path: string) => void;
 }
 
-const UPDATED = 'December 4, 2026';
+const UPDATED = 'December 14, 2026';
 const EMAIL = 'exe.arpan45@gmail.com';
 const SITE = 'https://nova-tools-dun.vercel.app/';
 
@@ -99,47 +100,95 @@ const PolicyText: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 const UpdatedNote = () => <p className="text-xs text-slate-500 dark:text-slate-400">Last updated: {UPDATED} · NOVA Tools</p>;
 
+const ABOUT_OFFERS: { title: string; detail: string; path: string }[] = [
+  { title: 'Online productivity tools', detail: 'Calculators, converters, generators and everyday helpers that answer a question or finish a small job quickly.', path: '/tools' },
+  { title: 'PDF utilities', detail: 'Merge, split, compress, convert, rotate and inspect PDF documents, with the work done in your browser where possible.', path: '/pdf-tools' },
+  { title: 'Image utilities', detail: 'Compress, resize, convert and prepare images for sharing or printing without a desktop editor.', path: '/image-tools' },
+  { title: 'Text utilities', detail: 'Count, clean, compare, change case and reformat text for writing, study and data work.', path: '/text-tools' },
+  { title: 'Developer utilities', detail: 'Format JSON, decode tokens, test regular expressions, hash values, encode data and inspect files.', path: '/developer-tools' },
+  { title: 'NOVA Workspace', detail: 'One persistent space for notes, tasks, saved snippets, favourites, collections and recent tools on this device.', path: '/workspace' },
+  { title: 'NOVA Flow', detail: 'Run supported tools in a sequence, such as compressing an image and producing a PDF, with a step-by-step log.', path: '/workflows' },
+  { title: 'Ask NOVA AI', detail: 'A local assistant that calculates, reads documents, checks code and points you to the right tool using the live registry.', path: '/tools' },
+  { title: 'Quick Actions', detail: 'Shortcuts to the tools you use most, plus recently used tools on the homepage and a global search (Ctrl/⌘ + K).', path: '/' },
+];
+
 export const AboutPage: React.FC<StaticPageProps> = ({ onNavigate }) => (
   <div className={pageClass}>
-    <PageHero eyebrow="About the project" title="Useful online tools, without the unnecessary complexity." subtitle="NOVA Tools is an independent collection of browser-based utilities built to make everyday calculations, file tasks, text work, and developer workflows simpler." icon={<Sparkles className="h-5 w-5" />} />
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <Point title="Built for practical tasks">Focused utilities with clear inputs, understandable outputs, and straightforward workflows.</Point>
-      <Point title="Browser-first processing">Many tools process the data you enter directly in your browser instead of uploading it to a NOVA Tools application server.</Point>
-      <Point title="Made for different screens">Responsive layouts support phones, tablets, laptops, and desktop browsers.</Point>
-    </div>
-    <Section title="Explore the tool collection" description="Browse by purpose to find a tool for your task. Each tool page includes a description and, where available, usage steps, examples, and frequently asked questions.">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {SUITE_LIST.map((suite) => {
-          const Icon = suite.id === 'image' ? Image : suite.id === 'pdf' ? FileText : suite.id === 'text' ? Type : suite.id === 'developer' ? Code2 : suite.id === 'student' ? GraduationCap : suite.id === 'calculators' ? Calculator : suite.id === 'web' ? Globe : suite.id === 'design' ? Palette : suite.id === 'security' ? ShieldCheck : suite.id === 'data' ? Database : suite.id === 'writing' ? BookOpen : Wrench;
-          return (
-            <button key={suite.id} type="button" onClick={() => onNavigate('/tools?suite=' + suite.id)} className={cardClass + ' group text-left transition-all hover:-translate-y-0.5 hover:border-violet-300 dark:hover:border-violet-500/40'}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: suite.accentBg.includes('bg-') ? suite.accentColor + '18' : suite.accentColor + '18', color: suite.accentColor }}><Icon className="h-5 w-5" /></span>
-              <span className="mt-3 flex items-center justify-between gap-2 text-sm font-bold text-slate-900 dark:text-white">{suite.name}<ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5" /></span>
-              <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">{suite.description}</span>
-            </button>
-          );
-        })}
+    <PageHero
+      eyebrow="About the platform"
+      title="About NOVA Tools"
+      subtitle={`NOVA Tools brings useful digital tools and productivity features together in one accessible place. The platform currently lists ${TOOLS_DATA.length} tools across ${SUITE_LIST.length} suites.`}
+      icon={<Sparkles className="h-5 w-5" />}
+    />
+
+    <Section id="mission" title="Our mission">
+      <PolicyText>
+        Most small digital jobs are spread across many single-purpose websites, each with its own layout, limits and
+        distractions. NOVA Tools aims to make those capabilities accessible, simple and efficient in one place. Open a
+        tool, give it the input it asks for, and get a result you can check. Nothing more is required.
+      </PolicyText>
+      <PolicyText>
+        The same goal applies to the wider platform: keep tools fast enough for older phones and laptops, explain what
+        each tool does, and keep the interface calm so the task stays in front of you.
+      </PolicyText>
+    </Section>
+
+    <Section id="offers" title="What NOVA offers" description="Every item below exists in the current application. Select one to open it.">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {ABOUT_OFFERS.map((item) => (
+          <button
+            key={item.title}
+            type="button"
+            onClick={() => onNavigate(item.path)}
+            className={cardClass + ' group text-left transition-colors hover:border-violet-300 dark:hover:border-violet-500/40'}
+          >
+            <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              {item.title}
+              <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+            <span className="mt-1.5 block text-xs leading-5 text-slate-500 dark:text-slate-400">{item.detail}</span>
+          </button>
+        ))}
       </div>
     </Section>
-    <Section title="Our approach">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <Point title="Clarity over clutter">Each utility should make its purpose easy to understand. We aim to keep the interface focused on the task rather than burying it beneath unnecessary steps.</Point>
-        <Point title="Privacy-aware design">Where a feature can run locally, the application is designed to perform the work in the browser. Third-party analytics, advertising, hosting, and browser behaviour are described in the Privacy and Cookie policies.</Point>
-        <Point title="Useful explanations">Tool pages are intended to explain what a utility does, how to use it, and any important limitations instead of presenting an unexplained input box.</Point>
-        <Point title="Continuous improvement">Feedback and clear bug reports help identify broken interactions, confusing instructions, and useful additions for future updates.</Point>
+
+    <Section id="approach" title="Our approach">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Point title="Accessibility">Pages use readable text, visible focus styles, labelled controls, keyboard-friendly navigation and screen-reader landmarks.</Point>
+        <Point title="Simplicity">Each tool should explain its purpose, its inputs and its limits without unnecessary steps or hidden options.</Point>
+        <Point title="Performance">Tools load only the code they need. A LOW visual budget is available for low-memory phones and older laptops, and it is chosen automatically by default.</Point>
+        <Point title="Privacy">Where a feature can run in the browser, it does. When a feature sends data to an external service, its page says so. The Privacy Policy lists the services involved.</Point>
+        <Point title="Continuous improvement">Every release adds tools, fixes and performance work. The What&apos;s New page lists these changes as they happen.</Point>
+        <Point title="Cross-device compatibility">The layout adapts from small Android phones to large desktop screens, and it respects reduced-motion preferences.</Point>
       </div>
     </Section>
-    <Section title="Project information">
-      <div className={cardClass + ' space-y-2'}>
-        <p className={bodyClass}><strong className="text-slate-900 dark:text-white">Website:</strong> <a className="text-violet-600 hover:underline dark:text-violet-300" href={SITE}>{SITE}</a></p>
-        <p className={bodyClass}><strong className="text-slate-900 dark:text-white">Created and maintained by:</strong> Arpan Goswami</p>
-        <p className={bodyClass}><strong className="text-slate-900 dark:text-white">Copyright:</strong> © 2026 Copyright Arpan Goswami. All rights reserved.</p>
+
+    <Section id="development" title="Platform development">
+      <PolicyText>
+        NOVA Tools is developed and maintained continuously by its creator. Features are added, measured and revised. A
+        change is published only after it passes the project&apos;s automated checks, which cover route loading, tool
+        behaviour, SEO output and the production build.
+      </PolicyText>
+      <PolicyText>
+        Some tools rely on browser features. Results and available options can therefore differ between browsers and
+        devices. When a tool has a limitation, the tool page and the Disclaimer say so rather than hiding it.
+      </PolicyText>
+    </Section>
+
+    <Section id="get-in-touch" title="Get in touch">
+      <PolicyText>
+        Questions, bug reports and feature requests are welcome. Use the Contact page to send a message to the
+        maintainer with the topic that fits best. Privacy questions can go to the same address.
+      </PolicyText>
+      <div className="flex flex-wrap gap-3">
+        <button onClick={() => onNavigate('/contact')} className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">Contact NOVA <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+        <button onClick={() => onNavigate('/tools')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Explore all tools</button>
       </div>
     </Section>
-    <div className="flex flex-wrap gap-3">
-      <button onClick={() => onNavigate('/tools')} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">Explore all tools <ArrowRight className="h-4 w-4" /></button>
-      <button onClick={() => onNavigate('/contact')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Contact the creator</button>
-    </div>
+
+    <p className="text-xs text-slate-500 dark:text-slate-400">
+      Website: <a className="text-violet-600 hover:underline dark:text-violet-300" href={SITE}>{SITE}</a>
+    </p>
   </div>
 );
 
@@ -198,12 +247,12 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
 
   const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-slate-700 dark:bg-slate-950/70 dark:text-white';
   const topics = [
-    { value: 'bug', label: 'Report a problem' },
+    { value: 'bug', label: 'Bug report' },
     { value: 'feature', label: 'Suggest a feature' },
     { value: 'feedback', label: 'Share feedback' },
     { value: 'general', label: 'General enquiry' },
     { value: 'support', label: 'Technical support' },
-    { value: 'partnership', label: 'Partnership' },
+    { value: 'partnership', label: 'Business & collaboration' },
     { value: 'privacy', label: 'Privacy / legal' },
   ];
 
@@ -222,27 +271,27 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
       <Section title="Send a message" description="The form sends your message to the NOVA Tools inbox. Your email address is used only so the maintainer can reply.">
         <form onSubmit={handleSubmit} className={cardClass + ' space-y-4'} aria-describedby="contact-form-note">
           <div>
-            <label htmlFor="contact-category" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">What is this about?</label>
+            <label htmlFor="contact-category" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">What is this about? <span className="text-rose-500" aria-hidden="true">*</span></label>
             <select id="contact-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
               {topics.map((topic) => <option key={topic.value} value={topic.value}>{topic.label}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Subject</label>
+            <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Subject <span className="text-rose-500" aria-hidden="true">*</span></label>
             <input id="contact-subject" required minLength={3} maxLength={180} value={subject} onChange={(event) => setSubject(event.target.value)} className={fieldClass} placeholder="A short summary of your message" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Name <span className="font-normal text-slate-400">(optional)</span></label>
-              <input id="contact-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} autoComplete="name" className={fieldClass} placeholder="Your name" />
+              <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Full name <span className="text-rose-500" aria-hidden="true">*</span></label>
+              <input id="contact-name" required minLength={2} value={name} onChange={(event) => setName(event.target.value)} maxLength={80} autoComplete="name" className={fieldClass} placeholder="Your full name" />
             </div>
             <div>
-              <label htmlFor="contact-email" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Your email</label>
+              <label htmlFor="contact-email" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Email address <span className="text-rose-500" aria-hidden="true">*</span></label>
               <input id="contact-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} autoComplete="email" className={fieldClass} placeholder="you@example.com" />
             </div>
           </div>
           <div>
-            <label htmlFor="contact-message" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Message</label>
+            <label htmlFor="contact-message" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Message <span className="text-rose-500" aria-hidden="true">*</span></label>
             <textarea id="contact-message" required minLength={10} maxLength={5000} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} className={fieldClass + ' resize-y'} placeholder="Tell us what happened or what you would like to see…" />
             <p className="mt-1 text-right text-[11px] text-slate-400">{message.length}/5000</p>
           </div>
@@ -266,12 +315,34 @@ export const ContactPage: React.FC<StaticPageProps> = () => {
         </form>
       </Section>
 
-      <Section title="Helpful details for bug reports">
+      <Section title="How to report a bug" description="A clear report is easier to check and fix.">
         <ul className="space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
           <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />The name and link of the tool you were using.</li>
           <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />The steps that led to the issue and the result you expected.</li>
           <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />Your browser and device type, plus any error message that appeared.</li>
+          <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />Where possible, a small non-confidential sample that reproduces the problem.</li>
         </ul>
+      </Section>
+
+      <Section title="How to request a feature" description="Describe the task, not only the interface.">
+        <ul className="space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />Explain the job you want to finish and what currently blocks it.</li>
+          <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />Say which existing tool or suite is closest to the request.</li>
+          <li className="flex gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />Add an example input and the output you would expect. Do not send confidential files.</li>
+        </ul>
+      </Section>
+
+      <Section title="How messages are handled">
+        <PolicyText>
+          Messages are saved to the NOVA inbox and may also be sent by email through Resend. The inbox is reviewed as
+          time permits. Messages are not monitored around the clock, and a reply or a response time is not guaranteed.
+          Messages that are abusive, automated or unrelated may be ignored. The form accepts a limited number of
+          messages from one network in a short period; if you reach that limit, wait before trying again.
+        </PolicyText>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <a href="/privacy-policy" className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 hover:underline dark:text-violet-300"><ShieldCheck className="h-4 w-4" /> Privacy Policy</a>
+          <a href="/terms" className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 hover:underline dark:text-violet-300"><FileText className="h-4 w-4" /> Terms of Service</a>
+        </div>
       </Section>
     </div>
   );
@@ -402,10 +473,13 @@ export const CookiePolicyPage: React.FC<StaticPageProps> = ({ onNavigate }) => {
 export const TermsPage: React.FC<StaticPageProps> = () => {
   const navItems = [
     { id: 'use-of-tools', label: '1. Use of Tools' },
-    { id: 'accuracy-avail', label: '2. Accuracy' },
-    { id: 'intellectual-prop', label: '3. IP & Rights' },
-    { id: 'no-warranty', label: '4. No Warranty' },
-    { id: 'limitations', label: '5. Limitations' },
+    { id: 'responsibilities', label: '2. Your Responsibilities' },
+    { id: 'accuracy-avail', label: '3. Accuracy & Availability' },
+    { id: 'third-party', label: '4. Third Parties' },
+    { id: 'intellectual-prop', label: '5. IP & Rights' },
+    { id: 'prohibited', label: '6. Prohibited Use' },
+    { id: 'no-warranty', label: '7. No Warranty' },
+    { id: 'limitations', label: '8. Limits & Changes' },
   ];
 
   return (
@@ -428,19 +502,33 @@ export const TermsPage: React.FC<StaticPageProps> = () => {
         <PolicyText>NOVA Tools provides general-purpose browser utilities for everyday, educational, and productivity tasks. You are responsible for how you use the results and for ensuring that your use complies with applicable laws and third-party rights.</PolicyText>
       </Section>
 
-      <Section id="accuracy-avail" title="2. Accuracy and availability">
-        <PolicyText>We aim to make tools useful and reliable, but features may change, be unavailable, or contain errors. You should independently verify outputs before relying on them for important decisions, production systems, safety-critical work, or professional advice.</PolicyText>
+      <Section id="responsibilities" title="2. Your responsibilities">
+        <PolicyText>You are responsible for the files you select and the outputs you keep. Keep a copy of every original file before a conversion, merge, compression or other operation that changes or replaces it. Do not use the service for material you do not have the right to process.</PolicyText>
+        <PolicyText>NOVA Tools does not provide accounts with passwords. Data such as notes, tasks, favourites and preferences is stored in your own browser. Clearing browser data removes it, and it is your responsibility to export anything you need to keep.</PolicyText>
       </Section>
 
-      <Section id="intellectual-prop" title="3. Intellectual property">
+      <Section id="accuracy-avail" title="3. Accuracy and availability">
+        <PolicyText>We aim to make tools useful and reliable, but features may change, be unavailable, or contain errors. You should independently verify outputs before relying on them for important decisions, production systems, safety-critical work, or professional advice.</PolicyText>
+        <PolicyText>The service may be interrupted for maintenance, hosting changes or updates. Some tools depend on browser features that are not available on every device.</PolicyText>
+      </Section>
+
+      <Section id="third-party" title="4. Third-party services">
+        <PolicyText>Hosting, database, email delivery, analytics and advertising are provided by external services. Their availability and practices are outside NOVA Tools&apos control. The Privacy Policy and Cookie Policy describe the services currently in use.</PolicyText>
+      </Section>
+
+      <Section id="intellectual-prop" title="5. Intellectual property">
         <PolicyText>Unless otherwise stated, NOVA Tools branding, original site content, interface design, and original software are maintained by Arpan Goswami. Do not misrepresent the site or remove applicable notices. Third-party libraries and assets remain subject to their respective licenses.</PolicyText>
       </Section>
 
-      <Section id="no-warranty" title="4. No warranty">
+      <Section id="prohibited" title="6. Prohibited use">
+        <PolicyText>Do not use NOVA Tools to break the law, to process material you have no right to use, to attack or overload the service, to attempt unauthorised access, or to distribute malware. Automated bulk requests that disrupt the service are not permitted, and the contact form has its own rate limit.</PolicyText>
+      </Section>
+
+      <Section id="no-warranty" title="7. No warranty">
         <PolicyText>The website and its tools are provided on an “as available” basis, without a guarantee that every feature will be uninterrupted, error-free, or suitable for a particular purpose, to the extent permitted by applicable law.</PolicyText>
       </Section>
 
-      <Section id="limitations" title="5. Limitation and changes">
+      <Section id="limitations" title="8. Limits and changes">
         <PolicyText>To the extent permitted by applicable law, NOVA Tools is not responsible for losses arising from reliance on unverified outputs or temporary service interruptions. Nothing in these terms excludes liability that cannot legally be excluded. These terms may be updated as the project evolves.</PolicyText>
       </Section>
 
@@ -458,6 +546,8 @@ export const DisclaimerPage: React.FC<StaticPageProps> = () => {
     { id: 'financial-tax', label: 'Financial' },
     { id: 'scientific-eng', label: 'Scientific' },
     { id: 'files-security', label: 'Security' },
+    { id: 'ai-output', label: 'Ask NOVA' },
+    { id: 'availability', label: 'Availability' },
   ];
 
   return (
@@ -505,8 +595,20 @@ export const DisclaimerPage: React.FC<StaticPageProps> = () => {
         <PolicyText>Review generated files and outputs before sharing or using them. A browser-based password generator or hashing utility is not a complete security system, and no tool can guarantee that a device, browser, or copied output is secure. Keep backups of important source files before performing destructive edits or conversions.</PolicyText>
       </Section>
 
+      <Section id="ai-output" title="Ask NOVA and generated answers">
+        <PolicyText>Ask NOVA runs local engines in your browser. It can calculate, read an uploaded document, review code and find tools in the NOVA registry. No language model is connected, so general-knowledge answers are not produced. Its replies can still be incomplete or wrong. Check any number, quotation or file result before you rely on it.</PolicyText>
+      </Section>
+
+      <Section id="availability" title="Availability and maintenance">
+        <PolicyText>The site is updated as the project develops. A tool may be changed, temporarily unavailable, or removed if it cannot be maintained safely. A failed or slow load is a fault in the service, not something this disclaimer excuses. If a tool does not work, report it through the Contact page.</PolicyText>
+      </Section>
+
       <Section title="External services and links">
         <PolicyText>The website may load third-party analytics and advertising services or link to external websites. NOVA Tools does not control all external content, availability, or privacy practices. Review the relevant provider’s terms and policies when using those services.</PolicyText>
+      </Section>
+
+      <Section title="Appropriate use">
+        <PolicyText>Use the tools for the tasks they describe. Do not use them to break a licence, to bypass the security of a file, to process another person&apos;s private data without permission, or as a substitute for a qualified professional. You remain responsible for the input you provide and the output you keep.</PolicyText>
       </Section>
     </div>
   );

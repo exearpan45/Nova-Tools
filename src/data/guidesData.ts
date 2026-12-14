@@ -276,10 +276,88 @@ export const GUIDES: Guide[] = [
     ],
     relatedLinks: [{ label: 'Focus Studio', path: '/focus' }, { label: 'Scientific calculator', path: '/tools/scientific-calculator' }, { label: 'Student tools', path: '/student-tools' }]
   },
-
-
-
-
+  {
+    slug: 'getting-started-with-nova-tools',
+    title: 'Getting Started with NOVA Tools',
+    description: 'Find a tool, run it, save it for later and understand how NOVA Tools stores your preferences on this device.',
+    category: 'Getting Started',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Find the right tool', paragraphs: ['Open Tools from the header or footer to browse by suite, or press Ctrl + K (⌘ + K on macOS) to open the command search. Type what you want to do, for example “compress image” or “json”, and choose a result.', 'The homepage also lists Quick Actions for common tasks, and each tool page shows related tools at the end so you can move to the next step without returning to the list.'] },
+      { heading: 'Run a tool', paragraphs: ['Open the tool and read its short description first. Add your file with the picker or drop area, or type into the fields, then press the action button. Results appear on the same page and most tools offer a copy or download button.', 'If a tool processes a file in the browser, the page says so. Where a feature needs an external service, the page states that before you submit.'] },
+      { heading: 'Keep the tools you use', paragraphs: ['Use the favourite control on a tool page or card to add it to Favorites. Recently opened tools appear under Recently Used. Both lists are stored in this browser only.', 'Install the site from your browser menu if you want a home-screen icon and faster repeat visits. The app shell is cached, but individual tool results are never cached.'] },
+      { heading: 'Choose a performance budget', paragraphs: ['Settings offers LOW, BALANCED and FULL visual modes. LOW reduces effects and background work for older phones and low-memory laptops. The app chooses LOW automatically on devices that report limited memory or reduced motion.', 'Changing the mode does not change tool results. It only changes visual and background behaviour.'] }
+    ],
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Dashboard', path: '/dashboard' }, { label: 'Settings', path: '/settings' }]
+  },
+  {
+    slug: 'create-a-daily-dashboard-routine',
+    title: 'Build a Daily Routine with the Dashboard and Quick Actions',
+    description: 'Use dashboard widgets, favourites and recent tools to reach your everyday tasks in fewer steps.',
+    category: 'Productivity',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'Start from the dashboard', paragraphs: ['Open Dashboard to see the widgets you have enabled, your recent tools and your saved items. The dashboard is a starting point, not a separate account: everything on it comes from data stored in this browser.', 'Use the widget controls to hide a section you do not need and move the ones you use to the top. The order is saved automatically.'] },
+      { heading: 'Pin the tools you repeat', paragraphs: ['Add a tool to Favorites from its card or page. Favourites then appear on the homepage and in the command search, which keeps a frequent task two clicks away.', 'For a one-off calculation, use the floating mini apps: calculator, quick notes, mini timer, colour inspector and unit converter. They stay available while you work on another tool.'] },
+      { heading: 'Review the week', paragraphs: ['Open Recently Used to see what you actually worked on. If a tool keeps appearing there, add it to Favorites. If a saved item is no longer needed, remove it from the relevant list.', 'Settings includes data controls to clear a single area, such as search history or notes, without wiping everything else.'] }
+    ],
+    relatedLinks: [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Favorites', path: '/favorites' }, { label: 'Recently used', path: '/recent' }]
+  },
+  {
+    slug: 'organise-notes-and-tasks-in-workspace',
+    title: 'Organise Notes, Tasks and Snippets in NOVA Workspace',
+    description: 'A practical setup for the workspace note, task list, snippet vault and collections, including how to export your data.',
+    category: 'NOVA Workspace',
+    readingTime: '5 min read',
+    sections: [
+      { heading: 'Set up the note and task list', paragraphs: ['Open Workspace. The note area is a single rich scratchpad that saves as you type; the task list keeps short items with a done state. Use the note for context and the task list for actions you can finish.', 'Give tasks a clear starting verb, such as “send the signed PDF” rather than “PDF”. A short list that is reviewed each morning is more useful than a long one that is never read.'] },
+      { heading: 'Store reusable snippets', paragraphs: ['The clipboard and snippet vault keeps short text you paste often, such as an address block, a command or a reply template. Add a title and a category so the search field can find it later.', 'The vault warns you when the same text already exists, which prevents duplicate entries. Copy a snippet with its copy button instead of selecting the text by hand.'] },
+      { heading: 'Group related items in collections', paragraphs: ['Collections group tools and links for one project. Create a collection, then add the tools you use for that project so you can open the group instead of searching each time.', 'Rename a collection when the project changes. Remove finished collections so the list stays short.'] },
+      { heading: 'Export before you clear anything', paragraphs: ['Workspace data lives in this browser. Use the export control in the vault to download a JSON copy before clearing site data, changing browser or resetting a device.', 'The import control restores that JSON file. Review the preview before confirming an import, because it can add entries that already exist.'] }
+    ],
+    relatedLinks: [{ label: 'Workspace', path: '/workspace' }, { label: 'Settings and data controls', path: '/settings' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
+  },
+  {
+    slug: 'chain-tools-with-nova-flow',
+    title: 'Chain Tools Together with NOVA Flow',
+    description: 'Build a repeatable multi-step workflow, run it, and read the step log when something needs attention.',
+    category: 'NOVA Flow',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Choose a repeatable task', paragraphs: ['NOVA Flow runs supported tools in sequence. Start with a task you repeat, such as preparing an image and then placing it in a PDF, or cleaning text and then counting it.', 'A workflow is only useful when each step has a clear input and output. Write the steps on paper first if the order is not obvious.'] },
+      { heading: 'Add the steps in order', paragraphs: ['Open NOVA Flow and add a step for each tool. Choose the tool, give the step a short label and set the options it needs. Steps run from top to bottom, and the output of one step is passed to the next where the tools support it.', 'Use the move controls to change the order. Remove a step rather than leaving it disabled if it is not part of the task.'] },
+      { heading: 'Run and check the log', paragraphs: ['Run the workflow with a small test file first. Each step reports its status and message. If a step fails, correct its input or options and run again; a failed step stops the chain.', 'Save the workflow with a descriptive name so it appears in your saved list, and use the command search to open it later.'] },
+      { heading: 'Keep workflows small', paragraphs: ['Short workflows are easier to debug and reuse. If a chain grows beyond a few steps, split it into two workflows with a named hand-off file.', 'Workflow definitions are stored in this browser. Export them if you want a backup or want to move them to another device.'] }
+    ],
+    relatedLinks: [{ label: 'NOVA Flow', path: '/workflows' }, { label: 'All tools', path: '/tools' }, { label: 'Image to PDF', path: '/tools/jpg-to-pdf' }]
+  },
+  {
+    slug: 'use-ask-nova-to-find-tools',
+    title: 'Use Ask NOVA to Find Tools and Check a File',
+    description: 'How the local NOVA assistant searches the tool registry, calculates, reads a document and reviews code, plus its limits.',
+    category: 'Ask NOVA AI',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Open the assistant', paragraphs: ['Select the Ask NOVA button in the interface to open the assistant panel. It opens over the current page, so the browser tab keeps the name of the page you were on.', 'Type a request in plain language, for example “find a tool to compress an image” or “what is 18% of 2450”. The assistant decides whether the request needs a tool suggestion, a calculation or a document read.'] },
+      { heading: 'Get a tool recommendation', paragraphs: ['When your message describes a task, the assistant searches the live tool registry and replies with the best match, a short reason and a link. The match comes from the same registry that powers search, so it includes every tool currently published.', 'If the reply suggests a tool that does not fit, edit your message to add the file type or the desired output. You can edit a previous message and resend it.'] },
+      { heading: 'Read a document or check code', paragraphs: ['Attach a supported text or image file to ask about its contents, or paste code to request a review. Reading happens in this browser tab. Large files are limited by available browser memory.', 'Treat every answer as a draft. Check numbers, quotations and code changes yourself before you use them in important work.'] },
+      { heading: 'Know the limits', paragraphs: ['Ask NOVA is a local assistant, not a hosted language model. It does not answer open-ended general-knowledge questions, and it will say so instead of inventing a reply. Replies can be incomplete when a file is unusual or a request is ambiguous.', 'Conversations are stored in this browser. Clear them from the assistant panel when you no longer need them.'] }
+    ],
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Workspace', path: '/workspace' }, { label: 'Disclaimer', path: '/disclaimer' }]
+  },
+  {
+    slug: 'manage-local-data-and-performance',
+    title: 'Manage Local Data and Choose a Performance Mode',
+    description: 'Understand what NOVA stores in the browser, how to remove it, and how the LOW, BALANCED and FULL modes differ.',
+    category: 'Productivity',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'Know what is stored', paragraphs: ['Theme, performance mode, favourites, recent tools, search history, workspace notes and tasks, snippets, collections, workflows, dashboard layout and Ask NOVA conversations are stored in this browser using local storage.', 'The Privacy Policy lists these items and the external services used by hosting, email and optional analytics. Nothing in the workspace is synced to another device.'] },
+      { heading: 'Clear one area at a time', paragraphs: ['Open Settings and use the data controls to clear a single category, such as recent tools or Ask NOVA conversations. Each control states what it removes before you confirm.', 'Clearing site data from the browser removes everything, including saved workflows. Export anything you need first.'] },
+      { heading: 'Pick a visual mode', paragraphs: ['LOW reduces animation, blur and background work. BALANCED is the everyday default. FULL keeps all visual effects. The setting is remembered on this device.', 'The mode is a visual budget only. It does not change calculations, conversions or file output.'] }
+    ],
+    relatedLinks: [{ label: 'Settings', path: '/settings' }, { label: 'Cookie Policy', path: '/cookie-policy' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
+  },
 
 ];
 

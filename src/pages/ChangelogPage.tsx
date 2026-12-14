@@ -6,10 +6,39 @@ import {
 export const ChangelogPage: React.FC = () => {
   const releases = [
     {
+      version: 'v2.3.0',
+      date: 'December 14, 2026',
+      title: 'Clear branding, honest legal pages and a faster everyday platform',
+      badge: 'Current Release',
+      badgeColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
+      items: [
+        {
+          category: 'Branding & Navigation',
+          icon: Palette,
+          color: 'text-violet-400',
+          points: [
+            'One browser tab title system: the homepage shows NOVA Tools and every page or tool shows its own name.',
+            'Professional four-column footer with Explore, Company and Legal groups, a dynamic copyright year and no placeholder links.',
+            'Rewritten About and Contact pages, and updated Privacy, Terms, Cookie and Disclaimer pages that match how the platform actually works.',
+          ],
+        },
+        {
+          category: 'Guides & Transparency',
+          icon: Sparkles,
+          color: 'text-cyan-400',
+          points: [
+            'New Getting Started, Productivity, NOVA Workspace, NOVA Flow and Ask NOVA guides with real steps.',
+            'Cookie consent choice for optional Google Analytics and AdSense; essential storage keeps working without it.',
+            'Release history corrected to the current catalogue size.',
+          ],
+        },
+      ],
+    },
+    {
       version: 'NOVA 2.0',
       date: 'Major Release',
       title: 'A more polished, accessible and dependable NOVA Tools experience',
-      badge: 'Current Release',
+      badge: 'Previous Release',
       badgeColor: 'bg-violet-500/10 text-violet-500 border-violet-500/30',
       items: [
         {
@@ -28,7 +57,7 @@ export const ChangelogPage: React.FC = () => {
           color: 'text-emerald-400',
           points: [
             'Expanded the production build gate with dedicated appearance-mode tests.',
-            'Retained registry checks for all 107 tools, suite routing, related links, workflow references and homepage shortcuts.',
+            'Retained registry checks for every published tool, suite routing, related links, workflow references and homepage shortcuts.',
             'Improved mobile input sizing, keyboard focus visibility and reduced-motion handling.',
           ],
         },
@@ -62,7 +91,7 @@ export const ChangelogPage: React.FC = () => {
             'Customizable Dashboard Widgets with drag reordering, accessible Up/Down controls & show/hide persistence.',
             'Clipboard & Snippets Vault with duplicate detection, category tagging & portable JSON export/import.',
             '5 Floating Mini Apps (Calculator, Quick Notes, Mini Timer, Color Inspector, Unit Converter) draggable across screens.',
-            'Universal Command Search (⌘K) across all 107 tools, 12 suites, 11 studios, and saved NOVA Flow workflows.',
+            'Universal Command Search (⌘K) across every published tool, all suites, studios, and saved NOVA Flow workflows.',
             'Privacy Center in Settings with granular local data clearing, notifications drawer, shortcuts modal & guided walkthrough.',
           ],
         },
@@ -108,7 +137,7 @@ export const ChangelogPage: React.FC = () => {
           icon: Wrench,
           color: 'text-amber-400',
           points: [
-            'Expanded tool registry to 107 client-side tools across 12 distinct suites.',
+            'Expanded the tool registry across 12 distinct suites.',
             'Added Financial calculators (GST with CGST/SGST, Reducing-balance EMI, Date Differences).',
             'Added Web Crypto AES-GCM 256-bit Text Encryption and Decryption.',
           ],
@@ -129,7 +158,7 @@ export const ChangelogPage: React.FC = () => {
           Changelog & Platform Evolution
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-          Explore what is new in NOVA Tools 2.0, including its refreshed design system, appearance controls and reliability improvements.
+Every published change to NOVA Tools, newest first: new tools, features, fixes and performance work. No unreleased plans are listed here.
         </p>
       </div>
 
