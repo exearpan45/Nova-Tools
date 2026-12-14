@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import {
   Copy, Check, RefreshCw, Trash2, ArrowUpDown, AlignLeft,
-  Search, CaseSensitive, GitCompare, Sparkles, FileText
+  Search, CaseSensitive, GitCompare, Sparkles, FileText, Download
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { cleanText, dedupeLines, replaceText, reverseText, slugify, sortLines, titleCase } from '../utils/textTransforms';
 
 interface TextProps {
   toolSlug: string;
@@ -72,9 +73,16 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
   const [findStr, setFindStr] = useState<string>('');
   const [replaceStr, setReplaceStr] = useState<string>('');
   const [useRegex, setUseRegex] = useState<boolean>(false);
+  const [replaceIgnoreCase, setReplaceIgnoreCase] = useState<boolean>(false);
 
   // Sorting options
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | 'length' | 'shuffle'>('asc');
+  const [sortDropEmpty, setSortDropEmpty] = useState<boolean>(false);
+
+  // Duplicate line options
+  const [dedupeIgnoreCase, setDedupeIgnoreCase] = useState<boolean>(false);
+  const [dedupeTrim, setDedupeTrim] = useState<boolean>(false);
+  const [dedupeDropEmpty, setDedupeDropEmpty] = useState<boolean>(false);
 
   // Lorem Ipsum options
   const [loremCount, setLoremCount] = useState<number>(3);
@@ -112,6 +120,21 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
     [toolSlug, inputText, secondaryText]
   );
 
+  const replaceResult = useMemo(
+    () => replaceText(inputText, findStr, replaceStr, { regex: useRegex, caseInsensitive: replaceIgnoreCase }),
+    [inputText, findStr, replaceStr, useRegex, replaceIgnoreCase]
+  );
+
+  const dedupeResult = useMemo(
+    () => dedupeLines(inputText, { ignoreCase: dedupeIgnoreCase, trim: dedupeTrim, dropEmpty: dedupeDropEmpty }),
+    [inputText, dedupeIgnoreCase, dedupeTrim, dedupeDropEmpty]
+  );
+
+  const sortResult = useMemo(
+    () => sortLines(inputText, sortDirection, { dropEmpty: sortDropEmpty }),
+    [inputText, sortDirection, sortDropEmpty]
+  );
+
   // Derived output text based on toolSlug
   const transformedText = useMemo(() => {
     if (!inputText) return '';
@@ -122,16 +145,11 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
       case 'lowercase-converter':
         return inputText.toLowerCase();
       case 'title-case-converter':
-        return inputText.replace(
-          /\w\S*/g,
-          (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()
-        );
+        return titleCase(inputText);
       case 'case-converter':
         return inputText; // Will show multi-format selector
-      case 'remove-duplicate-lines': {
-        const lines = inputText.split(/\r\n|\r|\n/);
-        return Array.from(new Set(lines)).join('\n');
-      }
+      case 'remove-duplicate-lines':
+        return dedupeResult.text;
       case 'remove-extra-spaces': {
         return inputText
           .split('\n')
@@ -139,50 +157,20 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
           .join('\n')
           .replace(/\n{3,}/g, '\n\n');
       }
-      case 'text-sorter': {
-        const lines = inputText.split(/\r\n|\r|\n/);
-        if (sortDirection === 'asc') return [...lines].sort((a, b) => a.localeCompare(b)).join('\n');
-        if (sortDirection === 'desc') return [...lines].sort((a, b) => b.localeCompare(a)).join('\n');
-        if (sortDirection === 'length') return [...lines].sort((a, b) => a.length - b.length).join('\n');
-        if (sortDirection === 'shuffle') return [...lines].sort(() => Math.random() - 0.5).join('\n');
-        return inputText;
-      }
-      case 'text-reverser': {
-        return inputText.split('').reverse().join('');
-      }
-      case 'text-cleaner': {
-        // Strip HTML, normalize quotes and dashes
-        return inputText
-          .replace(/<[^>]*>/g, '')
-          .replace(/[“”]/g, '"')
-          .replace(/[‘’]/g, "'")
-          .replace(/[—–]/g, '-')
-          .trim();
-      }
-      case 'text-to-slug': {
-        return inputText
-          .toLowerCase()
-          .trim()
-          .replace(/[^\w\s-]/g, '')
-          .replace(/[\s_-]+/g, '-')
-          .replace(/^-+|-+$/g, '');
-      }
-      case 'find-and-replace': {
-        if (!findStr) return inputText;
-        try {
-          if (useRegex) {
-            const re = new RegExp(findStr, 'g');
-            return inputText.replace(re, replaceStr);
-          }
-          return inputText.split(findStr).join(replaceStr);
-        } catch {
-          return inputText;
-        }
-      }
+      case 'text-sorter':
+        return sortResult.text;
+      case 'text-reverser':
+        return reverseText(inputText);
+      case 'text-cleaner':
+        return cleanText(inputText);
+      case 'text-to-slug':
+        return slugify(inputText);
+      case 'find-and-replace':
+        return replaceResult.text;
       default:
         return inputText;
     }
-  }, [inputText, toolSlug, sortDirection, findStr, replaceStr, useRegex]);
+  }, [inputText, toolSlug, sortResult, dedupeResult, replaceResult]);
 
   // Lorem Ipsum Generator Logic
   const generateLorem = () => {
@@ -283,7 +271,8 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
               min="1"
               max="50"
               value={loremCount}
-              onChange={(e) => setLoremCount(Number(e.target.value))}
+              onChange={(e) => setLoremCount(Math.min(50, Math.max(1, Math.round(Number(e.target.value) || 1))))}
+              aria-label="How many to generate"
               className="w-16 px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
             />
           </div>
@@ -327,6 +316,11 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
               {dir === 'asc' ? 'A to Z' : dir === 'desc' ? 'Z to A' : dir === 'length' ? 'By Length' : 'Randomize'}
             </button>
           ))}
+          <label className="ml-auto flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={sortDropEmpty} onChange={(e) => setSortDropEmpty(e.target.checked)} className="rounded text-amber-500" />
+            Remove empty lines
+          </label>
+          <p role="status" className="w-full text-xs text-slate-500 dark:text-slate-400">{sortResult.count} line{sortResult.count === 1 ? '' : 's'} in the result.</p>
         </div>
       )}
 
@@ -354,15 +348,55 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
               />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={useRegex}
-              onChange={(e) => setUseRegex(e.target.checked)}
-              className="rounded text-amber-500"
-            />
-            Use Regular Expressions (Regex)
-          </label>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useRegex}
+                onChange={(e) => setUseRegex(e.target.checked)}
+                className="rounded text-amber-500"
+              />
+              Use Regular Expressions (Regex)
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={replaceIgnoreCase}
+                onChange={(e) => setReplaceIgnoreCase(e.target.checked)}
+                className="rounded text-amber-500"
+              />
+              Ignore letter case
+            </label>
+          </div>
+          {replaceResult.error ? (
+            <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">{replaceResult.error}</p>
+          ) : (
+            <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
+              {findStr ? `${replaceResult.matches} match${replaceResult.matches === 1 ? '' : 'es'} replaced.` : 'Type something in Find to start replacing.'}
+            </p>
+          )}
+        </div>
+      )}
+
+      {toolSlug === 'remove-duplicate-lines' && (
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-2">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={dedupeIgnoreCase} onChange={(e) => setDedupeIgnoreCase(e.target.checked)} className="rounded text-amber-500" />
+              Ignore letter case
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={dedupeTrim} onChange={(e) => setDedupeTrim(e.target.checked)} className="rounded text-amber-500" />
+              Trim spaces around lines
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={dedupeDropEmpty} onChange={(e) => setDedupeDropEmpty(e.target.checked)} className="rounded text-amber-500" />
+              Remove empty lines
+            </label>
+          </div>
+          <p role="status" className="text-xs text-slate-500 dark:text-slate-400">
+            {dedupeResult.removed} duplicate line{dedupeResult.removed === 1 ? '' : 's'} removed. {dedupeResult.kept} line{dedupeResult.kept === 1 ? '' : 's'} kept.
+          </p>
         </div>
       )}
 
@@ -440,17 +474,31 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Processed Output</span>
-              <button
-                onClick={() => handleCopy(transformedText)}
-                className="text-xs flex items-center gap-1.5 text-amber-600 dark:text-amber-400 hover:underline font-medium"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? 'Copied' : 'Copy Result'}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => handleCopy(transformedText)}
+                  disabled={!transformedText}
+                  className="text-xs flex items-center gap-1.5 text-amber-600 dark:text-amber-400 hover:underline font-medium disabled:opacity-40 disabled:no-underline"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? 'Copied' : 'Copy Result'}
+                </button>
+                {transformedText && (
+                  <a
+                    href={`data:text/plain;charset=utf-8,${encodeURIComponent(transformedText)}`}
+                    download={`nova-${toolSlug}.txt`}
+                    className="text-xs flex items-center gap-1.5 text-amber-600 dark:text-amber-400 hover:underline font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download .txt
+                  </a>
+                )}
+              </div>
             </div>
             <textarea
               readOnly
               value={transformedText}
+              aria-label="Processed output"
+              placeholder="The result appears here as you type."
               className="w-full h-80 p-4 text-xs font-sans rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 shadow-inner"
             />
           </div>

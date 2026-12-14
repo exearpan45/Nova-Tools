@@ -3,10 +3,10 @@
 ## Scope of this round
 
 - Tool inventory: 320 tools read from `inventory.json` (65 core tools plus studio, lab, kit and utility tools).
-- Tools changed in this round: 12 (8 in batch 1, 4 in batch 2). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
+- Tools changed in this round: 19 (8 in batch 1, 4 in batch 2, 7 in batch 3). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
 - Shared code added: `src/utils/pdfSplitPlan.ts` (split plan), `scripts/test-pdf-operations.ts` (unit checks), `npm run test:pdf-ops` (runs in the build).
 - Browser QA: local production build, Chromium, real files (4-page PDF, 240 × 160 PNG with transparency).
-- Not done in this round: individual redesign of the other 308 tools. Their UI, logic and tests were not changed.
+- Not done in this round: individual redesign of the other 301 tools. Their UI, logic and tests were not changed.
 
 ## What changed and why
 
@@ -32,6 +32,22 @@
 
 Shared code: `src/utils/imageMeta.ts` (PNG DPI writer, DPI reader, aspect ratio) and `scripts/test-image-meta.ts` (7 checks, runs in the build).
 
+## Batch 3 — text tools
+
+| Tool | Change | Why it matters |
+|---|---|---|
+| Find and Replace | Shows the match count, an "ignore letter case" option, and a clear error for a bad regular expression | A bad pattern used to fail silently and return the input. |
+| Remove Duplicate Lines | Options to ignore case, trim lines and drop empty lines; reports removed and kept counts | It only removed exact duplicates and gave no count. |
+| Text Sorter | Fair shuffle (Fisher-Yates), case-insensitive A–Z, length ties sorted, drop empty lines, line count | Random sort was biased and empty lines stayed. |
+| Text to Slug | Converts accents to plain letters (`Café` → `cafe`) and drops punctuation cleanly | Accented words used to lose letters. |
+| Text Reverser | Reverses by code point | Emoji and accented letters used to break. |
+| Title Case Converter | Keeps apostrophes inside words and short forms (`don't`, `'n'`) | It produced `Don'T` and `'N'`. |
+| Text Cleaner | Removes script and style blocks, decodes HTML entities, normalises spaces, quotes and dashes | Entities such as `&amp;` stayed in the output. |
+
+All text tools now offer a `.txt` download and show a placeholder when the output is empty.
+
+Shared code: `src/utils/textTransforms.ts` and `scripts/test-text-transforms.ts` (14 checks, runs in the build).
+
 ## Test results
 
 | Check | Method | Result |
@@ -55,6 +71,14 @@ Shared code: `src/utils/imageMeta.ts` (PNG DPI writer, DPI reader, aspect ratio)
 | Convert transparent PNG to JPEG | Browser, real file | PASS — JPEG 240 × 160, corner pixel light blue (138, 187, 227), not black |
 | Read metadata of a PNG | Browser, real file | PASS — PNG, 240 × 160, 3:2, 25.4 DPI from pHYs |
 | Image metadata unit checks | `npm run test:image-meta` | PASS — 7 checks |
+| Find and replace, ignore case | Browser | PASS — `Cat cat CAT` → `fox fox fox`, status `3 matches replaced` |
+| Invalid regex in find and replace | Browser | PASS — clear error, output unchanged |
+| Remove duplicates with all options | Browser | PASS — `One/one/blank/Two/One` → `One\nTwo`, `3 duplicate lines removed` |
+| Slug with accents | Browser | PASS — `Café déjà vu: 100% ready!` → `cafe-deja-vu-100-ready` |
+| Title case with apostrophes | Browser | PASS — `Don't Stop The Rock 'n' Roll` |
+| Reverse with emoji | Browser | PASS — `aé😀b` → `b😀éa` |
+| Sort A–Z, drop empty lines, download | Browser + file check | PASS — `Apple/banana/cherry`, `.txt` file has the same 3 lines |
+| Text transform unit checks | `npm run test:text-transforms` | PASS — 14 checks |
 
 ## Desktop and mobile QA
 
@@ -69,5 +93,5 @@ Shared code: `src/utils/imageMeta.ts` (PNG DPI writer, DPI reader, aspect ratio)
 2. **PDF page reordering does not exist as a tool.** Only file order in the merger can be changed.
 3. **Text-preserving compression is limited.** It removes unused objects, but it cannot recompress embedded images. Scanned PDFs need rasterize mode, which caps at 80 pages and removes selectable text.
 4. **No background removal, OCR or animated-image tools.** Their backends do not exist.
-5. **Remaining 308 tools were not individually upgraded.** This round covered the PDF and image repair plus the shared helpers.
+5. **Remaining 301 tools were not individually upgraded.** This round covered the PDF, image and text repairs plus the shared helpers.
 6. **Vercel dashboard status is not readable** without a token. Deployment was checked from the live site.

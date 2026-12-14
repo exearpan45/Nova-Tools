@@ -1,0 +1,115 @@
+/** Pure text transforms used by the text tools. Each one is unit tested. */
+
+export function titleCase(text: string): string {
+  return text
+    .replace(/[A-Za-z\u00C0-\u024F]+(?:['’][A-Za-z\u00C0-\u024F]+)*/g, (word) => {
+      const lower = word.toLowerCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    // Short quoted forms such as 'n' or 'til stay lowercase.
+    .replace(/(^|[\s(\[])'([A-Za-z]{1,3})'/g, (_, before: string, word: string) => `${before}'${word.toLowerCase()}'`);
+}
+
+/** Reverse by code point so emoji and accented letters stay intact. */
+export function reverseText(text: string): string {
+  return Array.from(text).reverse().join('');
+}
+
+/** Make a URL slug and keep accented letters as plain ASCII. */
+export function slugify(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export interface DedupeOptions {
+  ignoreCase?: boolean;
+  trim?: boolean;
+  dropEmpty?: boolean;
+}
+
+export function dedupeLines(text: string, options: DedupeOptions = {}): { text: string; kept: number; removed: number } {
+  const lines = text.split(/\r\n|\r|\n/);
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const raw of lines) {
+    const line = options.trim ? raw.trim() : raw;
+    if (options.dropEmpty && line.trim() === '') continue;
+    const key = options.ignoreCase ? line.toLowerCase() : line;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    kept.push(line);
+  }
+  return { text: kept.join('\n'), kept: kept.length, removed: lines.length - kept.length };
+}
+
+export type SortMode = 'asc' | 'desc' | 'length' | 'shuffle';
+
+export function sortLines(text: string, mode: SortMode, options: { dropEmpty?: boolean } = {}): { text: string; count: number } {
+  let lines = text.split(/\r\n|\r|\n/);
+  if (options.dropEmpty) lines = lines.filter((line) => line.trim() !== '');
+
+  if (mode === 'asc') lines = [...lines].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  else if (mode === 'desc') lines = [...lines].sort((a, b) => b.localeCompare(a, undefined, { sensitivity: 'base' }));
+  else if (mode === 'length') lines = [...lines].sort((a, b) => a.length - b.length || a.localeCompare(b));
+  else {
+    // Fisher-Yates: every order is equally likely, unlike sort(() => Math.random() - 0.5).
+    lines = [...lines];
+    for (let i = lines.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [lines[i], lines[j]] = [lines[j], lines[i]];
+    }
+  }
+  return { text: lines.join('\n'), count: lines.length };
+}
+
+export interface ReplaceOptions {
+  regex?: boolean;
+  caseInsensitive?: boolean;
+}
+
+export function replaceText(text: string, find: string, replacement: string, options: ReplaceOptions = {}): { text: string; matches: number; error: string | null } {
+  if (!find) return { text, matches: 0, error: null };
+  try {
+    if (options.regex) {
+      const flags = 'g' + (options.caseInsensitive ? 'i' : '');
+      const pattern = new RegExp(find, flags);
+      const matches = (text.match(pattern) || []).length;
+      return { text: text.replace(pattern, replacement), matches, error: null };
+    }
+    if (options.caseInsensitive) {
+      const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(escaped, 'gi');
+      const matches = (text.match(pattern) || []).length;
+      return { text: text.replace(pattern, replacement), matches, error: null };
+    }
+    const parts = text.split(find);
+    return { text: parts.join(replacement), matches: parts.length - 1, error: null };
+  } catch (error) {
+    return { text, matches: 0, error: 'That regular expression is not valid: ' + (error as Error).message };
+  }
+}
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®', trade: '™', hellip: '…', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“',
+};
+
+/** Remove HTML tags, decode common entities and tidy quotes and dashes. */
+export function cleanText(text: string): string {
+  return text
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&([a-z]+);/gi, (match, name: string) => NAMED_ENTITIES[name.toLowerCase()] ?? match)
+    .replace(/[\u00a0\u2007\u202f]/g, ' ')
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/[—–]/g, '-')
+    .trim();
+}
