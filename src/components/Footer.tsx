@@ -7,13 +7,13 @@ interface FooterProps {
   onNavigate?: (path: string) => void;
 }
 
-interface FooterLink {
+export interface FooterLink {
   id: string;
   label: string;
   path: string;
 }
 
-const EXPLORE: FooterLink[] = [
+export const EXPLORE: FooterLink[] = [
   { id: 'footer-link-dashboard', label: 'Dashboard', path: '/dashboard' },
   { id: 'footer-link-workspace', label: 'Workspace', path: '/workspace' },
   { id: 'footer-link-changelog', label: "What's New", path: '/changelog' },
@@ -21,13 +21,13 @@ const EXPLORE: FooterLink[] = [
   { id: 'footer-link-guides', label: 'Guides', path: '/guides' },
 ];
 
-const COMPANY: FooterLink[] = [
+export const COMPANY: FooterLink[] = [
   { id: 'footer-link-about', label: 'About', path: '/about' },
   { id: 'footer-link-contact', label: 'Contact', path: '/contact' },
   { id: 'footer-link-creator', label: `Creator – ${CREATOR.displayName}`, path: CREATOR.path },
 ];
 
-const LEGAL: FooterLink[] = [
+export const LEGAL: FooterLink[] = [
   { id: 'footer-link-privacy', label: 'Privacy', path: '/privacy-policy' },
   { id: 'footer-link-terms', label: 'Terms', path: '/terms' },
   { id: 'footer-link-cookies', label: 'Cookies', path: '/cookie-policy' },
