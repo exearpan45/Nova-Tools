@@ -82,6 +82,7 @@ const AppContent: React.FC = () => {
   const [siteConfig, setSiteConfig] = React.useState({
     siteName: 'NOVA Tools',
     siteDescription: '',
+    logoUrl: '',
     announcementBanner: { enabled: false, text: '', linkUrl: '' },
     maintenanceMode: false,
     featureFlags: { guidesEnabled: true, ratingsEnabled: true, contactFormEnabled: true, pwaEnabled: true },
