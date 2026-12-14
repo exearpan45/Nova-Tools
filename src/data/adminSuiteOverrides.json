@@ -1,5 +1,31 @@
 {
   "schemaVersion": 1,
-  "overrides": {},
-  "revisions": []
+  "overrides": {
+    "image": {
+      "name": "Image Studio",
+      "description": "Compress and resize images directly in your browser.",
+      "icon": "Image",
+      "accentColor": "#06b6d4",
+      "order": 0,
+      "visible": true
+    }
+  },
+  "revisions": [
+    {
+      "id": "a2b13108-8894-425c-927d-30efeea3f24e",
+      "suiteId": "image",
+      "actor": "exe.arpan45@gmail.com",
+      "createdAt": "2026-12-14T13:45:32.841Z",
+      "before": null,
+      "after": {
+        "name": "Image Studio",
+        "description": "Compress and resize images directly in your browser.",
+        "icon": "Image",
+        "accentColor": "#06b6d4",
+        "order": 0,
+        "visible": true
+      },
+      "action": "update"
+    }
+  ]
 }
