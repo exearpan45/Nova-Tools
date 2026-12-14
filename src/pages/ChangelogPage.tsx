@@ -1,4 +1,5 @@
 import React from 'react';
+import { CmsContentFeed } from '../components/CmsContentFeed';
 import {
   Sparkles, Palette, CheckCircle2, Cpu, Wrench, Layers
 } from 'lucide-react';
@@ -161,6 +162,8 @@ export const ChangelogPage: React.FC = () => {
 Every published change to NOVA Tools, newest first: new tools, features, fixes and performance work. No unreleased plans are listed here.
         </p>
       </div>
+
+      <CmsContentFeed variant="timeline" />
 
       {/* Timeline */}
       <div className="space-y-8">
