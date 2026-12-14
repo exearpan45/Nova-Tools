@@ -51,8 +51,10 @@ export const HomePage: React.FC = () => {
 
   const toolsBySlug = useMemo(() => new Map(tools.map((tool) => [tool.slug, tool])), [tools]);
   const recent = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter(Boolean);
-  const quickLaunch = quickActions
-    .map(({ slug }) => toolsBySlug.get(slug))
+  // Recently used tools come first, then the fixed quick actions. Duplicates
+  // are removed so the row never shows the same tool twice.
+  const quickLaunch = [...new Set([...recentTools.slice(0, 3).map((item) => item.slug), ...quickActions.map(({ slug }) => slug)])]
+    .map((slug) => toolsBySlug.get(slug))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
     .slice(0, 6);
   const editorialPicks = useMemo(() => {

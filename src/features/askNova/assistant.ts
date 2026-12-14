@@ -1,4 +1,6 @@
 import { TOOLS_DATA } from '../../data/toolsData';
+import type { ToolDefinition } from '../../types';
+import { searchTools } from '../../discovery/toolSearch';
 import { evaluateExpression, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
 
 export type AskMode = 'chat' | 'calc' | 'docs' | 'dev' | 'flow';
@@ -476,24 +478,32 @@ function devHelp(input: string): NovaResult | null {
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const words = (value: string) => normalize(value).split(/\s+/).filter((word) => word.length > 1);
 
+/**
+ * Tool lookup uses the same discovery engine as the catalogue search, so the
+ * assistant and the Visual Finder can never disagree about the best tool.
+ * A minimum score keeps weak keyword overlaps out of the answer.
+ */
+const TOOL_VERBS = /\b(find|need|want|use|tool|tools|make|create|generate|convert|compress|resize|merge|split|join|format|beautify|minify|count|calculate|encode|decode|extract|remove|clean|sort|compare|hash|scan|recommend|suggest|open|download|edit|optimise|optimize)\b/i;
+const TOOL_NOUNS = /\b(pdf|image|photo|picture|json|csv|qr|barcode|password|uuid|regex|base64|hash|word|words|text|markdown|html|svg|audio|video|file|files|document|documents|spreadsheet|url|link|timestamp|color|colour|gradient|slug|jwt|sql|cron|emoji|roman|binary|hex|unit|percentage|bmi|gst|emi|tax|invoice|resume|letter|email)\b/i;
+
+/**
+ * True only when the visitor is asking for a NOVA capability. A factual
+ * question such as "Who won the 1994 football World Cup?" must never be
+ * answered with a list of tools.
+ */
+function looksLikeToolRequest(query: string): boolean {
+  if (TOOL_VERBS.test(query) || TOOL_NOUNS.test(query)) return true;
+  return false;
+}
+
+function rankedTools(query: string, limit = 3): ToolDefinition[] {
+  const trimmed = query.trim();
+  if (!trimmed || !looksLikeToolRequest(trimmed)) return [];
+  return searchTools(TOOLS_DATA, trimmed, { limit }).filter((item) => item.score >= 90).map((item) => item.tool);
+}
+
 function findTools(query: string, limit = 3): { label: string; path: string }[] {
-  const q = normalize(query);
-  if (!q) return [];
-  return TOOLS_DATA.map((tool) => {
-    const haystack = normalize([tool.name, tool.slug, tool.description, tool.category, ...(tool.keywords || [])].join(' '));
-    let score = haystack.includes(q) ? 10 : 0;
-    const haystackWords = haystack.split(' ');
-    for (const word of words(query)) {
-      if (haystack.includes(word)) { score += word.length > 5 ? 2 : 1; continue; }
-      const stem = word.replace(/s$/, '');
-      if (stem.length >= 4 && haystackWords.some((item) => item.startsWith(stem) || stem.startsWith(item))) score += 2;
-    }
-    return { tool, score };
-  })
-    .filter((item) => item.score >= 4)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ tool }) => ({ label: `Open ${tool.name}`, path: `/tools/${tool.slug}` }));
+  return rankedTools(query, limit).map((tool) => ({ label: `Open ${tool.name}`, path: `/tools/${tool.slug}` }));
 }
 
 /* ---------------------------------- flow ---------------------------------- */
@@ -640,12 +650,22 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
     }
   }
 
-  const tools = findTools(raw, 3);
-  if (tools.length) {
-    const names = tools.map((link) => link.label.replace('Open ', '')).join(', ');
-    return ok(`Here ${tools.length === 1 ? 'is a NOVA tool' : 'are NOVA tools'} that can do this: **${names}**. Open one to use its full interface.`, {
-      links: tools,
-      meta: 'Live NOVA tool registry',
+  const matches = rankedTools(raw, 3);
+  if (matches.length) {
+    const top = matches[0];
+    const options = (top.whatItDoes || []).slice(0, 3);
+    const steps = (top.howToUse || []).slice(0, 3);
+    const alternatives = matches.slice(1).map((tool) => tool.name);
+    const lines = [
+      `Best match: **${top.name}** — ${top.description}`,
+      options.length ? `\n**What it does**\n${options.map((item) => `- ${item}`).join('\n')}` : '',
+      steps.length ? `\n**How to use it**\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}` : '',
+      alternatives.length ? `\nAlso close: ${alternatives.join(' · ')}.` : '',
+      `\nOpen **${top.name}** below to run it. I will not say a job is done until the tool itself confirms it.`,
+    ];
+    return ok(lines.filter(Boolean).join('\n'), {
+      links: matches.map((tool) => ({ label: `Open ${tool.name}`, path: `/tools/${tool.slug}` })),
+      meta: 'Live NOVA tool registry · ranked by the shared discovery engine',
     });
   }
 

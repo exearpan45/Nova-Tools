@@ -1,0 +1,4510 @@
+{
+  "generatedAt": "2026-12-14T07:55:33.963Z",
+  "environment": "Production build served by vite preview, Chromium via the NOVA preview browser",
+  "method": "scripts/qa-tools.ts checks: route, render, interactive controls, console, 390px mobile overflow, plus scripted interaction cases in scripts/qa/tool-qa-cases.ts",
+  "counts": {
+    "total": 320,
+    "tested": 320,
+    "pass": 14,
+    "fail": 0,
+    "partial": 306,
+    "notTested": 0
+  },
+  "tools": [
+    {
+      "slug": "calculator",
+      "name": "Calculator",
+      "suite": "calculators",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Displayed 96 for 12 x 8"
+    },
+    {
+      "slug": "percentage-calculator",
+      "name": "Percentage Calculator",
+      "suite": "calculators",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Showed result 30 for 20% of 150"
+    },
+    {
+      "slug": "age-calculator",
+      "name": "Age Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "bmi-calculator",
+      "name": "BMI Calculator",
+      "suite": "calculators",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Showed BMI 22.9 for 70 kg / 175 cm"
+    },
+    {
+      "slug": "unit-converter",
+      "name": "Unit Converter",
+      "suite": "utility",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "temperature-converter",
+      "name": "Temperature Converter",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "data-converter",
+      "name": "Data Converter",
+      "suite": "utility",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "time-converter",
+      "name": "Time Converter",
+      "suite": "utility",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "password-generator",
+      "name": "Password Generator",
+      "suite": "security",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "qr-generator",
+      "name": "QR Generator",
+      "suite": "web",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "word-counter",
+      "name": "Word Counter",
+      "suite": "text",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Counted 5 words"
+    },
+    {
+      "slug": "character-counter",
+      "name": "Character Counter",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "case-converter",
+      "name": "Case Converter",
+      "suite": "text",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Produced HELLO WORLD"
+    },
+    {
+      "slug": "json-formatter",
+      "name": "JSON Formatter",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Produced indented JSON"
+    },
+    {
+      "slug": "base64",
+      "name": "Base64 Tool",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "discount-calculator",
+      "name": "Discount Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "uuid-generator",
+      "name": "UUID Generator",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "timestamp-converter",
+      "name": "Timestamp Converter",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Showed 1 Jan 1970 for epoch 0"
+    },
+    {
+      "slug": "text-sorter",
+      "name": "Text Sorter",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "url-encoder",
+      "name": "URL Encoder & Decoder",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-compressor",
+      "name": "Image Compressor",
+      "suite": "image",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Compressed a 320x240 PNG and offered a download"
+    },
+    {
+      "slug": "image-resizer",
+      "name": "Image Resizer",
+      "suite": "image",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Accepted a PNG and created a download output"
+    },
+    {
+      "slug": "pdf-merger",
+      "name": "PDF Merger",
+      "suite": "pdf",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Merged two PDFs and offered the merged download"
+    },
+    {
+      "slug": "pdf-splitter",
+      "name": "PDF Splitter",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "text-diff",
+      "name": "Text Diff Checker",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "lorem-ipsum-generator",
+      "name": "Lorem Ipsum Generator",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "regex-tester",
+      "name": "Regex Tester",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "cgpa-calculator",
+      "name": "CGPA Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "scientific-calculator",
+      "name": "Scientific Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "gradient-generator",
+      "name": "CSS Gradient Generator",
+      "suite": "design",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "hash-generator",
+      "name": "Hash Generator",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "SHA-256 digest ba7816bf8f01..."
+    },
+    {
+      "slug": "csv-viewer",
+      "name": "CSV Viewer",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "readability-checker",
+      "name": "Readability Checker",
+      "suite": "writing",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "random-number",
+      "name": "Random Number Generator",
+      "suite": "utility",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "uppercase-converter",
+      "name": "Uppercase Converter",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "lowercase-converter",
+      "name": "Lowercase Converter",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "title-case-converter",
+      "name": "Title Case Converter",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "remove-duplicate-lines",
+      "name": "Remove Duplicate Lines",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "remove-extra-spaces",
+      "name": "Remove Extra Spaces",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "text-reverser",
+      "name": "Text Reverser",
+      "suite": "text",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Produced cba"
+    },
+    {
+      "slug": "text-cleaner",
+      "name": "Text Cleaner",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "find-and-replace",
+      "name": "Find and Replace",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-validator",
+      "name": "JSON Validator",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-minifier",
+      "name": "JSON Minifier",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-csv",
+      "name": "JSON to CSV Converter",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-to-json",
+      "name": "CSV to JSON Converter",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "base64-encoder",
+      "name": "Base64 Encoder",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Encoded Hello to SGVsbG8="
+    },
+    {
+      "slug": "base64-decoder",
+      "name": "Base64 Decoder",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Decoded SGVsbG8= to Hello"
+    },
+    {
+      "slug": "url-decoder",
+      "name": "URL Decoder",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "jwt-decoder",
+      "name": "JWT Decoder",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-entity-encoder",
+      "name": "HTML Entity Encoder",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-entity-decoder",
+      "name": "HTML Entity Decoder",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "random-string-generator",
+      "name": "Random String Generator",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "user-agent-parser",
+      "name": "User Agent Parser",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "jpg-to-pdf",
+      "name": "Image to PDF Converter",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-rotator",
+      "name": "PDF Page Rotator",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-extractor",
+      "name": "PDF Page Extractor",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-deleter",
+      "name": "PDF Page Deleter",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "file-hash-checker",
+      "name": "File Hash Checker",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "file-size-checker",
+      "name": "File Size Inspector",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "file-type-detector",
+      "name": "File Type Inspector",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "password-strength-checker",
+      "name": "Password Strength Checker",
+      "suite": "security",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "checksum-generator",
+      "name": "Checksum Generator & Validator",
+      "suite": "security",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "random-password",
+      "name": "Memorable Passphrase Generator",
+      "suite": "security",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "text-encrypt-decrypt",
+      "name": "Text Encrypt & Decrypt",
+      "suite": "security",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "box-shadow-generator",
+      "name": "CSS Box Shadow Generator",
+      "suite": "design",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "border-radius-generator",
+      "name": "CSS Border Radius Generator",
+      "suite": "design",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "glassmorphism-generator",
+      "name": "CSS Glassmorphism Generator",
+      "suite": "design",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "css-button-generator",
+      "name": "CSS Button Generator",
+      "suite": "design",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "gpa-calculator",
+      "name": "GPA & CGPA Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pomodoro-timer",
+      "name": "Pomodoro Focus Timer",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "stopwatch",
+      "name": "Stopwatch & Lap Timer",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "fraction-calculator",
+      "name": "Fraction Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "random-question-picker",
+      "name": "Random Question & Decision Picker",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "url-parser",
+      "name": "URL Parser & Inspector",
+      "suite": "web",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "meta-tag-generator",
+      "name": "HTML Meta Tags Generator",
+      "suite": "web",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "hex-color-tools",
+      "name": "WCAG Contrast Checker",
+      "suite": "web",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "robots-txt-generator",
+      "name": "Robots.txt Generator",
+      "suite": "web",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "jpg-to-png",
+      "name": "JPG to PNG Converter",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "png-to-jpg",
+      "name": "PNG to JPG Converter",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "webp-to-png",
+      "name": "WebP to PNG Converter",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "webp-to-jpg",
+      "name": "WebP to JPG Converter",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-grayscale",
+      "name": "Image Grayscale Filter",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-blur",
+      "name": "Image Blur Tool",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-rotate",
+      "name": "Image Rotator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-flip",
+      "name": "Image Flipper",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "color-picker-image",
+      "name": "Image Color Eyedropper",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "color-palette-generator",
+      "name": "Image Color Palette Extractor",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-base64",
+      "name": "Image to Base64 Data URL",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "svg-previewer",
+      "name": "SVG Viewer & Code Tester",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-compressor",
+      "name": "PDF Compressor",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "random-choice",
+      "name": "Random Choice Picker",
+      "suite": "utility",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "number-base-converter",
+      "name": "Number Base Converter",
+      "suite": "utility",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "markdown-editor",
+      "name": "Markdown Editor & Live Previewer",
+      "suite": "writing",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "text-to-slug",
+      "name": "Text to URL Slug Converter",
+      "suite": "text",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-formatter",
+      "name": "HTML Formatter & Beautifier",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "css-formatter",
+      "name": "CSS Formatter & Beautifier",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "sql-formatter",
+      "name": "SQL Query Formatter",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "http-status-codes",
+      "name": "HTTP Status Code Reference",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "gst-calculator",
+      "name": "Goods & Services Tax (GST) Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "emi-calculator",
+      "name": "Loan EMI Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "date-difference-calculator",
+      "name": "Date Difference Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "roman-numeral-converter",
+      "name": "Roman Numeral Converter",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "code-playground",
+      "name": "Live Code Playground",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "file-inspector",
+      "name": "File Inspector & Hex Viewer",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "chart-generator",
+      "name": "CSV-to-Chart Generator",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "periodic-table",
+      "name": "Interactive Periodic Table",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "sentence-case-converter",
+      "name": "Sentence Case Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "text-repeater",
+      "name": "Text Repeater",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "word-frequency-counter",
+      "name": "Word Frequency Counter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "line-numbering-tool",
+      "name": "Line Numbering Tool",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "email-extractor",
+      "name": "Email Extractor",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "url-extractor",
+      "name": "URL Extractor",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "remove-punctuation",
+      "name": "Remove Punctuation",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "css-minifier",
+      "name": "CSS Minifier",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "javascript-minifier",
+      "name": "JavaScript Minifier",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "xml-formatter",
+      "name": "XML Formatter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-to-text",
+      "name": "HTML to Text",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "simple-interest-calculator",
+      "name": "Simple Interest Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "compound-interest-calculator",
+      "name": "Compound Interest Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "profit-loss-calculator",
+      "name": "Profit and Loss Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "average-calculator",
+      "name": "Average Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "ratio-calculator",
+      "name": "Ratio Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "percentage-change-calculator",
+      "name": "Percentage Change Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "prime-number-checker",
+      "name": "Prime Number Checker",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "factorial-calculator",
+      "name": "Factorial Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "gcd-lcm-calculator",
+      "name": "GCD and LCM Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "number-to-words",
+      "name": "Number to Words",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "scientific-notation-converter",
+      "name": "Scientific Notation Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "working-days-calculator",
+      "name": "Working Days Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pressure-converter",
+      "name": "Pressure Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "energy-converter",
+      "name": "Energy Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "power-converter",
+      "name": "Power Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "angle-converter",
+      "name": "Angle Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "frequency-converter",
+      "name": "Frequency Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "fuel-economy-converter",
+      "name": "Fuel Economy Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "word-density-checker",
+      "name": "Word Density Checker",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "unit-price-calculator",
+      "name": "Unit Price Calculator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "base64-to-image",
+      "name": "Base64 to Image",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "favicon-generator",
+      "name": "Favicon Generator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-metadata-viewer",
+      "name": "Image Metadata Viewer",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-counter",
+      "name": "PDF Page Counter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-metadata-viewer",
+      "name": "PDF Metadata Viewer",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-watermark",
+      "name": "PDF Watermark Tool",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "world-clock",
+      "name": "World Clock",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "countdown-timer",
+      "name": "Countdown Timer",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pin-generator",
+      "name": "PIN Generator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "username-generator",
+      "name": "Username Generator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "random-date-generator",
+      "name": "Random Date Generator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "sitemap-xml-generator",
+      "name": "Sitemap XML Generator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "utm-builder",
+      "name": "UTM Builder",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "rot13-converter",
+      "name": "ROT13 Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "morse-code-converter",
+      "name": "Morse Code Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "binary-text-converter",
+      "name": "Binary to Text Converter",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "hmac-generator",
+      "name": "HMAC Generator",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "crc32-checksum",
+      "name": "CRC32 Checksum",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "checklist-maker",
+      "name": "Checklist Maker",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "daily-task-planner",
+      "name": "Daily Task Planner",
+      "suite": "everyday",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "remove-line-breaks",
+      "name": "Remove Line Breaks",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "reverse-lines",
+      "name": "Reverse Lines",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "sort-lines-by-length",
+      "name": "Sort Lines by Length",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "extract-numbers",
+      "name": "Extract Numbers",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "extract-hashtags",
+      "name": "Extract Hashtags",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "duplicate-word-remover",
+      "name": "Duplicate Word Remover",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "vowel-consonant-counter",
+      "name": "Vowel and Consonant Counter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "palindrome-checker",
+      "name": "Palindrome Checker",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "leetspeak-converter",
+      "name": "Leetspeak Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "nato-alphabet-converter",
+      "name": "NATO Alphabet Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "tabs-to-spaces",
+      "name": "Tabs to Spaces",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "text-to-json-array",
+      "name": "Text to JSON Array",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "emoji-remover",
+      "name": "Emoji Remover",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "camel-case-converter",
+      "name": "Camel Case Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "snake-case-converter",
+      "name": "Snake Case Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "kebab-case-converter",
+      "name": "Kebab Case Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pascal-case-converter",
+      "name": "Pascal Case Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "constant-case-converter",
+      "name": "Constant Case Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-minifier",
+      "name": "HTML Minifier",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "xml-to-json",
+      "name": "XML to JSON",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-xml",
+      "name": "JSON to XML",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-escape-unescape",
+      "name": "JSON Escape and Unescape",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "query-string-to-json",
+      "name": "Query String to JSON",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-query-string",
+      "name": "JSON to Query String",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "cron-expression-helper",
+      "name": "Cron Expression Helper",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "css-specificity-calculator",
+      "name": "CSS Specificity Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "mime-type-lookup",
+      "name": "MIME Type Lookup",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "regex-escape",
+      "name": "Regex Escape",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-markdown-table",
+      "name": "JSON to Markdown Table",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "wcag-contrast-checker",
+      "name": "WCAG Contrast Checker",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "seo-meta-length-checker",
+      "name": "SEO Meta Length Checker",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "heading-structure-checker",
+      "name": "Heading Structure Checker",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "hreflang-generator",
+      "name": "Hreflang Tag Generator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "svg-to-data-uri",
+      "name": "SVG to Data URI",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "base32-encoder",
+      "name": "Base32 Encoder",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "base32-decoder",
+      "name": "Base32 Decoder",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "base58-encoder",
+      "name": "Base58 Encoder",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "base58-decoder",
+      "name": "Base58 Decoder",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "unicode-escape-converter",
+      "name": "Unicode Escape Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "tsv-to-csv",
+      "name": "TSV to CSV",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-to-markdown-table",
+      "name": "CSV to Markdown Table",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "rgb-to-hex",
+      "name": "RGB to HEX Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "hex-to-hsl",
+      "name": "HEX to HSL Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "color-shades-generator",
+      "name": "Colour Shades Generator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "px-to-rem-converter",
+      "name": "PX to REM Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "aspect-ratio-calculator",
+      "name": "Aspect Ratio Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "date-add-days",
+      "name": "Date Add or Subtract Days",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "week-number-calculator",
+      "name": "Week Number Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "leap-year-checker",
+      "name": "Leap Year Checker",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "day-of-week-finder",
+      "name": "Day of Week Finder",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "timezone-converter",
+      "name": "Time Zone Converter",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "tip-calculator",
+      "name": "Tip Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "cagr-calculator",
+      "name": "CAGR Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "roi-calculator",
+      "name": "ROI Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "break-even-calculator",
+      "name": "Break-Even Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "inflation-calculator",
+      "name": "Inflation Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "overtime-pay-calculator",
+      "name": "Overtime Pay Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "salary-to-hourly-calculator",
+      "name": "Salary to Hourly Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "savings-goal-calculator",
+      "name": "Savings Goal Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "standard-deviation-calculator",
+      "name": "Standard Deviation Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pace-calculator",
+      "name": "Running Pace Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "electricity-cost-calculator",
+      "name": "Electricity Cost Calculator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "passphrase-generator",
+      "name": "Passphrase Generator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "card-number-validator",
+      "name": "Card Number Validator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "iban-validator",
+      "name": "IBAN Validator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "email-validator",
+      "name": "Email Address Validator",
+      "suite": "kit",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-numberer",
+      "name": "PDF Page Numberer",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-bates-numberer",
+      "name": "PDF Bates Numberer",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-size-report",
+      "name": "PDF Page Size Report",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-number-preview",
+      "name": "PDF Page Number Preview",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-print-margin-calculator",
+      "name": "PDF Print Margin Calculator",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-booklet-page-order",
+      "name": "PDF Booklet Page Order",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-page-scale-calculator",
+      "name": "PDF Page Scale Calculator",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-pages-per-sheet-calculator",
+      "name": "Pages Per Sheet Calculator",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-print-bleed-calculator",
+      "name": "PDF Bleed Size Calculator",
+      "suite": "pdf",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-crop-tool",
+      "name": "Image Cropper",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-dpi-resizer",
+      "name": "Image DPI Resizer",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-format-converter",
+      "name": "Image Format Converter",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-dpi-calculator",
+      "name": "Image DPI Calculator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-print-size-calculator",
+      "name": "Image Print Size Calculator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-megapixel-calculator",
+      "name": "Megapixel Calculator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-crop-ratio-calculator",
+      "name": "Crop Ratio Calculator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-pixel-density-calculator",
+      "name": "Screen Pixel Density Calculator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-fit-calculator",
+      "name": "Image Fit Calculator",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "image-batch-size-planner",
+      "name": "Image Batch Size Planner",
+      "suite": "image",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "yaml-to-json",
+      "name": "YAML to JSON",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-yaml",
+      "name": "JSON to YAML",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-to-xml",
+      "name": "CSV to XML",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "xml-to-csv",
+      "name": "XML to CSV",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-to-sql",
+      "name": "CSV to SQL Insert",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-sql",
+      "name": "JSON to SQL Insert",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "markdown-to-html",
+      "name": "Markdown to HTML",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-to-markdown",
+      "name": "HTML to Markdown",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "ini-to-json",
+      "name": "INI to JSON",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-ini",
+      "name": "JSON to INI",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "properties-to-json",
+      "name": "Properties to JSON",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-properties",
+      "name": "JSON to Properties",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-to-html-table",
+      "name": "CSV to HTML Table",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-table-to-csv",
+      "name": "HTML Table to CSV",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "jsonl-to-json",
+      "name": "JSON Lines to JSON",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-jsonl",
+      "name": "JSON to JSON Lines",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-schema-generator",
+      "name": "JSON Schema Generator",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-typescript",
+      "name": "JSON to TypeScript",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "fixed-width-to-csv",
+      "name": "Fixed Width to CSV",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-to-fixed-width",
+      "name": "CSV to Fixed Width",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "tsv-to-json",
+      "name": "TSV to JSON",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "json-to-tsv",
+      "name": "JSON to TSV",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "html-to-plain-text",
+      "name": "HTML to Plain Text",
+      "suite": "developer",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "csv-column-picker",
+      "name": "CSV Column Picker",
+      "suite": "data",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "gpa-from-credits",
+      "name": "GPA from Credits",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "grade-scale-converter",
+      "name": "Grade Scale Converter",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "cgpa-to-percentage",
+      "name": "CGPA to Percentage",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "percentage-to-cgpa",
+      "name": "Percentage to CGPA",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "attendance-percentage",
+      "name": "Attendance Percentage",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "classes-to-reach-attendance",
+      "name": "Classes to Reach Attendance",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "marks-needed-to-pass",
+      "name": "Marks Needed to Pass",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "final-score-needed",
+      "name": "Final Score Needed",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "exam-percentage",
+      "name": "Exam Percentage",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "percentile-calculator",
+      "name": "Percentile Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "z-score-calculator",
+      "name": "Z-Score Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "study-hours-planner",
+      "name": "Study Hours Planner",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "reading-time-calculator",
+      "name": "Reading Time Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "semester-gpa-projection",
+      "name": "Semester GPA Projection",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "quiz-average-calculator",
+      "name": "Quiz Average Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "time-per-question-planner",
+      "name": "Time Per Question Planner",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "grade-curve-calculator",
+      "name": "Grade Curve Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "weighted-average-marks",
+      "name": "Weighted Average Marks",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "marks-improvement-needed",
+      "name": "Marks Improvement Needed",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "attendance-bunk-budget",
+      "name": "Attendance Bunk Budget",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "exam-countdown-days",
+      "name": "Exam Countdown",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "credits-to-graduation",
+      "name": "Credits to Graduation",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "subject-grade-averager",
+      "name": "Subject Grade Averager",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "test-score-calculator",
+      "name": "Test Score Calculator",
+      "suite": "student",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "profit-margin-calculator",
+      "name": "Profit Margin Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "markup-calculator",
+      "name": "Markup Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "target-selling-price",
+      "name": "Target Selling Price",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "sales-tax-calculator",
+      "name": "Sales Tax Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "reverse-tax-calculator",
+      "name": "Reverse Tax Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "discount-stack-calculator",
+      "name": "Discount Stack Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "invoice-total-calculator",
+      "name": "Invoice Total Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "invoice-due-date-calculator",
+      "name": "Invoice Due Date Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "late-fee-calculator",
+      "name": "Late Fee Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "commission-calculator",
+      "name": "Commission Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "salary-hike-calculator",
+      "name": "Salary Hike Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "payroll-deduction-calculator",
+      "name": "Payroll Deduction Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "straight-line-depreciation",
+      "name": "Straight Line Depreciation",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "declining-balance-depreciation",
+      "name": "Declining Balance Depreciation",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "loan-payment-summary",
+      "name": "Loan Payment Summary",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "npv-calculator",
+      "name": "NPV Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "future-value-calculator",
+      "name": "Future Value Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "present-value-calculator",
+      "name": "Present Value Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "rental-yield-calculator",
+      "name": "Rental Yield Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "cac-calculator",
+      "name": "Customer Acquisition Cost",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "ltv-calculator",
+      "name": "Customer Lifetime Value",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "churn-rate-calculator",
+      "name": "Churn Rate Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "conversion-rate-calculator",
+      "name": "Conversion Rate Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "roas-calculator",
+      "name": "ROAS Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "eoq-calculator",
+      "name": "EOQ Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "reorder-point-calculator",
+      "name": "Reorder Point Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "inventory-turnover-calculator",
+      "name": "Inventory Turnover Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "cash-runway-calculator",
+      "name": "Cash Runway Calculator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "price-per-unit-comparator",
+      "name": "Price Per Unit Comparator",
+      "suite": "calculators",
+      "status": "PARTIAL",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true
+      },
+      "detail": "Automatic checks only: no scripted interaction case for this tool."
+    }
+  ],
+  "notTested": []
+}
