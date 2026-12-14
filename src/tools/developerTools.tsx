@@ -5,6 +5,7 @@ import {
   Download, Upload, FileCode, Layers, AlertCircle, Eye, Binary, Maximize2
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, validateJson } from '../utils/devCodecs';
 
 interface DevProps {
   toolSlug: string;
@@ -156,6 +157,12 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [regexFlags, setRegexFlags] = useState<string>('g');
   const [regexReplace, setRegexReplace] = useState<string>('');
   const [base64Mode, setBase64Mode] = useState<'encode' | 'decode'>('encode');
+  const [base64UrlSafe, setBase64UrlSafe] = useState<boolean>(false);
+  const [jsonMinify, setJsonMinify] = useState<boolean>(false);
+  const [jsonSortKeys, setJsonSortKeys] = useState<boolean>(false);
+  const [urlFull, setUrlFull] = useState<boolean>(false);
+  const [urlPlusAsSpace, setUrlPlusAsSpace] = useState<boolean>(false);
+  const [hashUppercase, setHashUppercase] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
   // UUID batch count
@@ -452,6 +459,10 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   // Trigger hash calculation when input changes for hash-generator
   React.useEffect(() => {
     if (toolSlug === 'hash-generator') {
+      if (!inputVal) {
+        setHashResults({ sha256: '', sha512: '', sha384: '', sha1: '' });
+        return;
+      }
       const calcHashes = async () => {
         const encoder = new TextEncoder();
         const data = encoder.encode(inputVal);
@@ -481,14 +492,18 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const { outputText, error } = useMemo(() => {
     try {
       switch (toolSlug) {
-        case 'json-formatter':
+        case 'json-formatter': {
+          const result = formatJson(inputVal, { minify: jsonMinify, sortKeys: jsonSortKeys });
+          return { outputText: result.text, error: result.error };
+        }
         case 'json-validator': {
-          const parsed = JSON.parse(inputVal);
-          return { outputText: JSON.stringify(parsed, null, 2), error: null };
+          const summary = validateJson(inputVal);
+          if (!summary.valid) return { outputText: '', error: summary.error };
+          return { outputText: `Valid JSON\nType: ${summary.kind}\nContents: ${summary.detail}`, error: null };
         }
         case 'json-minifier': {
-          const parsed = JSON.parse(inputVal);
-          return { outputText: JSON.stringify(parsed), error: null };
+          const result = formatJson(inputVal, { minify: true });
+          return { outputText: result.text, error: result.error };
         }
         case 'json-to-csv': {
           const parsed = JSON.parse(inputVal);
@@ -521,17 +536,22 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           return { outputText: JSON.stringify(rows, null, 2), error: null };
         }
         case 'base64-encoder':
-          return { outputText: btoa(unescape(encodeURIComponent(inputVal))), error: null };
-        case 'base64':
-          return base64Mode === 'encode'
-            ? { outputText: btoa(unescape(encodeURIComponent(inputVal))), error: null }
-            : { outputText: decodeURIComponent(escape(atob(inputVal))), error: null };
-        case 'base64-decoder':
-          return { outputText: decodeURIComponent(escape(atob(inputVal))), error: null };
+          return { outputText: encodeBase64(inputVal, { urlSafe: base64UrlSafe }), error: null };
+        case 'base64': {
+          if (base64Mode === 'encode') return { outputText: encodeBase64(inputVal, { urlSafe: base64UrlSafe }), error: null };
+          const decoded = decodeBase64(inputVal);
+          return { outputText: decoded.text, error: decoded.error };
+        }
+        case 'base64-decoder': {
+          const decoded = decodeBase64(inputVal);
+          return { outputText: decoded.text, error: decoded.error };
+        }
         case 'url-encoder':
-          return { outputText: encodeURIComponent(inputVal), error: null };
-        case 'url-decoder':
-          return { outputText: decodeURIComponent(inputVal), error: null };
+          return { outputText: encodeUrl(inputVal, { full: urlFull }), error: null };
+        case 'url-decoder': {
+          const decoded = decodeUrl(inputVal, { plusAsSpace: urlPlusAsSpace });
+          return { outputText: decoded.text, error: decoded.error };
+        }
         case 'uuid-generator': {
           const list = Array.from({ length: uuidCount }, () => crypto.randomUUID());
           return { outputText: list.join('\n'), error: null };
@@ -653,7 +673,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     } catch (e: any) {
       return { outputText: '', error: e.message || 'Syntax Error' };
     }
-  }, [inputVal, toolSlug, uuidCount, strLength, charSet, base64Mode]);
+  }, [inputVal, toolSlug, uuidCount, strLength, charSet, base64Mode, base64UrlSafe, jsonMinify, jsonSortKeys, urlFull, urlPlusAsSpace]);
 
   // Regex parsed analysis
   const regexAnalysis = useMemo(() => {
@@ -747,8 +767,8 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
         isExpired,
         expirySummary,
       };
-    } catch (e: any) {
-      return { error: e?.message || 'Failed to decode JWT segments. Ensure Base64URL encoding is valid.' };
+    } catch {
+      return { error: decodeJwt(inputVal).error || 'Failed to decode JWT segments. Ensure Base64URL encoding is valid.' };
     }
   }, [toolSlug, inputVal]);
 
@@ -842,9 +862,55 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
       )}
 
       {toolSlug === 'base64' && (
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex gap-2">
-          <button type="button" onClick={() => setBase64Mode('encode')} className={`flex-1 min-h-11 rounded-lg px-3 py-2 text-sm font-semibold ${base64Mode === 'encode' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Encode to Base64</button>
-          <button type="button" onClick={() => setBase64Mode('decode')} className={`flex-1 min-h-11 rounded-lg px-3 py-2 text-sm font-semibold ${base64Mode === 'decode' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Decode Base64</button>
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setBase64Mode('encode')} className={`flex-1 min-h-11 rounded-lg px-3 py-2 text-sm font-semibold ${base64Mode === 'encode' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Encode to Base64</button>
+            <button type="button" onClick={() => setBase64Mode('decode')} className={`flex-1 min-h-11 rounded-lg px-3 py-2 text-sm font-semibold ${base64Mode === 'decode' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Decode Base64</button>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={base64UrlSafe} onChange={(e) => setBase64UrlSafe(e.target.checked)} className="rounded text-emerald-500" />
+            URL-safe output (uses - and _ instead of + and /, no padding)
+          </label>
+        </div>
+      )}
+
+      {(toolSlug === 'base64-encoder' || toolSlug === 'base64-decoder') && (
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40">
+          <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={base64UrlSafe} onChange={(e) => setBase64UrlSafe(e.target.checked)} className="rounded text-emerald-500" />
+            URL-safe Base64 (uses - and _ instead of + and /)
+          </label>
+        </div>
+      )}
+
+      {(toolSlug === 'json-formatter' || toolSlug === 'json-minifier') && (
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-wrap items-center gap-4">
+          {toolSlug === 'json-formatter' && (
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={jsonMinify} onChange={(e) => setJsonMinify(e.target.checked)} className="rounded text-emerald-500" />
+              Minify instead of indent
+            </label>
+          )}
+          <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={jsonSortKeys} onChange={(e) => setJsonSortKeys(e.target.checked)} className="rounded text-emerald-500" />
+            Sort keys A–Z
+          </label>
+        </div>
+      )}
+
+      {(toolSlug === 'url-encoder' || toolSlug === 'url-decoder') && (
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-wrap items-center gap-4">
+          {toolSlug === 'url-encoder' ? (
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={urlFull} onChange={(e) => setUrlFull(e.target.checked)} className="rounded text-emerald-500" />
+              Keep URL structure (: / ? # are not encoded)
+            </label>
+          ) : (
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={urlPlusAsSpace} onChange={(e) => setUrlPlusAsSpace(e.target.checked)} className="rounded text-emerald-500" />
+              Treat + as a space (form data)
+            </label>
+          )}
         </div>
       )}
 
@@ -1151,6 +1217,26 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
               className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             />
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={hashUppercase} onChange={(e) => setHashUppercase(e.target.checked)} className="rounded text-emerald-500" />
+              Uppercase hex
+            </label>
+            {inputVal && (
+              <button
+                type="button"
+                onClick={() => handleCopy(Object.values(hashResults).map((value) => (hashUppercase ? value.toUpperCase() : value)).join('\n'))}
+                className="text-xs text-emerald-500 hover:underline font-medium"
+              >
+                Copy all hashes
+              </button>
+            )}
+          </div>
+          {!inputVal && (
+            <p role="status" className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/40 px-3 py-2 text-xs text-slate-500 dark:text-slate-400">
+              Type text above to see its hashes. NOVA does not show hashes of empty text.
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-3 font-mono text-xs">
             {Object.entries(hashResults).map(([algo, h]) => (
               <div
@@ -1161,7 +1247,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                   <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400 block">
                     {algo.toUpperCase()}
                   </span>
-                  <span className="text-slate-900 dark:text-slate-200 break-all">{h}</span>
+                  <span className="text-slate-900 dark:text-slate-200 break-all">{hashUppercase ? h.toUpperCase() : h}</span>
                 </div>
                 <button
                   onClick={() => handleCopy(h)}
@@ -1612,14 +1698,23 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 {error ? 'Status' : 'Output'}
               </span>
-              {!error && (
-                <button
-                  onClick={() => handleCopy(outputText)}
-                  className="text-xs flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
+              {!error && outputText && (
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => handleCopy(outputText)}
+                    className="text-xs flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                  <a
+                    href={`data:text/plain;charset=utf-8,${encodeURIComponent(outputText)}`}
+                    download={`nova-${toolSlug}.${toolSlug.startsWith('json') ? 'json' : 'txt'}`}
+                    className="text-xs flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download
+                  </a>
+                </div>
               )}
             </div>
 

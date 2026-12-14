@@ -3,10 +3,10 @@
 ## Scope of this round
 
 - Tool inventory: 320 tools read from `inventory.json` (65 core tools plus studio, lab, kit and utility tools).
-- Tools changed in this round: 19 (8 in batch 1, 4 in batch 2, 7 in batch 3). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
+- Tools changed in this round: 29 (8 in batch 1, 4 in batch 2, 7 in batch 3, 10 in batch 4). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
 - Shared code added: `src/utils/pdfSplitPlan.ts` (split plan), `scripts/test-pdf-operations.ts` (unit checks), `npm run test:pdf-ops` (runs in the build).
 - Browser QA: local production build, Chromium, real files (4-page PDF, 240 × 160 PNG with transparency).
-- Not done in this round: individual redesign of the other 301 tools. Their UI, logic and tests were not changed.
+- Not done in this round: individual redesign of the other 291 tools. Their UI, logic and tests were not changed.
 
 ## What changed and why
 
@@ -48,6 +48,23 @@ All text tools now offer a `.txt` download and show a placeholder when the outpu
 
 Shared code: `src/utils/textTransforms.ts` and `scripts/test-text-transforms.ts` (14 checks, runs in the build).
 
+## Batch 4 — developer tools
+
+| Tool | Change | Why it matters |
+|---|---|---|
+| JSON Formatter | Minify and sort-keys options; errors give the line and column | A syntax error used to show a raw engine message. |
+| JSON Validator | Says `Valid JSON`, the type and the number of keys instead of echoing the document | It used to return the formatted JSON, which did not answer "is this valid?". |
+| JSON Minifier | Uses the shared formatter and the same clear errors | Errors were unclear. |
+| Base64, Base64 Encoder, Base64 Decoder | URL-safe option, whitespace and missing padding accepted, clear error for bad characters or binary data | Invalid input threw a cryptic `atob` error. |
+| URL Encoder | Option to keep URL structure (`: / ? #`) or encode a component | It always encoded the whole string. |
+| URL Decoder | Option to treat `+` as a space; clear error for a broken `%` escape | A bad escape threw "URI malformed". |
+| Hash Generator | Empty input shows a hint instead of hashes of empty text; uppercase option; copy all | It silently hashed the empty string. |
+| JWT Decoder | Clear error for a malformed token | The error came from the raw parser. |
+
+All dual-pane developer tools can download the output as `.json` or `.txt`.
+
+Shared code: `src/utils/devCodecs.ts` and `scripts/test-dev-codecs.ts` (21 checks, runs in the build).
+
 ## Test results
 
 | Check | Method | Result |
@@ -79,6 +96,16 @@ Shared code: `src/utils/textTransforms.ts` and `scripts/test-text-transforms.ts`
 | Reverse with emoji | Browser | PASS — `aé😀b` → `b😀éa` |
 | Sort A–Z, drop empty lines, download | Browser + file check | PASS — `Apple/banana/cherry`, `.txt` file has the same 3 lines |
 | Text transform unit checks | `npm run test:text-transforms` | PASS — 14 checks |
+| JSON format, sort keys, error position | Browser | PASS — sorted output; `Invalid JSON at line 3, column 8` |
+| JSON validator summary | Browser | PASS — `Valid JSON / object / 2 top-level keys` |
+| Base64 Unicode and URL-safe | Browser | PASS — `Café 😀` → `Q2Fmw6kg8J+YgA==`, URL-safe `Q2Fmw6kg8J-YgA` |
+| Base64 invalid input | Browser | PASS — clear error naming the allowed characters |
+| URL encode component vs full | Browser | PASS — `a%2Fb%20c` and `a/b%20c` |
+| URL decode broken escape | Browser | PASS — `Invalid percent escape at character 4` |
+| Hash of `abc` | Browser | PASS — SHA-256 and SHA-1 match the standard digests; uppercase option works |
+| Hash with empty input | Browser | PASS — hint shown, no hashes |
+| JWT malformed token | Browser | PASS — clear format error |
+| Developer codec unit checks | `npm run test:dev-codecs` | PASS — 21 checks |
 
 ## Desktop and mobile QA
 
@@ -93,5 +120,5 @@ Shared code: `src/utils/textTransforms.ts` and `scripts/test-text-transforms.ts`
 2. **PDF page reordering does not exist as a tool.** Only file order in the merger can be changed.
 3. **Text-preserving compression is limited.** It removes unused objects, but it cannot recompress embedded images. Scanned PDFs need rasterize mode, which caps at 80 pages and removes selectable text.
 4. **No background removal, OCR or animated-image tools.** Their backends do not exist.
-5. **Remaining 301 tools were not individually upgraded.** This round covered the PDF, image and text repairs plus the shared helpers.
+5. **Remaining 291 tools were not individually upgraded.** This round covered the PDF, image, text and developer repairs plus the shared helpers.
 6. **Vercel dashboard status is not readable** without a token. Deployment was checked from the live site.
