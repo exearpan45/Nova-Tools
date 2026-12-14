@@ -3835,14 +3835,14 @@ const MAPPED_CORE_TOOLS: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
     : CATEGORY_TO_SUITE[tool.category || ''] || 'utility')) as ToolSuite,
 }));
 
-import adminOverridesRaw from './adminToolOverrides.json?raw';
+import ADMIN_TOOL_OVERRIDE_MANIFEST from './adminToolOverrides.json';
 
 type AdminToolOverride = Partial<ToolDefinition> & { status?: 'active' | 'disabled' | 'archived'; visible?: boolean };
 type AdminToolOverrideManifest = { schemaVersion: number; overrides: Record<string, AdminToolOverride>; revisions: Array<Record<string, unknown>> };
-const ADMIN_TOOL_OVERRIDE_MANIFEST = JSON.parse(adminOverridesRaw) as AdminToolOverrideManifest;
+const ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED = ADMIN_TOOL_OVERRIDE_MANIFEST as AdminToolOverrideManifest;
 
 export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS, ...NOVA_LAB_TOOLS]
-  .map((tool) => ({ ...tool, ...(ADMIN_TOOL_OVERRIDE_MANIFEST.overrides[tool.id] || {}) }));
+  .map((tool) => ({ ...tool, ...(ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED.overrides[tool.id] || {}) }));
 
 // The admin registry uses ALL_TOOLS_DATA so hidden/disabled entries remain recoverable.
 // Public navigation and search use only active, visible tools.
