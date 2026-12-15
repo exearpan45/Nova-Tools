@@ -191,6 +191,7 @@ export const NovaHelpBot: React.FC = () => {
     setActiveId(next.id);
     setHistoryOpen(false);
     setDoc(null);
+    setSourceFile(null);
     setNotice(null);
   };
 
@@ -206,6 +207,7 @@ export const NovaHelpBot: React.FC = () => {
     updateActive((conversation) => ({ ...conversation, title: 'New conversation', messages: [welcome()] }));
     setMode('chat');
     setDoc(null);
+    setSourceFile(null);
     setNotice(null);
   };
 
