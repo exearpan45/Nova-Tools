@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { evaluateExpression, evaluateExpressionWithSteps, tryEvaluateExpression } from '../src/features/askNova/math';
 import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
-import { summarizeDocument, answerFromDocument, parseCsv, parsePdfPageSelection } from '../src/features/askNova/documents';
+import { summarizeDocument, answerFromDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec } from '../src/features/askNova/documents';
 import { normalizeRichText } from '../src/features/askNova/RichText';
 
 let checks = 0;
@@ -19,6 +19,8 @@ assert.deepEqual(parsePdfPageSelection('pages 2 to 4', 6), [2, 3, 4]);
 assert.throws(() => parsePdfPageSelection('12', 10), /outside this PDF/);
 assert.throws(() => parsePdfPageSelection('2-12', 10), /outside this PDF/);
 assert.deepEqual(parsePdfPageSelection('pages 2 through 4', 6), [2, 3, 4]);
+assert.equal(matchPdfPageSpec('Please extract pages 2 through 4 from this PDF'), '2 through 4');
+assert.equal(matchPdfPageSpec('extract pages 2, 4 and 5'), '2, 4 and 5');
 assert.throws(() => parsePdfPageSelection('5-2', 10), /ascending/);
 ok('PDF page selection handles individual pages, ranges and invalid input', true);
 
