@@ -97,10 +97,12 @@ class Parser {
   private tokens: Token[];
   private position = 0;
   private vars: Record<string, number>;
+  private trace: string[];
 
-  constructor(tokens: Token[], vars: Record<string, number>) {
+  constructor(tokens: Token[], vars: Record<string, number>, trace: string[] = []) {
     this.tokens = tokens;
     this.vars = vars;
+    this.trace = trace;
   }
 
   private peek(): Token { return this.tokens[this.position]; }
@@ -125,9 +127,14 @@ class Parser {
       const token = this.peek();
       if (token.type !== 'op' || (token.value !== '+' && token.value !== '-')) break;
       this.next();
+      const before = left.value;
       const right = this.parseTerm();
       const delta = right.percent ? left.value * right.value : right.value;
-      left = { value: token.value === '+' ? left.value + delta : left.value - delta, percent: false };
+      const result = token.value === '+' ? left.value + delta : left.value - delta;
+      this.trace.push(right.percent
+        ? `Apply ${token.value === '+' ? 'percentage addition' : 'percentage subtraction'}: ${before} ${token.value} (${right.value * 100}%) = ${result}`
+        : `Add/subtract: ${before} ${token.value} ${right.value} = ${result}`);
+      left = { value: result, percent: false };
     }
     return left;
   }
@@ -142,16 +149,22 @@ class Parser {
       const token = this.peek();
       if (token.type === 'op' && (token.value === '*' || token.value === '/')) {
         this.next();
+        const before = left.value;
         const right = this.parseUnary();
         if (token.value === '/' && right.value === 0) throw new MathError('Division by zero is not allowed.');
-        left = { value: token.value === '*' ? left.value * right.value : left.value / right.value, percent: false };
+        const result = token.value === '*' ? before * right.value : before / right.value;
+        this.trace.push(`${token.value === '*' ? 'Multiply' : 'Divide'} before addition/subtraction: ${before} ${token.value === '*' ? '×' : '÷'} ${right.value} = ${result}`);
+        left = { value: result, percent: false };
         continue;
       }
       if (token.type === 'op' && token.value === '%' && this.startsPrimary(this.ahead())) {
         this.next();
+        const before = left.value;
         const right = this.parseUnary();
         if (right.value === 0) throw new MathError('Modulo by zero is not allowed.');
-        left = { value: left.value % right.value, percent: false };
+        const result = before % right.value;
+        this.trace.push(`Remainder: ${before} mod ${right.value} = ${result}`);
+        left = { value: result, percent: false };
         continue;
       }
       if (token.type === 'op' && token.value === '%') {
@@ -184,6 +197,7 @@ class Parser {
       const exponent = this.parseUnary();
       const result = Math.pow(base.value, exponent.value);
       if (!Number.isFinite(result)) throw new MathError('That power cannot be calculated.');
+      this.trace.push(`Evaluate the exponent: ${base.value}^${exponent.value} = ${result}`);
       return { value: result, percent: false };
     }
     return base;
@@ -193,7 +207,10 @@ class Parser {
     let result = this.parsePrimary();
     for (;;) {
       if (this.acceptOp('!')) {
-        result = { value: factorial(result.value), percent: false };
+        const before = result.value;
+        const value = factorial(before);
+        this.trace.push(`Factorial: ${before}! = ${value} (multiply the positive integers down to 1)`);
+        result = { value, percent: false };
         continue;
       }
       break;
@@ -228,6 +245,7 @@ class Parser {
         if (args.length < min || args.length > max) throw new MathError(`${name}() needs ${min === max ? min : `${min}–${max}`} value(s).`);
         const value = fn.fn(...args);
         if (!Number.isFinite(value)) throw new MathError(`${name}() could not be calculated for those values.`);
+        this.trace.push(`Evaluate the ${name} function: ${name}(${args.join(', ')}) = ${value}`);
         return { value, percent: false };
       }
       if (name in CONSTANTS) return { value: CONSTANTS[name], percent: false };
@@ -242,6 +260,15 @@ export function evaluateExpression(expression: string, vars: Record<string, numb
   const cleaned = expression.trim();
   if (!cleaned) throw new MathError('Enter an expression.');
   return new Parser(tokenize(cleaned), vars).parse();
+}
+
+/** Evaluate safely while recording the actual operations in parser order. */
+export function evaluateExpressionWithSteps(expression: string, vars: Record<string, number> = {}): { value: number; steps: string[] } {
+  const cleaned = expression.trim();
+  if (!cleaned) throw new MathError('Enter an expression.');
+  const steps: string[] = [];
+  const value = new Parser(tokenize(cleaned), vars, steps).parse();
+  return { value, steps };
 }
 
 export function tryEvaluateExpression(expression: string, vars: Record<string, number> = {}): number | null {
