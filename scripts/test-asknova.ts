@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { evaluateExpression, evaluateExpressionWithSteps, tryEvaluateExpression } from '../src/features/askNova/math';
 import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
-import { summarizeDocument, answerFromDocument, parseCsv } from '../src/features/askNova/documents';
+import { summarizeDocument, answerFromDocument, parseCsv, parsePdfPageSelection } from '../src/features/askNova/documents';
 
 let checks = 0;
 const ok = (label: string, condition: boolean) => {
@@ -11,6 +11,11 @@ const ok = (label: string, condition: boolean) => {
 };
 
 console.log('Ask NOVA 2.0 engine tests');
+assert.deepEqual(parsePdfPageSelection('1, 3-5, 8', 10), [1, 3, 4, 5, 8]);
+assert.deepEqual(parsePdfPageSelection('pages 2 to 4', 6), [2, 3, 4]);
+assert.throws(() => parsePdfPageSelection('12', 10), /No valid page/);
+assert.throws(() => parsePdfPageSelection('5-2', 10), /ascending/);
+ok('PDF page selection handles individual pages, ranges and invalid input', true);
 
 // Safe maths
 assert.equal(evaluateExpression('2 + 3 * 4'), 14);
