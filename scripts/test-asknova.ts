@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { evaluateExpression, evaluateExpressionWithSteps, tryEvaluateExpression } from '../src/features/askNova/math';
 import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
-import { summarizeDocument, answerFromDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec } from '../src/features/askNova/documents';
+import { summarizeDocument, answerFromDocument, extractDocumentDetails, findInDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec } from '../src/features/askNova/documents';
 import { normalizeRichText } from '../src/features/askNova/RichText';
 
 let checks = 0;
@@ -116,6 +116,10 @@ const summary = summarizeDocument(documentText, 3);
 ok('extractive summary returns real sentences', summary.length > 40 && documentText.includes(summary.split('. ')[0]));
 const answer = answerFromDocument(documentText, 'How many tools are included?');
 ok('document Q&A finds the relevant sentence', answer.includes('158 tools'));
+const details = extractDocumentDetails('Prepared by Arpan Goswami on 2026-12-15. Contact arpan@example.com or visit https://nova.example.com.');
+ok('document detail extraction finds likely names, dates, emails and links', /Arpan Goswami/.test(details) && /arpan@example.com/.test(details) && /2026-12-15/.test(details));
+const located = findInDocument('Page 1\\nNOVA Tools includes browser utilities.\\n\\nPage 2\\nArpan Goswami created NOVA Tools.', 'Arpan Goswami');
+ok('exact document search returns matching page references', located.includes('Page 2') && located.includes('Arpan Goswami'));
 const missing = answerFromDocument(documentText, 'What is the stock price?');
 ok('document Q&A admits when the answer is absent', /did not find/i.test(missing));
 
