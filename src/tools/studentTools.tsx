@@ -177,7 +177,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
       }
       return;
     }
-    const aliases: Record<string, string> = { '×': '*', '÷': '/', 'π': 'π', '√': 'sqrt(', 'x²': '^2', 'x³': '^3', 'x!': 'fact(', 'abs': 'abs(', 'sinh': 'sinh(', 'cosh': 'cosh(', 'tanh': 'tanh(', '10ˣ': '10^(', 'eˣ': 'exp(', 'sin⁻¹': 'asin(', 'cos⁻¹': 'acos(', 'tan⁻¹': 'atan(', 'x!': 'fact(', 'logₐ': 'log(', 'ln': 'ln(' };
+    const aliases: Record<string, string> = { '×': '*', '÷': '/', 'π': 'π', '√': 'sqrt(', 'x²': '^2', 'x³': '^3', 'x!': 'fact(', 'abs': 'abs(', 'sinh': 'sinh(', 'cosh': 'cosh(', 'tanh': 'tanh(', '10ˣ': '10^(', 'eˣ': 'exp(', 'sin⁻¹': 'asin(', 'cos⁻¹': 'acos(', 'tan⁻¹': 'atan(', 'logₐ': 'log(', 'ln': 'ln(' };
     insertCalc(aliases[btn] ?? btn);
   };
 
