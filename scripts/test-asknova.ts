@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { evaluateExpression, evaluateExpressionWithSteps, tryEvaluateExpression } from '../src/features/askNova/math';
 import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
 import { summarizeDocument, answerFromDocument, parseCsv, parsePdfPageSelection } from '../src/features/askNova/documents';
+import { normalizeRichText } from '../src/features/askNova/RichText';
 
 let checks = 0;
 const ok = (label: string, condition: boolean) => {
@@ -11,9 +12,13 @@ const ok = (label: string, condition: boolean) => {
 };
 
 console.log('Ask NOVA 2.0 engine tests');
+assert.equal(normalizeRichText('Answer\\\\n\\\\n### Steps\\\\n1. First'), 'Answer\\n\\n### Steps\\n1. First');
+ok('escaped newlines render as real paragraphs and headings', true);
 assert.deepEqual(parsePdfPageSelection('1, 3-5, 8', 10), [1, 3, 4, 5, 8]);
 assert.deepEqual(parsePdfPageSelection('pages 2 to 4', 6), [2, 3, 4]);
-assert.throws(() => parsePdfPageSelection('12', 10), /No valid page/);
+assert.throws(() => parsePdfPageSelection('12', 10), /outside this PDF/);
+assert.throws(() => parsePdfPageSelection('2-12', 10), /outside this PDF/);
+assert.deepEqual(parsePdfPageSelection('pages 2 through 4', 6), [2, 3, 4]);
 assert.throws(() => parsePdfPageSelection('5-2', 10), /ascending/);
 ok('PDF page selection handles individual pages, ranges and invalid input', true);
 
