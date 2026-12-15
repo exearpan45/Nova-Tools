@@ -52,7 +52,7 @@ ok('percentage change is 25%', change.text.includes('25'));
 const equation = await ask('solve 2x + 5 = 13');
 ok('linear equation returns x = 4', /x\s*=\s*\*\*4\*\*/.test(equation.text));
 const quadratic = await ask('x^2 - 5x + 6 = 0');
-ok('quadratic returns two roots and a worked derivation', quadratic.text.includes('3') && quadratic.text.includes('2') && /discriminant|quadratic formula/i.test(quadratic.text));
+ok('quadratic returns two roots and a worked derivation', quadratic.text.includes('3') && quadratic.text.includes('2') && (quadratic.steps || []).some((step) => /discriminant/i.test(step)) && (quadratic.steps || []).some((step) => /quadratic formula/i.test(step)));
 const arithmetic = await ask('Calculate 2 + 3 * (4 - 1)');
 ok('arithmetic answer includes actual operation-by-operation working', arithmetic.text.includes('11') && /Multiply before addition|order of operations/i.test(arithmetic.text) && (arithmetic.steps?.length || 0) >= 4);
 const trig = await ask('What is sin(pi / 2)?');
