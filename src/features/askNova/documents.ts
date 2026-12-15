@@ -10,7 +10,7 @@ const STOP_WORDS = new Set('a an the and or but if then than of to in on at by f
 export async function extractDocument(file: File): Promise<{ doc: DocContext | null; error: string | null }> {
   const extension = (file.name.split('.').pop() || '').toLowerCase();
   if (!SUPPORTED.includes(extension)) {
-    return { doc: null, error: `Unsupported file type “.${extension}”. Use PDF, TXT, MD, CSV, JSON or DOCX.` };
+    return { doc: null, error: `Unsupported file type “.${extension}”. Use PDF, TXT, MD, CSV, JSON, DOCX or a supported image (PNG, JPG, WEBP, GIF, BMP).` };
   }
   if (file.size > MAX_BYTES) {
     return { doc: null, error: 'The file is larger than 10 MB. Use a smaller file.' };
@@ -230,16 +230,18 @@ export async function extractPdfPages(file: File, pageSpec: string): Promise<{ b
 }
 
 export function parsePdfPageSelection(spec: string, totalPages: number): number[] {
-  const matches = [...spec.matchAll(/(\\d+)\\s*(?:-|to|through)\\s*(\\d+)|(\\d+)/gi)];
+  const matches = [...spec.matchAll(/(\d+)\s*(?:-|to|through)\s*(\d+)|(\d+)/gi)];
   const selected = new Set<number>();
   for (const match of matches) {
     if (match[1] && match[2]) {
       const start = Number(match[1]); const end = Number(match[2]);
       if (start > end) throw new Error('Page ranges must be ascending, for example 2-4.');
-      for (let page = start; page <= end; page += 1) if (page >= 1 && page <= totalPages) selected.add(page);
+      if (start < 1 || end > totalPages) throw new Error(`Page range ${start}-${end} is outside this PDF. It has ${totalPages} page(s).`);
+      for (let page = start; page <= end; page += 1) selected.add(page);
     } else {
       const page = Number(match[3]);
-      if (page >= 1 && page <= totalPages) selected.add(page);
+      if (page < 1 || page > totalPages) throw new Error(`Page ${page} is outside this PDF. It has ${totalPages} page(s).`);
+      selected.add(page);
     }
   }
   if (!selected.size) throw new Error('No valid page numbers found. This PDF has ' + totalPages + ' page(s).');
