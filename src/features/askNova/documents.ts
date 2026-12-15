@@ -231,7 +231,7 @@ export async function extractPdfPages(file: File, pageSpec: string): Promise<{ b
 }
 
 export function matchPdfPageSpec(question: string): string | null {
-  const match = question.match(/\\bpages?\\s+([0-9][0-9,\\s-]*(?:(?:to|through)\\s*\\d+)?(?:\\s*(?:and|,)\\s*\\d+)*)/i);
+  const match = question.match(/\bpages?\s+([0-9][0-9,\s-]*(?:(?:to|through)\s*\d+)?(?:\s*(?:and|,)\s*\d+)*)/i);
   return match?.[1]?.trim() || null;
 }
 
