@@ -12,7 +12,7 @@ const ok = (label: string, condition: boolean) => {
 };
 
 console.log('Ask NOVA 2.0 engine tests');
-assert.equal(normalizeRichText('Answer\\\\n\\\\n### Steps\\\\n1. First'), 'Answer\\n\\n### Steps\\n1. First');
+assert.equal(normalizeRichText('Answer' + String.fromCharCode(92) + 'n' + String.fromCharCode(92) + 'n### Steps' + String.fromCharCode(92) + 'n1. First'), 'Answer' + String.fromCharCode(10) + String.fromCharCode(10) + '### Steps' + String.fromCharCode(10) + '1. First');
 ok('escaped newlines render as real paragraphs and headings', true);
 assert.deepEqual(parsePdfPageSelection('1, 3-5, 8', 10), [1, 3, 4, 5, 8]);
 assert.deepEqual(parsePdfPageSelection('pages 2 to 4', 6), [2, 3, 4]);
