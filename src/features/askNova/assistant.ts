@@ -173,10 +173,18 @@ function equationCalc(input: string): NovaResult | null {
     } catch { return null; }
   };
   const f0 = f(0); const f1 = f(1); const fm1 = f(-1);
-  if (f0 === null || f1 === null || fm1 === null) return fail('I could only solve simple one-variable equations. Check the expression.');
-  const a = (f1 + fm1) / 2 - f0;
-  const b = (f1 - fm1) / 2;
-  const c = f0;
+  const f2 = f(2); const fm2 = f(-2);
+  if ([f0, f1, fm1, f2, fm2].some((value) => value === null)) return fail('I could only solve simple one-variable equations. Check the expression.');
+  const a = (f1! + fm1!) / 2 - f0!;
+  const b = (f1! - fm1!) / 2;
+  const c = f0!;
+  // The three-point fit above is valid only for a polynomial of degree at most two.
+  // Check two additional points so cubic/higher equations are never silently mis-solved.
+  const predicted = (x: number) => a * x * x + b * x + c;
+  const tolerance = 1e-8 * Math.max(1, Math.abs(f2!), Math.abs(fm2!));
+  if (Math.abs(f2! - predicted(2)) > tolerance || Math.abs(fm2! - predicted(-2)) > tolerance) {
+    return fail('I can solve linear and quadratic polynomial equations in one variable. This equation is not a supported linear or quadratic polynomial.');
+  }
   if (Math.abs(a) < 1e-9) {
     if (Math.abs(b) < 1e-9) return fail(c === 0 ? 'Every value satisfies this equation.' : 'This equation has no solution.', { error: false });
     const x = -c / b;
