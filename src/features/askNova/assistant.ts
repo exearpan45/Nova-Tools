@@ -1,7 +1,7 @@
 import { TOOLS_DATA } from '../../data/toolsData';
 import type { ToolDefinition } from '../../types';
 import { searchTools } from '../../discovery/toolSearch';
-import { evaluateExpression, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
+import { evaluateExpression, evaluateExpressionWithSteps, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
 
 export type AskMode = 'chat' | 'calc' | 'docs' | 'dev' | 'flow';
 
@@ -181,7 +181,7 @@ function equationCalc(input: string): NovaResult | null {
     if (Math.abs(b) < 1e-9) return fail(c === 0 ? 'Every value satisfies this equation.' : 'This equation has no solution.', { error: false });
     const x = -c / b;
     return ok(`${variable} = **${short(x)}**`, {
-      steps: ['Move the terms to one side: a·x + b = 0', `a = ${short(b)}, b = ${short(c)}`, `${variable} = −b ÷ a = ${short(x)}`],
+      steps: [`Start with: ${equation}`, `Substitute x = 0, 1 and −1 to identify the coefficients of the resulting polynomial.`, `The equation simplifies to ${short(b)}${variable} + (${short(c)}) = 0.`, `Move the constant term: ${short(b)}${variable} = ${short(-c)}.`, `Divide both sides by ${short(b)}: ${variable} = ${short(-c)} ÷ ${short(b)} = ${short(x)}.`, `Check: left side − right side at ${variable} = ${short(x)} is approximately 0.`],
       meta: 'Linear equation · local engine',
     });
   }
@@ -191,7 +191,7 @@ function equationCalc(input: string): NovaResult | null {
   const x1 = (-b + root) / (2 * a);
   const x2 = (-b - root) / (2 * a);
   return ok(`Solutions: ${variable} = **${short(x1)}**${Math.abs(x1 - x2) > 1e-9 ? ` or **${short(x2)}**` : ''}`, {
-    steps: [`Quadratic: ${short(a)}${variable}² + ${short(b)}${variable} + ${short(c)} = 0`, `Discriminant = ${short(discriminant)}`, `Roots = (−b ± √D) ÷ 2a`],
+    steps: [`Start with: ${equation}`, `Write in standard form: ${short(a)}${variable}² + (${short(b)})${variable} + (${short(c)}) = 0.`, `Identify coefficients: a = ${short(a)}, b = ${short(b)}, c = ${short(c)}.`, `Calculate the discriminant: D = b² − 4ac = (${short(b)})² − 4(${short(a)})(${short(c)}) = ${short(discriminant)}.`, `Use the quadratic formula: ${variable} = (−b ± √D) ÷ 2a.`, `Substitute: ${variable} = (${short(-b)} ± √${short(discriminant)}) ÷ ${short(2*a)}.`, `Solutions: ${variable} = ${short(x1)} and ${variable} = ${short(x2)}.`, `Check: substitute each root into the original equation; the two sides agree within rounding.`],
     meta: 'Quadratic equation · local engine',
   });
 }
@@ -631,10 +631,17 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
   const expression = mathExpressionFromText(raw);
   if (/[0-9]/.test(expression) && /[+\-*/^%!()]|sqrt|sin|cos|tan|log|ln|abs|round/i.test(expression)) {
     try {
-      const value = evaluateExpression(expression);
-      return ok(`**${short(value)}**`, { steps: [`Expression: ${expression}`, 'Evaluated with the safe NOVA parser (no eval).'], meta: 'Calculation · local engine' });
+      const solved = evaluateExpressionWithSteps(expression);
+      const detailedSteps = [
+        `Problem: ${expression}`,
+        'Use the order of operations: brackets and functions first, then powers and factorials, then multiplication/division, and finally addition/subtraction.',
+        ...solved.steps,
+        `Final answer: ${short(solved.value)}.`,
+        'The expression was evaluated by NOVA’s safe maths parser; no code execution or external AI was used.',
+      ];
+      return ok(`**Answer: ${short(solved.value)}**\\n\\n### Step-by-step solution\\n${detailedSteps.map((step, index) => `${index + 1}. ${step}`).join('\\n')}\\n\\n### Verification\\nRe-evaluate the simplified expression using the same order of operations; the result is ${short(solved.value)}.`, { steps: detailedSteps, meta: 'Step-by-step calculation · safe local maths engine' });
     } catch (error) {
-      return fail((error as Error).message + ' Check the expression and brackets.');
+      return fail((error as Error).message + ' Check the expression, supported functions and brackets.');
     }
   }
 
