@@ -55,7 +55,8 @@ async function readPdf(file: File): Promise<string> {
   pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
   const bytes = new Uint8Array(await file.arrayBuffer());
   const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
-  const totalPages = pdf.numPages;\n  const pages = Math.min(totalPages, 40);
+  const totalPages = pdf.numPages;
+  const pages = Math.min(totalPages, 40);
   const parts: string[] = [];
   for (let page = 1; page <= pages; page += 1) {
     const content = await pdf.getPage(page);
@@ -203,12 +204,12 @@ export function extractTable(doc: DocContext): string | null {
 export function findInDocument(text: string, term: string): string {
   const query = term.trim();
   if (!query) return 'Tell me the name or phrase you want me to find.';
-  const lines = text.split(/\\n/);
+  const lines = text.split(/\n/);
   const found: string[] = [];
   let page = '';
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index].trim();
-    const pageMatch = /^Page (\\d+)$/i.exec(line);
+    const pageMatch = /^Page (\d+)$/i.exec(line);
     if (pageMatch) { page = pageMatch[1]; continue; }
     const position = line.toLowerCase().indexOf(query.toLowerCase());
     if (position >= 0) {
@@ -218,23 +219,23 @@ export function findInDocument(text: string, term: string): string {
       if (found.length >= 30) break;
     }
   }
-  return found.length ? '**' + found.length + ' match(es)**\\n\\n' + found.join('\\n\\n') : 'I could not find “' + query + '” in the extracted text.';
+  return found.length ? '**' + found.length + ' match(es)**\n\n' + found.join('\n\n') : 'I could not find “' + query + '” in the extracted text.';
 }
 
 export function extractDocumentDetails(text: string): string {
   const collect = (pattern: RegExp, limit = 30) => [...new Set(text.match(pattern) || [])].slice(0, limit);
-  const emails = collect(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi);
-  const urls = collect(/https?:\\/\\/[^\\s<>()]+/gi);
-  const phones = collect(/(?:\\+?\\d[\\d .()/-]{7,}\\d)/g);
-  const dates = collect(/\\b(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{1,2},?\\s+\\d{4})\\b/gi);
-  const names = collect(/\\b[A-Z][a-z]{1,}(?:[-'][A-Z]?[a-z]+)?(?:\\s+[A-Z][a-z]{1,}(?:[-'][A-Z]?[a-z]+)?){1,2}\\b/g, 40)
-    .filter((name) => !/^(Page|Chapter|Figure|Table|The|This|These|Those|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\\b/.test(name));
+  const emails = collect(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi);
+  const urls = collect(/https?:\/\/[^\s<>()]+/gi);
+  const phones = collect(/(?:\+?\d[\d .()/-]{7,}\d)/g);
+  const dates = collect(/\b(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4})\b/gi);
+  const names = collect(/\b[A-Z][a-z]{1,}(?:[-'][A-Z]?[a-z]+)?(?:\s+[A-Z][a-z]{1,}(?:[-'][A-Z]?[a-z]+)?){1,2}\b/g, 40)
+    .filter((name) => !/^(Page|Chapter|Figure|Table|The|This|These|Those|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/.test(name));
   const sections = [
     ['Possible names (capitalization-based; verify manually)', names],
     ['Email addresses', emails], ['Phone-like numbers', phones], ['Dates', dates], ['Links', urls],
   ].filter(([, values]) => (values as string[]).length);
   return sections.length
-    ? sections.map(([label, values]) => '**' + label + '**\\n' + (values as string[]).map((value) => '• ' + value).join('\\n')).join('\\n\\n')
+    ? sections.map(([label, values]) => '**' + label + '**\n' + (values as string[]).map((value) => '• ' + value).join('\n')).join('\n\n')
     : 'No names, contact details, dates or links were confidently detected in the extracted text.';
 }
 
