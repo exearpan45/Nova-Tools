@@ -296,25 +296,32 @@ export const NovaHelpBot: React.FC = () => {
   };
 
   const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    if (busy) return;
+    if (!file || busy) return;
     setDocBusy(true);
     setBusy(true);
     setNotice(null);
-    const { doc: parsed, error } = await extractDocument(file);
-    setDocBusy(false);
-    setBusy(false);
-    if (error || !parsed) { setNotice(error || 'The file could not be read.'); return; }
-    setDoc(parsed);
-    setSourceFile(file);
-    setMode('docs');
-    setChatMode(true);
-    appendMessage({
-      id: newId(), role: 'assistant',
-      text: `Loaded **${parsed.name}** (${parsed.kind}, ${parsed.text.length.toLocaleString()} characters). You can ask me to summarize it, extract key points or tables, or answer a question from its text.`,
-      meta: 'Document Assistant · processed in this browser',
-      time: Date.now(),
-    });
+    try {
+      const { doc: parsed, error } = await extractDocument(file);
+      if (error || !parsed) {
+        setNotice(error || 'The file could not be read.');
+        return;
+      }
+      setDoc(parsed);
+      setSourceFile(file);
+      setMode('docs');
+      setChatMode(true);
+      appendMessage({
+        id: newId(), role: 'assistant',
+        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages, or list key points. Image analysis is limited to metadata and text detected by this browser.',
+        meta: 'Document Assistant · processed in this browser',
+        time: Date.now(),
+      });
+    } catch (error) {
+      setNotice('The file could not be processed: ' + (error instanceof Error ? error.message : 'unknown error'));
+    } finally {
+      setDocBusy(false);
+      setBusy(false);
+    }
   };
 
   const copyMessage = async (message: ChatMessage) => {
