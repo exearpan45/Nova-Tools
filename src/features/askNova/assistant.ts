@@ -639,7 +639,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
         `Final answer: ${short(solved.value)}.`,
         'The expression was evaluated by NOVA’s safe maths parser; no code execution or external AI was used.',
       ];
-      return ok(`**Answer: ${short(solved.value)}**\\n\\n### Step-by-step solution\\n${detailedSteps.map((step, index) => `${index + 1}. ${step}`).join('\\n')}\\n\\n### Verification\\nRe-evaluate the simplified expression using the same order of operations; the result is ${short(solved.value)}.`, { steps: detailedSteps, meta: 'Step-by-step calculation · safe local maths engine' });
+      return ok(`**Answer: ${short(solved.value)}**\n\n### Step-by-step solution\n${detailedSteps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n### Verification\nRe-evaluate the simplified expression using the same order of operations; the result is ${short(solved.value)}.`, { steps: detailedSteps, meta: 'Step-by-step calculation · safe local maths engine' });
     } catch (error) {
       return fail((error as Error).message + ' Check the expression, supported functions and brackets.');
     }
