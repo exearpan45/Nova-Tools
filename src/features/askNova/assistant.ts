@@ -594,7 +594,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
     if (/\b(?:extract|list|identify|find)\b.*\b(?:names|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
       return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
     }
-    const findMatch = raw.match(/\b(?:find|search for|locate)\s+(?:the\s+)?(?:name|word|term|phrase)?\s*[:“"]?(.+?)["”]?$/i);
+    const findMatch = raw.match(/\b(?:find|search for|locate)\s+(?:(?:every|all)\s+(?:occurrence|occurrences|instance|instances)\s+of\s+|(?:the\s+)?(?:name|word|term|phrase)\s+)?[:“"]?(.+?)["”]?$/i);
     if (findMatch && !/\b(?:key points|table|rows|columns)\b/i.test(raw)) {
       return ok(findInDocument(doc.text, findMatch[1]), { meta: doc.name + ' · exact text search with page references' });
     }
