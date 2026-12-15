@@ -65,7 +65,8 @@ async function readPdf(file: File): Promise<string> {
     if (parts.join('\n').length > MAX_CHARS) break;
   }
   pdf.destroy();
-  if (!parts.length) throw new Error('this PDF has no selectable text. Scanned pages need OCR.');
+  if (!parts.length) throw new Error('This PDF has no selectable text. Scanned pages need OCR, which is not available in this browser build.');
+  if (pdf.numPages > pages) parts.push(`[Only the first ${pages} of ${pdf.numPages} pages were indexed. Upload a smaller PDF or split it to search later pages.]`);
   return parts.join('\n\n');
 }
 
@@ -227,6 +228,11 @@ export async function extractPdfPages(file: File, pageSpec: string): Promise<{ b
   const blobBuffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(blobBuffer).set(bytes);
   return { blob: new Blob([blobBuffer], { type: 'application/pdf' }), pages, totalPages };
+}
+
+export function matchPdfPageSpec(question: string): string | null {
+  const match = question.match(/\\bpages?\\s+([0-9][0-9,\\s-]*(?:(?:to|through)\\s*\\d+)?(?:\\s*(?:and|,)\\s*\\d+)*)/i);
+  return match?.[1]?.trim() || null;
 }
 
 export function parsePdfPageSelection(spec: string, totalPages: number): number[] {
