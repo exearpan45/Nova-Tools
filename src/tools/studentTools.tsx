@@ -526,7 +526,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
             <div className="overflow-hidden rounded-[1.8rem] border border-slate-300/80 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300 p-3 shadow-xl dark:border-slate-700 dark:from-[#1d293b] dark:via-[#172235] dark:to-[#0b1220] sm:p-5">
               <div className="mb-3 flex items-center justify-between px-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                <span>NOVA / ${calcModel}</span><span>Natural display</span>
+                <span>NOVA / {calcModel}</span><span>Natural display</span>
               </div>
               <div className="mb-3 rounded-2xl border border-emerald-950/20 bg-gradient-to-br from-[#e7f0d8] to-[#c6d8b4] p-4 text-slate-900 shadow-inner sm:p-5">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-600">
