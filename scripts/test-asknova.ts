@@ -120,7 +120,7 @@ const details = extractDocumentDetails('Prepared by Arpan Goswami on 2026-12-15.
 ok('document detail extraction finds likely names, dates, emails and links', /Arpan Goswami/.test(details) && /arpan@example.com/.test(details) && /2026-12-15/.test(details));
 const located = findInDocument('Page 1\nNOVA Tools includes browser utilities.\n\nPage 2\nArpan Goswami created NOVA Tools.', 'Arpan Goswami');
 ok('exact document search returns matching page references', located.includes('Page 2') && located.includes('Arpan Goswami'));
-const docSearch = await ask('Find every occurrence of Arpan', { mode: 'docs', doc: { name: 'people.pdf', kind: 'PDF', text: 'Page 1\\nArpan Goswami signed the form.\\n\\nPage 2\\nArpan appears again.' } });
+const docSearch = await ask('Find every occurrence of Arpan', { mode: 'docs', doc: { name: 'people.pdf', kind: 'PDF', text: 'Page 1\nArpan Goswami signed the form.\n\nPage 2\nArpan appears again.' } });
 ok('Ask NOVA understands natural-language exact searches in documents', docSearch.text.includes('Arpan') && docSearch.text.includes('Page 1'));
 const docDetails = await ask('Extract all names and contact details', { mode: 'docs', doc: { name: 'contacts.txt', kind: 'TXT', text: 'Prepared by Arpan Goswami. Contact arpan@example.com.' } });
 ok('Ask NOVA routes detail extraction requests to the local extractor', docDetails.text.includes('Arpan Goswami') && docDetails.text.includes('arpan@example.com'));
