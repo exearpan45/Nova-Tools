@@ -5,6 +5,7 @@ import App from './App.tsx';
 import { initPerformanceMode } from './perf/performanceMode';
 import './index.css';
 import './styles/nova-design-system.css';
+import './styles/performance-adaptive.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
