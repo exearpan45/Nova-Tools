@@ -8,7 +8,7 @@ import { TOOLS_DATA } from '../data/toolsData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { copyToClipboard } from '../utils/clipboard';
 import { runNovaAssistant, type AskMode, type DocContext } from '../features/askNova/assistant';
-import { extractDocument, extractPdfPages } from '../features/askNova/documents';
+import { extractDocument, extractPdfPages, matchPdfPageSpec } from '../features/askNova/documents';
 import { RichText } from '../features/askNova/RichText';
 
 type ChatMessage = {
@@ -251,9 +251,9 @@ export const NovaHelpBot: React.FC = () => {
       const wantsPageExtract = /\b(?:extract|save|export|split)\b.*\bpages?\b|\bpages?\b.*\b(?:extract|save|export|split)\b/i.test(question);
       if (wantsPageExtract) {
         if (!sourceFile || !sourceFile.name.toLowerCase().endsWith('.pdf')) throw new Error('Upload a PDF first. I can create a separate PDF directly here.');
-        const pageMatch = question.match(/\bpages?\s+([0-9][0-9,\s-]*(?:to\s*\d+)?)/i);
-        if (!pageMatch) throw new Error('Tell me the page number or range, for example: “Extract page 3” or “Extract pages 2-4”.');
-        const extracted = await extractPdfPages(sourceFile, pageMatch[1]);
+        const pageSpec = matchPdfPageSpec(question);
+        if (!pageSpec) throw new Error('Tell me the page number or range, for example: “Extract page 3” or “Extract pages 2-4”.');
+        const extracted = await extractPdfPages(sourceFile, pageSpec);
         const url = URL.createObjectURL(extracted.blob);
         const base = sourceFile.name.replace(/\.pdf$/i, '');
         const name = base + '.pages-' + extracted.pages.join('-') + '.pdf';
