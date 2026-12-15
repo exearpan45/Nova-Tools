@@ -177,7 +177,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
       }
       return;
     }
-    const aliases: Record<string, string> = { '×': '*', '÷': '/', 'π': 'π', '√': 'sqrt(', 'x²': '^2', 'x³': '^3', '10ˣ': '10^(', 'eˣ': 'exp(', 'sin⁻¹': 'asin(', 'cos⁻¹': 'acos(', 'tan⁻¹': 'atan(', 'x!': 'fact(', 'logₐ': 'log(', 'ln': 'ln(' };
+    const aliases: Record<string, string> = { '×': '*', '÷': '/', 'π': 'π', '√': 'sqrt(', 'x²': '^2', 'x³': '^3', 'x!': 'fact(', 'abs': 'abs(', 'sinh': 'sinh(', 'cosh': 'cosh(', 'tanh': 'tanh(', '10ˣ': '10^(', 'eˣ': 'exp(', 'sin⁻¹': 'asin(', 'cos⁻¹': 'acos(', 'tan⁻¹': 'atan(', 'x!': 'fact(', 'logₐ': 'log(', 'ln': 'ln(' };
     insertCalc(aliases[btn] ?? btn);
   };
 
@@ -528,7 +528,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
                 ? ['sin(', 'cos(', 'tan(', '√', 'log(', 'ln', 'x²', '^', '(', ')', '7', '8', '9', 'DEL', '÷', '4', '5', '6', '×', 'AC', '1', '2', '3', '-', 'π', '0', '.', '%', '+', '=']
                 : calcModel === 'fx-991CW'
                 ? ['sin(', 'cos(', 'tan(', 'log(', 'ln', 'asin(', 'acos(', 'atan(', '√', 'x²', 'x³', '^', '(', ')', 'DEL', '7', '8', '9', '÷', 'AC', '4', '5', '6', '×', 'π', '1', '2', '3', '-', 'e', '0', '.', '%', '+', '=']
-                : ['sin(', 'cos(', 'tan(', '√', 'log(', 'ln', 'asin(', 'acos(', 'atan(', 'x²', 'x³', '^', '(', ')', 'DEL', '7', '8', '9', '÷', 'AC', '4', '5', '6', '×', 'π', '1', '2', '3', '-', 'e', '0', '.', '%', '+', '=']
+                : ['sin(', 'cos(', 'tan(', '√', 'log(', 'ln', 'asin(', 'acos(', 'atan(', 'sinh', 'cosh', 'tanh', 'x²', 'x³', 'x!', 'abs', '^', '(', ')', 'DEL', '7', '8', '9', '÷', 'AC', '4', '5', '6', '×', 'π', '1', '2', '3', '-', 'e', '0', '.', '%', '+', '=']
               ).map((key, index) => {
                 const isAction = ['AC', 'DEL', '='].includes(key);
                 const isOperator = ['÷', '×', '-', '+', '^', '%'].includes(key);
