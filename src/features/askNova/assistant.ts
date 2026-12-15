@@ -591,7 +591,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
     const doc = options.doc;
     if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON or DOCX file first.');
     const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails } = await import('./documents');
-    if (/\b(?:extract|list|identify|find)\b.*\b(?:names|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
+    if (/\b(?:extract|list|identify|find)\b.*\b(?:names?|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
       return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
     }
     const findMatch = raw.match(/\b(?:find|search for|locate)\s+(?:(?:every|all)\s+(?:occurrence|occurrences|instance|instances)\s+of\s+|(?:the\s+)?(?:name|word|term|phrase)\s+)?[:“"]?(.+?)["”]?$/i);
