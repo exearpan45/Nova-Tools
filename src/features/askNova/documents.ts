@@ -1,8 +1,9 @@
 import type { DocContext } from './assistant';
+import { PDFDocument } from 'pdf-lib';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_CHARS = 180000;
-const SUPPORTED = ['pdf', 'txt', 'md', 'markdown', 'csv', 'json', 'docx'];
+const SUPPORTED = ['pdf', 'txt', 'md', 'markdown', 'csv', 'json', 'docx', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
 
 const STOP_WORDS = new Set('a an the and or but if then than of to in on at by for with from as is are was were be been it its this that these those i you he she we they my your our their not no so do does did can will would should could about into over under also more most very'.split(' '));
 
@@ -17,7 +18,16 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
   try {
     let text = '';
     let kind = extension;
-    if (extension === 'pdf') {
+    if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(extension)) {
+      const imageUrl = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('The image could not be decoded.')); image.src = imageUrl; });
+        const recognized = await readImageText(image).catch(() => '');
+        text = 'Image: ' + file.name + '\nDimensions: ' + image.naturalWidth + ' × ' + image.naturalHeight + ' pixels\nFile size: ' + (file.size / 1024).toFixed(1) + ' KB' + (recognized ? '\n\nRecognized text (browser OCR):\n' + recognized : '\n\nNo text could be recognized by this browser. Visual descriptions and object recognition require a connected vision model.');
+        kind = 'Image';
+      } finally { URL.revokeObjectURL(imageUrl); }
+    } else if (extension === 'pdf') {
       text = await readPdf(file);
       kind = 'PDF';
     } else if (extension === 'docx') {
@@ -189,3 +199,47 @@ export function extractTable(doc: DocContext): string | null {
 }
 
 export { SUPPORTED };
+
+
+async function readImageText(image: HTMLImageElement): Promise<string> {
+  const Detector = (window as Window & { TextDetector?: new () => { detect: (source: CanvasImageSource) => Promise<Array<{ rawValue?: string }>> } }).TextDetector;
+  if (!Detector) return '';
+  const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) return '';
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const result = await new Detector().detect(canvas);
+  return result.map((item) => item.rawValue || '').filter(Boolean).join('\n').slice(0, 12000);
+}
+
+export async function extractPdfPages(file: File, pageSpec: string): Promise<{ blob: Blob; pages: number[]; totalPages: number }> {
+  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new Error('Upload a PDF before asking to extract pages.');
+  const source = await PDFDocument.load(await file.arrayBuffer());
+  const totalPages = source.getPageCount();
+  const pages = parsePdfPageSelection(pageSpec, totalPages);
+  const output = await PDFDocument.create();
+  const copied = await output.copyPages(source, pages.map((page) => page - 1));
+  copied.forEach((page) => output.addPage(page));
+  const bytes = await output.save();
+  return { blob: new Blob([bytes], { type: 'application/pdf' }), pages, totalPages };
+}
+
+export function parsePdfPageSelection(spec: string, totalPages: number): number[] {
+  const matches = [...spec.matchAll(/(\\d+)\\s*(?:-|to|through)\\s*(\\d+)|(\\d+)/gi)];
+  const selected = new Set<number>();
+  for (const match of matches) {
+    if (match[1] && match[2]) {
+      const start = Number(match[1]); const end = Number(match[2]);
+      if (start > end) throw new Error('Page ranges must be ascending, for example 2-4.');
+      for (let page = start; page <= end; page += 1) if (page >= 1 && page <= totalPages) selected.add(page);
+    } else {
+      const page = Number(match[3]);
+      if (page >= 1 && page <= totalPages) selected.add(page);
+    }
+  }
+  if (!selected.size) throw new Error('No valid page numbers found. This PDF has ' + totalPages + ' page(s).');
+  return [...selected].sort((a, b) => a - b);
+}
