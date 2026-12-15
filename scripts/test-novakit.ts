@@ -78,7 +78,8 @@ assert.equal(run('json-escape-unescape', { text: 'a\\"b', direction: 'unescape' 
 assert.equal(run('query-string-to-json', { text: '?a=1&a=2' }), '{\n  "a": [\n    "1",\n    "2"\n  ]\n}');
 assert.equal(run('json-to-query-string', { text: '{"q":"nova tools"}' }).split('\n')[0], 'q=nova+tools');
 assert.ok(run('json-to-markdown-table', { text: '[{"a":1,"b":"x|y"}]' }).includes('x\\|y'));
-assert.equal(run('json-to-xml', { text: '{"name":"NOVA"}' }), '<?xml version="1.0" encoding="UTF-8"?>\n<name>NOVA</name>');
+assert.equal(run('json-to-xml', { text: '{"name":"NOVA"}', root: 'root' }), '<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <name>NOVA</name>\n</root>');
+assert.equal(run('xml-to-json', { text: '<a id="1"><b>x</b></a>' }), '{\n  "a": {\n    "@id": "1",\n    "b": "x"\n  }\n}');
 assert.ok(run('svg-to-data-uri', { text: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' }).startsWith('data:image/svg+xml,'));
 ok('encoding and developer tools return correct output', true);
 

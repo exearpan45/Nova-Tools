@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "audit:registry": "node scripts/audit-tool-registry.mjs",
-    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:titles && npm run test:guides && npm run test:pdf-ops && npm run test:image-meta && npm run test:text-transforms && npm run test:dev-codecs && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
+    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run test:routing && npm run test:titles && npm run test:guides && npm run test:pdf-ops && npm run test:image-meta && npm run test:text-transforms && npm run test:dev-codecs && npm run test:converters && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
     "clean": "rm -rf dist server.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "generate:sitemap": "tsx generate-sitemap.ts",
@@ -42,7 +42,8 @@
     "test:dev-codecs": "tsx scripts/test-dev-codecs.ts",
     "smoke:live": "tsx scripts/smoke-live.ts",
     "test:visuals:api": "tsx scripts/test-tool-visuals-api.ts",
-    "verify:seo": "node scripts/verify-seo-build.mjs"
+    "verify:seo": "node scripts/verify-seo-build.mjs",
+    "test:converters": "tsx scripts/test-converters.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

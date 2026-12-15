@@ -3,6 +3,11 @@ import { Check, Copy, Download, RefreshCw, Upload } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { withPngDpi } from '../utils/imageMeta';
 import { KitRunner, type KitSpec, type Values } from './novaKitTools';
+import {
+  csvColumnPicker, csvToFixedWidth, csvToHtmlTable, csvToSql, csvToXml, fixedWidthToCsv, htmlTableToCsv,
+  jsonSchemaGenerator, jsonToJsonl, jsonToSql, jsonToTsv, jsonToTypescript, jsonToYaml, jsonlToJson,
+  tsvToJson, xmlToCsv, yamlToJson,
+} from '../utils/converters';
 
 /**
  * NOVA Lab engine: PDF page numbering and page maths, image DPI and crop maths,
@@ -34,117 +39,9 @@ const num = (v: Values, key: string, label: string, opts: { min?: number; max?: 
   return value;
 };
 const list = (value: string) => value.split(/[\n,;]+/).map((item) => item.trim()).filter(Boolean);
-const csvRows = (source: string): string[][] => {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-  for (let i = 0; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quoted) {
-      if (ch === '"' && source[i + 1] === '"') { cell += '"'; i += 1; }
-      else if (ch === '"') quoted = false;
-      else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ',') { row.push(cell); cell = ''; }
-    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
-    else if (ch !== '\r') cell += ch;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((item) => item.some((value) => value.trim() !== ''));
-};
-const csvQuote = (cell: string) => (/[",\n\r]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell);
-const toCsv = (rows: string[][]) => rows.map((row) => row.map(csvQuote).join(',')).join('\n');
-const escapeXml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const pad = (value: number, width: number) => String(value).padStart(width, '0');
 const money = (value: number) => Number.isFinite(value) ? value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
-
-/* ---------------------------------- YAML ----------------------------------- */
-
-type YamlValue = string | number | boolean | null | YamlValue[] | { [key: string]: YamlValue };
-
-const yamlScalar = (raw: string): YamlValue => {
-  const value = raw.trim();
-  if (!value) return null;
-  if (/^"(.*)"$/.test(value)) return value.slice(1, -1).replace(/\\"/g, '"');
-  if (/^'(.*)'$/.test(value)) return value.slice(1, -1).replace(/''/g, "'");
-  if (value === 'true') return true;
-  if (value === 'false') return false;
-  if (value === 'null' || value === '~') return null;
-  if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
-  return value;
-};
-
-const parseYaml = (source: string): YamlValue => {
-  const rows = source.replace(/\r\n?/g, '\n').split('\n')
-    .map((line) => ({ raw: line, indent: line.match(/^ */)?.[0].length ?? 0, body: line.trim() }))
-    .filter((row) => row.body && !row.body.startsWith('#'));
-  if (rows.some((row) => row.raw.includes('\t'))) throw new Error('Use spaces for indentation, not tabs.');
-  let index = 0;
-  const walk = (indent: number): YamlValue => {
-    const first = rows[index];
-    if (!first) return null;
-    if (first.body.startsWith('- ')) {
-      const items: YamlValue[] = [];
-      while (index < rows.length && rows[index].indent === indent && rows[index].body.startsWith('- ')) {
-        const body = rows[index].body.slice(2).trim();
-        index += 1;
-        if (!body) items.push(walk(indent + 2));
-        else if (/^[^:]+:(\s|$)/.test(body)) {
-          const [key, ...rest] = body.split(':');
-          const object: { [key: string]: YamlValue } = {};
-          const value = rest.join(':').trim();
-          object[key.trim()] = value ? yamlScalar(value) : (rows[index]?.indent > indent ? walk(indent + 2) : null);
-          while (index < rows.length && rows[index].indent > indent) {
-            const child = rows[index];
-            const [childKey, ...childRest] = child.body.split(':');
-            index += 1;
-            const childValue = childRest.join(':').trim();
-            object[childKey.trim()] = childValue ? yamlScalar(childValue) : (rows[index]?.indent > child.indent ? walk(rows[index].indent) : null);
-          }
-          items.push(object);
-        } else items.push(yamlScalar(body));
-      }
-      return items;
-    }
-    const object: { [key: string]: YamlValue } = {};
-    while (index < rows.length && rows[index].indent === indent) {
-      const row = rows[index];
-      const match = row.body.match(/^([^:]+):(.*)$/);
-      if (!match) throw new Error(`Line ${index + 1} is not a key: value pair.`);
-      const key = match[1].trim();
-      const rest = match[2].trim();
-      index += 1;
-      if (rest) object[key] = yamlScalar(rest);
-      else object[key] = rows[index] && rows[index].indent > indent ? walk(rows[index].indent) : null;
-    }
-    return object;
-  };
-  return walk(rows[0]?.indent ?? 0);
-};
-
-const yamlString = (value: string) => (/^[A-Za-z0-9 _./-]+$/.test(value) && !/^(true|false|null|~|-?\d+(\.\d+)?)$/.test(value) ? value : JSON.stringify(value));
-
-const toYaml = (value: YamlValue, indent = 0): string => {
-  const padText = ' '.repeat(indent);
-  if (Array.isArray(value)) {
-    if (!value.length) return `${padText}[]`;
-    return value.map((item) => {
-      if (item && typeof item === 'object') return `${padText}-\n${toYaml(item, indent + 2)}`;
-      return `${padText}- ${typeof item === 'string' ? yamlString(item) : String(item)}`;
-    }).join('\n');
-  }
-  if (value && typeof value === 'object') {
-    const entries = Object.entries(value);
-    if (!entries.length) return `${padText}{}`;
-    return entries.map(([key, item]) => {
-      if (item && typeof item === 'object') return `${padText}${key}:\n${toYaml(item, indent + 2)}`;
-      return `${padText}${key}: ${typeof item === 'string' ? yamlString(item) : String(item)}`;
-    }).join('\n');
-  }
-  return `${padText}${value === null ? 'null' : String(value)}`;
-};
 
 /* ------------------------------- Markdown ---------------------------------- */
 
@@ -467,15 +364,11 @@ export const LAB_SPECS: Record<string, KitSpec> = {
   },
   'yaml-to-json': {
     fields: [{ key: 'text', label: 'YAML', kind: 'textarea', value: 'name: NOVA\ntags:\n  - free\n  - fast\nactive: true', rows: 10 }],
-    compute: (v) => JSON.stringify(parseYaml(required(v, 'text', 'YAML')), null, 2),
+    compute: (v) => yamlToJson(required(v, 'text', 'YAML')),
   },
   'json-to-yaml': {
     fields: [{ key: 'text', label: 'JSON', kind: 'textarea', value: '{"name":"NOVA","tags":["free","fast"],"active":true}', rows: 10 }],
-    compute: (v) => {
-      let parsed: YamlValue;
-      try { parsed = JSON.parse(required(v, 'text', 'JSON')) as YamlValue; } catch { throw new Error('This is not valid JSON.'); }
-      return toYaml(parsed);
-    },
+    compute: (v) => jsonToYaml(required(v, 'text', 'JSON')),
   },
   'csv-to-xml': {
     fields: [
@@ -483,70 +376,28 @@ export const LAB_SPECS: Record<string, KitSpec> = {
       { key: 'root', label: 'Root element', kind: 'text', value: 'rows' },
       { key: 'row', label: 'Row element', kind: 'text', value: 'row' },
     ],
-    compute: (v) => {
-      const rows = csvRows(required(v, 'text', 'CSV'));
-      if (rows.length < 2) throw new Error('Add a header row and at least one data row.');
-      const root = required(v, 'root', 'a root element').replace(/[^A-Za-z0-9_-]/g, '');
-      const rowName = required(v, 'row', 'a row element').replace(/[^A-Za-z0-9_-]/g, '');
-      const header = rows[0].map((cell) => cell.trim().replace(/[^A-Za-z0-9_-]/g, '_') || 'field');
-      const body = rows.slice(1).map((row) => `  <${rowName}>\n${header.map((key, i) => `    <${key}>${escapeXml(row[i] ?? '')}</${key}>`).join('\n')}\n  </${rowName}>`).join('\n');
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<${root}>\n${body}\n</${root}>`;
-    },
+    compute: (v) => csvToXml(required(v, 'text', 'CSV'), required(v, 'root', 'a root element'), required(v, 'row', 'a row element')),
   },
   'xml-to-csv': {
     fields: [
       { key: 'text', label: 'XML', kind: 'textarea', value: '<rows><row><name>Pen</name><qty>2</qty></row><row><name>Book</name><qty>1</qty></row></rows>', rows: 8 },
       { key: 'record', label: 'Record element', kind: 'text', value: 'row' },
     ],
-    compute: (v) => {
-      const source = required(v, 'text', 'XML');
-      const record = required(v, 'record', 'a record element');
-      const blocks = [...source.matchAll(new RegExp(`<${record}[^>]*>([\\s\\S]*?)</${record}>`, 'g'))];
-      if (!blocks.length) throw new Error(`No <${record}> elements were found.`);
-      const rows = blocks.map((block) => [...block[1].matchAll(/<([A-Za-z0-9_-]+)[^>]*>([\s\S]*?)<\/\1>/g)]
-        .map((match) => match[2].replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()));
-      const header = [...blocks[0][1].matchAll(/<([A-Za-z0-9_-]+)[^>]*>/g)].map((match) => match[1]);
-      return toCsv([header, ...rows]);
-    },
+    compute: (v) => xmlToCsv(required(v, 'text', 'XML'), required(v, 'record', 'a record element')),
   },
   'csv-to-sql': {
     fields: [
       { key: 'text', label: 'CSV', kind: 'textarea', value: 'name,qty\nPen,2', rows: 8 },
       { key: 'table', label: 'Table name', kind: 'text', value: 'items' },
     ],
-    compute: (v) => {
-      const rows = csvRows(required(v, 'text', 'CSV'));
-      if (rows.length < 2) throw new Error('Add a header row and at least one data row.');
-      const table = required(v, 'table', 'a table name').replace(/[^A-Za-z0-9_]/g, '_');
-      const columns = rows[0].map((cell) => cell.trim().replace(/[^A-Za-z0-9_]/g, '_') || 'col');
-      return rows.slice(1).map((row) => `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map((_, i) => {
-        const cell = (row[i] ?? '').trim();
-        return cell === '' ? 'NULL' : /^-?\d+(\.\d+)?$/.test(cell) ? cell : `'${cell.replace(/'/g, "''")}'`;
-      }).join(', ')});`).join('\n');
-    },
+    compute: (v) => csvToSql(required(v, 'text', 'CSV'), required(v, 'table', 'a table name')),
   },
   'json-to-sql': {
     fields: [
       { key: 'text', label: 'JSON array', kind: 'textarea', value: '[{"name":"Pen","qty":2}]', rows: 8 },
       { key: 'table', label: 'Table name', kind: 'text', value: 'items' },
     ],
-    compute: (v) => {
-      let data: unknown;
-      try { data = JSON.parse(required(v, 'text', 'JSON')); } catch { throw new Error('This is not valid JSON.'); }
-      if (!Array.isArray(data) || !data.length) throw new Error('Use a JSON array with at least one object.');
-      const table = required(v, 'table', 'a table name').replace(/[^A-Za-z0-9_]/g, '_');
-      const columns = Object.keys(data[0] as Record<string, unknown>);
-      return data.map((item) => {
-        const record = item as Record<string, unknown>;
-        return `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map((key) => {
-          const value = record[key];
-          if (value === null || value === undefined) return 'NULL';
-          if (typeof value === 'number') return String(value);
-          if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-          return `'${String(typeof value === 'object' ? JSON.stringify(value) : value).replace(/'/g, "''")}'`;
-        }).join(', ')});`;
-      }).join('\n');
-    },
+    compute: (v) => jsonToSql(required(v, 'text', 'JSON'), required(v, 'table', 'a table name')),
   },
   'markdown-to-html': {
     fields: [{ key: 'text', label: 'Markdown', kind: 'textarea', value: '# Title\n\n**bold** and `code`\n\n- one\n- two', rows: 10 }],
@@ -621,135 +472,52 @@ export const LAB_SPECS: Record<string, KitSpec> = {
   },
   'csv-to-html-table': {
     fields: [{ key: 'text', label: 'CSV', kind: 'textarea', value: 'name,qty\nPen,2', rows: 8 }],
-    compute: (v) => {
-      const rows = csvRows(required(v, 'text', 'CSV'));
-      if (rows.length < 2) throw new Error('Add a header row and at least one data row.');
-      const head = rows[0].map((cell) => `<th>${escapeHtml(cell)}</th>`).join('');
-      const body = rows.slice(1).map((row) => `    <tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('\n');
-      return `<table>\n  <thead><tr>${head}</tr></thead>\n  <tbody>\n${body}\n  </tbody>\n</table>`;
-    },
+    compute: (v) => csvToHtmlTable(required(v, 'text', 'CSV')),
   },
   'html-table-to-csv': {
     fields: [{ key: 'text', label: 'HTML', kind: 'textarea', value: '<table><tr><th>name</th><th>qty</th></tr><tr><td>Pen</td><td>2</td></tr></table>', rows: 8 }],
-    compute: (v) => {
-      const source = required(v, 'text', 'HTML');
-      const rows = [...source.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((row) =>
-        [...row[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((cell) =>
-          cell[1].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()));
-      if (!rows.length) throw new Error('No table rows were found.');
-      return toCsv(rows);
-    },
+    compute: (v) => htmlTableToCsv(required(v, 'text', 'HTML')),
   },
   'jsonl-to-json': {
     fields: [{ key: 'text', label: 'JSON Lines', kind: 'textarea', value: '{"a":1}\n{"a":2}', rows: 8 }],
-    compute: (v) => {
-      const rows = required(v, 'text', 'JSON Lines').split('\n').map((line) => line.trim()).filter(Boolean);
-      const values = rows.map((line, i) => {
-        try { return JSON.parse(line) as unknown; } catch { throw new Error(`Line ${i + 1} is not valid JSON.`); }
-      });
-      return JSON.stringify(values, null, 2);
-    },
+    compute: (v) => jsonlToJson(required(v, 'text', 'JSON Lines')),
   },
   'json-to-jsonl': {
     fields: [{ key: 'text', label: 'JSON array', kind: 'textarea', value: '[{"a":1},{"a":2}]', rows: 8 }],
-    compute: (v) => {
-      let data: unknown;
-      try { data = JSON.parse(required(v, 'text', 'JSON')); } catch { throw new Error('This is not valid JSON.'); }
-      if (!Array.isArray(data)) throw new Error('Use a JSON array.');
-      return data.map((item) => JSON.stringify(item)).join('\n');
-    },
+    compute: (v) => jsonToJsonl(required(v, 'text', 'JSON')),
   },
   'json-schema-generator': {
     fields: [{ key: 'text', label: 'JSON sample', kind: 'textarea', value: '{"name":"NOVA","count":3,"tags":["a"]}', rows: 8 }],
-    compute: (v) => {
-      let data: unknown;
-      try { data = JSON.parse(required(v, 'text', 'JSON')); } catch { throw new Error('This is not valid JSON.'); }
-      const schemaOf = (value: unknown): Record<string, unknown> => {
-        if (value === null) return { type: 'null' };
-        if (Array.isArray(value)) return { type: 'array', items: value.length ? schemaOf(value[0]) : {} };
-        if (typeof value === 'object') {
-          const properties = Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, child]) => [key, schemaOf(child)]));
-          return { type: 'object', properties, required: Object.keys(properties) };
-        }
-        return { type: typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : 'string' };
-      };
-      return JSON.stringify({ $schema: 'http://json-schema.org/draft-07/schema#', ...schemaOf(data) }, null, 2);
-    },
+    compute: (v) => jsonSchemaGenerator(required(v, 'text', 'JSON')),
   },
   'json-to-typescript': {
     fields: [
       { key: 'text', label: 'JSON sample', kind: 'textarea', value: '{"name":"NOVA","tags":["a"]}', rows: 8 },
       { key: 'name', label: 'Root interface name', kind: 'text', value: 'Root' },
     ],
-    compute: (v) => {
-      let data: unknown;
-      try { data = JSON.parse(required(v, 'text', 'JSON')); } catch { throw new Error('This is not valid JSON.'); }
-      const root = required(v, 'name', 'an interface name').replace(/[^A-Za-z0-9_]/g, '');
-      const interfaces: string[] = [];
-      const typeOf = (value: unknown, name: string): string => {
-        if (value === null) return 'null';
-        if (Array.isArray(value)) return value.length ? `${typeOf(value[0], `${name}Item`)}[]` : 'unknown[]';
-        if (typeof value === 'object') {
-          const entries = Object.entries(value as Record<string, unknown>);
-          interfaces.push(`export interface ${name} {\n${entries.map(([key, child]) => `  ${key}: ${typeOf(child, `${name}${key.charAt(0).toUpperCase()}${key.slice(1)}`)};`).join('\n')}\n}`);
-          return name;
-        }
-        return typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : 'string';
-      };
-      const rootType = typeOf(data, root);
-      return [...interfaces, ...(rootType === root ? [] : [`export type ${root} = ${rootType};`])].join('\n\n');
-    },
+    compute: (v) => jsonToTypescript(required(v, 'text', 'JSON'), required(v, 'name', 'an interface name')),
   },
   'fixed-width-to-csv': {
     fields: [
       { key: 'text', label: 'Fixed width text', kind: 'textarea', value: 'NOVA Tools 42\nPen        2 ', rows: 8 },
       { key: 'widths', label: 'Column widths', kind: 'text', value: '11,3', hint: 'Character counts, separated by commas.' },
     ],
-    compute: (v) => {
-      const widths = list(required(v, 'widths', 'column widths')).map((item) => Number(item));
-      if (widths.some((width) => !Number.isFinite(width) || width < 1)) throw new Error('Every width must be a whole number above zero.');
-      const rows = required(v, 'text', 'fixed width text').replace(/\r\n?/g, '\n').split('\n').filter((line) => line.length);
-      return toCsv(rows.map((line) => {
-        let offset = 0;
-        return widths.map((width) => { const cell = line.slice(offset, offset + width).trim(); offset += width; return cell; });
-      }));
-    },
+    compute: (v) => fixedWidthToCsv(required(v, 'text', 'fixed width text'), required(v, 'widths', 'column widths')),
   },
   'csv-to-fixed-width': {
     fields: [
       { key: 'text', label: 'CSV', kind: 'textarea', value: 'name,qty\nPen,2\nNotebook,10', rows: 8 },
       { key: 'align', label: 'Alignment', kind: 'select', value: 'left', options: [{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }] },
     ],
-    compute: (v) => {
-      const rows = csvRows(required(v, 'text', 'CSV'));
-      if (!rows.length) throw new Error('Add at least one row.');
-      const widths = rows[0].map((_, i) => Math.max(...rows.map((row) => (row[i] ?? '').length)));
-      const right = text(v, 'align') === 'right';
-      return rows.map((row) => widths.map((width, i) => {
-        const cell = row[i] ?? '';
-        return right ? cell.padStart(width) : cell.padEnd(width);
-      }).join('  ').trimEnd()).join('\n');
-    },
+    compute: (v) => csvToFixedWidth(required(v, 'text', 'CSV'), text(v, 'align') === 'right' ? 'right' : 'left'),
   },
   'tsv-to-json': {
     fields: [{ key: 'text', label: 'TSV', kind: 'textarea', value: 'name\tqty\nPen\t2', rows: 8 }],
-    compute: (v) => {
-      const rows = required(v, 'text', 'TSV').replace(/\r\n?/g, '\n').split('\n').filter(Boolean).map((line) => line.split('\t'));
-      if (rows.length < 2) throw new Error('Add a header row and at least one data row.');
-      const header = rows[0].map((cell) => cell.trim());
-      return JSON.stringify(rows.slice(1).map((row) => Object.fromEntries(header.map((key, i) => [key, row[i] ?? '']))), null, 2);
-    },
+    compute: (v) => tsvToJson(required(v, 'text', 'TSV')),
   },
   'json-to-tsv': {
     fields: [{ key: 'text', label: 'JSON array', kind: 'textarea', value: '[{"name":"Pen","qty":2}]', rows: 8 }],
-    compute: (v) => {
-      let data: unknown;
-      try { data = JSON.parse(required(v, 'text', 'JSON')); } catch { throw new Error('This is not valid JSON.'); }
-      if (!Array.isArray(data) || !data.length) throw new Error('Use a JSON array with at least one object.');
-      const columns = Object.keys(data[0] as Record<string, unknown>);
-      const clean = (value: unknown) => String(value ?? '').replace(/[\t\n\r]+/g, ' ');
-      return [columns.join('\t'), ...data.map((item) => columns.map((key) => clean((item as Record<string, unknown>)[key])).join('\t'))].join('\n');
-    },
+    compute: (v) => jsonToTsv(required(v, 'text', 'JSON')),
   },
   'html-to-plain-text': {
     fields: [{ key: 'text', label: 'HTML', kind: 'textarea', value: '<h1>Title</h1><p>Hello <b>world</b></p>', rows: 8 }],
@@ -770,18 +538,7 @@ export const LAB_SPECS: Record<string, KitSpec> = {
       { key: 'mode', label: 'Mode', kind: 'select', value: 'keep', options: [{ value: 'keep', label: 'Keep these columns' }, { value: 'drop', label: 'Drop these columns' }] },
       { key: 'columns', label: 'Column names', kind: 'text', value: 'name,price' },
     ],
-    compute: (v) => {
-      const rows = csvRows(required(v, 'text', 'CSV'));
-      if (rows.length < 2) throw new Error('Add a header row and at least one data row.');
-      const header = rows[0].map((cell) => cell.trim());
-      const wanted = list(required(v, 'columns', 'column names')).map((name) => name.toLowerCase());
-      const unknown = wanted.filter((name) => !header.some((cell) => cell.toLowerCase() === name));
-      if (unknown.length) throw new Error(`These columns are not in the CSV: ${unknown.join(', ')}.`);
-      const keep = text(v, 'mode') === 'keep';
-      const indexes = header.map((cell, i) => ({ cell, i })).filter(({ cell }) => wanted.includes(cell.toLowerCase()) === keep).map(({ i }) => i);
-      if (!indexes.length) throw new Error('That choice would remove every column.');
-      return toCsv(rows.map((row) => indexes.map((i) => row[i] ?? '')));
-    },
+    compute: (v) => csvColumnPicker(required(v, 'text', 'CSV'), text(v, 'mode') === 'drop' ? 'drop' : 'keep', required(v, 'columns', 'column names')),
   },
   'gpa-from-credits': {
     fields: [{ key: 'text', label: 'Courses (credits, grade point)', kind: 'textarea', value: '3, 9\n4, 8', rows: 6 }],

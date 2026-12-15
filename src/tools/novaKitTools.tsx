@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, RefreshCw } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { csvToMarkdownTable, jsonToMarkdownTable, jsonToXml, tsvToCsv, xmlToJson } from '../utils/converters';
 
 /* --------------------------------- shared UI -------------------------------- */
 
@@ -9,6 +10,20 @@ const INPUT = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5
 const LABEL = 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1';
 const BTN = 'nova-accent-button inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm disabled:opacity-50';
 const BTN2 = 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-[var(--nova-accent)] dark:border-white/10 dark:text-slate-200';
+
+function outputExtension(toolSlug: string): string {
+  if (toolSlug.endsWith('-to-json') || toolSlug === 'json-schema-generator') return '.json';
+  if (toolSlug.endsWith('-to-yaml')) return '.yaml';
+  if (toolSlug.endsWith('-to-xml')) return '.xml';
+  if (toolSlug.endsWith('-to-sql')) return '.sql';
+  if (toolSlug.endsWith('-to-typescript')) return '.ts';
+  if (toolSlug.includes('jsonl')) return '.jsonl';
+  if (toolSlug.includes('markdown-table')) return '.md';
+  if (toolSlug.endsWith('-to-csv') || toolSlug.startsWith('csv-')) return '.csv';
+  if (toolSlug.endsWith('-to-tsv')) return '.tsv';
+  if (toolSlug.endsWith('-to-html-table') || toolSlug === 'html-to-plain-text') return '.html';
+  return '.txt';
+}
 
 function downloadText(filename: string, text: string, type = 'text/plain;charset=utf-8') {
   if (!text) return;
@@ -113,31 +128,6 @@ const contrastRatio = (a: { r: number; g: number; b: number }, b: { r: number; g
   const la = luminance(a), lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 };
-
-const csvQuote = (cell: string) => (/[",\n\r]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell);
-
-const parseCsv = (source: string): string[][] => {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-  for (let i = 0; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quoted) {
-      if (ch === '"') {
-        if (source[i + 1] === '"') { cell += '"'; i += 1; } else quoted = false;
-      } else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ',') { row.push(cell); cell = ''; }
-    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
-    else if (ch !== '\r') cell += ch;
-  }
-  row.push(cell);
-  if (row.length > 1 || row[0] !== '') rows.push(row);
-  return rows;
-};
-
-const markdownCell = (value: unknown) => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
 
 /* --------------------------------- encodings -------------------------------- */
 
@@ -533,62 +523,14 @@ export const KIT_SPECS: Record<string, KitSpec> = {
   },
   'xml-to-json': {
     fields: [{ key: 'text', label: 'XML', kind: 'textarea', value: '<user id="7"><name>NOVA</name><tag>tools</tag><tag>free</tag></user>', rows: 8 }],
-    compute: (v) => {
-      if (typeof DOMParser === 'undefined') return 'XML is parsed in the browser.';
-      const source = required(v, 'text', 'XML');
-      const doc = new DOMParser().parseFromString(source, 'application/xml');
-      const failure = doc.querySelector('parsererror');
-      if (failure) throw new Error('The XML parser reported an error. Check that all tags are closed.');
-      const toValue = (element: Element): unknown => {
-        const obj: Record<string, unknown> = {};
-        for (const attr of Array.from(element.attributes)) obj[`@${attr.name}`] = attr.value;
-        const children = Array.from(element.children);
-        const ownText = Array.from(element.childNodes)
-          .filter((node) => node.nodeType === 3).map((node) => node.textContent ?? '').join('').trim();
-        if (!children.length) {
-          if (!Object.keys(obj).length) return ownText;
-          if (ownText) obj['#text'] = ownText;
-          return obj;
-        }
-        for (const child of children) {
-          const value = toValue(child);
-          const key = child.tagName;
-          if (!(key in obj)) obj[key] = value;
-          else if (Array.isArray(obj[key])) (obj[key] as unknown[]).push(value);
-          else obj[key] = [obj[key], value];
-        }
-        if (ownText) obj['#text'] = ownText;
-        return obj;
-      };
-      return JSON.stringify({ [doc.documentElement.tagName]: toValue(doc.documentElement) }, null, 2);
-    },
+    compute: (v) => xmlToJson(required(v, 'text', 'XML')),
   },
   'json-to-xml': {
-    fields: [{ key: 'text', label: 'JSON object', kind: 'textarea', value: '{\n  "name": "NOVA",\n  "tags": ["free", "fast"],\n  "meta": { "tools": 224 }\n}', rows: 8 }],
-    compute: (v) => {
-      let parsed: unknown;
-      try { parsed = JSON.parse(required(v, 'text', 'JSON')); }
-      catch { throw new Error('This is not valid JSON.'); }
-      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Use a JSON object at the top level.');
-      const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      const tag = (key: string) => {
-        const safe = key.replace(/[^A-Za-z0-9_.:-]/g, '_');
-        return /^[A-Za-z_]/.test(safe) && safe ? safe : `_${safe || 'item'}`;
-      };
-      const build = (key: string, value: unknown, indent: string): string => {
-        if (Array.isArray(value)) return value.map((item) => build(key, item, indent)).join('\n');
-        if (value !== null && typeof value === 'object') {
-          const record = value as Record<string, unknown>;
-          const attrs = Object.keys(record).filter((k) => k.startsWith('@'))
-            .map((k) => ` ${tag(k.slice(1))}="${escape(String(record[k]))}"`).join('');
-          const children = Object.keys(record).filter((k) => !k.startsWith('@'));
-          if (!children.length) return `${indent}<${tag(key)}${attrs} />`;
-          return `${indent}<${tag(key)}${attrs}>\n${children.map((child) => build(child, record[child], indent + '  ')).join('\n')}\n${indent}</${tag(key)}>`;
-        }
-        return `${indent}<${tag(key)}>${escape(value === null ? '' : String(value))}</${tag(key)}>`;
-      };
-      return `<?xml version="1.0" encoding="UTF-8"?>\n${Object.entries(parsed as Record<string, unknown>).map(([key, value]) => build(key, value, '')).join('\n')}`;
-    },
+    fields: [
+      { key: 'text', label: 'JSON object', kind: 'textarea', value: '{\n  "name": "NOVA",\n  "tags": ["free", "fast"],\n  "meta": { "tools": 224 }\n}', rows: 8 },
+      { key: 'root', label: 'Root element', kind: 'text', value: 'root', hint: 'All top-level keys go inside this one root element.' },
+    ],
+    compute: (v) => jsonToXml(required(v, 'text', 'JSON'), required(v, 'root', 'a root element')),
   },
   'json-escape-unescape': {
     fields: [
@@ -716,19 +658,7 @@ export const KIT_SPECS: Record<string, KitSpec> = {
   },
   'json-to-markdown-table': {
     fields: [{ key: 'text', label: 'JSON array', kind: 'textarea', value: '[\n  { "name": "NOVA", "tools": 224 },\n  { "name": "Flow", "tools": 0 }\n]', rows: 8 }],
-    compute: (v) => {
-      let parsed: unknown;
-      try { parsed = JSON.parse(required(v, 'text', 'JSON')); }
-      catch { throw new Error('This is not valid JSON.'); }
-      const rows = (Array.isArray(parsed) ? parsed : [parsed]).filter((row): row is Record<string, unknown> => row !== null && typeof row === 'object' && !Array.isArray(row));
-      if (!rows.length) throw new Error('Use an array of JSON objects.');
-      const keys: string[] = [];
-      for (const row of rows) for (const key of Object.keys(row)) if (!keys.includes(key)) keys.push(key);
-      const header = `| ${keys.map(markdownCell).join(' | ')} |`;
-      const divider = `| ${keys.map(() => '---').join(' | ')} |`;
-      const body = rows.map((row) => `| ${keys.map((key) => markdownCell(row[key])).join(' | ')} |`);
-      return [header, divider, ...body].join('\n');
-    },
+    compute: (v) => jsonToMarkdownTable(required(v, 'text', 'JSON')),
   },
   'wcag-contrast-checker': {
     fields: [
@@ -874,22 +804,11 @@ export const KIT_SPECS: Record<string, KitSpec> = {
   },
   'tsv-to-csv': {
     fields: [{ key: 'text', label: 'TSV data', kind: 'textarea', value: 'name\tquantity\tprice\nPen\t2\t10\n"Note, red"\t1\t25', rows: 8 }],
-    compute: (v) => lines(text(v, 'text')).filter((line) => line.trim() !== '').map((line) => line.split('\t').map((cell) => csvQuote(cell.replace(/^"|"$/g, ''))).join(',')).join('\n'),
+    compute: (v) => tsvToCsv(required(v, 'text', 'TSV data')),
   },
   'csv-to-markdown-table': {
     fields: [{ key: 'text', label: 'CSV data', kind: 'textarea', value: 'name,quantity\nPen,2\n"Notebook, red",1', rows: 8 }],
-    compute: (v) => {
-      const rows = parseCsv(required(v, 'text', 'CSV data'));
-      if (!rows.length) throw new Error('No CSV rows were found.');
-      const width = Math.max(...rows.map((row) => row.length));
-      const padded = rows.map((row) => [...row, ...new Array(width - row.length).fill('')]);
-      const [header, ...body] = padded;
-      return [
-        `| ${header.map(markdownCell).join(' | ')} |`,
-        `| ${header.map(() => '---').join(' | ')} |`,
-        ...body.map((row) => `| ${row.map(markdownCell).join(' | ')} |`),
-      ].join('\n');
-    },
+    compute: (v) => csvToMarkdownTable(required(v, 'text', 'CSV data')),
   },
   'rgb-to-hex': {
     fields: [
@@ -1471,7 +1390,7 @@ export const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? 'Copied' : 'Copy'}
                 </button>
-                <button type="button" className={BTN2} onClick={() => downloadText(`${toolSlug}.txt`, result.value)}>
+                <button type="button" className={BTN2} onClick={() => downloadText(`${toolSlug}${outputExtension(toolSlug)}`, result.value)}>
                   <Download className="h-3.5 w-3.5" /> Download
                 </button>
               </div>

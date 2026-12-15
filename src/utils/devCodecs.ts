@@ -10,7 +10,7 @@ function locateJsonError(message: string, source: string): number | null {
   if (position) return Number(position[1]);
 
   // Newer engines quote a short snippet instead of a position.
-  const snippet = /\.\.\."([\s\S]*)" is not valid JSON/.exec(message)?.[1];
+  const snippet = /(?:\.\.\.)?"([\s\S]*)" is not valid JSON/.exec(message)?.[1];
   if (snippet) {
     const start = source.indexOf(snippet);
     if (start >= 0) {

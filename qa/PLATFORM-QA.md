@@ -3,10 +3,10 @@
 ## Scope of this round
 
 - Tool inventory: 320 tools read from `inventory.json` (65 core tools plus studio, lab, kit and utility tools).
-- Tools changed in this round: 29 (8 in batch 1, 4 in batch 2, 7 in batch 3, 10 in batch 4). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
+- Tools changed in this round: 53 (8 in batch 1, 4 in batch 2, 7 in batch 3, 10 in batch 4, 24 in batch 5). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
 - Shared code added: `src/utils/pdfSplitPlan.ts` (split plan), `scripts/test-pdf-operations.ts` (unit checks), `npm run test:pdf-ops` (runs in the build).
 - Browser QA: local production build, Chromium, real files (4-page PDF, 240 × 160 PNG with transparency).
-- Not done in this round: individual redesign of the other 291 tools. Their UI, logic and tests were not changed.
+- Not done in this round: individual redesign of the other 267 tools. Their UI, logic and tests were not changed.
 
 ## What changed and why
 
@@ -65,6 +65,24 @@ All dual-pane developer tools can download the output as `.json` or `.txt`.
 
 Shared code: `src/utils/devCodecs.ts` and `scripts/test-dev-codecs.ts` (21 checks, runs in the build).
 
+## Batch 5 — converter tools
+
+| Tool | Change | Why it matters |
+|---|---|---|
+| CSV to JSON, JSON to CSV | Shared CSV reader and writer. Errors name the line: unclosed quote, text after a closing quote, empty or duplicate header, a row with too many columns. JSON errors give line and column | Bad CSV used to pass through or fail with no detail. |
+| YAML to JSON, JSON to YAML | New YAML reader and writer. Reports tabs, `key:value` with no space, duplicate keys, bad indentation, unclosed quotes and flow-list errors, each with a line number. Supports lists of objects, quoted text and `[a, b]` / `{a: 1}` flow forms | The old reader silently accepted some broken YAML. |
+| XML to JSON, JSON to XML | New pure XML parser that reports mismatched tags with both lines, unclosed tags, bare `&`, unknown entities, extra roots and bad attribute quotes. JSON to XML now puts all keys inside one root element (old output could have two roots) and has a root-name field | The XML output was not always well-formed. |
+| CSV to XML, XML to CSV | Element names are checked (no silent cleanup), headers become safe unique tags, values are escaped, XML is validated before reading, records with no child elements are reported | A bad root name or broken XML gave wrong output or no message. |
+| JSON to Markdown table, CSV to Markdown table | Pipes and newlines are escaped, short CSV rows are padded, bad JSON and non-object items get clear errors | Some invalid input produced an empty or wrong table. |
+| TSV to CSV, TSV to JSON, JSON to TSV, CSV to fixed width, fixed width to CSV, CSV column picker | Shared parser and writer. Reports unclosed quotes, bad widths, lines wider than the widths, unknown column names (with the available list) and choices that remove every column | Errors were missing or vague. |
+| CSV to SQL, JSON to SQL | Table and column names are checked as SQL names instead of silent cleanup. Text is quoted, numbers stay numbers, empty cells become NULL | Unsafe names produced broken SQL without a message. |
+| JSON Lines to JSON, JSON to JSON Lines, JSON Schema generator, JSON to TypeScript | Shared JSON reader with line and column errors; names are checked; invalid TypeScript keys are quoted | Some invalid JSON gave a generic message. |
+| CSV to HTML table, HTML table to CSV | Validates headers, row widths and the `<table>` element; escapes HTML; pads short rows | Empty or bad HTML gave no message. |
+
+Workshop and Lab result downloads now use the right file extension (`.csv`, `.json`, `.yaml`, `.xml`, `.md`, `.sql`, `.ts`, `.tsv`, `.jsonl`, `.html`).
+
+Shared code: `src/utils/converters.ts` and `scripts/test-converters.ts` (44 checks, runs in the build).
+
 ## Test results
 
 | Check | Method | Result |
@@ -106,6 +124,13 @@ Shared code: `src/utils/devCodecs.ts` and `scripts/test-dev-codecs.ts` (21 check
 | Hash with empty input | Browser | PASS — hint shown, no hashes |
 | JWT malformed token | Browser | PASS — clear format error |
 | Developer codec unit checks | `npm run test:dev-codecs` | PASS — 21 checks |
+| YAML round-trip and errors | Browser | PASS — nested YAML to JSON; tab error names line 2; JSON to YAML quotes `"a: b"` and `"true"`; bad JSON error has line and column |
+| CSV and XML round-trips | Browser | PASS — `Pen & ink` → `Pen &amp; ink` → `Pen & ink`; bad root name and mismatched tag errors shown |
+| XML to JSON and JSON to XML | Browser | PASS — attributes as `@id`, repeated tags as arrays; output wrapped in one `data` root; bad root name error |
+| Markdown tables | Browser | PASS — pipe escaped as `\|`; bad JSON and CSV rows with commas handled |
+| CSV row errors | Browser | PASS — `Data row 1 has 3 columns, but the header has 2`, unclosed quote line 2 |
+| SQL, picker, fixed width, HTML errors | Browser | PASS — bad table name, unknown column with available list, widths too small, no `<table>` |
+| Converter unit checks | `npm run test:converters` | PASS — 44 checks |
 
 ## Desktop and mobile QA
 
@@ -120,5 +145,5 @@ Shared code: `src/utils/devCodecs.ts` and `scripts/test-dev-codecs.ts` (21 check
 2. **PDF page reordering does not exist as a tool.** Only file order in the merger can be changed.
 3. **Text-preserving compression is limited.** It removes unused objects, but it cannot recompress embedded images. Scanned PDFs need rasterize mode, which caps at 80 pages and removes selectable text.
 4. **No background removal, OCR or animated-image tools.** Their backends do not exist.
-5. **Remaining 291 tools were not individually upgraded.** This round covered the PDF, image, text and developer repairs plus the shared helpers.
+5. **Remaining 267 tools were not individually upgraded.** This round covered the PDF, image, text, developer and converter repairs plus the shared helpers.
 6. **Vercel dashboard status is not readable** without a token. Deployment was checked from the live site.

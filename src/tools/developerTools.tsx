@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, validateJson } from '../utils/devCodecs';
+import { csvToJson, jsonToCsv } from '../utils/converters';
 
 interface DevProps {
   toolSlug: string;
@@ -40,67 +41,6 @@ const decodeBase64Url = (segment: string): string => {
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
-function parseCsvRows(csv: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let inQuotes = false;
-  let afterClosingQuote = false;
-
-  for (let index = 0; index < csv.length; index += 1) {
-    const char = csv[index];
-    if (inQuotes) {
-      if (char === '"' && csv[index + 1] === '"') {
-        field += '"';
-        index += 1;
-      } else if (char === '"') {
-        inQuotes = false;
-        afterClosingQuote = true;
-      } else {
-        field += char;
-      }
-      continue;
-    }
-
-    if (char === '"' && field.length === 0 && !afterClosingQuote) {
-      inQuotes = true;
-    } else if (char === '"') {
-      throw new Error('Unexpected quote inside an unquoted CSV field.');
-    } else if (char === ',') {
-      row.push(field);
-      field = '';
-      afterClosingQuote = false;
-    } else if (char === '\n' || char === '\r') {
-      if (char === '\r' && csv[index + 1] === '\n') index += 1;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-      afterClosingQuote = false;
-    } else if (afterClosingQuote && char !== ' ' && char !== '\t') {
-      throw new Error('Unexpected character after a quoted CSV field.');
-    } else if (!afterClosingQuote) {
-      field += char;
-    }
-  }
-
-  if (inQuotes) throw new Error('CSV contains an unterminated quoted field.');
-  if (row.length > 0 || field.length > 0 || csv.endsWith(',')) {
-    row.push(field);
-    rows.push(row);
-  }
-  return rows;
-}
-
-function escapeCsvField(value: unknown): string {
-  const text = value == null
-    ? ''
-    : typeof value === 'object'
-      ? (JSON.stringify(value) ?? '')
-      : String(value);
-  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-}
-
 function secureRandomIndex(max: number): number {
   if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) throw new Error('Invalid random selection range.');
   const range = 0x100000000;
@@ -505,36 +445,10 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           const result = formatJson(inputVal, { minify: true });
           return { outputText: result.text, error: result.error };
         }
-        case 'json-to-csv': {
-          const parsed = JSON.parse(inputVal);
-          const arr = Array.isArray(parsed) ? parsed : [parsed];
-          if (arr.length === 0) return { outputText: '', error: null };
-          if (arr.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
-            throw new Error('JSON to CSV expects an object or an array of objects.');
-          }
-          const keys = Array.from(new Set(arr.flatMap((row) => Object.keys(row))));
-          const csvLines = [
-            keys.map(escapeCsvField).join(','),
-            ...arr.map((row) => keys.map((key) => escapeCsvField(row?.[key])).join(',')),
-          ];
-          return { outputText: csvLines.join('\n'), error: null };
-        }
-        case 'csv-to-json': {
-          const parsedRows = parseCsvRows(inputVal);
-          if (parsedRows.length === 0) return { outputText: '[]', error: null };
-          const headers = parsedRows[0].map((header) => header.trim());
-          if (headers.some((header) => !header)) throw new Error('CSV column headers cannot be empty.');
-          if (new Set(headers).size !== headers.length) throw new Error('CSV column headers must be unique.');
-          const rows = parsedRows.slice(1).filter((values) => values.some((value) => value !== '')).map((values) => {
-            const obj: Record<string, unknown> = {};
-            headers.forEach((header, index) => {
-              const value = values[index] ?? '';
-              obj[header] = value !== '' && Number.isFinite(Number(value)) ? Number(value) : value;
-            });
-            return obj;
-          });
-          return { outputText: JSON.stringify(rows, null, 2), error: null };
-        }
+        case 'json-to-csv':
+          return { outputText: jsonToCsv(inputVal), error: null };
+        case 'csv-to-json':
+          return { outputText: csvToJson(inputVal), error: null };
         case 'base64-encoder':
           return { outputText: encodeBase64(inputVal, { urlSafe: base64UrlSafe }), error: null };
         case 'base64': {
@@ -1709,7 +1623,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                   </button>
                   <a
                     href={`data:text/plain;charset=utf-8,${encodeURIComponent(outputText)}`}
-                    download={`nova-${toolSlug}.${toolSlug.startsWith('json') ? 'json' : 'txt'}`}
+                    download={`nova-${toolSlug}.${toolSlug === 'json-to-csv' ? 'csv' : toolSlug === 'csv-to-json' || toolSlug.startsWith('json') ? 'json' : 'txt'}`}
                     className="text-xs flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
                   >
                     <Download className="w-3.5 h-3.5" /> Download
