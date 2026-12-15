@@ -172,13 +172,19 @@ export function summarizeDocument(text: string, maxSentences = 5, bullets = fals
 export function answerFromDocument(text: string, question: string): string {
   const queryWords = (question.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !STOP_WORDS.has(word));
   if (!queryWords.length) return 'Ask a question with more detail about the document.';
-  const matches = sentences(text).map((sentence, index) => {
-    const lower = sentence.toLowerCase();
+  const pageBlocks = text.split(/(?=^Page \d+\s*$)/m);
+  const candidates = pageBlocks.flatMap((block) => {
+    const page = /^Page (\d+)\s*$/m.exec(block)?.[1];
+    const content = block.replace(/^Page \d+\s*$/m, '').trim();
+    return sentences(content).map((sentence) => ({ sentence, page }));
+  });
+  const matches = candidates.map((item, index) => {
+    const lower = item.sentence.toLowerCase();
     const score = queryWords.reduce((total, word) => total + (lower.includes(word) ? word.length : 0), 0);
-    return { sentence, index, score };
+    return { ...item, index, score };
   }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 3).sort((a, b) => a.index - b.index);
   if (!matches.length) return 'I did not find that information in the document. I only answer from the supplied text.';
-  return `From **${'the document'}**:\n\n${matches.map((item) => `“${item.sentence.slice(0, 320)}”`).join('\n\n')}\n\nThis is a local text match, not a generated interpretation.`;
+  return 'From **the document**:\n\n' + matches.map((item) => (item.page ? '**Page ' + item.page + ':** ' : '') + '“' + item.sentence.slice(0, 320) + '”').join('\n\n') + '\n\nThis is a local text match, not a generated interpretation.';
 }
 
 export function extractTable(doc: DocContext): string | null {
