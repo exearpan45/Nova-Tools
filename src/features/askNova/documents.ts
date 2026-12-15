@@ -224,7 +224,9 @@ export async function extractPdfPages(file: File, pageSpec: string): Promise<{ b
   const copied = await output.copyPages(source, pages.map((page) => page - 1));
   copied.forEach((page) => output.addPage(page));
   const bytes = await output.save();
-  return { blob: new Blob([bytes], { type: 'application/pdf' }), pages, totalPages };
+  const blobBuffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(blobBuffer).set(bytes);
+  return { blob: new Blob([blobBuffer], { type: 'application/pdf' }), pages, totalPages };
 }
 
 export function parsePdfPageSelection(spec: string, totalPages: number): number[] {
