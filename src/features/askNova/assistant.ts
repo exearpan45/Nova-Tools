@@ -589,28 +589,33 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
 
   if (mode === 'docs') {
     const doc = options.doc;
-    if (!doc) return fail('Add a PDF, TXT, MD, CSV, JSON or DOCX file first.');
+    if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON or DOCX file first.');
     const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails } = await import('./documents');
-    if (/\\b(?:extract|list|identify|find)\\b.*\\b(?:names|emails|email addresses|phone numbers|dates|links|contacts|key details)\\b/i.test(raw)) {
-      return ok(extractDocumentDetails(doc.text), { meta: `${doc.name} · details extracted from available text` });
+    if (/\b(?:extract|list|identify|find)\b.*\b(?:names|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
+      return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
     }
-    const findMatch = raw.match(/\\b(?:find|search for|locate)\\s+(?:the\\s+)?(?:name|word|term|phrase)?\\s*[:“"]?(.+?)["”]?$/i);
-    if (findMatch && !/\\b(?:key points|table|rows|columns)\\b/i.test(raw)) {
-      return ok(findInDocument(doc.text, findMatch[1]), { meta: `${doc.name} · exact text search with page references` });
+    const findMatch = raw.match(/\b(?:find|search for|locate)\s+(?:the\s+)?(?:name|word|term|phrase)?\s*[:“"]?(.+?)["”]?$/i);
+    if (findMatch && !/\b(?:key points|table|rows|columns)\b/i.test(raw)) {
+      return ok(findInDocument(doc.text, findMatch[1]), { meta: doc.name + ' · exact text search with page references' });
     }
-    const pageMatch = raw.match(/\\b(?:what(?:'s| is)?|summari[sz]e|extract|show|read)\\b.*\\bpage\\s+(\\d+)\\b/i);
+    const pageMatch = raw.match(/\b(?:what(?:'s| is)?|summari[sz]e|extract|show|read)\b.*\bpage\s+(\d+)\b/i);
     if (pageMatch) {
-      const pageBlock = doc.text.split(/(?=^Page \\d+\\s*$)/m).find((part) => new RegExp('^Page ' + pageMatch[1] + '\\s*
+      const pageBlocks = doc.text.split(/(?=^Page \d+\s*$)/m);
+      const pageBlock = pageBlocks.find((part) => part.startsWith('Page ' + pageMatch[1] + '\n'));
+      return pageBlock
+        ? ok(pageBlock.trim(), { meta: doc.name + ' · page ' + pageMatch[1] })
+        : fail('Page ' + pageMatch[1] + ' was not found in the extracted text. Check the PDF page limit or upload a smaller PDF.');
+    }
+    if (/table|csv|columns|rows/i.test(raw)) {
       const table = extractTable(doc);
-      return table ? ok(table, { meta: `Table from ${doc.name}` }) : fail('No table rows were found in this file.');
+      return table ? ok(table, { meta: 'Table from ' + doc.name }) : fail('No table rows were found in this file.');
     }
-    if (/summar/i.test(raw)) return ok(summarizeDocument(doc.text), { meta: `${doc.name} · extractive summary (local)` });
+    if (/summar/i.test(raw)) return ok(summarizeDocument(doc.text), { meta: doc.name + ' · extractive summary (local)' });
     if (/key points|notes|bullet/i.test(raw)) {
-      return ok(summarizeDocument(doc.text, 6, true), { meta: `${doc.name} · key points (local)` });
+      return ok(summarizeDocument(doc.text, 6, true), { meta: doc.name + ' · key points (local)' });
     }
-    return ok(answerFromDocument(doc.text, raw), { meta: `${doc.name} · local text search` });
+    return ok(answerFromDocument(doc.text, raw), { meta: doc.name + ' · local text search' });
   }
-
   if (mode === 'flow') return runFlow(raw, options);
 
   if (mode === 'dev') {
