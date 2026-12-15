@@ -198,7 +198,12 @@ export const NovaHelpBot: React.FC = () => {
   const removeConversation = (id: string) => {
     setConversations((current) => {
       const next = current.filter((conversation) => conversation.id !== id);
-      if (id === active?.id) setActiveId(next[0]?.id || '');
+      if (id === active?.id) {
+        setActiveId(next[0]?.id || '');
+        setDoc(null);
+        setSourceFile(null);
+        setNotice(null);
+      }
       return next;
     });
   };
@@ -292,10 +297,13 @@ export const NovaHelpBot: React.FC = () => {
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
+    if (busy) return;
     setDocBusy(true);
+    setBusy(true);
     setNotice(null);
     const { doc: parsed, error } = await extractDocument(file);
     setDocBusy(false);
+    setBusy(false);
     if (error || !parsed) { setNotice(error || 'The file could not be read.'); return; }
     setDoc(parsed);
     setSourceFile(file);
@@ -373,7 +381,7 @@ export const NovaHelpBot: React.FC = () => {
                         className="min-w-0 flex-1 rounded bg-black/40 px-2 py-1 text-xs outline-none"
                       />
                     ) : (
-                      <button onClick={() => { setActiveId(conversation.id); setHistoryOpen(false); }} className="min-w-0 flex-1 truncate text-left text-xs text-slate-200">{conversation.title}</button>
+                      <button onClick={() => { setActiveId(conversation.id); setDoc(null); setSourceFile(null); setNotice(null); setHistoryOpen(false); }} className="min-w-0 flex-1 truncate text-left text-xs text-slate-200">{conversation.title}</button>
                     )}
                     <button onClick={() => { setRenaming(conversation.id); setRenameValue(conversation.title); }} className="p-1 text-slate-400 hover:text-cyan-300" aria-label="Rename conversation"><Pencil className="h-3 w-3" /></button>
                     <button onClick={() => removeConversation(conversation.id)} className="p-1 text-slate-400 hover:text-rose-400" aria-label="Delete conversation"><Trash2 className="h-3 w-3" /></button>
