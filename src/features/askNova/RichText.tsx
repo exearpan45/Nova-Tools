@@ -58,8 +58,7 @@ export function normalizeRichText(value: string): string {
 }
 
 export const RichText: React.FC<{ text: string }> = ({ text }) => {
-  const normalizedText = normalizeRichText(text);
-  const blocks = normalizedText.split(/```([\w+-]*)\n?([\s\S]*?)```/g);
+  const blocks = text.split(/```([\w+-]*)\n?([\s\S]*?)```/g);
   const output: React.ReactNode[] = [];
   for (let index = 0; index < blocks.length; index += 3) {
     const plain = blocks[index];
