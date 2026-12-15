@@ -52,8 +52,14 @@ const Table: React.FC<{ rows: string[][] }> = ({ rows }) => (
   </div>
 );
 
+export function normalizeRichText(value: string): string {
+  // Repair escaped line breaks from older local-engine responses and saved chats.
+  return value.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\\t/g, '  ');
+}
+
 export const RichText: React.FC<{ text: string }> = ({ text }) => {
-  const blocks = text.split(/```([\w+-]*)\n?([\s\S]*?)```/g);
+  const normalizedText = normalizeRichText(text);
+  const blocks = normalizedText.split(/```([\w+-]*)\n?([\s\S]*?)```/g);
   const output: React.ReactNode[] = [];
   for (let index = 0; index < blocks.length; index += 3) {
     const plain = blocks[index];
