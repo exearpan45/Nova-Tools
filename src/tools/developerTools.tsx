@@ -12,27 +12,7 @@ interface DevProps {
   toolSlug: string;
 }
 
-const getDefaultDevInput = (slug: string): string => {
-  if (slug.includes('json')) {
-    return '{"name":"NOVA TOOLS","type":"Productivity Suite","features":["100+ Tools","Client-Side","Zero-Upload"]}';
-  }
-  if (slug.includes('jwt')) {
-    return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJub3ZhLWRlbW8iLCJuYW1lIjoiTk9WQSBEZW1vIiwicm9sZSI6ImV4YW1wbGUiLCJpYXQiOjE1MTYyMzkwMjIsImV4cCI6MTkwMDAwMDAwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
-  }
-  if (slug.includes('regex')) {
-    return 'Contact us at nova@example.com or support@nova-tools.dev for updates on v2.1!';
-  }
-  if (slug === 'html-formatter') {
-    return '<div class="container"><header><h1>NOVA TOOLS</h1><nav><a href="/tools">All Tools</a></nav></header><main><p>Fast client-side utilities.</p></main></div>';
-  }
-  if (slug === 'css-formatter') {
-    return '.card{display:flex;align-items:center;background:#080D1C;color:#F5F7FF;padding:16px;border-radius:12px;border:1px solid rgba(170,190,255,0.15);}';
-  }
-  if (slug === 'sql-formatter') {
-    return 'select u.id, u.name, count(o.id) as total_orders from users u left join orders o on u.id = o.user_id where u.active = 1 and o.status = "completed" group by u.id order by total_orders desc limit 20;';
-  }
-  return 'Hello NOVA TOOLS!';
-};
+const getDefaultDevInput = (_slug: string): string => '';
 
 const decodeBase64Url = (segment: string): string => {
   const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
@@ -59,13 +39,13 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
   // ================= 1. CODE PLAYGROUND STATES =================
   const [htmlCode, setHtmlCode] = useState<string>(
-    `<div class="card">\n  <h2>🚀 NOVA Interactive Card</h2>\n  <p>Click the button below to test reactive JS!</p>\n  <button id="counterBtn">Clicks: 0</button>\n</div>`
+    ''
   );
   const [cssCode, setCssCode] = useState<string>(
-    `body {\n  font-family: system-ui, sans-serif;\n  background: #080D1C;\n  color: #F5F7FF;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 90vh;\n  margin: 0;\n}\n.card {\n  background: #10182B;\n  border: 1px solid rgba(118, 87, 255, 0.3);\n  padding: 24px;\n  border-radius: 16px;\n  text-align: center;\n  box-shadow: 0 10px 30px rgba(0,0,0,0.5);\n}\nbutton {\n  background: linear-gradient(135deg, #7657FF, #00D9FF);\n  border: none;\n  color: white;\n  padding: 10px 20px;\n  border-radius: 10px;\n  font-weight: bold;\n  cursor: pointer;\n  transition: transform 0.15s;\n}\nbutton:active { transform: scale(0.95); }`
+    ''
   );
   const [jsCode, setJsCode] = useState<string>(
-    `let count = 0;\nconst btn = document.getElementById('counterBtn');\nbtn.addEventListener('click', () => {\n  count++;\n  btn.textContent = 'Clicks: ' + count;\n  console.log('Button clicked! New count:', count);\n});`
+    ''
   );
   const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css' | 'js' | 'console'>('html');
   const [consoleLogs, setConsoleLogs] = useState<Array<{ type: 'log' | 'error' | 'warn'; text: string; time: string }>>([]);
@@ -93,7 +73,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [hexPage, setHexPage] = useState<number>(0);
   const [isInspecting, setIsInspecting] = useState<boolean>(false);
 
-  const [regexPattern, setRegexPattern] = useState<string>('([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})');
+  const [regexPattern, setRegexPattern] = useState<string>('');
   const [regexFlags, setRegexFlags] = useState<string>('g');
   const [regexReplace, setRegexReplace] = useState<string>('');
   const [base64Mode, setBase64Mode] = useState<'encode' | 'decode'>('encode');
@@ -1353,6 +1333,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <textarea
                   value={htmlCode}
                   onChange={(e) => setHtmlCode(e.target.value)}
+                  placeholder="Write or paste your HTML here…"
                   className="w-full flex-1 p-3 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none leading-relaxed"
                 />
               )}
@@ -1361,6 +1342,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <textarea
                   value={cssCode}
                   onChange={(e) => setCssCode(e.target.value)}
+                  placeholder="Write or paste your CSS here…"
                   className="w-full flex-1 p-3 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none leading-relaxed"
                 />
               )}
@@ -1369,6 +1351,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <textarea
                   value={jsCode}
                   onChange={(e) => setJsCode(e.target.value)}
+                  placeholder="Write or paste your JavaScript here…"
                   className="w-full flex-1 p-3 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none leading-relaxed"
                 />
               )}
