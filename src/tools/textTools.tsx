@@ -61,12 +61,8 @@ function createLineDiff(originalText: string, modifiedText: string) {
 }
 
 export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
-  const [inputText, setInputText] = useState<string>(
-    'NOVA TOOLS is an all-in-one productivity suite engineered for speed, privacy, and precision.'
-  );
-  const [secondaryText, setSecondaryText] = useState<string>(
-    'NOVA TOOLS is a premium productivity suite engineered for speed, local privacy, and high precision.'
-  );
+  const [inputText, setInputText] = useState<string>('');
+  const [secondaryText, setSecondaryText] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
 
   // Find & Replace
@@ -408,6 +404,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             <textarea
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
+              placeholder="Paste or type your original text here…"
               className="w-full h-80 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500"
             />
           </div>
@@ -416,6 +413,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             <textarea
               value={secondaryText}
               onChange={(e) => setSecondaryText(e.target.value)}
+              placeholder="Enter the text to compare or edit here…"
               className="w-full h-80 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500"
             />
           </div>
@@ -466,7 +464,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             <textarea
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Paste or type your text here..."
+              placeholder="Start typing or paste your text here…"
               className="w-full h-80 p-4 text-xs font-sans rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
             />
           </div>
