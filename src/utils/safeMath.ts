@@ -12,7 +12,7 @@ interface Token {
   numValue?: number;
 }
 
-export function evaluateSafeMath(expression: string): { result?: number; error?: string } {
+export function evaluateSafeMath(expression: string, angleMode: 'DEG' | 'RAD' = 'DEG'): { result?: number; error?: string } {
   try {
     const clean = expression
       .replace(/×/g, '*')
@@ -119,11 +119,27 @@ export function evaluateSafeMath(expression: string): { result?: number; error?:
 
         switch (fnName) {
           case 'sin':
-            return Math.sin(arg);
+            return Math.sin(angleMode === 'DEG' ? (arg * Math.PI) / 180 : arg);
           case 'cos':
-            return Math.cos(arg);
+            return Math.cos(angleMode === 'DEG' ? (arg * Math.PI) / 180 : arg);
           case 'tan':
-            return Math.tan(arg);
+            return Math.tan(angleMode === 'DEG' ? (arg * Math.PI) / 180 : arg);
+          case 'asin':
+            return angleMode === 'DEG' ? (Math.asin(arg) * 180) / Math.PI : Math.asin(arg);
+          case 'acos':
+            return angleMode === 'DEG' ? (Math.acos(arg) * 180) / Math.PI : Math.acos(arg);
+          case 'atan':
+            return angleMode === 'DEG' ? (Math.atan(arg) * 180) / Math.PI : Math.atan(arg);
+          case 'sinh': return Math.sinh(arg);
+          case 'cosh': return Math.cosh(arg);
+          case 'tanh': return Math.tanh(arg);
+          case 'exp': return Math.exp(arg);
+          case 'fact': {
+            if (arg < 0 || !Number.isInteger(arg) || arg > 170) throw new Error('Factorial requires an integer from 0 to 170');
+            let product = 1;
+            for (let n = 2; n <= arg; n++) product *= n;
+            return product;
+          }
           case 'sqrt':
             if (arg < 0) throw new Error('Square root of negative number');
             return Math.sqrt(arg);
@@ -231,7 +247,7 @@ function tokenize(input: string): Token[] {
       const lower = ident.toLowerCase();
       if (lower === 'pi' || ident === 'π' || lower === 'e') {
         tokens.push({ type: 'CONST', value: lower === 'pi' ? 'π' : ident });
-      } else if (['sin', 'cos', 'tan', 'sqrt', 'log', 'log10', 'ln', 'abs', 'round', 'floor', 'ceil'].includes(lower)) {
+      } else if (['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'exp', 'fact', 'sqrt', 'log', 'log10', 'ln', 'abs', 'round', 'floor', 'ceil'].includes(lower)) {
         tokens.push({ type: 'FUNC', value: lower });
       } else {
         throw new Error(`Unrecognized symbol: ${ident}`);
