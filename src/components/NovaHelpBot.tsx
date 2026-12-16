@@ -38,9 +38,9 @@ const ANSWER_TIMEOUT_MS = 25_000;
 /** Follow-up prompts that always map to a real local engine. */
 const FOLLOW_UPS: { test: RegExp; prompts: string[] }[] = [
   { test: /tool|open|nova tools|registry/i, prompts: ['Explain the options in this tool', 'Show a related tool', 'How do I do this in NOVA Flow?'] },
-  { test: /\*\*[\d,.]+\*\*|calculation|gst|emi|percent/i, prompts: ['Add 18% GST to that', 'Convert this to another unit', 'Put this in a NOVA Flow step'] },
+  { test: /\*\*[\d,.]+\*\*|calculation|gst|emi|percent/i, prompts: ['Add 18% GST to that', 'What is 10% of that', 'Double it'] },
   { test: /json|code|error|regex|hash/i, prompts: ['Explain this code', 'Format the JSON again', 'Find the tool that does this'] },
-  { test: /document|summar|key points|table/i, prompts: ['Extract the key points', 'Find rows and columns', 'What does this document say about pricing?'] },
+  { test: /document|summar|key points|table|dataset|column|csv/i, prompts: ['Analyze this dataset', 'Export table as CSV', 'Extract the key points'] },
 ];
 
 function followUpsFor(message: ChatMessage): string[] {
@@ -62,7 +62,7 @@ const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? c
 const welcome = (): ChatMessage => ({
   id: newId(),
   role: 'assistant',
-  text: 'Hi, I am **Ask NOVA**. I can do maths and statistics, differentiate polynomials, integrate over a range, read PDF, DOCX, XLSX, CSV, JSON and text files, review code and run multi-step flows with local engines and the live tool registry. I do not invent answers. General knowledge needs a language model, and none is connected.',
+  text: 'Hi, I am **Ask NOVA**. I can do maths and statistics, differentiate and integrate polynomials, solve linear systems, matrices, complex numbers, probability and sequences, read PDF, DOCX, XLSX, CSV, JSON and text files, analyze datasets, export CSV, review code and run multi-step flows with local engines and the live tool registry. I do not invent answers. General knowledge needs a language model, and none is connected.',
   meta: 'Local assistant',
   time: Date.now(),
 });
@@ -101,16 +101,16 @@ const MODES: { id: AskMode; label: string; icon: React.ReactNode }[] = [
 const placeholders: Record<AskMode, string> = {
   chat: 'Ask anything, or paste text to process…',
   calc: 'e.g. 18% GST on ₹2,500, EMI for ₹5,00,000 at 8.5% for 20 years',
-  docs: 'Ask about the uploaded document…',
-  dev: 'Paste code or an error message…',
+  docs: 'Ask about the document, analyze a dataset, or export CSV…',
+  dev: 'Paste code to review, explain or document, or an error…',
   flow: 'e.g. 20% discount on ₹4,999 then add 18% GST',
 };
 
 const starters: Record<AskMode, string[]> = {
-  chat: ['Calculate 18% GST on ₹2,500', 'Mean, median and mode of 2, 4, 4, 5, 7, 9', 'Derivative of 3x^3 - 2x + 5', 'Debug: TypeError: Cannot read properties of undefined', 'Find a tool to merge PDFs'],
-  calc: ['EMI for ₹5,00,000 at 8.5% for 20 years', 'Convert 10 km to miles', 'Days between 2026-01-01 and 2026-01-31'],
-  docs: ['Summarize this document', 'Extract key points', 'Extract the table', 'Summarize pages 1-2', 'Find every occurrence of a name'],
-  dev: ['Format JSON: {"name":"NOVA","tools":158}', 'Explain error: ModuleNotFoundError: No module named requests', 'Regex for an email address'],
+  chat: ['Calculate 18% GST on ₹2,500', 'Mean, median and mode of 2, 4, 4, 5, 7, 9', 'integrate 3x^2 + 2x - 5', 'Solve 2x + 3y = 7 and x - y = 1', 'Probability of exactly 2 heads in 3 coin tosses', 'Debug: TypeError: Cannot read properties of undefined'],
+  calc: ['EMI for ₹5,00,000 at 8.5% for 20 years', 'limit of (x^2 - 1)/(x - 1) as x -> 1', 'Solve 2x + 3y = 7 and x - y = 1', 'Convert 10 km to miles'],
+  docs: ['Summarize this document', 'Analyze this dataset', 'Export table as CSV', 'Summarize pages 1-2', 'Find every occurrence of a name'],
+  dev: ['Format JSON: {"name":"NOVA","tools":158}', 'Review this code: function add(a, b) { var sum = a == b; return sum; }', 'Document this code: def add(a, b): return a + b', 'Explain error: ModuleNotFoundError: No module named requests', 'Regex for an email address'],
   flow: ['20% discount on ₹4,999 then add 18% GST', 'Clean this text then count the words'],
 };
 
@@ -268,9 +268,18 @@ export const NovaHelpBot: React.FC = () => {
       }
       const result = await withTimeout(runNovaAssistant(question, { mode: useMode, doc, history }), ANSWER_TIMEOUT_MS);
       if (token !== runToken.current) return;
+      let downloadUrl: string | undefined;
+      let downloadName: string | undefined;
+      if (result.download && !result.error) {
+        try {
+          downloadUrl = URL.createObjectURL(new Blob([result.download.content], { type: result.download.mime }));
+          downloadName = result.download.name;
+        } catch { setNotice('The result was ready, but the download could not be prepared.'); }
+      }
       appendMessage({
         id: newId(), role: 'assistant', text: result.text, steps: result.steps, links: result.links,
         meta: result.meta, error: result.error, time: Date.now(),
+        downloadUrl, downloadName,
       });
     } catch (error) {
       if (token !== runToken.current) return;
@@ -317,7 +326,7 @@ export const NovaHelpBot: React.FC = () => {
       setChatMode(true);
       appendMessage({
         id: newId(), role: 'assistant',
-        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, or list key points. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.',
+        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, list key points, analyze a dataset, calculate a column statistic, or export the table as CSV. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.',
         meta: 'Document Assistant · processed in this browser',
         time: Date.now(),
       });

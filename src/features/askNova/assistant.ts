@@ -2,7 +2,15 @@ import { TOOLS_DATA } from '../../data/toolsData';
 import type { ToolDefinition } from '../../types';
 import { searchTools } from '../../discovery/toolSearch';
 import { evaluateExpression, evaluateExpressionWithSteps, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
-import { analyzeNumbers, definiteIntegral, derivativeOfPolynomial, parseNumberList } from './advancedMath';
+import { analyzeNumbers, antiderivativeOfPolynomial, definiteIntegral, derivativeOfPolynomial, parseNumberList } from './advancedMath';
+import {
+  arithmeticSequence, binomialProbability, combinations, complexConjugate, complexModulus, complexOperation,
+  distanceBetween, fibonacci, fmt as shortMath, formatComplex, formatMatrix, geometricSequence, lineThrough,
+  matricesClose, matrixDeterminant, matrixInverse, matrixMultiply, midpointBetween, numericLimit,
+  parseComplexNumber, parseMatrix, permutations, slopeBetween, solveLinearSystem,
+} from './extendedMath';
+import { documentCode, explainCode, reviewCode } from './programming';
+import type { ColumnStat } from './documents';
 
 export type AskMode = 'chat' | 'calc' | 'docs' | 'dev' | 'flow';
 
@@ -19,6 +27,7 @@ export interface NovaResult {
   links?: { label: string; path: string }[];
   meta?: string;
   error?: boolean;
+  download?: { name: string; content: string; mime: string };
 }
 
 export interface AskOptions {
@@ -58,10 +67,13 @@ export function detectIntent(input: string, mode: AskMode = 'chat', hasDoc = fal
   const text = input.trim();
   if (mode === 'flow' || /\bthen\b.*\b(then|add|count|summari|clean|convert)\b/i.test(text) && text.split(/\bthen\b/i).length > 2) return 'flow';
   if (mode === 'docs' || (hasDoc && /\b(?:this|the)\s+(?:document|file|pdf|page|sheet|table|text)\b|\bpages?\s+\d/i.test(text))) return 'document';
-  if (/\b(?:derivative|differentiate|d\s*\/\s*dx|integrate|integral|antiderivative)\b/i.test(text)) return 'calculus';
+  if (/\b(?:derivative|differentiate|d\s*\/\s*dx|integrate|integral|antiderivative)\b|∫/i.test(text)
+    || (/\blim(?:it)?\b/i.test(text) && /(?:->|→|approaches|tends\s+to)/i.test(text))) return 'calculus';
   if (/\b(?:mean|average|median|mode|standard deviation|std\.?\s*dev|variance|range)\b/i.test(text) && /\d\s*[, ]\s*\d/.test(text)) return 'statistics';
-  if (mode === 'dev' || /\b(?:explain|fix|debug|review)\b.*\b(?:code|error|exception|traceback)\b|\b(?:regex|format json|minify json|syntax error)\b/i.test(text)) return 'developer';
+  if (mode === 'dev' || /\b(?:explain|fix|debug|review|document)\b.*\b(?:code|error|exception|traceback|script)\b|\b(?:regex|format json|minify json|syntax error)\b/i.test(text)) return 'developer';
   if (/\b(?:gst|emi|simple interest|compound interest|discount|percentage|percent|convert\s+\d|days between|word count|count the words|uppercase|lowercase|base64|duplicate lines|sort lines)\b/i.test(text)
+    || /\b(?:probability|choose|nCr|nPr|determinant|matrix|complex|conjugate|modulus|midpoint|fibonacci|common difference|common ratio|arithmetic progression|geometric progression)\b/i.test(text)
+    || /\b(?:distance between|slope|gradient)\b/i.test(text) || /\bsolve\b[^\n]*\b(?:and|;)\b/i.test(text)
     || /[\d)]\s*[+\-*/^%]\s*[\d(]|\bsqrt\(|\bsin\(|\bcos\(|\btan\(/i.test(text)
     || /\bsolve\s+\d*\s*x|\bx\s*\^\s*2/.test(text)) return 'calculation';
   if (/\b(?:find|need|which|what)\b.*\b(?:tool|tools)\b|\bfind a tool\b/i.test(text)) return 'tool-lookup';
@@ -412,10 +424,24 @@ function advancedMathCalc(input: string): NovaResult | null {
       return fail(error instanceof Error ? error.message : 'The derivative could not be calculated.');
     }
   }
-  if (/\b(?:integrate|integral|antiderivative)\b/i.test(input)) {
+  if (/\b(?:integrate|integral|antiderivative)\b|∫/i.test(input)) {
     const limits = input.match(/\bfrom\s*(-?\d+(?:\.\d+)?)\s+to\s+(-?\d+(?:\.\d+)?)/i);
     if (!limits) {
-      return fail('For an integral, give the limits like this: “integrate x^2 from 0 to 3”. This local engine computes definite integrals numerically. Symbolic antiderivatives need a computer algebra system.');
+      const { instruction, payload } = splitPayload(input);
+      const expression = (payload || stripMathLead(instruction, /^.*?\b(?:integrate|integral(?:\s+of)?|antiderivative(?:\s+of)?)\b/i))
+        .replace(/^∫\s*/i, '').replace(/\s*dx\s*$/i, '').trim();
+      try {
+        const result = antiderivativeOfPolynomial(expression);
+        const steps = [
+          `Expression: ${result.received}`,
+          'Use the power rule for integration: ∫ ax^n dx = a·x^(n+1) ÷ (n+1) for n ≠ −1, and ∫ a dx = ax.',
+          ...result.terms,
+          result.check,
+        ];
+        return ok(`**Antiderivative: ${result.antiderivative}**\n\n### Step-by-step\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n### Check\n${result.check}`, { steps, meta: 'Calculus · symbolic polynomial antiderivative' });
+      } catch (error) {
+        return fail(`${error instanceof Error ? error.message : 'The antiderivative could not be calculated.'} For a definite integral, add limits like “from 0 to 3”.`);
+      }
     }
     const from = Number(limits[1]);
     const to = Number(limits[2]);
@@ -463,6 +489,253 @@ function statisticsCalc(input: string): NovaResult | null {
   }
 }
 
+/* ----------------------------- extended maths ------------------------------ */
+
+function mathBody(input: string, verbs: RegExp): string {
+  const { payload } = splitPayload(input);
+  if (payload) return payload.trim().replace(/[?.!]+$/, '');
+  const cut = input.toLowerCase().lastIndexOf(' of ');
+  const body = cut >= 0 ? input.slice(cut + 4) : input.replace(verbs, '');
+  return body.trim().replace(/[?.!]+$/, '');
+}
+
+function extractPoints(input: string): { x: number; y: number }[] {
+  return [...input.matchAll(/\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/g)].map((match) => ({ x: Number(match[1]), y: Number(match[2]) }));
+}
+
+function extractMatrixLiterals(input: string): string[] {
+  return [...input.matchAll(/\[\[[\s\S]*?\]\]|\[[^\[\]]*;[^\[\]]*\]/g)].map((match) => match[0]);
+}
+
+function moreMathCalc(input: string): NovaResult | null {
+  // Numeric limits at a finite point.
+  if ((/\blim(?:it)?\b/i.test(input) && /(?:->|→|approaches|tends\s+to|\bas\s+x\b)/i.test(input)) || /^\s*lim\b/i.test(input)) {
+    const suffix = input.match(/\blim(?:it)?\b(?:\s+of)?\s+(.+?)\s*,?\s*(?:as\s+)?x\s*(?:->|→|approaches|tends\s+to)\s*(-?\d+(?:\.\d+)?)/i);
+    const prefix = input.match(/\blim(?:it)?\b\s*(?:of\s+)?x\s*(?:->|→|approaches|tends\s+to)\s*(-?\d+(?:\.\d+)?)\s+(.+)$/i);
+    const expression = suffix ? suffix[1] : prefix ? prefix[2] : null;
+    const pointText = suffix ? suffix[2] : prefix ? prefix[1] : null;
+    if (!expression || pointText === null) return fail('Give a finite limit like this: “limit of (x^2 - 1)/(x - 1) as x -> 1”. Limits at infinity are not supported.');
+    try {
+      const result = numericLimit(expression, Number(pointText));
+      return ok(`**Limit ≈ ${shortMath(result.value)}**\n\n### Step-by-step\n${result.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps: result.steps, meta: 'Calculus · numeric two-sided limit (local)' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The limit could not be estimated.'); }
+  }
+
+  // Linear systems and matrices.
+  if (/\bsolve\b/i.test(input) && input.includes('=') && /(?:\band\b|;|\n|\bsystem\b)/i.test(input)) {
+    const letters = new Set((input.match(/\b[a-z]\b/gi) || []).map((letter) => letter.toLowerCase()).filter((letter) => !['a', 'i'].includes(letter)));
+    if (letters.size >= 2) {
+      const body = input.replace(/^\s*solve\s+(?:the\s+)?(?:system(?:\s+of\s+(?:linear\s+)?equations)?\s*:?\s*)?/i, '').trim();
+      const equations = body.split(/\s*(?:;|,?\s+and\s+|\n)\s*/i).map((part) => part.trim()).filter(Boolean);
+      try {
+        const solution = solveLinearSystem(equations);
+        const answer = solution.variables.map((variable) => `${variable} = **${shortMath(solution.values[variable])}**`).join(', ');
+        return ok(`Solution: ${answer}\n\n### Step-by-step\n${solution.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps: solution.steps, meta: 'Linear system · Gaussian elimination (local)' });
+      } catch (error) { return fail(error instanceof Error ? error.message : 'The linear system could not be solved.'); }
+    }
+  }
+  const matrixLiteral = extractMatrixLiterals(input);
+  if (/\binverse\b/i.test(input) && /\bmatrix\b/i.test(input)) {
+    if (!matrixLiteral.length) return fail('Give a square matrix like this: matrix inverse of [[4, 7], [2, 6]].');
+    try {
+      const matrix = parseMatrix(matrixLiteral[0]);
+      const inverse = matrixInverse(matrix);
+      const identity = matrix.map((row, rowIndex) => row.map((_, columnIndex) => (rowIndex === columnIndex ? 1 : 0)));
+      if (!matricesClose(matrixMultiply(matrix, inverse), identity)) return fail('The inverse check failed. Check the matrix entries and try again.');
+      const steps = [`Matrix A = ${formatMatrix(matrix)}`, 'Use row operations on [A | I] until the left side becomes the identity matrix I.', `Inverse A⁻¹ = ${formatMatrix(inverse)}`, 'Check: A × A⁻¹ equals the identity matrix within rounding.'];
+      return ok(`**Inverse: ${formatMatrix(inverse)}**\n\n### Step-by-step\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps, meta: 'Matrix inverse · local engine' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The matrix inverse could not be calculated.'); }
+  }
+  if (/\b(?:determinant|det)\b/i.test(input)) {
+    if (!matrixLiteral.length) return fail('Give a square matrix like this: determinant of [[2, 1], [5, 3]].');
+    try {
+      const matrix = parseMatrix(matrixLiteral[0]);
+      const value = matrixDeterminant(matrix);
+      const steps = [`Matrix: ${formatMatrix(matrix)}`];
+      if (matrix.length === 1) steps.push('A 1×1 matrix has its single entry as the determinant.');
+      else if (matrix.length === 2) steps.push('For a 2×2 matrix [[a, b], [c, d]], determinant = a×d − b×c.', `${shortMath(matrix[0][0])}×${shortMath(matrix[1][1])} − ${shortMath(matrix[0][1])}×${shortMath(matrix[1][0])} = ${shortMath(value)}`);
+      else steps.push('Expand along the first row with alternating signs + − +.', `Determinant = ${shortMath(value)}`);
+      return ok(`**Determinant: ${shortMath(value)}**\n\n### Step-by-step\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps, meta: 'Matrix determinant · local engine' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The determinant could not be calculated.'); }
+  }
+  if (matrixLiteral.length >= 2 && /\b(?:multiply|product)\b/i.test(input)) {
+    try {
+      const left = parseMatrix(matrixLiteral[0]);
+      const right = parseMatrix(matrixLiteral[1]);
+      const result = matrixMultiply(left, right);
+      const steps = [`A = ${formatMatrix(left)}`, `B = ${formatMatrix(right)}`, 'Multiply each row of A by each column of B and add the products.', `A × B = ${formatMatrix(result)}`];
+      return ok(`**Product: ${formatMatrix(result)}**\n\n### Step-by-step\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps, meta: 'Matrix multiplication · local engine' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The matrices could not be multiplied.'); }
+  }
+
+  // Sequences and series.
+  if (/\bfibonacci\b/i.test(input)) {
+    const match = input.match(/\b(\d+)(?:st|nd|rd|th)\s+fibonacci\b/i) || input.match(/\bfibonacci\s*(?:number|term)?\s*(?:#|no\.?|number)?\s*(\d+)\b/i);
+    if (!match) return fail('Which Fibonacci number do you need? Example: 10th Fibonacci number.');
+    try {
+      const n = Number(match[1]);
+      const value = fibonacci(n);
+      return ok(`Fibonacci number ${n}: **${value}**`, { steps: ['F(1) = 1 and F(2) = 1.', 'Each later term is the sum of the two terms before it.', `F(${n}) = ${value}`], meta: 'Sequences · Fibonacci (local)' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The Fibonacci number could not be calculated.'); }
+  }
+  if (/\b(?:arithmetic|geometric)\s+(?:sequence|progression)\b|\bcommon\s+(?:difference|ratio)\b/i.test(input)) {
+    const geometric = /geometric|common\s+ratio/i.test(input);
+    const firstMatch = input.match(/first\s+term(?:\s*(?:is|=|a\s*=))?\s*(-?\d+(?:\.\d+)?)/i) || input.match(/\ba\s*=\s*(-?\d+(?:\.\d+)?)/i);
+    const stepMatch = geometric
+      ? (input.match(/common\s+ratio(?:\s*(?:is|=|r\s*=))?\s*(-?\d+(?:\.\d+)?)/i) || input.match(/\br\s*=\s*(-?\d+(?:\.\d+)?)/i))
+      : (input.match(/common\s+difference(?:\s*(?:is|=|d\s*=))?\s*(-?\d+(?:\.\d+)?)/i) || input.match(/\bd\s*=\s*(-?\d+(?:\.\d+)?)/i));
+    if (!firstMatch || !stepMatch) {
+      return fail(geometric
+        ? 'Give the first term and common ratio, for example: 5th term of a geometric sequence with first term 2 and common ratio 3.'
+        : 'Give the first term and common difference, for example: 10th term of an arithmetic sequence with first term 2 and common difference 3.');
+    }
+    const nthMatch = input.match(/(\d+)(?:st|nd|rd|th)\s+term\b/i) || input.match(/\bterm\s+number\s+(\d+)\b/i) || input.match(/\bn\s*=\s*(\d+)/i);
+    const countMatch = input.match(/first\s+(\d+)\s+terms?\b/i) || input.match(/\b(\d+)\s+terms?\b/i);
+    const n = Number((nthMatch || countMatch)?.[1]);
+    if (!Number.isFinite(n)) return fail('Tell me the term number or how many terms, for example: 10th term or sum of first 10 terms.');
+    const wantsSum = /\bsum\b|\btotal\b|sum\s+of/i.test(input) || /first\s+\d+\s+terms/i.test(input);
+    const wantsNth = /(?:\d+(?:st|nd|rd|th)|\bnth)\s+term\b|\bterm\s+number\s+\d+/i.test(input);
+    const first = Number(firstMatch[1]);
+    const step = Number(stepMatch[1]);
+    try {
+      const result = geometric ? geometricSequence(first, step, n) : arithmeticSequence(first, step, n);
+      const lines: string[] = [];
+      const steps: string[] = [];
+      if (geometric) {
+        steps.push('Geometric sequence: aₙ = a × r^(n − 1)', `a${n} = ${shortMath(first)} × ${shortMath(step)}^(${n} − 1) = ${shortMath(result.nth)}`);
+        if (wantsNth || !wantsSum) lines.push(`Term ${n}: **${shortMath(result.nth)}**`);
+        if (wantsSum) {
+          steps.push(step === 1 ? 'Sum with r = 1: Sₙ = n × a' : 'Sum: Sₙ = a × (1 − rⁿ) ÷ (1 − r)');
+          steps.push(step === 1 ? `S${n} = ${n} × ${shortMath(first)} = ${shortMath(result.sum)}` : `S${n} = ${shortMath(first)} × (1 − ${shortMath(step)}^${n}) ÷ (1 − ${shortMath(step)}) = ${shortMath(result.sum)}`);
+          lines.push(`Sum of first ${n} terms: **${shortMath(result.sum)}**`);
+        }
+      } else {
+        steps.push('Arithmetic sequence: aₙ = a + (n − 1)d', `a${n} = ${shortMath(first)} + (${n} − 1) × ${shortMath(step)} = ${shortMath(result.nth)}`);
+        if (wantsNth || !wantsSum) lines.push(`Term ${n}: **${shortMath(result.nth)}**`);
+        if (wantsSum) {
+          steps.push('Sum: Sₙ = n ÷ 2 × (2a + (n − 1)d)');
+          steps.push(`S${n} = ${n} ÷ 2 × (2×${shortMath(first)} + (${n} − 1)×${shortMath(step)}) = ${shortMath(result.sum)}`);
+          lines.push(`Sum of first ${n} terms: **${shortMath(result.sum)}**`);
+        }
+      }
+      return ok(`${lines.join('\n')}\n\n### Step-by-step\n${steps.map((line, index) => `${index + 1}. ${line}`).join('\n')}`, { steps, meta: geometric ? 'Sequences · geometric progression (local)' : 'Sequences · arithmetic progression (local)' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The sequence could not be calculated.'); }
+  }
+
+  // Combinatorics and probability.
+  const chooseMatch = input.match(/\b(\d+)\s+choose\s+(\d+)\b/i)
+    || input.match(/\bnCr\s*\(?\s*(\d+)\s*,\s*(\d+)\s*\)?/i)
+    || input.match(/(?:^|[\s:(])(\d+)\s*C\s*(\d+)(?:$|[\s).?!])/);
+  if (chooseMatch) {
+    try {
+      const n = Number(chooseMatch[1]);
+      const r = Number(chooseMatch[2]);
+      const value = combinations(n, r).toString();
+      const steps = ['Combination formula: nCr = n! ÷ (r! × (n − r)!)', `${n}C${r} = ${value}`];
+      return ok(`**${n}C${r} = ${value}**\n\n### Step-by-step\n${steps.map((line, index) => `${index + 1}. ${line}`).join('\n')}`, { steps, meta: 'Combinatorics · combinations (local)' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The combination could not be calculated.'); }
+  }
+  const permMatch = input.match(/\bpermutations?\s+of\s+(\d+)\s+(?:taken|selected|chosen|choose)?\s*(\d+)\b/i)
+    || input.match(/\bnPr\s*\(?\s*(\d+)\s*,\s*(\d+)\s*\)?/i)
+    || input.match(/(?:^|[\s:(])(\d+)\s*P\s*(\d+)(?:$|[\s).?!])/);
+  if (permMatch) {
+    try {
+      const n = Number(permMatch[1]);
+      const r = Number(permMatch[2]);
+      const value = permutations(n, r).toString();
+      const steps = ['Permutation formula: nPr = n! ÷ (n − r)!', `${n}P${r} = ${value}`];
+      return ok(`**${n}P${r} = ${value}**\n\n### Step-by-step\n${steps.map((line, index) => `${index + 1}. ${line}`).join('\n')}`, { steps, meta: 'Combinatorics · permutations (local)' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The permutation could not be calculated.'); }
+  }
+  const coinMatch = input.match(/probability[\s\S]*?(\d+)\s+heads?[\s\S]*?in\s+(\d+)\s+(?:coin\s+toss(?:es)?|flips?|tosses)/i);
+  const trialsMatch = input.match(/probability[\s\S]*?(?:exactly\s+)?(\d+)\s+success(?:es)?[\s\S]*?in\s+(\d+)\s+trials?/i);
+  if (coinMatch || trialsMatch) {
+    const match = (coinMatch || trialsMatch)!;
+    const k = Number(match[1]);
+    const n = Number(match[2]);
+    try {
+      let p: number | null = null;
+      const percentMatch = input.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/i);
+      if (percentMatch) p = Number(percentMatch[1]) / 100;
+      if (p === null) {
+        const wordMatch = input.match(/(?:with|and)\s+(?:a\s+)?(?:probability|chance|p)\s*(?:of|=|is)?\s*(0?\.\d+|1(?:\.0+)?|0|1)\b/i) || input.match(/\bp\s*=\s*(0?\.\d+|1(?:\.0+)?|0|1)\b/i);
+        if (wordMatch) p = Number(wordMatch[1]);
+      }
+      if (p === null && coinMatch) p = 0.5;
+      if (p === null) return fail('Tell me the probability of one success, for example: 3 successes in 5 trials with probability 0.4.');
+      const probability = binomialProbability(n, k, p);
+      const steps = [
+        `Binomial probability with n = ${n}, k = ${k}, p = ${shortMath(p)}.`,
+        'P(X = k) = C(n, k) × p^k × (1 − p)^(n − k)',
+        `P(X = ${k}) = C(${n}, ${k}) × ${shortMath(p)}^${k} × ${shortMath(1 - p)}^${n - k} = ${shortMath(probability)}`,
+      ];
+      return ok(`**Probability: ${shortMath(probability)}** (${shortMath(probability * 100, 4)}%)\n\n### Step-by-step\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps, meta: 'Probability · binomial (local)' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The probability could not be calculated.'); }
+  }
+  const dieMatch = input.match(/\b(?:rolling|roll|getting|get|obtaining)\s+(?:a\s+|an\s+)?(\d+)\s+on\s+(?:a\s+)?(?:fair\s+)?(?:six-sided\s+)?die\b/i);
+  if (dieMatch) {
+    const target = Number(dieMatch[1]);
+    if (target < 1 || target > 6) return fail('A standard six-sided die has faces 1 to 6.');
+    return ok(`**Probability: ${shortMath(1 / 6)}** (1/6, ${shortMath(100 / 6, 4)}%)\n\n### Step-by-step\n1. Favorable outcomes: 1 (the face ${target}).\n2. Total outcomes: 6.\n3. Probability = 1 ÷ 6 = ${shortMath(1 / 6)}.`, { steps: ['Favorable outcomes: 1', 'Total outcomes: 6', 'Probability = 1 ÷ 6'], meta: 'Probability · single die (local)' });
+  }
+  if (/\b(?:probability|chance)\b/i.test(input)) {
+    return fail('I can calculate simple probabilities locally: one die roll, coin-toss or binomial probability (“probability of exactly 2 heads in 3 coin tosses”), combinations and permutations. This question needs more than the local probability engine supports.');
+  }
+
+  // Complex numbers.
+  const complexTrigger = /\b(?:complex(?:\s+number)?|modulus|conjugate)\b/i.test(input)
+    || /\(\s*-?\d+(?:\.\d+)?\s*[+-]\s*\d*\.?\d*i\s*\)\s*[+\-*/]/.test(input)
+    || /(?:^|[\s=:])-?\d+(?:\.\d+)?\s*[+-]\s*\d*\.?\d*i\s*[+\-*/]/.test(input);
+  if (complexTrigger) {
+    if (/\b(?:modulus|conjugate)\b/i.test(input)) {
+      const body = mathBody(input, /^.*?\b(?:modulus|conjugate)\b(?:\s+of)?\s*/i);
+      try {
+        const value = parseComplexNumber(body);
+        if (/\bconjugate\b/i.test(input)) {
+          const conjugate = complexConjugate(value);
+          return ok(`**Conjugate: ${formatComplex(conjugate)}**`, { steps: ['For z = a + bi, the conjugate is a − bi.', `z = ${formatComplex(value)}, conjugate = ${formatComplex(conjugate)}`], meta: 'Complex numbers · local engine' });
+        }
+        const modulus = complexModulus(value);
+        return ok(`**Modulus: ${shortMath(modulus)}**`, { steps: ['For z = a + bi, |z| = √(a² + b²).', `|${formatComplex(value)}| = √((${shortMath(value.re)})² + (${shortMath(value.im)})²) = ${shortMath(modulus)}`], meta: 'Complex numbers · local engine' });
+      } catch (error) { return fail(error instanceof Error ? error.message : 'The complex number could not be read.'); }
+    }
+    const expression = mathBody(input, /^.*?\b(?:calculate|simplify|evaluate|what\s+is|complex(?:\s+number)?)\b\s*:?\s*/i);
+    if (!expression) return fail('Give a complex expression, for example: (3 + 4i) * (1 − 2i).');
+    try {
+      const result = complexOperation(expression);
+      return ok(`**${result.formatted}**\n\n### Step-by-step\n${result.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`, { steps: result.steps, meta: 'Complex numbers · local engine' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The complex expression could not be calculated.'); }
+  }
+
+  // Coordinate geometry.
+  const pointMatches = extractPoints(input);
+  const geometryTrigger = /\b(?:distance|midpoint|slope|gradient)\b/i.test(input) || /\b(?:equation\s+of\s+(?:the\s+)?line|line\s+(?:through|passing\s+through))\b/i.test(input);
+  if (geometryTrigger && (pointMatches.length >= 2 || /\bpoints?\b|\bcoordinates?\b/i.test(input) || /\b(?:midpoint|slope|gradient)\b/i.test(input))) {
+    if (pointMatches.length < 2) return fail('Give two points like this: distance between (0, 0) and (3, 4).');
+    const [a, b] = pointMatches;
+    if (/\bdistance\b/i.test(input)) {
+      const value = distanceBetween(a, b);
+      return ok(`Distance between (${shortMath(a.x)}, ${shortMath(a.y)}) and (${shortMath(b.x)}, ${shortMath(b.y)}): **${shortMath(value)}**`, { steps: ['Distance = √((x₂ − x₁)² + (y₂ − y₁)²)', `= √((${shortMath(b.x)} − ${shortMath(a.x)})² + (${shortMath(b.y)} − ${shortMath(a.y)})²) = ${shortMath(value)}`], meta: 'Coordinate geometry · distance (local)' });
+    }
+    if (/\bmidpoint\b/i.test(input)) {
+      const point = midpointBetween(a, b);
+      return ok(`Midpoint: **(${shortMath(point.x)}, ${shortMath(point.y)})**`, { steps: ['Midpoint = ((x₁ + x₂) ÷ 2, (y₁ + y₂) ÷ 2)', `= ((${shortMath(a.x)} + ${shortMath(b.x)}) ÷ 2, (${shortMath(a.y)} + ${shortMath(b.y)}) ÷ 2) = (${shortMath(point.x)}, ${shortMath(point.y)})`], meta: 'Coordinate geometry · midpoint (local)' });
+    }
+    if (/\b(?:slope|gradient)\b/i.test(input)) {
+      const slope = slopeBetween(a, b);
+      if (slope === null) return fail('The slope is undefined because both points have the same x-value (a vertical line).');
+      return ok(`Slope: **${shortMath(slope)}**`, { steps: ['Slope m = (y₂ − y₁) ÷ (x₂ − x₁)', `m = (${shortMath(b.y)} − ${shortMath(a.y)}) ÷ (${shortMath(b.x)} − ${shortMath(a.x)}) = ${shortMath(slope)}`], meta: 'Coordinate geometry · slope (local)' });
+    }
+    if (/\b(?:line|equation)\b/i.test(input)) {
+      try {
+        const line = lineThrough(a, b);
+        return ok(`**Equation: ${line.equation}**`, { steps: line.steps, meta: 'Coordinate geometry · line equation (local)' });
+      } catch (error) { return fail(error instanceof Error ? error.message : 'The line equation could not be calculated.'); }
+    }
+  }
+  return null;
+}
+
 function lastAssistant(history: AskOptions['history']): string | null {
   if (!history) return null;
   const found = [...history].reverse().find((message) => message.role === 'assistant' && message.text && !/language model|I could not map/i.test(message.text));
@@ -487,6 +760,14 @@ function contextFollowUp(input: string, history: AskOptions['history']): NovaRes
   if (!refers) return null;
   const previous = previousBoldNumber(history);
   if (previous !== null) {
+    if (/\bgst\b/i.test(input)) {
+      const rate = percentIn(input) ?? 18;
+      const tax = (previous * rate) / 100;
+      return ok(`Adding ${rate}% GST to the previous result ${short(previous)}: tax **${money(tax)}**, total **${money(previous + tax)}**.`, {
+        steps: [`GST = ${rate}% × ${short(previous)} = ${money(tax)}`, `Total = ${short(previous)} + ${money(tax)} = ${money(previous + tax)}`],
+        meta: 'Conversation context · local engine',
+      });
+    }
     const operations: { test: RegExp; run: (amount: number) => number; sign: string; label: string }[] = [
       { test: /\b(?:double|twice)\b/i, run: (amount) => previous * 2, sign: '×', label: '2' },
       { test: /\bhalf\b/i, run: () => previous / 2, sign: '÷', label: '2' },
@@ -610,6 +891,16 @@ function devHelp(input: string): NovaResult | null {
       [/cors|access-control-allow-origin/i, 'The browser blocked a cross-origin request.', 'Allow the origin on the server. Do not disable browser security.'],
       [/segmentation fault|segfault/i, 'The program accessed invalid memory.', 'Check array bounds and pointers. Build with debug symbols and use a memory checker.'],
       [/nullpointerexception/i, 'Java read a null reference.', 'Check the object before the call and fix the value that should be set.'],
+      [/keyerror/i, 'A dictionary key is missing.', 'Check the spelling of the key, or use dict.get(key, default) to handle a missing key.'],
+      [/indexerror|list index out of range/i, 'A list index is outside the valid range.', 'Check the list length first. Remember that indexing starts at 0. Guard empty lists.'],
+      [/zerodivisionerror|division by zero/i, 'The code divided by zero.', 'Check the divisor before dividing and handle zero explicitly.'],
+      [/indentationerror|unexpected indent/i, 'Python indentation is inconsistent.', 'Use one indent style (for example 4 spaces) and keep blocks aligned.'],
+      [/importerror|cannot import name/i, 'Python could not import a name from a module.', 'Check the name and version of the package, and avoid circular imports.'],
+      [/is not a function/i, 'Code calls a value that is not a function.', 'Check the variable name, the import and the value type before the call.'],
+      [/econnrefused/i, 'The client could not connect to the server.', 'Check that the service is running on the expected host and port.'],
+      [/enoent|no such file or directory/i, 'A file or folder path does not exist.', 'Check the path, the working directory and the file permissions.'],
+      [/maximum call stack|stack overflow/i, 'Recursion went too deep or calls itself without a stop condition.', 'Add a base case or replace recursion with a loop.'],
+      [/valueerror/i, 'A value has the wrong form or range.', 'Validate the input before conversion and show the expected format.'],
       [/permission denied/i, 'The process does not have access to that file or port.', 'Check file permissions and whether the port needs elevated rights.'],
     ];
     const match = known.find(([test]) => test.test(source));
@@ -619,23 +910,32 @@ function devHelp(input: string): NovaResult | null {
       steps: ['Read the error message', 'Match the error class and location', 'Apply the likely fix, then run your tests'],
     });
   }
-  if (/explain (?:this )?code|what does this code do|review (?:this )?code|code review/i.test(input)) {
+  if (/\bdocument\s+(?:this\s+|the\s+)?code\b|\bdocument code\b|generate (?:code )?documentation|documentation outline|docstring/i.test(q) || /^document\b/.test(q.trim())) {
     if (!code.trim()) return fail('Paste the code after a colon or on the next line.');
-    const lines = code.split('\n').length;
-    const fns = [...code.matchAll(/\b(?:function|def|fn|func)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
-    const classes = [...code.matchAll(/\bclass\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
-    const imports = [...code.matchAll(/^\s*(?:import|from|require|#include)\b.*$/gm)].length;
-    const asyncOps = /\bawait\b|\basync\b|\.then\(/.test(code);
-    const todos = (code.match(/TODO|FIXME/g) || []).length;
-    const language = /^\s*(?:def |import \w+$)/m.test(code) ? 'Python' : /#include|std::/.test(code) ? 'C/C++' : /public class|System\.out/.test(code) ? 'Java' : 'JavaScript/TypeScript';
-    const notes = [
-      `${lines} lines · ${fns.length} function(s)${classes.length ? ` · ${classes.length} class(es)` : ''} · ${imports} import(s).`,
-      fns.length ? `Functions: ${fns.slice(0, 8).join(', ')}.` : 'No named functions were found by static pattern matching.',
-      asyncOps ? 'It uses asynchronous work. Check error handling around awaited calls.' : 'No asynchronous calls were detected.',
-      todos ? `${todos} TODO/FIXME note(s) need attention.` : 'No TODO markers were found.',
-    ];
-    if (/console\.log|print\(/.test(code)) notes.push('Debug output is present. Remove it before release.');
-    return ok(`**${language} — static review**\n\n${notes.map((note) => '• ' + note).join('\n')}\n\nI can read structure and common risks, but I do not execute code or prove it is correct.`, { meta: 'Code review · static local analysis' });
+    try {
+      return ok(documentCode(code), { meta: 'Code documentation outline · static local analysis' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The code could not be documented.'); }
+  }
+  const asksReview = /\b(?:review|code review|find bugs?|bug check|code quality|security review|audit)\b/i.test(q)
+    || (/\bcheck\b/.test(q) && /\b(?:code|script|function|query|sql|html|css|json)\b/.test(q));
+  if (asksReview && !/explain error|debug|traceback/i.test(q)) {
+    if (!code.trim()) return fail('Paste the code after a colon or on the next line.');
+    try {
+      const review = reviewCode(code);
+      const details = review.issues.length
+        ? review.issues.map((issue) => `**${issue.severity.toUpperCase()} · line ${issue.line} — ${issue.title}**\n${issue.detail}\nFix: ${issue.fix}`)
+        : ['No common static risks were found by these pattern checks.'];
+      return ok(`**Code review — ${review.language} (static)**\n\n${review.summary}\n\n${details.join('\n\n')}\n\nThis is a local static pattern review. I did not run the code or prove it is correct.`, { steps: review.issues.map((issue) => `Line ${issue.line}: ${issue.title} — ${issue.fix}`), meta: 'Code review · static local analysis' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The code could not be reviewed.'); }
+  }
+  if (/explain (?:this )?code|what does this code do/i.test(input)) {
+    if (!code.trim()) return fail('Paste the code after a colon or on the next line.');
+    try {
+      const info = explainCode(code);
+      const notes = [`${info.lines} line(s), ${info.functions.length} function(s)/method(s)${info.classes.length ? `, ${info.classes.length} class(es)` : ''}.`, ...info.notes];
+      const riskLine = info.mainRisks.length ? ` Main static risks: ${info.mainRisks.join('; ')}.` : '';
+      return ok(`**${info.language} — static explanation**\n\n${notes.map((note) => '• ' + note).join('\n')}\n\n**Static review:** ${info.reviewSummary}${riskLine}\n\nI can read structure and common risks, but I do not execute code or prove it is correct.`, { steps: info.notes, meta: 'Code explanation · static local analysis' });
+    } catch (error) { return fail(error instanceof Error ? error.message : 'The code could not be explained.'); }
   }
   if (/code stats|lines of code|line count/i.test(input)) {
     const lines = code ? code.split('\n') : [];
@@ -755,11 +1055,11 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
   if (mode === 'docs') {
     const doc = options.doc;
     if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX file first.');
-    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails, summarizePageRange, countInDocument, extractPageText } = await import('./documents');
+    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails, summarizePageRange, countInDocument, extractPageText, tableRowsFromDocument, formatTableAnalysis, buildCsv, columnStat, analyzeTable } = await import('./documents');
     const countMatch = raw.match(/\b(?:how many times|count)\b.*?\b(?:does|do)\s+["“']?(.+?)["”']?\s+(?:appear|occur)/i)
       || raw.match(/\b(?:count|how many)\b.*?\b(?:occurrences?|times)\s+of\s+["“']?(.+?)["”']?(?:\s+in\b.*)?$/i)
       || raw.match(/^\s*count\s+["“']?(.+?)["”']?(?:\s+in\b.*)?$/i);
-    if (countMatch && !/\b(?:words?|characters?|lines?)\b/i.test(countMatch[1])) {
+    if (countMatch && !/\b(?:words?|characters?|lines?|columns?|fields?|rows?|distinct|unique)\b/i.test(raw)) {
       return ok(countInDocument(doc.text, countMatch[1]), { meta: doc.name + ' · keyword count with page references' });
     }
     const comparePages = raw.match(/\bcompare\b[^\n]*\bpage\s+(\d+)\b[^\n]*\b(?:and|with|to)\s+page\s+(\d+)\b/i);
@@ -778,6 +1078,71 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
       } catch (error) {
         return fail(error instanceof Error ? error.message : 'The page range could not be summarized.');
       }
+    }
+    const getTableRows = () => tableRowsFromDocument(doc);
+    const analyzeAsk = /\b(?:analy[sz]e|analy[sz]is|profile|describe|overview|summari[sz]e|summary)\b[\s\S]*\b(?:dataset|data|table|sheet|spreadsheet)\b|\bcolumn\s+stats\b|\bdata\s+profile\b|\bdataset\s+summary\b/i.test(raw);
+    if (analyzeAsk) {
+      const rows = getTableRows();
+      if (!rows) return fail('This file has no table rows to analyze. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
+      try {
+        return ok(formatTableAnalysis(rows), { meta: doc.name + ' · dataset analysis (local)' });
+      } catch (error) { return fail(error instanceof Error ? error.message : 'The table could not be analyzed.'); }
+    }
+    const exportCsvAsk = /\b(?:export|download|save)\b[\s\S]*\b(?:csv|table|data)\b/i.test(raw) || /\bconvert\b[\s\S]*\bto\s+csv\b/i.test(raw) || /\bcsv\b[\s\S]*\b(?:export|download|save)\b/i.test(raw);
+    if (exportCsvAsk) {
+      const rows = getTableRows();
+      if (!rows) return fail('This file has no table rows to export. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
+      const base = (doc.name.replace(/\.[^.]+$/, '') || 'table').replace(/[^a-z0-9._-]+/gi, '-');
+      const name = base.toLowerCase().endsWith('.csv') ? base : base + '.csv';
+      const preview = extractTable({ ...doc, rows }) || '';
+      const rowNote = rows.length > 13 ? ' The preview shows the first 13 rows; the file has all rows.' : '';
+      return ok(`CSV is ready for **${doc.name}** (${rows.length} rows including the header).${rowNote}\n\n${preview}\n\nUse the **Download ${name}** button to save the file.`, { download: { name, content: buildCsv(rows), mime: 'text/csv;charset=utf-8' }, meta: doc.name + ' · CSV export (local)' });
+    }
+    const asksRows = /\b(?:how\s+many|number\s+of|count(?:\s+the)?)\s+rows?\b|\brows?\s+and\s+columns?\b|\brow\s+count\b/i.test(raw);
+    const asksColumns = /\b(?:how\s+many|number\s+of|count(?:\s+the)?)\s+columns?\b|\brows?\s+and\s+columns?\b|\bcolumn\s+count\b/i.test(raw);
+    if (asksRows || asksColumns) {
+      const rows = getTableRows();
+      if (!rows) return fail('This file has no table rows. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
+      try {
+        const analysis = analyzeTable(rows);
+        const lines: string[] = [];
+        if (asksRows) lines.push(`Rows: **${analysis.rowCount}** data row(s) plus 1 header row.`);
+        if (asksColumns) lines.push(`Columns: **${analysis.columnCount}** — ${analysis.headers.join(', ')}.`);
+        return ok(lines.join('\n'), { meta: doc.name + ' · table shape (local)' });
+      } catch (error) { return fail(error instanceof Error ? error.message : 'The table shape could not be read.'); }
+    }
+    const statTests: { stat: ColumnStat; test: RegExp }[] = [
+      { stat: 'distinct', test: /\b(?:distinct|unique)\b/i },
+      { stat: 'mean', test: /\b(?:average|mean)\b/i },
+      { stat: 'median', test: /\bmedian\b/i },
+      { stat: 'sum', test: /\b(?:sum|total)\b/i },
+      { stat: 'min', test: /\b(?:min(?:imum)?|smallest|lowest)\b/i },
+      { stat: 'max', test: /\b(?:max(?:imum)?|largest|highest)\b/i },
+      { stat: 'count', test: /\b(?:count|how\s+many\s+values?)\b/i },
+    ];
+    const columnWord = /\b(?:columns?|fields?)\b/i.test(raw) || /["“']/.test(raw);
+    if (columnWord) {
+      const quotedColumn = raw.match(/["“']([^"”']{1,60})["”']/);
+      const afterColumn = raw.match(/\b(?:column|field)\s+(?:named\s+|called\s+)?([A-Za-z0-9][A-Za-z0-9 _.-]*?)(?:\s+in\s+(?:the\s+)?(?:table|dataset|sheet|data|file))?\s*[?.!]*$/i);
+      const beforeColumn = raw.match(/\b(?:sum|total|average|mean|median|min(?:imum)?|max(?:imum)?|count|distinct|unique)(?:\s+values?)?\s+(?:of\s+|in\s+|for\s+)?([A-Za-z][A-Za-z0-9 _.-]*?)\s+(?:column|field)\b/i);
+      const columnQuery = quotedColumn ? quotedColumn[1] : afterColumn ? afterColumn[1].replace(/\s+(?:column|field)$/i, '').trim() : beforeColumn ? beforeColumn[1].trim() : null;
+      const stat = statTests.find((entry) => entry.test.test(raw));
+      if (stat) {
+        if (!columnQuery) return fail('Tell me the column name, for example: average of column Score.');
+        const rows = getTableRows();
+        if (!rows) return fail('This file has no table rows to calculate from. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
+        try {
+          return ok(columnStat(rows, columnQuery, stat.stat), { meta: doc.name + ' · column statistic (local)' });
+        } catch (error) { return fail(error instanceof Error ? error.message : 'The column statistic could not be calculated.'); }
+      }
+    }
+    if (/\b(?:list|show|what\s+are|name)\b[\s\S]*\bcolumns?\b/i.test(raw) && !/\b(?:average|mean|median|sum|total|min|max|count|distinct|unique)\b/i.test(raw)) {
+      const rows = getTableRows();
+      if (!rows) return fail('This file has no table rows. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
+      try {
+        const analysis = analyzeTable(rows);
+        return ok(`**Columns (${analysis.columnCount})**\n${analysis.columns.map((column, index) => `${index + 1}. **${column.name}** — ${column.type}`).join('\n')}`, { meta: doc.name + ' · column list (local)' });
+      } catch (error) { return fail(error instanceof Error ? error.message : 'The columns could not be read.'); }
     }
     if (/\b(?:extract|list|identify|find)\b.*\b(?:names?|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
       return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
@@ -812,10 +1177,10 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
     if (/convert .* (?:to|into) (?:python|javascript|typescript|java|c\+\+)/i.test(raw)) {
       return fail('Language conversion needs a language model, and none is connected. I can still review or explain the code locally.');
     }
-    return fail('In Developer mode, paste code after a colon or on a new line. I can explain code, review common risks, map common errors, format JSON and build regex patterns.');
+    return fail('In Developer mode, paste code after a colon or on a new line. I can explain or review code, create a documentation outline, explain common errors, format JSON and build regex patterns. I do not run code.');
   }
 
-  const advanced = advancedMathCalc(raw) || statisticsCalc(raw);
+  const advanced = advancedMathCalc(raw) || moreMathCalc(raw) || statisticsCalc(raw);
   if (advanced) return advanced;
   const contextResult = contextFollowUp(raw, options.history);
   if (contextResult) return contextResult;

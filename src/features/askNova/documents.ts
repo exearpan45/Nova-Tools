@@ -268,23 +268,186 @@ export function answerFromDocument(text: string, question: string): string {
   return 'From **the document**:\n\n' + matches.map((item) => (item.page ? '**Page ' + item.page + ':** ' : '') + '“' + item.sentence.slice(0, 320) + '”').join('\n\n') + '\n\nThis is a local text match, not a generated interpretation.';
 }
 
-export function extractTable(doc: DocContext): string | null {
-  let rows = doc.rows;
-  if (!rows) {
-    try {
-      const json = JSON.parse(doc.text);
-      if (Array.isArray(json) && json.length && typeof json[0] === 'object') {
-        const keys = Object.keys(json[0]).slice(0, 8);
-        rows = [keys, ...json.slice(0, 12).map((row: Record<string, unknown>) => keys.map((key) => String(row[key] ?? '')))];
-      }
-    } catch { /* not JSON */ }
+/** Find table rows in uploaded data: rows from CSV/XLSX, JSON objects, or tab/pipe text tables. */
+export function tableRowsFromDocument(doc: { text: string; rows?: string[][] }): string[][] | null {
+  if (doc.rows && doc.rows.length >= 2) return doc.rows;
+  let json: unknown = null;
+  try { json = JSON.parse(doc.text); } catch { /* not JSON */ }
+  if (Array.isArray(json) && json.length && json[0] && typeof json[0] === 'object' && !Array.isArray(json[0])) {
+    const records = json as Record<string, unknown>[];
+    const keys = [...new Set(records.flatMap((record) => Object.keys(record || {})))].slice(0, 20);
+    if (keys.length) {
+      return [keys, ...records.slice(0, 5000).map((record) => keys.map((key) => {
+        const value = record?.[key];
+        if (value === null || value === undefined) return '';
+        return typeof value === 'object' ? JSON.stringify(value) : String(value);
+      }))];
+    }
   }
+  const lines = doc.text.split('\n').map((line) => line.trim()).filter(Boolean);
+  const tabRows = lines.filter((line) => line.includes('\t')).map((line) => line.split('\t').map((cell) => cell.trim()));
+  if (tabRows.length >= 2 && tabRows[0].length >= 2 && tabRows.every((row) => row.length === tabRows[0].length)) return tabRows.slice(0, 5001);
+  const pipeRows = lines
+    .filter((line) => /^\|.*\|$/.test(line))
+    .map((line) => line.slice(1, -1).split('|').map((cell) => cell.trim()))
+    .filter((row) => !row.every((cell) => /^:?-{3,}:?$/.test(cell)));
+  if (pipeRows.length >= 2 && pipeRows[0].length >= 2 && pipeRows.every((row) => row.length === pipeRows[0].length)) return pipeRows.slice(0, 5001);
+  return null;
+}
+
+export function extractTable(doc: DocContext): string | null {
+  const rows = tableRowsFromDocument(doc);
   if (!rows || rows.length < 2) return null;
   const width = Math.min(8, Math.max(...rows.map((row) => row.length)));
   const head = rows[0].slice(0, width);
   const body = rows.slice(1, 13).map((row) => row.slice(0, width));
   const line = (cells: string[]) => '| ' + cells.map((cell) => cell.replace(/\|/g, '\\|').slice(0, 50)).join(' | ') + ' |';
   return [line(head), '| ' + head.map(() => '---').join(' | ') + ' |', ...body.map(line)].join('\n');
+}
+
+/* ------------------------------ table analysis ----------------------------- */
+
+const roundStat = (value: number): number => Math.round((value + Math.sign(value) * Number.EPSILON) * 1e6) / 1e6;
+const statText = (value: number): string => {
+  const rounded = roundStat(value);
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+};
+
+const numericCell = (value: string): number | null => {
+  const cleaned = value.trim().replace(/[,\s₹$€£]/g, '').replace(/%$/, '');
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+function headersOf(rows: string[][]): string[] {
+  const width = Math.max(...rows.map((row) => row.length));
+  const header = rows[0] || [];
+  return Array.from({ length: width }, (_, index) => header[index]?.trim() || `Column ${index + 1}`);
+}
+
+export interface ColumnSummary {
+  index: number;
+  name: string;
+  type: 'number' | 'text' | 'mixed' | 'empty';
+  filled: number;
+  empty: number;
+  numericCount: number;
+  distinct: number;
+  min: number | null;
+  max: number | null;
+  sum: number | null;
+  mean: number | null;
+  median: number | null;
+  samples: string[];
+}
+
+export interface TableAnalysis { rowCount: number; columnCount: number; headers: string[]; columns: ColumnSummary[]; }
+
+export function analyzeTable(rows: string[][]): TableAnalysis {
+  if (!rows.length) throw new Error('The table has no rows to analyze.');
+  if (rows.length < 2) throw new Error('The table needs a header row and at least one data row to analyze.');
+  const headers = headersOf(rows);
+  const dataRows = rows.slice(1);
+  const columns: ColumnSummary[] = headers.map((name, index) => {
+    const rawValues = dataRows.map((row) => (row[index] ?? '').trim());
+    const nonEmpty = rawValues.filter((value) => value !== '');
+    const numericValues = nonEmpty.map(numericCell).filter((value): value is number => value !== null);
+    const sorted = [...numericValues].sort((a, b) => a - b);
+    const hasNumbers = numericValues.length > 0;
+    const type: ColumnSummary['type'] = !nonEmpty.length ? 'empty' : numericValues.length === nonEmpty.length ? 'number' : hasNumbers ? 'mixed' : 'text';
+    const sum = hasNumbers ? roundStat(numericValues.reduce((total, value) => total + value, 0)) : null;
+    const mean = hasNumbers ? roundStat(sum! / numericValues.length) : null;
+    const median = hasNumbers
+      ? roundStat(sorted.length % 2 ? sorted[Math.floor(sorted.length / 2)] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2)
+      : null;
+    return {
+      index,
+      name,
+      type,
+      filled: nonEmpty.length,
+      empty: rawValues.length - nonEmpty.length,
+      numericCount: numericValues.length,
+      distinct: new Set(nonEmpty).size,
+      min: hasNumbers ? sorted[0] : null,
+      max: hasNumbers ? sorted[sorted.length - 1] : null,
+      sum,
+      mean,
+      median,
+      samples: [...new Set(nonEmpty)].slice(0, 3).map((value) => value.slice(0, 40)),
+    };
+  });
+  return { rowCount: dataRows.length, columnCount: headers.length, headers, columns };
+}
+
+export function formatTableAnalysis(rows: string[][]): string {
+  const analysis = analyzeTable(rows);
+  const shown = analysis.columns.slice(0, 12);
+  const cellText = (value: number | null) => (value === null ? '—' : statText(value));
+  const line = (cells: string[]) => '| ' + cells.map((cell) => cell.replace(/\|/g, '\\|')).join(' | ') + ' |';
+  const table = [
+    line(['Column', 'Type', 'Filled', 'Empty', 'Distinct', 'Min', 'Max', 'Mean']),
+    '| ' + ['---', '---', '---', '---', '---', '---', '---', '---'].join(' | ') + ' |',
+    ...shown.map((column) => line([
+      column.name, column.type, String(column.filled), String(column.empty), String(column.distinct),
+      cellText(column.min), cellText(column.max), cellText(column.mean),
+    ])),
+  ].join('\n');
+  const more = analysis.columns.length > shown.length ? `\n\nShowing the first ${shown.length} of ${analysis.columns.length} columns.` : '';
+  return `**Dataset overview:** ${analysis.rowCount} data row(s) × ${analysis.columnCount} column(s).\n\n${table}${more}\n\nTypes and statistics use the extracted values only.`;
+}
+
+export function findColumnIndex(rows: string[][], query: string): number {
+  const headers = headersOf(rows);
+  const cleaned = query.trim().replace(/^["“”']+|["“”']+$/g, '').trim();
+  if (!cleaned) throw new Error('Tell me the column name, for example: average of column Score.');
+  if (/^\d+$/.test(cleaned)) {
+    const index = Number(cleaned) - 1;
+    if (index >= 0 && index < headers.length) return index;
+    throw new Error(`Column number ${cleaned} is outside this table. It has ${headers.length} column(s): ${headers.join(', ')}.`);
+  }
+  const lower = cleaned.toLowerCase();
+  const exact = headers.map((header, index) => ({ header, index })).filter(({ header }) => header.toLowerCase() === lower);
+  if (exact.length === 1) return exact[0].index;
+  const matches = headers.map((header, index) => ({ header, index })).filter(({ header }) => header.toLowerCase().includes(lower));
+  if (matches.length === 1) return matches[0].index;
+  if (matches.length > 1) throw new Error(`Column “${cleaned}” is ambiguous. It matches: ${matches.map((match) => match.header).join(', ')}. Use the full column name.`);
+  throw new Error(`Column “${cleaned}” was not found. Available columns: ${headers.join(', ')}.`);
+}
+
+export type ColumnStat = 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count' | 'distinct';
+
+const STAT_LABELS: Record<ColumnStat, string> = {
+  sum: 'Sum', mean: 'Mean', median: 'Median', min: 'Minimum', max: 'Maximum', count: 'Count', distinct: 'Distinct values',
+};
+
+export function columnStat(rows: string[][], columnQuery: string, stat: ColumnStat): string {
+  const index = findColumnIndex(rows, columnQuery);
+  const analysis = analyzeTable(rows);
+  const column = analysis.columns[index];
+  const label = STAT_LABELS[stat];
+  if (stat === 'count') {
+    return `**${label} of “${column.name}”:** ${column.filled} filled value(s) out of ${analysis.rowCount} data row(s) (${column.empty} empty).`;
+  }
+  if (stat === 'distinct') {
+    return `**${label} in “${column.name}”:** ${column.distinct} distinct filled value(s) out of ${column.filled}.`;
+  }
+  if (column.type === 'empty') throw new Error(`Column “${column.name}” has no values to calculate.`);
+  if (column.min === null || column.max === null || column.sum === null || column.mean === null || column.median === null) {
+    throw new Error(`Column “${column.name}” has no numeric values. It is a ${column.type} column.`);
+  }
+  const value = stat === 'sum' ? column.sum : stat === 'mean' ? column.mean : stat === 'median' ? column.median : stat === 'min' ? column.min : column.max;
+  const skipped = analysis.rowCount - column.numericCount;
+  const note = skipped > 0 ? ` Based on ${column.numericCount} numeric value(s); ${skipped} cell(s) were empty or non-numeric and skipped.` : ` Based on ${column.numericCount} numeric value(s).`;
+  return `**${label} of “${column.name}”:** ${statText(value)}.${note}`;
+}
+
+/** Build a CSV file from table rows with correct quoting. */
+export function buildCsv(rows: string[][]): string {
+  return rows.map((row) => row.map((cell) => {
+    const text = String(cell ?? '');
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }).join(',')).join('\n') + '\n';
 }
 
 

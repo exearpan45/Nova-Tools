@@ -4,9 +4,16 @@ import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
 import {
   summarizeDocument, answerFromDocument, extractDocumentDetails, findInDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec,
   extractDocument, parseDocxXml, parseXlsxSharedStrings, parseXlsxWorksheet, summarizePageRange, countInDocument, extractZipEntry,
+  analyzeTable, buildCsv, columnStat, findColumnIndex, formatTableAnalysis, tableRowsFromDocument,
 } from '../src/features/askNova/documents';
 import { normalizeRichText } from '../src/features/askNova/RichText';
-import { analyzeNumbers, definiteIntegral, derivativeOfPolynomial, parseNumberList } from '../src/features/askNova/advancedMath';
+import { analyzeNumbers, antiderivativeOfPolynomial, definiteIntegral, derivativeOfPolynomial, parseNumberList } from '../src/features/askNova/advancedMath';
+import {
+  arithmeticSequence, binomialProbability, combinations, complexConjugate, complexModulus, complexOperation,
+  distanceBetween, fibonacci, formatComplex, geometricSequence, lineThrough, matricesClose, matrixDeterminant,
+  matrixInverse, matrixMultiply, midpointBetween, numericLimit, parseComplexNumber, parseMatrix, permutations, slopeBetween, solveLinearSystem,
+} from '../src/features/askNova/extendedMath';
+import { detectLanguage, documentCode, explainCode, reviewCode } from '../src/features/askNova/programming';
 import { detectIntent } from '../src/features/askNova/assistant';
 import { conversationToMarkdown, conversationsToBackup, mergeConversations, parseConversationsBackup } from '../src/features/askNova/conversations';
 
@@ -171,7 +178,9 @@ ok('Ask NOVA routes derivative questions to the calculus engine', derivAsk.text.
 const intAsk = await ask('integrate x^2 from 0 to 3');
 ok('Ask NOVA answers definite integrals with verification', intAsk.text.includes('Integral ≈ 9') && /Difference between the two estimates/.test(intAsk.text));
 const intNoLimits = await ask('integrate x^2');
-ok('integration without limits explains the limit requirement', intNoLimits.error === true && /from 0 to 3/.test(intNoLimits.text));
+ok('indefinite integral returns an antiderivative with a check', intNoLimits.text.includes('Antiderivative: (1/3)x^3 + C') && intNoLimits.text.includes('Check passed'));
+const intBad = await ask('integrate sin(x)');
+ok('non-polynomial antiderivative gives a clear error with a definite-integral hint', intBad.error === true && /polynomials in x only|polynomial/i.test(intBad.text) && /from 0 to 3/.test(intBad.text));
 
 const calcHistory = [
   { role: 'user' as const, text: 'Calculate 15% of 800' },
@@ -267,5 +276,176 @@ ok('intent detection routes requests to the right local engine', detectIntent('1
   && detectIntent('20% discount then add GST', 'flow') === 'flow'
   && detectIntent('Find a tool to merge PDFs') === 'tool-lookup'
   && detectIntent('Who won the 1994 football World Cup?') === 'general');
+
+// Highest-value gap batch: symbolic integration, extended maths, dataset actions and code intelligence
+const anti = antiderivativeOfPolynomial('3x^2 + 2x - 5');
+ok('polynomial antiderivative integrates term by term with + C', anti.antiderivative === 'x^3 + x^2 - 5x + C' && anti.verified === true && anti.terms.length >= 4);
+const antiFrac = antiderivativeOfPolynomial('x^2');
+ok('antiderivative keeps exact fraction coefficients', antiFrac.antiderivative === '(1/3)x^3 + C' && antiFrac.verified);
+const antiRound = antiderivativeOfPolynomial('2x + 4');
+ok('antiderivative agrees with polynomial differentiation', antiRound.antiderivative === 'x^2 + 4x + C' && derivativeOfPolynomial('x^2 + 4x').derivative === '2x + 4');
+assert.throws(() => antiderivativeOfPolynomial('sin(x)'), /Polynomials in x only/i);
+ok('coordinate geometry distance and midpoint', distanceBetween({ x: 0, y: 0 }, { x: 3, y: 4 }) === 5
+  && midpointBetween({ x: 0, y: 0 }, { x: 4, y: 6 }).x === 2 && midpointBetween({ x: 0, y: 0 }, { x: 4, y: 6 }).y === 3);
+const line = lineThrough({ x: 1, y: 2 }, { x: 3, y: 6 });
+ok('line through two points gives slope and equation', slopeBetween({ x: 1, y: 2 }, { x: 3, y: 6 }) === 2 && line.equation === 'y = 2x' && line.slope === 2);
+ok('vertical line has an undefined slope', lineThrough({ x: 2, y: 1 }, { x: 2, y: 5 }).equation === 'x = 2' && slopeBetween({ x: 2, y: 1 }, { x: 2, y: 5 }) === null);
+assert.throws(() => lineThrough({ x: 1, y: 1 }, { x: 1, y: 1 }), /Two different points/);
+const product = complexOperation('(3 + 4i) * (1 - 2i)');
+ok('complex multiplication uses i² = −1', product.formatted === '11 − 2i' && product.result.im === -2);
+const quotient = complexOperation('(3 + 4i) / (1 - 2i)');
+ok('complex division multiplies by the conjugate', quotient.formatted === '-1 + 2i' && Math.abs(quotient.result.re + 1) < 1e-9);
+ok('complex modulus and conjugate', complexModulus(parseComplexNumber('3 + 4i')) === 5 && formatComplex(complexConjugate(parseComplexNumber('3 + 4i'))) === '3 − 4i');
+assert.throws(() => complexOperation('(1 + i) / 0'), /Division by zero/);
+assert.throws(() => parseComplexNumber('3 + x'), /Could not read/);
+ok('arithmetic and geometric sequences', arithmeticSequence(2, 3, 10).nth === 29 && arithmeticSequence(2, 3, 10).sum === 155
+  && geometricSequence(2, 3, 5).nth === 162 && geometricSequence(2, 3, 5).sum === 242);
+ok('fibonacci returns exact terms', fibonacci(10) === 55 && fibonacci(1) === 1 && fibonacci(78) === 8944394323791464);
+assert.throws(() => fibonacci(0), /whole number of 1 or more/);
+assert.throws(() => geometricSequence(1, 1e10, 10000), /too large|10,000/);
+ok('combinations and permutations', combinations(10, 3).toString() === '120' && permutations(10, 3).toString() === '720');
+ok('binomial probability matches known cases', Math.abs(binomialProbability(3, 2, 0.5) - 0.375) < 1e-12 && Math.abs(binomialProbability(5, 3, 0.4) - 0.2304) < 1e-9);
+assert.throws(() => combinations(5, 6), /between 0 and n/);
+assert.throws(() => binomialProbability(3, 2, 1.5), /between 0 and 1/);
+ok('matrix determinants for 2x2 and 3x3', matrixDeterminant([[2, 1], [5, 3]]) === 1 && matrixDeterminant([[6, 1, 1], [4, -2, 5], [2, 8, 7]]) === -306);
+const inv = matrixInverse([[4, 7], [2, 6]]);
+ok('matrix inverse is verified against the identity', matricesClose(matrixMultiply([[4, 7], [2, 6]], inv), [[1, 0], [0, 1]]) && Math.abs(inv[0][0] - 0.6) < 1e-9 && Math.abs(inv[1][0] + 0.2) < 1e-9);
+assert.throws(() => matrixInverse([[1, 2], [2, 4]]), /determinant is 0/);
+assert.throws(() => matrixDeterminant([[1, 2, 3], [4, 5, 6]]), /square matrices/);
+assert.throws(() => matrixMultiply([[1, 2]], [[1, 2]]), /Cannot multiply/);
+assert.throws(() => parseMatrix('[[1, x]]'), /not a valid number/);
+const sys = solveLinearSystem(['2x + 3y = 7', 'x - y = 1']);
+ok('2x2 linear system solves and verifies', Math.abs(sys.values.x - 2) < 1e-9 && Math.abs(sys.values.y - 1) < 1e-9);
+const sys3 = solveLinearSystem(['x + y + z = 6', 'y + z = 5', 'z = 3']);
+ok('3x3 linear system solves with Gaussian elimination', sys3.values.x === 1 && sys3.values.y === 2 && sys3.values.z === 3 && sys3.steps.some((step) => /Gaussian/.test(step)));
+assert.throws(() => solveLinearSystem(['x + y = 2', '2x + 2y = 5']), /no unique solution/i);
+assert.throws(() => solveLinearSystem(['x + y = 2', 'x^2 + y = 3']), /Only linear equations/i);
+const lim = numericLimit('(x^2 - 1)/(x - 1)', 1);
+ok('numeric limit from both sides gives 2', Math.abs(lim.value - 2) < 1e-6 && lim.difference < 1e-3);
+assert.throws(() => numericLimit('1 / x', 0), /do not agree|not finite/i);
+assert.throws(() => numericLimit('1 / (x^2)', 0), /not finite|grow/i);
+assert.throws(() => numericLimit('sqrt(x)', 0), /left side is not defined/i);
+
+const limitAsk = await ask('limit of (x^2 - 1)/(x - 1) as x -> 1');
+ok('Ask NOVA answers numeric limits with both-side steps', limitAsk.text.includes('Limit ≈ 2') && (limitAsk.steps?.length || 0) >= 5);
+const systemAsk = await ask('Solve 2x + 3y = 7 and x - y = 1');
+ok('Ask NOVA solves a 2x2 linear system', systemAsk.text.includes('x = **2**') && systemAsk.text.includes('y = **1**'));
+const matrixAsk = await ask('determinant of [[2, 1], [5, 3]]');
+ok('Ask NOVA answers matrix determinant questions', matrixAsk.text.includes('Determinant: 1'));
+const inverseAsk = await ask('matrix inverse of [[4, 7], [2, 6]]');
+ok('Ask NOVA answers matrix inverse questions', inverseAsk.text.includes('Inverse: [[0.6, -0.7], [-0.2, 0.4]]'));
+const multiplyAsk = await ask('multiply matrices [[1, 2], [3, 4]] and [[5, 6], [7, 8]]');
+ok('Ask NOVA multiplies matrices and rejects bad dimensions', multiplyAsk.text.includes('Product: [[19, 22], [43, 50]]')
+  && (await ask('multiply matrices [[1, 2], [3, 4]] and [[1, 2, 3]]')).error === true);
+const complexAsk = await ask('complex: (3 + 4i) * (1 - 2i)');
+ok('Ask NOVA multiplies complex numbers', complexAsk.text.includes('11 − 2i'));
+ok('Ask NOVA answers modulus and conjugate', (await ask('modulus of 3 + 4i')).text.includes('Modulus: 5') && (await ask('conjugate of 3 + 4i')).text.includes('Conjugate: 3 − 4i'));
+const distanceAsk = await ask('distance between (0, 0) and (3, 4)');
+ok('Ask NOVA answers coordinate geometry questions', distanceAsk.text.includes('**5**')
+  && (await ask('midpoint of (0, 0) and (4, 6)')).text.includes('(2, 3)')
+  && (await ask('slope between (1, 2) and (3, 6)')).text.includes('**2**')
+  && (await ask('equation of the line through (1, 2) and (3, 6)')).text.includes('y = 2x'));
+ok('Ask NOVA validates missing geometry points', (await ask('distance between two points')).error === true);
+ok('Ask NOVA answers sequence questions', (await ask('10th term of an arithmetic sequence with first term 2 and common difference 3')).text.includes('Term 10: **29**')
+  && (await ask('sum of first 5 terms of a geometric sequence with first term 2 and common ratio 3')).text.includes('**242**')
+  && (await ask('10th Fibonacci number')).text.includes('55'));
+ok('Ask NOVA answers combinatorics questions', (await ask('10 choose 3')).text.includes('10C3 = 120') && (await ask('permutations of 10 taken 3')).text.includes('10P3 = 720'));
+ok('Ask NOVA answers probability questions', (await ask('probability of exactly 2 heads in 5 coin tosses')).text.includes('**Probability: 0.3125**')
+  && (await ask('probability of 3 successes in 5 trials with probability 0.4')).text.includes('0.2304')
+  && (await ask('probability of rolling a 4 on a die')).text.includes('1/6'));
+const unsupportedProb = await ask('What is the probability that it rains tomorrow?');
+ok('unsupported probability questions get an honest limit message', unsupportedProb.error === true && /simple probabilities/.test(unsupportedProb.text));
+
+const datasetRows = [['Name', 'Score', 'Team'], ['Asha', '91', 'Red'], ['Ravi', '78', 'Blue'], ['Meera', '', 'Red'], ['Noah', '88', 'Blue']];
+const tableInfo = analyzeTable(datasetRows);
+ok('table analysis finds rows, types, fills and numeric statistics', tableInfo.rowCount === 4 && tableInfo.columnCount === 3
+  && tableInfo.columns[1].type === 'number' && tableInfo.columns[1].mean === 85.666667 && tableInfo.columns[1].min === 78 && tableInfo.columns[1].max === 91
+  && tableInfo.columns[1].empty === 1 && tableInfo.columns[2].type === 'text' && tableInfo.columns[2].distinct === 2);
+const tableText = formatTableAnalysis(datasetRows);
+ok('table analysis output is a readable markdown table', tableText.includes('**Dataset overview:** 4 data row(s) × 3 column(s).')
+  && tableText.includes('| Score | number | 3 | 1 | 3 | 78 | 91 | 85.666667 |'));
+ok('column statistic computes real values and explains skipped cells', columnStat(datasetRows, 'Score', 'mean').includes('85.666667')
+  && columnStat(datasetRows, 'Score', 'mean').includes('1 cell(s)')
+  && columnStat(datasetRows, 'Score', 'sum').includes('257')
+  && columnStat(datasetRows, 'Team', 'distinct').includes('2 distinct'));
+assert.throws(() => columnStat(datasetRows, 'Team', 'mean'), /no numeric values/i);
+assert.throws(() => findColumnIndex(datasetRows, 'Salary'), /Available columns: Name, Score, Team/);
+ok('column lookup is case-insensitive and reports exact errors', findColumnIndex(datasetRows, 'score') === 1 && findColumnIndex(datasetRows, 'Team') === 2);
+const builtCsv = buildCsv([['name', 'note'], ['Asha', 'says "hi", ok'], ['Ravi', 'line1\nline2']]);
+ok('CSV export quotes commas, quotes and newlines correctly', builtCsv === 'name,note\nAsha,"says ""hi"", ok"\nRavi,"line1\nline2"\n');
+ok('pipe and tab text tables become rows', tableRowsFromDocument({ text: '| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |' })?.length === 3
+  && tableRowsFromDocument({ text: 'Item\tQty\nPen\t3\nInk\t2' })?.[1].join(',') === 'Pen,3');
+const datasetCsvText = 'Name,Score,Team\nAsha,91,Red\nRavi,78,Blue\nMeera,,Red\nNoah,88,Blue';
+const datasetDoc = { name: 'scores.csv', kind: 'CSV', text: datasetCsvText, rows: parseCsv(datasetCsvText) };
+const analyzeRoute = await ask('Analyze this dataset', { mode: 'docs', doc: datasetDoc });
+ok('document mode analyzes a dataset', analyzeRoute.text.includes('**Dataset overview:** 4 data row(s) × 3 column(s).') && analyzeRoute.text.includes('85.666667'));
+ok('document mode answers column statistic questions', (await ask('average of column Score', { mode: 'docs', doc: datasetDoc })).text.includes('85.666667')
+  && (await ask('sum of column Score', { mode: 'docs', doc: datasetDoc })).text.includes('**Sum of “Score”:** 257')
+  && (await ask('how many distinct values in column Team?', { mode: 'docs', doc: datasetDoc })).text.includes('2 distinct')
+  && (await ask('count of column Score', { mode: 'docs', doc: datasetDoc })).text.includes('3 filled value(s) out of 4')
+  && (await ask('average Score column', { mode: 'docs', doc: datasetDoc })).text.includes('85.666667'));
+const badColumn = await ask('average of column Salary', { mode: 'docs', doc: datasetDoc });
+ok('missing column explains itself with available columns', badColumn.error === true && /not found/.test(badColumn.text) && /Available columns: Name, Score, Team/.test(badColumn.text));
+ok('document shape and column list questions work', (await ask('how many rows and columns?', { mode: 'docs', doc: datasetDoc })).text.includes('Rows: **4**')
+  && (await ask('list columns', { mode: 'docs', doc: datasetDoc })).text.includes('**Columns (3)**')
+  && (await ask('list columns', { mode: 'docs', doc: datasetDoc })).text.includes('Score** — number'));
+const exportAsk = await ask('Export table as CSV', { mode: 'docs', doc: datasetDoc });
+ok('document mode creates a real CSV download', exportAsk.download?.name === 'scores.csv' && exportAsk.download?.content.startsWith('Name,Score,Team\nAsha,91,Red')
+  && exportAsk.text.includes('CSV is ready for **scores.csv**'));
+const noTableDoc = await ask('Analyze this dataset', { mode: 'docs', doc: { name: 'plain.txt', kind: 'TXT', text: 'Just a sentence with no table rows.' } });
+ok('dataset action without table rows gives a clear error', noTableDoc.error === true && /no table rows/.test(noTableDoc.text));
+ok('context GST follow-up uses the previous result correctly', (await ask('Add 18% GST to that', { mode: 'chat', history: [{ role: 'user', text: '20% discount on ₹4,999' }, { role: 'assistant', text: 'Discount: **999.80**. Final price: **3,999.20**.' }] })).text.includes('4,719.06'));
+
+ok('language detection covers requested languages', detectLanguage('<html><body><h1>Hi</h1></body></html>') === 'HTML'
+  && detectLanguage('body { color: red; }') === 'CSS'
+  && detectLanguage('SELECT * FROM users;') === 'SQL'
+  && detectLanguage('def add(a, b):\n    return a + b') === 'Python'
+  && detectLanguage('public class Main { public static void main(String[] args) { System.out.println("hi"); } }') === 'Java'
+  && detectLanguage('#include <stdio.h>\nint main(void) { printf("hi"); return 0; }') === 'C'
+  && detectLanguage('#include <iostream>\nint main() { std::cout << "hi"; }') === 'C++'
+  && detectLanguage('function add(a, b) { return a + b; }') === 'JavaScript'
+  && detectLanguage("import React from 'react';\nexport default function App() { return <div className='x'>Hi</div>; }") === 'React (JSX)'
+  && detectLanguage("const http = require('http');\nconst port = process.env.PORT;") === 'JavaScript (Node.js)'
+  && detectLanguage('interface User { id: number; name: string; }') === 'TypeScript'
+  && detectLanguage('{"name":"NOVA"}') === 'JSON');
+const jsReview = reviewCode('function add(a, b) {\n  var sum = a == b;\n  console.log(sum);\n  return sum;\n}');
+ok('JS review finds var, loose equality and debug output by line', jsReview.language === 'JavaScript'
+  && jsReview.issues.some((issue) => issue.title === 'Uses var' && issue.line === 2)
+  && jsReview.issues.some((issue) => issue.title === 'Loose equality comparison' && issue.line === 2)
+  && jsReview.issues.some((issue) => issue.title === 'Debug output' && issue.line === 3 && issue.severity === 'low'));
+const pyReview = reviewCode('def f(items=[]):\n    try:\n        return items[0]\n    except:\n        print("empty")');
+ok('Python review finds mutable default and bare except', pyReview.language === 'Python'
+  && pyReview.issues.some((issue) => issue.title === 'Mutable default argument')
+  && pyReview.issues.some((issue) => issue.title === 'Bare except clause' && issue.line === 4));
+ok('SQL review finds DELETE without WHERE and SELECT *', reviewCode('DELETE FROM users;').issues.some((issue) => issue.title === 'DELETE without WHERE' && issue.severity === 'high')
+  && reviewCode('SELECT * FROM users;').issues.some((issue) => issue.title === 'Selects every column'));
+const htmlReview = reviewCode('<!DOCTYPE html><html><head></head><body><img src="x.png"></body></html>');
+ok('HTML review finds missing alt text and title', htmlReview.issues.some((issue) => issue.title === 'Image without alt text')
+  && htmlReview.issues.some((issue) => issue.title === 'Missing page title'));
+ok('review flags unbalanced brackets and invalid JSON', reviewCode('function f() {\n  if (true) {\n    return 1;\n  \n}').issues.some((issue) => issue.title === 'Unclosed “{”' && issue.line === 1)
+  && reviewCode('{"a": }').language === 'JSON' && reviewCode('{"a": }').issues[0].title === 'Invalid JSON');
+ok('review catches injection risks and security patterns', reviewCode('const q = "SELECT * FROM t WHERE id = " + id;\nel.innerHTML = x;\neval(x);').issues.some((issue) => issue.title === 'SQL built by string concatenation')
+  && reviewCode('el.innerHTML = x;').issues.some((issue) => issue.title === 'HTML injection risk')
+  && reviewCode('const password = "supersecret";').issues.some((issue) => issue.title === 'Possible hard-coded secret')
+  && reviewCode('gets(buf);').issues.some((issue) => issue.title === 'Unsafe gets call'));
+const explained = explainCode('class Cart {\n  add(item) {\n    for (const x of item) { if (x) console.log(x); }\n    return true;\n  }\n}');
+ok('code explanation lists language, classes, methods and control flow', explained.language === 'JavaScript'
+  && explained.classes.some((item) => item.name === 'Cart') && explained.functions.some((item) => item.name === 'add' && item.params === 'item')
+  && explained.loops === 1 && explained.conditions === 1);
+const docsOutline = documentCode('def add(a, b):\n    return a + b');
+ok('documentation outline lists Python functions with parameters and lines', docsOutline.includes('Code documentation — Python') && docsOutline.includes('`add(a, b)` — line 1'));
+const jsonOutline = documentCode('{"name":"NOVA","items":[1,2]}');
+ok('documentation outline describes JSON keys and types', jsonOutline.includes('name (string)') && jsonOutline.includes('items (array)'));
+const reviewAsk = await ask('Review this code: function add(a, b) { var sum = a == b; console.log(sum); return sum; }', { mode: 'dev' });
+ok('Ask NOVA review returns line-based findings and no execution claim', reviewAsk.text.includes('Code review — JavaScript') && reviewAsk.text.includes('line 1 — Uses var')
+  && reviewAsk.text.includes('line 1 — Loose equality comparison') && /did not run/i.test(reviewAsk.text));
+const docAsk = await ask('Document this code: def add(a, b):\n    return a + b', { mode: 'dev' });
+ok('Ask NOVA creates a Python documentation outline', docAsk.text.includes('`add(a, b)` — line 1'));
+const sqlReviewAsk = await ask('Review this code: DELETE FROM users;', { mode: 'dev' });
+ok('Ask NOVA SQL review flags DELETE without WHERE', sqlReviewAsk.text.includes('Code review — SQL') && sqlReviewAsk.text.includes('DELETE without WHERE'));
+const keyError = await ask('Explain error: KeyError: name', { mode: 'dev' });
+ok('new Python error mappings explain cause and fix', /dictionary key/i.test(keyError.text) && /dict\.get/i.test(keyError.text));
+const explainAsk = await ask('Explain this code: const x = [1, 2, 3];', { mode: 'dev' });
+ok('Ask NOVA explains code with detected language and structure', explainAsk.text.includes('JavaScript — static explanation') && explainAsk.text.includes('line(s)'));
 
 console.log(`\nAsk NOVA tests passed: ${checks} checks.`);

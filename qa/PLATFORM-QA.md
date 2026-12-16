@@ -165,6 +165,19 @@ Shared code: `src/utils/security.ts` and `scripts/test-security.ts` (28 checks, 
 | Backup export, bad import, good import | Browser on preview | PASS — export downloaded; wrong-app file shows `This file was not exported by Ask NOVA`; valid file shows `Imported 1 conversation(s). Your existing conversations are kept.` |
 | History restore and mobile layout | Browser on preview | PASS — chat restored after reload; at 390 × 844 the widget is 366 px wide and fits the viewport |
 
+## Ask NOVA 3.0 upgrade
+
+| Check | Method | Result |
+| --- | --- | --- |
+| Ask NOVA unit and integration checks | `npm run test:asknova` | PASS — 136 checks (symbolic polynomial antiderivatives verified by differentiation, extended maths, dataset analysis and CSV export, static code review/documentation, routing, GST follow-up) |
+| Build with all suites | `npm run build` | PASS — Ask NOVA 136 checks, all other suites, SEO verification |
+| Antiderivative and limit | Browser on preview | PASS — `integrate 3x^2 + 2x - 5` → `Antiderivative: x^3 + x^2 - 5x + C` with check; `limit of (x^2 - 1)/(x - 1) as x -> 1` → `Limit ≈ 2` with both-side steps and numeric estimate note |
+| Linear system, matrix, complex, probability, geometry | Browser on preview | PASS — `Solve 2x + 3y = 7 and x - y = 1` → `x = 2, y = 1` with substitution check; `determinant of [[2, 1], [5, 3]]` → `1`; `complex: (3 + 4i) * (1 - 2i)` → `11 − 2i`; `probability of exactly 2 heads in 3 coin tosses` → `0.375 (37.5%)`; `distance between (0, 0) and (3, 4)` → `5` |
+| GST context follow-up | Browser on preview | PASS — `15% of 800` → `120`; `Add 18% GST to that` → tax `₹21.60`, total `₹141.60`; `What is 10% of that` uses the new total → `14.16` (before this upgrade these added the raw number or used the wrong value) |
+| Code review and documentation outline | Browser on preview, Developer mode | PASS — `Review this code: function add(a, b) { var sum = a == b; console.log(sum); return sum; }` → `Code review — JavaScript (static)`, 3 line 1 findings (Uses var, Loose equality comparison, Debug output) and the no-execution note; `Document this code: def add(a, b): ...` → `CODE DOCUMENTATION — PYTHON` with `add(a, b)` and static limits |
+| Dataset analysis and column errors | Browser on preview, Documents mode, real `scores.csv` | PASS — `Analyze this dataset` → `4 data row(s) × 3 column(s)` with types, fill counts, distinct counts and Score min/max/mean; `average of column Score` → `85.666667` from 3 numeric values with 1 skipped; `average of column Missing` → error listing `Name, Score, Team` |
+| CSV export | Browser on preview, real `scores.csv` | PASS — `Export table as CSV` shows a `scores.csv` download; fetched blob content has the header and all 4 data rows, including the empty Score cell |
+
 ## Desktop and mobile QA
 
 - Desktop (1366 × 900) and mobile (390 × 844) on the live site: PDF Splitter, PDF Page Deleter, Image Compressor and Image Resizer open, show the right tab title, and have no sideways scroll.
@@ -183,5 +196,6 @@ Shared code: `src/utils/security.ts` and `scripts/test-security.ts` (28 checks, 
 7. **Ask NOVA has no connected cloud AI model.** General knowledge, translation, open-ended writing and arbitrary code generation are refused with an honest message, not faked. Answers come from local deterministic engines and exact text search.
 8. **Image OCR depends on the browser.** Text detection uses the browser `TextDetector` API when it exists (such as Chrome). NOVA does not describe objects, diagrams or charts and says so.
 9. **Spreadsheet and document limits.** XLSX reads the first worksheet only, does not calculate formulas, and old `.xls` is not supported. DOCX reads paragraph text, not images or layout. PDF text indexing is capped at 40 pages.
-10. **Calculus and statistics scope.** Derivatives cover polynomials in `x` with the power rule. Integrals are definite numeric integrals (Simpson’s rule), not symbolic antiderivatives. Statistics gives sample and population standard deviation only.
-11. **Code is never executed.** Ask NOVA explains and reviews code locally, but does not run untrusted code.
+10. **Calculus and maths scope.** Derivatives and indefinite antiderivatives cover polynomials in `x` only; every antiderivative is verified by differentiation and gets `+ C`. Limits are two-sided numeric estimates at finite points, not symbolic proofs. Matrices are up to 4 × 4; linear systems have 2–3 variables and linear equations. Probability covers single-die events, binomial cases, combinations and permutations. Unsupported questions get an honest limit message.
+11. **Code is never executed.** Ask NOVA detects common languages, reviews, explains and outlines code with local static pattern rules. It does not run untrusted code, prove correctness or replace a compiler.
+12. **Dataset and document limits.** Dataset actions use rows extracted from CSV, XLSX (first sheet), JSON object arrays and tab or pipe tables in text. Preview shows limited rows; CSV export uses all extracted rows. Formula cells in XLSX are not recalculated and old `.xls` is not supported.
