@@ -1,13 +1,20 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ShieldCheck, KeyRound, Key, ShieldAlert, Fingerprint, Lock,
-  FileCheck, Shield, Link, CheckCircle, RefreshCw, Copy, Check
+  ShieldCheck, KeyRound, ShieldAlert, Fingerprint, Lock, Copy, Check, RefreshCw
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import {
+  PASSWORD_POOLS, analyzePassword, compareChecksum, decryptText, encryptText, generatePassphrase, generatePassword,
+} from '../utils/security';
 
 interface SecurityProps {
   toolSlug: string;
 }
+
+const CARD = 'p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-5';
+const BOX = 'p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800';
+const ERROR_BOX = 'rounded-xl border border-rose-300/50 bg-rose-50 p-3 text-xs font-semibold text-rose-700 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300';
+const NOTE = 'text-xs text-slate-500 dark:text-slate-400';
 
 export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [copied, setCopied] = useState<boolean>(false);
@@ -25,6 +32,8 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [wordCount, setWordCount] = useState<number>(4);
   const [separator, setSeparator] = useState<string>('-');
   const [passphrase, setPassphrase] = useState<string>('');
+  const [passphraseBits, setPassphraseBits] = useState<number>(0);
+  const [passphraseError, setPassphraseError] = useState<string>('');
 
   // Password Strength Checker input
   const [testPassword, setTestPassword] = useState<string>('');
@@ -33,6 +42,8 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [expectedHash, setExpectedHash] = useState<string>('');
   const [actualInput, setActualInput] = useState<string>('Verify file authenticity');
   const [computedSha256, setComputedSha256] = useState<string>('');
+  const [checksumMatch, setChecksumMatch] = useState<boolean | null>(null);
+  const [checksumError, setChecksumError] = useState<string>('');
 
   // Text Encryption / Decryption states
   const [cryptoText, setCryptoText] = useState<string>('');
@@ -40,192 +51,92 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
   const [cryptoMode, setCryptoMode] = useState<'encrypt' | 'decrypt'>('encrypt');
   const [cryptoResult, setCryptoResult] = useState<string>('');
   const [cryptoError, setCryptoError] = useState<string>('');
+  const [cryptoBusy, setCryptoBusy] = useState<boolean>(false);
+
+  const generateNewPassword = () => {
+    try {
+      setGeneratedPassword(generatePassword({
+        length: passLength, upper: includeUpper, lower: includeLower, numbers: includeNums, symbols: includeSymbols,
+      }));
+      setPasswordError('');
+    } catch (error) {
+      setGeneratedPassword('');
+      setPasswordError(error instanceof Error ? error.message : 'The password could not be generated.');
+    }
+  };
+
+  const makePassphrase = (count = wordCount, joiner = separator) => {
+    try {
+      const result = generatePassphrase(count, joiner, false);
+      setPassphrase(result.phrase);
+      setPassphraseBits(result.entropyBits);
+      setPassphraseError('');
+    } catch (error) {
+      setPassphrase('');
+      setPassphraseBits(0);
+      setPassphraseError(error instanceof Error ? error.message : 'The passphrase could not be generated.');
+    }
+  };
+
+  const generateInitial = React.useRef(false);
+  useEffect(() => {
+    if (generateInitial.current) return;
+    generateInitial.current = true;
+    generateNewPassword();
+    makePassphrase();
+  }, []);
+
+  // The selected sets can change; regenerate so the shown password always matches the options.
+  useEffect(() => {
+    if (!generateInitial.current) return;
+    generateNewPassword();
+  }, [passLength, includeUpper, includeLower, includeNums, includeSymbols]);
+
+  // Compute the SHA-256 checksum and compare it with the expected hash.
+  useEffect(() => {
+    let cancelled = false;
+    const calc = async () => {
+      try {
+        const result = await compareChecksum(actualInput, expectedHash);
+        if (cancelled) return;
+        setComputedSha256(result.hash);
+        setChecksumMatch(result.matches);
+        setChecksumError('');
+      } catch (error) {
+        if (cancelled) return;
+        setComputedSha256('');
+        setChecksumMatch(null);
+        setChecksumError(error instanceof Error ? error.message : 'The checksum could not be computed.');
+      }
+    };
+    calc();
+    return () => { cancelled = true; };
+  }, [actualInput, expectedHash]);
+
+  const [cryptoCheck, setCryptoCheck] = useState<{ label: string; pass: boolean }[]>([]);
 
   const handleEncryptDecrypt = async () => {
     setCryptoError('');
-    if (!cryptoPassword) {
-      setCryptoError('Please enter a secret passphrase.');
-      return;
-    }
+    setCryptoResult('');
+    setCryptoCheck([]);
+    setCryptoBusy(true);
     try {
-      const enc = new TextEncoder();
-      const dec = new TextDecoder();
-      const header = new Uint8Array([78, 79, 86, 65, 49]); // NOVA1
-      const legacySalt = new Uint8Array([110, 111, 118, 97, 95, 115, 101, 99, 117, 114, 101, 95, 115, 97, 108, 116]);
-      let salt: Uint8Array<ArrayBuffer>;
-      let iv: Uint8Array<ArrayBuffer>;
-      let encryptedBytes: Uint8Array<ArrayBuffer> = new Uint8Array(0);
-      let iterations = 310000;
-
       if (cryptoMode === 'encrypt') {
-        salt = crypto.getRandomValues(new Uint8Array(16));
-        iv = crypto.getRandomValues(new Uint8Array(12));
+        setCryptoResult(await encryptText(cryptoText, cryptoPassword));
       } else {
-        const raw = atob(cryptoText.trim());
-        const combined = Uint8Array.from(raw, (char) => char.charCodeAt(0));
-        const isVersioned = combined.length >= 5 + 16 + 12 + 16 &&
-          header.every((byte, index) => combined[index] === byte);
-        if (isVersioned) {
-          salt = combined.slice(5, 21);
-          iv = combined.slice(21, 33);
-          encryptedBytes = combined.slice(33);
-        } else {
-          // Backward compatibility for ciphertext created by the previous fixed-salt format.
-          if (combined.length < 13) throw new Error('Ciphertext is too short or malformed.');
-          salt = legacySalt;
-          iv = combined.slice(0, 12);
-          encryptedBytes = combined.slice(12);
-          iterations = 100000;
-        }
+        setCryptoResult(await decryptText(cryptoText, cryptoPassword));
       }
-
-      const passKey = await crypto.subtle.importKey(
-        'raw',
-        enc.encode(cryptoPassword),
-        { name: 'PBKDF2' },
-        false,
-        ['deriveKey']
-      );
-      const key = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
-        passKey,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
-
-      if (cryptoMode === 'encrypt') {
-        const encrypted = await crypto.subtle.encrypt(
-          { name: 'AES-GCM', iv },
-          key,
-          enc.encode(cryptoText)
-        );
-        const payload = new Uint8Array(header.length + salt.length + iv.length + encrypted.byteLength);
-        payload.set(header, 0);
-        payload.set(salt, header.length);
-        payload.set(iv, header.length + salt.length);
-        payload.set(new Uint8Array(encrypted), header.length + salt.length + iv.length);
-        const binary = Array.from(payload, (byte) => String.fromCharCode(byte)).join('');
-        setCryptoResult(btoa(binary));
-      } else {
-        const decrypted = await crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv },
-          key,
-          encryptedBytes
-        );
-        setCryptoResult(dec.decode(decrypted));
-      }
-    } catch (err: any) {
-      setCryptoError(cryptoMode === 'decrypt' ? 'Decryption failed. Incorrect password or corrupted ciphertext.' : err.message || 'Encryption error');
-      setCryptoResult('');
+    } catch (error) {
+      setCryptoError(error instanceof Error ? error.message : 'The text could not be processed.');
+    } finally {
+      setCryptoBusy(false);
     }
   };
 
-  // Rejection sampling avoids modulo bias when choosing a random index.
-  const secureRandomIndex = (max: number): number => {
-    if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) {
-      throw new Error('Invalid random selection range.');
-    }
-    const range = 0x100000000;
-    const limit = Math.floor(range / max) * max;
-    const value = new Uint32Array(1);
-    do {
-      crypto.getRandomValues(value);
-    } while (value[0] >= limit);
-    return value[0] % max;
-  };
+  const strengthResult = useMemo(() => analyzePassword(testPassword), [testPassword]);
 
-  // Generate a password that includes at least one character from every selected set.
-  const generateNewPassword = () => {
-    const pools = [
-      includeUpper ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '',
-      includeLower ? 'abcdefghijklmnopqrstuvwxyz' : '',
-      includeNums ? '0123456789' : '',
-      includeSymbols ? '!@#$%^&*()_+-=[]{}|;:,.<>?' : '',
-    ].filter(Boolean);
-
-    if (pools.length === 0) {
-      setGeneratedPassword('');
-      setPasswordError('Select at least one character type.');
-      return;
-    }
-
-    setPasswordError('');
-    const charset = pools.join('');
-    const characters = pools.map((pool) => pool[secureRandomIndex(pool.length)]);
-    while (characters.length < passLength) {
-      characters.push(charset[secureRandomIndex(charset.length)]);
-    }
-
-    // Secure Fisher-Yates shuffle prevents required character positions being predictable.
-    for (let index = characters.length - 1; index > 0; index -= 1) {
-      const swapIndex = secureRandomIndex(index + 1);
-      [characters[index], characters[swapIndex]] = [characters[swapIndex], characters[index]];
-    }
-
-    setGeneratedPassword(characters.join(''));
-  };
-
-  // Generate memorable passphrase
-  const generatePassphrase = (count = wordCount, joiner = separator) => {
-    const dictionary = [
-      'apple', 'beacon', 'breeze', 'canvas', 'castle', 'clover', 'cosmic', 'dragon',
-      'echo', 'falcon', 'galaxy', 'harbor', 'island', 'jungle', 'knight', 'legend',
-      'matrix', 'nebula', 'ocean', 'planet', 'quantum', 'river', 'shadow', 'timber',
-      'voyage', 'whisper', 'zenith', 'autumn', 'horizon', 'glacier', 'meteor', 'spark'
-    ];
-    const chosen = Array.from({ length: count }, () => dictionary[secureRandomIndex(dictionary.length)]);
-    setPassphrase(chosen.join(joiner));
-  };
-
-  React.useEffect(() => {
-    generateNewPassword();
-    generatePassphrase();
-  }, []);
-
-  // Compute checksum for checksum-generator
-  React.useEffect(() => {
-    const calc = async () => {
-      const data = new TextEncoder().encode(actualInput);
-      const hashBuf = await crypto.subtle.digest('SHA-256', data);
-      const hex = Array.from(new Uint8Array(hashBuf))
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
-      setComputedSha256(hex);
-    };
-    calc();
-  }, [actualInput]);
-
-  // Password Entropy & Strength Evaluator
-  const strengthResult = useMemo(() => {
-    const pwd = testPassword;
-    let pool = 0;
-    if (/[a-z]/.test(pwd)) pool += 26;
-    if (/[A-Z]/.test(pwd)) pool += 26;
-    if (/[0-9]/.test(pwd)) pool += 10;
-    if (/[^a-zA-Z0-9]/.test(pwd)) pool += 33;
-
-    const entropy = pool > 0 ? Math.round(pwd.length * Math.log2(pool)) : 0;
-    let status = 'Weak';
-    let color = 'text-rose-500';
-    let crackTime = 'A few seconds';
-
-    if (entropy > 80) {
-      status = 'Very Strong';
-      color = 'text-emerald-500';
-      crackTime = 'Several centuries';
-    } else if (entropy > 60) {
-      status = 'Strong';
-      color = 'text-teal-500';
-      crackTime = 'Several years';
-    } else if (entropy > 40) {
-      status = 'Moderate';
-      color = 'text-amber-500';
-      crackTime = 'A few days';
-    }
-
-    return { entropy, status, color, crackTime };
-  }, [testPassword]);
+  const poolSize = (includeUpper ? 26 : 0) + (includeLower ? 26 : 0) + (includeNums ? 10 : 0) + (includeSymbols ? 33 : 0);
+  const passwordBits = poolSize > 0 ? Math.round(passLength * Math.log2(poolSize)) : 0;
 
   const handleCopy = (text: string) => {
     copyToClipboard(text);
@@ -237,20 +148,23 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
     <div className="space-y-6">
       {/* Password Generator */}
       {toolSlug === 'password-generator' && (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-6">
+        <div className={CARD}>
           <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
             <span className="font-mono text-lg font-bold text-slate-900 dark:text-white break-all">
-              {generatedPassword}
+              {generatedPassword || 'Select at least one character type.'}
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <button
+                type="button"
                 onClick={() => handleCopy(generatedPassword)}
-                className="p-2 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-colors"
+                disabled={!generatedPassword}
+                className="p-2 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-colors disabled:opacity-40"
                 title="Copy Password"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               </button>
               <button
+                type="button"
                 onClick={generateNewPassword}
                 className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                 title="Regenerate"
@@ -269,6 +183,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
               type="range"
               min="8"
               max="64"
+              aria-label="Password length"
               value={passLength}
               onChange={(e) => setPassLength(Number(e.target.value))}
               className="w-full accent-red-500"
@@ -276,64 +191,54 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <label className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeUpper}
-                  onChange={(e) => setIncludeUpper(e.target.checked)}
-                  className="rounded text-red-500"
-                />
+                <input type="checkbox" checked={includeUpper} onChange={(e) => setIncludeUpper(e.target.checked)} className="rounded text-red-500" />
                 Uppercase (A-Z)
               </label>
               <label className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeLower}
-                  onChange={(e) => setIncludeLower(e.target.checked)}
-                  className="rounded text-red-500"
-                />
+                <input type="checkbox" checked={includeLower} onChange={(e) => setIncludeLower(e.target.checked)} className="rounded text-red-500" />
                 Lowercase (a-z)
               </label>
               <label className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeNums}
-                  onChange={(e) => setIncludeNums(e.target.checked)}
-                  className="rounded text-red-500"
-                />
+                <input type="checkbox" checked={includeNums} onChange={(e) => setIncludeNums(e.target.checked)} className="rounded text-red-500" />
                 Numbers (0-9)
               </label>
               <label className="flex items-center gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeSymbols}
-                  onChange={(e) => setIncludeSymbols(e.target.checked)}
-                  className="rounded text-red-500"
-                />
+                <input type="checkbox" checked={includeSymbols} onChange={(e) => setIncludeSymbols(e.target.checked)} className="rounded text-red-500" />
                 Symbols (!@#$)
               </label>
             </div>
             {passwordError && <p role="alert" className="text-xs text-rose-500">{passwordError}</p>}
+            {!passwordError && generatedPassword && (
+              <p className={NOTE}>
+                Uses {PASSWORD_POOLS.upper.length + PASSWORD_POOLS.lower.length + PASSWORD_POOLS.numbers.length + PASSWORD_POOLS.symbols.length > 0 ? poolSize : 0} possible characters. Estimated entropy: {passwordBits} bits. The password is made in your browser with secure random numbers.
+              </p>
+            )}
           </div>
         </div>
       )}
 
       {/* Memorable Passphrase */}
       {toolSlug === 'random-password' && (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-6">
+        <div className={CARD}>
           <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
             <span className="font-mono text-lg font-bold text-red-600 dark:text-red-400 break-all">
               {passphrase}
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <button
+                type="button"
                 onClick={() => handleCopy(passphrase)}
-                className="p-2 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-colors"
+                disabled={!passphrase}
+                className="p-2 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-colors disabled:opacity-40"
+                title="Copy passphrase"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               </button>
               <button
-                onClick={() => generatePassphrase()}
+                type="button"
+                onClick={() => makePassphrase()}
                 className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                title="Generate a new passphrase"
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
@@ -342,8 +247,9 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Number of Words ({wordCount})</label>
+              <label className="text-xs text-slate-400 block mb-1" htmlFor="passphrase-words">Number of Words ({wordCount})</label>
               <input
+                id="passphrase-words"
                 type="range"
                 min="3"
                 max="8"
@@ -351,20 +257,21 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
                 onChange={(e) => {
                   const nextCount = Number(e.target.value);
                   setWordCount(nextCount);
-                  generatePassphrase(nextCount, separator);
+                  makePassphrase(nextCount, separator);
                 }}
                 className="w-full accent-red-500"
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Separator</label>
+              <span className="text-xs text-slate-400 block mb-1">Separator</span>
               <div className="flex gap-2">
                 {['-', '.', '_', ' '].map((sep) => (
                   <button
                     key={sep}
+                    type="button"
                     onClick={() => {
                       setSeparator(sep);
-                      generatePassphrase(wordCount, sep);
+                      makePassphrase(wordCount, sep);
                     }}
                     className={`px-4 py-1.5 rounded-lg text-xs font-mono font-bold ${
                       separator === sep ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
@@ -376,119 +283,164 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
               </div>
             </div>
           </div>
+          {passphraseError && <p role="alert" className={ERROR_BOX}>{passphraseError}</p>}
+          {passphrase && (
+            <p className={NOTE}>
+              Estimated entropy: {passphraseBits} bits. {wordCount} words are picked from a list of 64 with secure random numbers. Use it as a passphrase, not as a site password.
+            </p>
+          )}
         </div>
       )}
 
       {/* Password Strength Checker */}
       {toolSlug === 'password-strength-checker' && (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-6">
+        <div className={CARD}>
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label htmlFor="strength-input" className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Enter Password to Evaluate
             </label>
             <input
+              id="strength-input"
               type="password"
               autoComplete="off"
               spellCheck={false}
               value={testPassword}
               onChange={(e) => setTestPassword(e.target.value)}
+              placeholder="Type a password to check..."
               className="w-full px-4 py-2.5 text-base font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-xs text-slate-400 block mb-1">Strength Rating</span>
-              <span className={`text-2xl font-bold font-mono ${strengthResult.color}`}>
-                {strengthResult.status}
-              </span>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-xs text-slate-400 block mb-1">Entropy</span>
-              <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
-                ~{strengthResult.entropy} bits
-              </span>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-xs text-slate-400 block mb-1">Estimated Crack Time</span>
-              <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                {strengthResult.crackTime}
-              </span>
-            </div>
-          </div>
+          {strengthResult.empty ? (
+            <p role="status" className={BOX + ' text-xs text-slate-500 dark:text-slate-400'}>
+              Type a password above. The text stays in this browser tab and is not sent anywhere.
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <span className="text-xs text-slate-400 block mb-1">Strength Rating</span>
+                  <span className={`text-2xl font-bold font-mono ${strengthResult.status === 'Very Strong' ? 'text-emerald-500' : strengthResult.status === 'Strong' ? 'text-teal-500' : strengthResult.status === 'Moderate' ? 'text-amber-500' : 'text-rose-500'}`}>
+                    {strengthResult.status}
+                  </span>
+                </div>
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <span className="text-xs text-slate-400 block mb-1">Entropy (upper bound)</span>
+                  <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
+                    ~{strengthResult.entropyBits} bits
+                  </span>
+                </div>
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <span className="text-xs text-slate-400 block mb-1">Offline guess estimate</span>
+                  <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
+                    {strengthResult.guessEstimate}
+                  </span>
+                </div>
+              </div>
+
+              {strengthResult.warnings.length > 0 && (
+                <div role="alert" className={ERROR_BOX + ' space-y-1'}>
+                  {strengthResult.warnings.map((line) => <p key={line}>{line}</p>)}
+                </div>
+              )}
+
+              <div className={BOX + ' space-y-1.5'}>
+                {strengthResult.checks.map((item) => (
+                  <p key={item.label} className={`text-xs ${item.pass ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                    {item.pass ? 'Pass' : 'Fail'} — {item.label}
+                  </p>
+                ))}
+              </div>
+              <p className={NOTE}>
+                Entropy is an upper bound from the character sets used and the password length. It does not know every weak pattern. A password manager and long unique passwords are safer.
+              </p>
+            </>
+          )}
         </div>
       )}
 
       {/* Checksum Generator & Validator */}
       {toolSlug === 'checksum-generator' && (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
+        <div className={CARD}>
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label htmlFor="checksum-data" className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Data String
             </label>
             <input
+              id="checksum-data"
               type="text"
               value={actualInput}
               onChange={(e) => setActualInput(e.target.value)}
+              placeholder="Type or paste the text to hash..."
               className="w-full px-4 py-2 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
             />
           </div>
 
-          <div>
-            <span className="text-xs text-slate-400 block mb-1">Computed SHA-256 Checksum:</span>
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono text-red-500 break-all">
-              {computedSha256}
+          {actualInput ? (
+            <div>
+              <span className="text-xs text-slate-400 block mb-1">Computed SHA-256 Checksum:</span>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono text-red-500 break-all">
+                {computedSha256}
+              </div>
             </div>
-          </div>
+          ) : (
+            <p role="status" className={BOX + ' text-xs text-slate-500 dark:text-slate-400'}>
+              Enter text above to see its SHA-256 checksum. NOVA does not show a checksum for empty text.
+            </p>
+          )}
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label htmlFor="checksum-expected" className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Expected Hash (To Verify Integrity)
             </label>
             <input
+              id="checksum-expected"
               type="text"
               value={expectedHash}
-              onChange={(e) => setExpectedHash(e.target.value.trim().toLowerCase())}
+              onChange={(e) => setExpectedHash(e.target.value)}
               placeholder="Paste checksum to compare..."
               className="w-full px-4 py-2 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
             />
+            <p className={NOTE + ' mt-1'}>Letters can be upper or lower case. Spaces at the ends are ignored.</p>
           </div>
 
-          {expectedHash && (
+          {checksumError && <p role="alert" className={ERROR_BOX}>{checksumError}</p>}
+
+          {!checksumError && checksumMatch !== null && (
             <div
+              role="status"
               className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
-                expectedHash === computedSha256
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-500'
+                checksumMatch
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
               }`}
             >
-              {expectedHash === computedSha256
-                ? '✓ Checksums match perfectly. File integrity verified.'
-                : '✕ Checksums do NOT match. File or data has been modified.'}
+              {checksumMatch
+                ? '✓ Checksums match perfectly. The text has not changed.'
+                : '✕ Checksums do NOT match. The text or the expected hash is different.'}
             </div>
           )}
         </div>
       )}
+
       {/* Text Encryption & Decryption (AES-GCM Web Crypto) */}
       {toolSlug === 'text-encrypt-decrypt' && (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-5">
+        <div className={CARD}>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={() => { setCryptoMode('encrypt'); setCryptoResult(''); setCryptoError(''); }}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                cryptoMode === 'encrypt'
-                  ? 'bg-red-600 text-white shadow-md'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                cryptoMode === 'encrypt' ? 'bg-red-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
               Encrypt (AES-GCM 256-bit)
             </button>
             <button
+              type="button"
               onClick={() => { setCryptoMode('decrypt'); setCryptoResult(''); setCryptoError(''); }}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                cryptoMode === 'decrypt'
-                  ? 'bg-red-600 text-white shadow-md'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                cryptoMode === 'decrypt' ? 'bg-red-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
               Decrypt
@@ -496,50 +448,55 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
           </div>
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label htmlFor="crypto-text" className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
               {cryptoMode === 'encrypt' ? 'Plaintext to Encrypt' : 'Base64 Ciphertext to Decrypt'}
             </label>
             <textarea
+              id="crypto-text"
               rows={4}
               value={cryptoText}
               onChange={(e) => setCryptoText(e.target.value)}
+              placeholder={cryptoMode === 'encrypt' ? 'Type the text to encrypt...' : 'Paste the Base64 text from the Encrypt step...'}
               className="w-full p-3 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label htmlFor="crypto-password" className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Secret Passphrase (Key Derivation)
             </label>
             <input
+              id="crypto-password"
               type="password"
+              autoComplete="off"
               value={cryptoPassword}
               onChange={(e) => setCryptoPassword(e.target.value)}
+              placeholder="Enter a long passphrase..."
               className="w-full px-4 py-2.5 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
             />
+            <p className={NOTE + ' mt-1'}>NOVA derives a key with PBKDF2 (310,000 rounds) and encrypts with AES-GCM in this tab. There is no password recovery. If you forget the passphrase, the text cannot be read again.</p>
           </div>
 
           <button
+            type="button"
             onClick={handleEncryptDecrypt}
-            className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+            disabled={cryptoBusy}
+            className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-semibold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <Lock className="w-4 h-4" />
-            <span>{cryptoMode === 'encrypt' ? 'Encrypt Text Locally' : 'Decrypt Ciphertext'}</span>
+            <span>{cryptoBusy ? 'Working...' : cryptoMode === 'encrypt' ? 'Encrypt Text Locally' : 'Decrypt Ciphertext'}</span>
           </button>
 
-          {cryptoError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-semibold">
-              {cryptoError}
-            </div>
-          )}
+          {cryptoError && <p role="alert" className={ERROR_BOX}>{cryptoError}</p>}
 
           {cryptoResult && (
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className={BOX + ' space-y-2'}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {cryptoMode === 'encrypt' ? 'Encrypted Output (Base64)' : 'Decrypted Plaintext'}
                 </span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(cryptoResult)}
                   className="text-xs flex items-center gap-1.5 text-red-500 hover:underline font-medium"
                 >

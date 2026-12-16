@@ -3,10 +3,10 @@
 ## Scope of this round
 
 - Tool inventory: 320 tools read from `inventory.json` (65 core tools plus studio, lab, kit and utility tools).
-- Tools changed in this round: 53 (8 in batch 1, 4 in batch 2, 7 in batch 3, 10 in batch 4, 24 in batch 5). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
+- Tools changed in this round: 62 (8 in batch 1, 4 in batch 2, 7 in batch 3, 10 in batch 4, 24 in batch 5, 9 in batch 6). PDF splitter, PDF page deleter, PDF merger, PDF compressor, PDF page extractor and PDF page rotator (shared component + status messages). Image compressor and image resizer (format, size and error handling).
 - Shared code added: `src/utils/pdfSplitPlan.ts` (split plan), `scripts/test-pdf-operations.ts` (unit checks), `npm run test:pdf-ops` (runs in the build).
 - Browser QA: local production build, Chromium, real files (4-page PDF, 240 × 160 PNG with transparency).
-- Not done in this round: individual redesign of the other 267 tools. Their UI, logic and tests were not changed.
+- Not done in this round: individual redesign of the other 258 tools. Their UI, logic and tests were not changed.
 
 ## What changed and why
 
@@ -83,6 +83,22 @@ Workshop and Lab result downloads now use the right file extension (`.csv`, `.js
 
 Shared code: `src/utils/converters.ts` and `scripts/test-converters.ts` (44 checks, runs in the build).
 
+## Batch 6 — security tools
+
+| Tool | Change | Why it matters |
+|---|---|---|
+| Password generator | Shared generator with uniform random choice, option matching and entropy estimate. Regenerates when options change and disables copy when empty | No entropy feedback; output could be stale after a change. |
+| Memorable passphrase | Shared generator on the 64-word list, error state, entropy line | Error messages were missing. |
+| Password strength checker | New checker: common-password list, repeated-character and simple-sequence warnings, upper-bound entropy note, pass/fail checklist and empty state | A common password could look safe; guesses were presented as facts. |
+| Checksum generator | Empty input shows a hint. The expected hash is validated (64 hex, any case), errors and match states are clear | It hashed empty text and silently compared bad input. |
+| Text encrypt / decrypt | Shared AES-GCM helper with validation: empty text, empty passphrase, invalid Base64, short ciphertext, wrong passphrase. Clear error boxes and busy state | Bad ciphertext gave a vague or thrown error. |
+| Passphrase generator (Workshop) | Uses the shared generator with secure random numbers (no modulo bias) and reports entropy | Word choice used modulo bias and the list was local to the component. |
+| Card number validator | Checks input characters, length, Luhn checksum and brand-specific length rules; explains each failure | Brand lengths were not checked. |
+| IBAN validator | Bigger country length table, character checks, length and checksum reasons | A few countries had no length table and errors were vague. |
+| Email validator | More checks: repeated dots, domain limits, label lengths, empty labels | Several invalid forms passed. |
+
+Shared code: `src/utils/security.ts` and `scripts/test-security.ts` (28 checks, runs in the build).
+
 ## Test results
 
 | Check | Method | Result |
@@ -131,6 +147,7 @@ Shared code: `src/utils/converters.ts` and `scripts/test-converters.ts` (44 chec
 | CSV row errors | Browser | PASS — `Data row 1 has 3 columns, but the header has 2`, unclosed quote line 2 |
 | SQL, picker, fixed width, HTML errors | Browser | PASS — bad table name, unknown column with available list, widths too small, no `<table>` |
 | Converter unit checks | `npm run test:converters` | PASS — 44 checks |
+| Security unit checks | `npm run test:security` | PASS — 28 checks (SHA-256, AES round-trip, wrong passphrase, card, IBAN, email, password strength) |
 
 ## Desktop and mobile QA
 
@@ -145,5 +162,5 @@ Shared code: `src/utils/converters.ts` and `scripts/test-converters.ts` (44 chec
 2. **PDF page reordering does not exist as a tool.** Only file order in the merger can be changed.
 3. **Text-preserving compression is limited.** It removes unused objects, but it cannot recompress embedded images. Scanned PDFs need rasterize mode, which caps at 80 pages and removes selectable text.
 4. **No background removal, OCR or animated-image tools.** Their backends do not exist.
-5. **Remaining 267 tools were not individually upgraded.** This round covered the PDF, image, text, developer and converter repairs plus the shared helpers.
+5. **Remaining 258 tools were not individually upgraded.** This round covered the PDF, image, text, developer, converter and security repairs plus the shared helpers.
 6. **Vercel dashboard status is not readable** without a token. Deployment was checked from the live site.

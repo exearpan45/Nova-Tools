@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, RefreshCw } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { csvToMarkdownTable, jsonToMarkdownTable, jsonToXml, tsvToCsv, xmlToJson } from '../utils/converters';
+import { generatePassphrase, validateCardNumber, validateEmail, validateIban } from '../utils/security';
 
 /* --------------------------------- shared UI -------------------------------- */
 
@@ -1190,49 +1191,21 @@ export const KIT_SPECS: Record<string, KitSpec> = {
       { key: 'digits', label: 'Add a two-digit number', kind: 'checkbox', value: 'true' },
     ],
     compute: (v) => {
-      const words = ['orbit', 'lantern', 'cedar', 'rapid', 'mint', 'harbor', 'velvet', 'canyon', 'ember', 'willow',
-        'frost', 'tiger', 'maple', 'comet', 'silver', 'meadow', 'rocket', 'breeze', 'copper', 'island',
-        'jasmine', 'kepler', 'lemon', 'meteor', 'nectar', 'onyx', 'pepper', 'quartz', 'river', 'saffron',
-        'timber', 'umbra', 'violet', 'wagon', 'xenon', 'yonder', 'zephyr', 'anchor', 'bamboo', 'cobalt',
-        'dune', 'falcon', 'glacier', 'hazel', 'ivory', 'jungle', 'kite', 'lotus', 'marble', 'nimbus',
-        'oasis', 'pixel', 'quiver', 'raven', 'stone', 'tundra', 'urban', 'valor', 'whale', 'yarn',
-        'zinc', 'amber', 'bronze', 'coral'];
       const count = Math.round(numberValue(v, 'words', 'Words', { min: 3, max: 10 }));
-      const random = new Uint32Array(count + 1);
-      crypto.getRandomValues(random);
-      const chosen = Array.from({ length: count }, (_, index) => words[random[index] % words.length]);
-      let phrase = chosen.join(text(v, 'separator') || '-');
-      if (v.digits === 'true') phrase += (text(v, 'separator') || '-') + String(10 + (random[count] % 90));
-      const bits = Math.log2(words.length ** count);
-      return `${phrase}\n\nEstimated entropy: ${Math.round(bits)} bits (${count} words from a 64-word list)`;
+      const separator = text(v, 'separator') || '-';
+      const result = generatePassphrase(count, separator, v.digits === 'true');
+      return `${result.phrase}\n\nEstimated entropy: ${result.entropyBits} bits (${count} words from a 64-word list${v.digits === 'true' ? ', plus a two-digit number' : ''}). Words are chosen with secure random numbers.`;
     },
   },
   'card-number-validator': {
     fields: [{ key: 'text', label: 'Card number', kind: 'text', value: '4242 4242 4242 4242' }],
     compute: (v) => {
-      const digits = required(v, 'text', 'a card number').replace(/[\s-]/g, '');
-      if (!/^\d{12,19}$/.test(digits)) throw new Error('Card numbers have 12 to 19 digits.');
-      let sum = 0;
-      let double = false;
-      for (let index = digits.length - 1; index >= 0; index -= 1) {
-        let value = Number(digits[index]);
-        if (double) { value *= 2; if (value > 9) value -= 9; }
-        sum += value;
-        double = !double;
-      }
-      const checksum = sum % 10 === 0;
-      const brand = /^4/.test(digits) ? 'Visa'
-        : /^(5[1-5]|2[2-7])/.test(digits) ? 'Mastercard'
-        : /^3[47]/.test(digits) ? 'American Express'
-        : /^6(?:011|5)/.test(digits) ? 'Discover'
-        : /^3(?:0[0-5]|[68])/.test(digits) ? 'Diners Club'
-        : /^35/.test(digits) ? 'JCB'
-        : /^62/.test(digits) ? 'UnionPay'
-        : 'Unknown brand';
+      const result = validateCardNumber(required(v, 'text', 'a card number'));
       return [
-        `Luhn checksum: ${checksum ? 'Valid' : 'Invalid'}`,
-        `Brand: ${brand}`,
-        `Digits: ${digits.length}`,
+        `Luhn checksum: ${result.luhnValid ? 'Valid' : 'Invalid'}`,
+        `Brand: ${result.brand}`,
+        `Digits: ${result.digits.length}`,
+        `Result: ${result.message}`,
         '',
         'A valid checksum does not prove that a card exists or is active.',
       ].join('\n');
@@ -1241,49 +1214,27 @@ export const KIT_SPECS: Record<string, KitSpec> = {
   'iban-validator': {
     fields: [{ key: 'text', label: 'IBAN', kind: 'text', value: 'GB82 WEST 1234 5698 7654 32' }],
     compute: (v) => {
-      const raw = required(v, 'text', 'an IBAN').replace(/\s+/g, '').toUpperCase();
-      if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(raw)) throw new Error('An IBAN needs a country code, two check digits and the account part.');
-      const lengths: Record<string, number> = {
-        AT: 20, BE: 16, CH: 21, DE: 22, ES: 24, FR: 27, GB: 22, IE: 22, IT: 27, NL: 18,
-        PL: 28, PT: 25, SA: 24, TR: 26, AE: 23, SE: 24, NO: 15, DK: 18, FI: 18,
-      };
-      const country = raw.slice(0, 2);
-      const expected = lengths[country];
-      const numeric = (raw.slice(4) + raw.slice(0, 4)).replace(/[A-Z]/g, (letter) => String(letter.charCodeAt(0) - 55));
-      let remainder = 0;
-      for (const ch of numeric) remainder = (remainder * 10 + Number(ch)) % 97;
-      const checksum = remainder === 1;
-      const lengthOk = expected === undefined ? null : raw.length === expected;
+      const result = validateIban(required(v, 'text', 'an IBAN'));
       const lines = [
-        `Country: ${country}`,
-        `Length: ${raw.length}${expected ? ` (expected ${expected})` : ' (no local length table)'}`,
-        `Mod-97 checksum: ${checksum ? 'Valid' : 'Invalid'}`,
-        `Result: ${checksum && lengthOk !== false ? 'Valid IBAN' : 'Not a valid IBAN'}`,
-        '', `Formatted: ${raw.replace(/(.{4})/g, '$1 ').trim()}`,
+        `Country: ${result.country}`,
+        `Length: ${result.raw.length}${result.expectedLength ? ` (expected ${result.expectedLength})` : ' (no local length table)'}`,
+        `Mod-97 checksum: ${result.checksumValid ? 'Valid' : 'Invalid'}`,
+        `Result: ${result.valid ? (result.lengthValid === null ? 'Valid IBAN (length not checked for this country)' : 'Valid IBAN') : 'Not a valid IBAN'}`,
+        '',
+        `Formatted: ${result.formatted}`,
       ];
-      if (lengthOk === false) lines.push('', 'The length does not match the country table, so treat it as invalid.');
+      if (result.lengthValid === false) lines.push('', `${result.country} IBANs have ${result.expectedLength} characters, but this one has ${result.raw.length}.`);
       return lines.join('\n');
     },
   },
   'email-validator': {
     fields: [{ key: 'text', label: 'Email address', kind: 'text', value: 'hello@nova.tools' }],
     compute: (v) => {
-      const email = required(v, 'text', 'an email address').trim();
-      const checks: { label: string; pass: boolean }[] = [];
-      checks.push({ label: 'Total length 254 or less', pass: email.length <= 254 });
-      checks.push({ label: 'Exactly one @ sign', pass: (email.match(/@/g) ?? []).length === 1 });
-      const [local = '', domain = ''] = email.split('@');
-      checks.push({ label: 'Local part 1 to 64 characters', pass: local.length >= 1 && local.length <= 64 });
-      checks.push({ label: 'Local part has no spaces or invalid symbols', pass: /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local) });
-      checks.push({ label: 'Local part does not start or end with a dot', pass: !/^\.|\.$/.test(local) });
-      checks.push({ label: 'Domain has a valid dotted form', pass: /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(domain) });
-      checks.push({ label: 'Domain labels do not start or end with a hyphen', pass: domain.split('.').every((label) => /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label)) });
-      checks.push({ label: 'Domain extension has at least two letters', pass: /\.[A-Za-z]{2,}$/.test(domain) });
-      const valid = checks.every((item) => item.pass);
+      const result = validateEmail(required(v, 'text', 'an email address'));
       return [
-        valid ? 'Valid email syntax' : 'Invalid email syntax',
+        result.valid ? 'Valid email syntax' : 'Invalid email syntax',
         '',
-        ...checks.map((item) => `${item.pass ? 'Pass' : 'Fail'} — ${item.label}`),
+        ...result.checks.map((item) => `${item.pass ? 'Pass' : 'Fail'} — ${item.label}`),
         '',
         'Syntax only. This tool does not check whether the mailbox exists.',
       ].join('\n');
