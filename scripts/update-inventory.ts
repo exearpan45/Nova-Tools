@@ -22,9 +22,6 @@ const componentBySuite: Record<string, string> = {
 
 const novaLabSlugs = new Set(NOVA_LAB_TOOLS.map((tool) => tool.slug));
 
-const unusedMappingAnchor = '__REMOVE__';
-};
-
 const browserVerified: Record<string, string> = {
   'password-generator': 'Generated an 18-character password and verified uppercase, lowercase, numeric, and symbol groups in Chromium.',
   'text-encrypt-decrypt': 'Verified browser encryption and decryption round-trip with a fresh salt and IV.',
