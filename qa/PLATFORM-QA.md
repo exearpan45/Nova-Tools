@@ -149,6 +149,22 @@ Shared code: `src/utils/security.ts` and `scripts/test-security.ts` (28 checks, 
 | Converter unit checks | `npm run test:converters` | PASS — 44 checks |
 | Security unit checks | `npm run test:security` | PASS — 28 checks (SHA-256, AES round-trip, wrong passphrase, card, IBAN, email, password strength) |
 
+## Ask NOVA 2.0 upgrade
+
+| Check | Method | Result |
+| --- | --- | --- |
+| Ask NOVA unit and integration checks | `npm run test:asknova` | PASS — 76 checks (calculus, statistics, context follow-ups, DOCX/XLSX/ZIP parsing, page-range summary, keyword count, intent detection, backup/restore) |
+| Percentage and context follow-up | Browser on preview | PASS — `15% of 800` → `120`; `multiply it by 3` → `Using the previous result 120: 360` |
+| Statistics question | Browser on preview | PASS — mean 5.1667, median 4.5, mode 4 for `2, 4, 4, 5, 7, 9` |
+| Polynomial derivative | Browser on preview | PASS — derivative of `3x^3 - 2x + 5` shown as `9x^2 - 2` with term-by-term steps |
+| Definite integral and validation | Browser on preview | PASS — `integrate x^2 from 0 to 3` → `Integral ≈ 9` with two-estimate verification; missing limits gives a clear error |
+| TXT document actions | Browser on preview | PASS — upload `report.txt`; `Summarize pages 1-2` lists both pages; `Compare page 1 and page 2`; `How many times does Arpan appear?` → 2 occurrences on page 2 |
+| XLSX upload and summary | Browser on preview | PASS — upload `scores.xlsx`; summary shows real cells `Name Score Asha 91` |
+| PDF page question | Browser on preview | PASS — upload 2-page PDF; `What is on page 2?` returns the real page 2 text |
+| Answer download | Browser on preview | PASS — downloaded `nova-answer-2026-12-16.md` |
+| Backup export, bad import, good import | Browser on preview | PASS — export downloaded; wrong-app file shows `This file was not exported by Ask NOVA`; valid file shows `Imported 1 conversation(s). Your existing conversations are kept.` |
+| History restore and mobile layout | Browser on preview | PASS — chat restored after reload; at 390 × 844 the widget is 366 px wide and fits the viewport |
+
 ## Desktop and mobile QA
 
 - Desktop (1366 × 900) and mobile (390 × 844) on the live site: PDF Splitter, PDF Page Deleter, Image Compressor and Image Resizer open, show the right tab title, and have no sideways scroll.
@@ -164,3 +180,8 @@ Shared code: `src/utils/security.ts` and `scripts/test-security.ts` (28 checks, 
 4. **No background removal, OCR or animated-image tools.** Their backends do not exist.
 5. **Remaining 258 tools were not individually upgraded.** This round covered the PDF, image, text, developer, converter and security repairs plus the shared helpers.
 6. **Vercel dashboard status is not readable** without a token. Deployment was checked from the live site.
+7. **Ask NOVA has no connected cloud AI model.** General knowledge, translation, open-ended writing and arbitrary code generation are refused with an honest message, not faked. Answers come from local deterministic engines and exact text search.
+8. **Image OCR depends on the browser.** Text detection uses the browser `TextDetector` API when it exists (such as Chrome). NOVA does not describe objects, diagrams or charts and says so.
+9. **Spreadsheet and document limits.** XLSX reads the first worksheet only, does not calculate formulas, and old `.xls` is not supported. DOCX reads paragraph text, not images or layout. PDF text indexing is capped at 40 pages.
+10. **Calculus and statistics scope.** Derivatives cover polynomials in `x` with the power rule. Integrals are definite numeric integrals (Simpson’s rule), not symbolic antiderivatives. Statistics gives sample and population standard deviation only.
+11. **Code is never executed.** Ask NOVA explains and reviews code locally, but does not run untrusted code.

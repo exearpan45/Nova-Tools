@@ -2,6 +2,7 @@ import { TOOLS_DATA } from '../../data/toolsData';
 import type { ToolDefinition } from '../../types';
 import { searchTools } from '../../discovery/toolSearch';
 import { evaluateExpression, evaluateExpressionWithSteps, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
+import { analyzeNumbers, definiteIntegral, derivativeOfPolynomial, parseNumberList } from './advancedMath';
 
 export type AskMode = 'chat' | 'calc' | 'docs' | 'dev' | 'flow';
 
@@ -47,6 +48,26 @@ const splitPayload = (input: string): { instruction: string; payload: string } =
 
 const ok = (text: string, extra: Partial<NovaResult> = {}): NovaResult => ({ text, ...extra });
 const fail = (text: string, extra: Partial<NovaResult> = {}): NovaResult => ({ text, error: true, ...extra });
+
+/* ---------------------------- intent detection ----------------------------- */
+
+export type AskIntent = 'flow' | 'document' | 'calculus' | 'statistics' | 'calculation' | 'developer' | 'text' | 'tool-lookup' | 'general';
+
+/** Work out what the visitor wants before choosing a local engine. */
+export function detectIntent(input: string, mode: AskMode = 'chat', hasDoc = false): AskIntent {
+  const text = input.trim();
+  if (mode === 'flow' || /\bthen\b.*\b(then|add|count|summari|clean|convert)\b/i.test(text) && text.split(/\bthen\b/i).length > 2) return 'flow';
+  if (mode === 'docs' || (hasDoc && /\b(?:this|the)\s+(?:document|file|pdf|page|sheet|table|text)\b|\bpages?\s+\d/i.test(text))) return 'document';
+  if (/\b(?:derivative|differentiate|d\s*\/\s*dx|integrate|integral|antiderivative)\b/i.test(text)) return 'calculus';
+  if (/\b(?:mean|average|median|mode|standard deviation|std\.?\s*dev|variance|range)\b/i.test(text) && /\d\s*[, ]\s*\d/.test(text)) return 'statistics';
+  if (mode === 'dev' || /\b(?:explain|fix|debug|review)\b.*\b(?:code|error|exception|traceback)\b|\b(?:regex|format json|minify json|syntax error)\b/i.test(text)) return 'developer';
+  if (/\b(?:gst|emi|simple interest|compound interest|discount|percentage|percent|convert\s+\d|days between|word count|count the words|uppercase|lowercase|base64|duplicate lines|sort lines)\b/i.test(text)
+    || /[\d)]\s*[+\-*/^%]\s*[\d(]|\bsqrt\(|\bsin\(|\bcos\(|\btan\(/i.test(text)
+    || /\bsolve\s+\d*\s*x|\bx\s*\^\s*2/.test(text)) return 'calculation';
+  if (/\b(?:find|need|which|what)\b.*\b(?:tool|tools)\b|\bfind a tool\b/i.test(text)) return 'tool-lookup';
+  if (/\b(?:uppercase|lowercase|title case|reverse|count)\b/i.test(text) && /[:\n]/.test(text)) return 'text';
+  return 'general';
+}
 
 /* --------------------------------- maths ---------------------------------- */
 
@@ -366,6 +387,150 @@ function dateCalc(input: string): NovaResult | null {
   return null;
 }
 
+/* ----------------------------- advanced maths ------------------------------ */
+
+function stripMathLead(value: string, verbs: RegExp): string {
+  const cut = value.toLowerCase().lastIndexOf(' of ');
+  const body = cut >= 0 ? value.slice(cut + 4) : value.replace(verbs, '');
+  return body.trim().replace(/[?.!]+\s*$/, '');
+}
+
+function advancedMathCalc(input: string): NovaResult | null {
+  if (/\b(?:derivative|differentiate|d\s*\/\s*dx)\b/i.test(input)) {
+    const { instruction, payload } = splitPayload(input);
+    const expression = payload || stripMathLead(instruction, /^.*?\b(?:differentiate|derivative(?:\s+of)?|d\s*\/\s*dx(?:\s+of)?)\b/i);
+    try {
+      const result = derivativeOfPolynomial(expression);
+      const steps = [
+        `Expression: ${result.received}`,
+        'Use the power rule: d/dx(ax^n) = a·n·x^(n−1). A constant term becomes 0.',
+        ...result.terms,
+        `Derivative: ${result.derivative}`,
+      ];
+      return ok(`**Derivative: ${result.derivative}**\n\n### Step-by-step\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n### Check\nDifferentiate each term separately and add the results. The power rule is exact for polynomials.`, { steps, meta: 'Calculus · symbolic polynomial derivative' });
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : 'The derivative could not be calculated.');
+    }
+  }
+  if (/\b(?:integrate|integral|antiderivative)\b/i.test(input)) {
+    const limits = input.match(/\bfrom\s*(-?\d+(?:\.\d+)?)\s+to\s+(-?\d+(?:\.\d+)?)/i);
+    if (!limits) {
+      return fail('For an integral, give the limits like this: “integrate x^2 from 0 to 3”. This local engine computes definite integrals numerically. Symbolic antiderivatives need a computer algebra system.');
+    }
+    const from = Number(limits[1]);
+    const to = Number(limits[2]);
+    const before = input.slice(0, limits.index);
+    const { instruction, payload } = splitPayload(before);
+    const expression = (payload || stripMathLead(instruction, /^.*?\b(?:integrate|integral(?:\s+of)?|antiderivative(?:\s+of)?)\b/i)).replace(/\s*dx\s*$/i, '').trim();
+    try {
+      const result = definiteIntegral(expression, from, to);
+      return ok(`**Integral ≈ ${short(result.value)}**\n\n### Step-by-step\n${result.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n### Verification\nNOVA runs Simpson’s rule twice with different step counts. The difference between the two answers is ${result.difference}, which estimates the numerical error.`, { steps: result.steps, meta: 'Calculus · numerical definite integral (Simpson’s rule)' });
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : 'The integral could not be calculated.');
+    }
+  }
+  return null;
+}
+
+function statisticsCalc(input: string): NovaResult | null {
+  const hasNumbers = /-?\d+(?:\.\d+)?[^\n]*?[, ]\s*-?\d/.test(input);
+  const want = [/\b(?:mean|average)\b/i.test(input), /\bmedian\b/i.test(input), /\bmode\b/i.test(input), /\b(?:standard deviation|std\.?\s*dev)\b/i.test(input), /\bvariance\b/i.test(input), /\brange\b/i.test(input), /\bsum\b/i.test(input)];
+  if (!hasNumbers || !want.some(Boolean)) return null;
+  const values = parseNumberList(input);
+  if (values.length < 2) return null;
+  try {
+    const stats = analyzeNumbers(values);
+    const lines: string[] = [];
+    if (want[0]) lines.push(`Mean (average): **${short(stats.mean)}**`);
+    if (want[1]) lines.push(`Median: **${short(stats.median)}**`);
+    if (want[2]) lines.push(`Mode: **${stats.modes.length ? stats.modes.join(', ') : 'No repeated value'}**`);
+    if (want[3]) lines.push(`Sample standard deviation: **${short(stats.sampleStdDev)}** (population: ${short(stats.populationStdDev)})`);
+    if (want[4]) lines.push(`Sample variance: **${short(stats.sampleVariance)}**`);
+    if (want[5]) lines.push(`Range: **${short(stats.range)}** (min ${stats.min}, max ${stats.max})`);
+    if (want[6]) lines.push(`Sum: **${short(stats.sum)}**`);
+    if (!lines.length) {
+      lines.push(`Mean: **${short(stats.mean)}**`, `Median: **${short(stats.median)}**`, `Mode: **${stats.modes.length ? stats.modes.join(', ') : 'No repeated value'}**`, `Sample standard deviation: **${short(stats.sampleStdDev)}**`, `Range: **${short(stats.range)}**`, `Sum: **${short(stats.sum)}**`);
+    }
+    const steps = [
+      `Count: ${stats.count} · Sum: ${short(stats.sum)}`,
+      `Mean = sum ÷ count = ${short(stats.sum)} ÷ ${stats.count} = ${short(stats.mean)}`,
+      'Median: sort the values and take the middle one (or the mean of the two middle values).',
+      'Sample variance uses n − 1; the population value uses n.',
+    ];
+    return ok(`${lines.join('\n')}\n\nValues used: ${values.join(', ')}`, { steps, meta: 'Statistics · local engine' });
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : 'The statistics could not be calculated.');
+  }
+}
+
+function lastAssistant(history: AskOptions['history']): string | null {
+  if (!history) return null;
+  const found = [...history].reverse().find((message) => message.role === 'assistant' && message.text && !/language model|I could not map/i.test(message.text));
+  return found ? found.text : null;
+}
+
+function previousBoldNumber(history: AskOptions['history']): number | null {
+  if (!history) return null;
+  for (const message of [...history].reverse()) {
+    if (message.role !== 'assistant') continue;
+    const numbers = [...message.text.matchAll(/\*\*([^*]+)\*\*/g)]
+      .flatMap((match) => [...match[1].matchAll(/-?\d[\d,]*(?:\.\d+)?/g)].map((number) => Number(number[0].replace(/,/g, ''))))
+      .filter(Number.isFinite);
+    if (numbers.length) return numbers[numbers.length - 1];
+  }
+  return null;
+}
+
+function contextFollowUp(input: string, history: AskOptions['history']): NovaResult | null {
+  if (!history || !history.length) return null;
+  const refers = /\b(it|that|this|the result|result|the answer|previous)\b/i.test(input);
+  if (!refers) return null;
+  const previous = previousBoldNumber(history);
+  if (previous !== null) {
+    const operations: { test: RegExp; run: (amount: number) => number; sign: string; label: string }[] = [
+      { test: /\b(?:double|twice)\b/i, run: (amount) => previous * 2, sign: '×', label: '2' },
+      { test: /\bhalf\b/i, run: () => previous / 2, sign: '÷', label: '2' },
+      { test: /\b(?:add|plus)\b.*\b(?:it|that|this|result|answer)\b/i, run: (amount) => previous + amount, sign: '+', label: 'amount' },
+      { test: /\b(?:subtract|minus)\b/i, run: (amount) => previous - amount, sign: '−', label: 'amount' },
+      { test: /\b(?:multiply|times)\b/i, run: (amount) => previous * amount, sign: '×', label: 'amount' },
+      { test: /\bdivide\b/i, run: (amount) => previous / amount, sign: '÷', label: 'amount' },
+      { test: /\b(?:percent|%)\b/i, run: (amount) => (previous * amount) / 100, sign: '×', label: 'percent' },
+    ];
+    const percentOf = input.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s+of\s+(?:it|that|this|the result|result|the answer)/i);
+    if (percentOf) {
+      const rate = Number(percentOf[1]);
+      const value = (previous * rate) / 100;
+      return ok(`Using the previous result ${short(previous)}: ${rate}% is **${short(value)}**`, { steps: [`${rate}% × ${short(previous)} = ${short(value)}`], meta: 'Conversation context · local engine' });
+    }
+    const match = operations.find((operation) => operation.test.test(input));
+    if (match) {
+      const usesPreviousAsMultiplier = /^\s*(?:please\s+)?(?:multiply|times)\s+(?:it|that|this|the result|result)\s+by/i.test(input) || /^\s*(?:please\s+)?divide\s+(?:it|that|this|the result|result)\s+by/i.test(input);
+      const amountMatch = input.match(/-?\d+(?:\.\d+)?/);
+      if ((match.sign === '×' || match.sign === '÷') && match.label === 'amount' && !amountMatch) {
+        return fail('Tell me the number to use, for example: “multiply it by 3” or “divide it by 4”.');
+      }
+      const amount = match.label === '2' ? 2 : match.label === 'percent' ? Number((input.match(/\d+(?:\.\d+)?/) || [])[0]) : Number((input.match(/-?\d+(?:\.\d+)?/) || [])[0]);
+      if (!Number.isFinite(amount) || amount === undefined) return null;
+      if (match.sign === '÷' && amount === 0) return fail('Division by zero is not allowed.');
+      const value = usesPreviousAsMultiplier && match.label === 'amount' ? (match.sign === '÷' ? previous / amount : previous * amount) : match.run(amount);
+      return ok(`Using the previous result ${short(previous)}: **${short(value)}**`, { steps: [`${short(previous)} ${match.sign} ${short(amount)} = ${short(value)}`], meta: 'Conversation context · local engine' });
+    }
+  }
+  const opMatch = input.match(/^(?:please\s+)?(?:make\s+|convert\s+)?(?:it|that|this|the result|the answer|the previous text)\s+(?:to\s+)?(uppercase|lowercase|title case|reverse|word count|count words)$/i)
+    || input.match(/^(uppercase|lowercase|title case|reverse|word count|count words)\s+(?:in\s+)?(?:it|that|this|the result|the answer)$/i);
+  if (!opMatch) return null;
+  const previousText = lastAssistant(history);
+  if (!previousText) return null;
+  const plain = previousText.replace(/```[\s\S]*?```/g, '').replace(/\*\*/g, '').replace(/`/g, '').replace(/^#+\s*/gm, '').trim();
+  const op = opMatch[1].toLowerCase();
+  if (op === 'uppercase') return ok(plain.toUpperCase(), { meta: 'Conversation context · local engine' });
+  if (op === 'lowercase') return ok(plain.toLowerCase(), { meta: 'Conversation context · local engine' });
+  if (op === 'title case') return ok(plain.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()), { meta: 'Conversation context · local engine' });
+  if (op === 'reverse') return ok([...plain].reverse().join(''), { meta: 'Conversation context · local engine' });
+  const wordCount = (plain.match(/[A-Za-z0-9'’-]+/g) || []).length;
+  return ok(`Words in the previous answer: **${wordCount}** · Characters: **${plain.length}**`, { meta: 'Conversation context · local engine' });
+}
+
 /* --------------------------------- text ----------------------------------- */
 
 function textOps(input: string): NovaResult | null {
@@ -589,8 +754,31 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
 
   if (mode === 'docs') {
     const doc = options.doc;
-    if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON or DOCX file first.');
-    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails } = await import('./documents');
+    if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX file first.');
+    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails, summarizePageRange, countInDocument, extractPageText } = await import('./documents');
+    const countMatch = raw.match(/\b(?:how many times|count)\b.*?\b(?:does|do)\s+["“']?(.+?)["”']?\s+(?:appear|occur)/i)
+      || raw.match(/\b(?:count|how many)\b.*?\b(?:occurrences?|times)\s+of\s+["“']?(.+?)["”']?(?:\s+in\b.*)?$/i)
+      || raw.match(/^\s*count\s+["“']?(.+?)["”']?(?:\s+in\b.*)?$/i);
+    if (countMatch && !/\b(?:words?|characters?|lines?)\b/i.test(countMatch[1])) {
+      return ok(countInDocument(doc.text, countMatch[1]), { meta: doc.name + ' · keyword count with page references' });
+    }
+    const comparePages = raw.match(/\bcompare\b[^\n]*\bpage\s+(\d+)\b[^\n]*\b(?:and|with|to)\s+page\s+(\d+)\b/i);
+    if (comparePages) {
+      const left = Number(comparePages[1]);
+      const right = Number(comparePages[2]);
+      const leftText = extractPageText(doc.text, left);
+      const rightText = extractPageText(doc.text, right);
+      if (!leftText || !rightText) return fail(`Could not find both page ${left} and page ${right} in the indexed text. Check the page numbers or the 40-page index limit.`);
+      return ok(`### Page ${left}\n${summarizeDocument(leftText, 4, true)}\n\n### Page ${right}\n${summarizeDocument(rightText, 4, true)}\n\nThis compares the indexed text of both pages with an extractive method. It does not judge which page is better.`, { meta: `${doc.name} · pages ${left} and ${right} compared (local extractive)` });
+    }
+    const pageRange = raw.match(/\bpages?\s+(\d+)\s*(?:-|to|through)\s*(\d+)/i);
+    if (pageRange && !/\b(?:extract|save|export|split|copy)\b/i.test(raw) && /\b(?:summari[sz]e|summary|key points|notes|overview|explain|what|about|gist)\b/i.test(raw)) {
+      try {
+        return ok(summarizePageRange(doc.text, Number(pageRange[1]), Number(pageRange[2]), /key points|notes/i.test(raw)), { meta: `${doc.name} · pages ${pageRange[1]}-${pageRange[2]} summary (local extractive)` });
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : 'The page range could not be summarized.');
+      }
+    }
     if (/\b(?:extract|list|identify|find)\b.*\b(?:names?|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
       return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
     }
@@ -626,6 +814,11 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
     }
     return fail('In Developer mode, paste code after a colon or on a new line. I can explain code, review common risks, map common errors, format JSON and build regex patterns.');
   }
+
+  const advanced = advancedMathCalc(raw) || statisticsCalc(raw);
+  if (advanced) return advanced;
+  const contextResult = contextFollowUp(raw, options.history);
+  if (contextResult) return contextResult;
 
   const calc = gstCalc(raw) || emiCalc(raw) || interestCalc(raw) || discountCalc(raw) || percentCalc(raw) || equationCalc(raw) || unitCalc(raw) || dateCalc(raw);
   if (calc) return calc;

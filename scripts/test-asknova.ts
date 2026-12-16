@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { evaluateExpression, evaluateExpressionWithSteps, tryEvaluateExpression } from '../src/features/askNova/math';
 import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
-import { summarizeDocument, answerFromDocument, extractDocumentDetails, findInDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec } from '../src/features/askNova/documents';
+import {
+  summarizeDocument, answerFromDocument, extractDocumentDetails, findInDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec,
+  extractDocument, parseDocxXml, parseXlsxSharedStrings, parseXlsxWorksheet, summarizePageRange, countInDocument, extractZipEntry,
+} from '../src/features/askNova/documents';
 import { normalizeRichText } from '../src/features/askNova/RichText';
+import { analyzeNumbers, definiteIntegral, derivativeOfPolynomial, parseNumberList } from '../src/features/askNova/advancedMath';
+import { detectIntent } from '../src/features/askNova/assistant';
+import { conversationToMarkdown, conversationsToBackup, mergeConversations, parseConversationsBackup } from '../src/features/askNova/conversations';
 
 let checks = 0;
 const ok = (label: string, condition: boolean) => {
@@ -144,5 +150,122 @@ ok('unknown questions do not invent an answer', noTool.error === true || /langua
 // Unknown general knowledge is honest
 const general = await ask('Who won the 1994 football World Cup?');
 ok('general knowledge does not fake an answer', general.error === true && /language model/i.test(general.text));
+
+// Ask NOVA 2.0 upgrades: calculus, statistics, context, documents and backups
+const d3 = derivativeOfPolynomial('3x^3 - 2x + 5');
+ok('polynomial derivative uses the power rule', d3.derivative === '9x^2 - 2' && d3.terms.length >= 3);
+ok('polynomial derivative handles constants and negative terms', derivativeOfPolynomial('x^2 - 4x + 7').derivative === '2x - 4' && derivativeOfPolynomial('7').derivative === '0');
+assert.throws(() => derivativeOfPolynomial('sin(x)'), /polynomials in x only/i);
+const int1 = definiteIntegral('x^2', 0, 3);
+const int2 = definiteIntegral('2x + 1', 0, 2);
+ok('definite integral computes x^2 from 0 to 3 as 9 with two estimates', Math.abs(int1.value - 9) < 1e-6 && int1.difference < 0.01 && int1.steps.length >= 5);
+ok('definite integral computes 2x + 1 from 0 to 2 as 6', Math.abs(int2.value - 6) < 1e-6);
+assert.throws(() => definiteIntegral('1 / x', 0, 1), /finite|evaluated/i);
+ok('number list parser reads comma and space separated values', parseNumberList('mean of 2, 4, 4, 5, 7, 9').join(',') === '2,4,4,5,7,9');
+const stats = analyzeNumbers([2, 4, 4, 5, 7, 9]);
+ok('statistics computes mean, median, mode, range and sample deviation', Math.abs(stats.mean - 31 / 6) < 1e-5 && stats.median === 4.5 && stats.modes.join(',') === '4' && stats.range === 7 && Math.abs(stats.sampleStdDev - 2.483277) < 1e-4);
+const statAsk = await ask('Mean, median and mode of 2, 4, 4, 5, 7, 9');
+ok('Ask NOVA answers statistics questions with real values', statAsk.text.includes('Mean (average): **5.1667**') && statAsk.text.includes('Median: **4.5**') && statAsk.text.includes('Mode: **4**'));
+const derivAsk = await ask('What is the derivative of 3x^3 - 2x + 5?');
+ok('Ask NOVA routes derivative questions to the calculus engine', derivAsk.text.includes('Derivative: 9x^2 - 2') && derivAsk.text.includes('Step-by-step'));
+const intAsk = await ask('integrate x^2 from 0 to 3');
+ok('Ask NOVA answers definite integrals with verification', intAsk.text.includes('Integral ≈ 9') && /Difference between the two estimates/.test(intAsk.text));
+const intNoLimits = await ask('integrate x^2');
+ok('integration without limits explains the limit requirement', intNoLimits.error === true && /from 0 to 3/.test(intNoLimits.text));
+
+const calcHistory = [
+  { role: 'user' as const, text: 'Calculate 15% of 800' },
+  { role: 'assistant' as const, text: '15% of 800 is **120**.' },
+];
+ok('context: multiply the previous result', (await ask('multiply it by 3', { mode: 'chat', history: calcHistory })).text.includes('**360**'));
+ok('context: percent of the previous result', (await ask('what is 10% of that', { mode: 'chat', history: calcHistory })).text.includes('**12**'));
+ok('context: double and subtract the previous result', (await ask('double it', { mode: 'chat', history: calcHistory })).text.includes('**240**')
+  && (await ask('subtract 20 from it', { mode: 'chat', history: calcHistory })).text.includes('**100**'));
+ok('context: divide by zero is refused', (await ask('divide it by 0', { mode: 'chat', history: calcHistory })).error === true);
+const textHistory = [
+  { role: 'user' as const, text: 'Uppercase: nova tools' },
+  { role: 'assistant' as const, text: '**NOVA TOOLS** is fast.' },
+];
+ok('context: transform the previous answer', (await ask('uppercase that', { mode: 'chat', history: textHistory })).text === 'NOVA TOOLS IS FAST.');
+ok('context: count words in the previous answer', (await ask('count words in that', { mode: 'chat', history: textHistory })).text.includes('Words in the previous answer: **4**'));
+
+const pagedText = 'Page 1\nNOVA Tools includes browser utilities. Users keep files private.\n\nPage 2\nArpan Goswami created NOVA Tools. The PDF tools merge and split files. Arpan wrote the docs.';
+ok('page range summary names the range and text', summarizePageRange(pagedText, 1, 2).includes('**Pages 1–2**') && summarizePageRange(pagedText, 1, 2).includes('indexed'));
+assert.throws(() => summarizePageRange(pagedText, 3, 4), /Pages 3-4 were not found/);
+const rangeAsk = await ask('Summarize pages 1-2', { mode: 'docs', doc: { name: 'report.pdf', kind: 'PDF', text: pagedText } });
+ok('document mode summarizes a page range', rangeAsk.text.includes('**Pages 1–2**'));
+const compareAsk = await ask('Compare page 1 and page 2', { mode: 'docs', doc: { name: 'report.pdf', kind: 'PDF', text: pagedText } });
+ok('document mode compares two pages', compareAsk.text.includes('### Page 1') && compareAsk.text.includes('### Page 2'));
+ok('keyword count returns real counts and pages', countInDocument(pagedText, 'arpan').includes('**2** occurrence(s)') && countInDocument(pagedText, 'arpan').includes('page(s) 2'));
+const countAsk = await ask('How many times does Arpan appear?', { mode: 'docs', doc: { name: 'report.pdf', kind: 'PDF', text: pagedText } });
+ok('document mode counts a keyword', countAsk.text.includes('**2** occurrence(s)'));
+
+ok('DOCX XML parser keeps paragraphs and entities', parseDocxXml('<w:p><w:r><w:t>NOVA Tools</w:t></w:r></w:p><w:p>Line &amp; two</w:p>').trim() === 'NOVA Tools\nLine & two');
+ok('XLSX shared strings and cells parse correctly', parseXlsxSharedStrings('<sst><si><t>Name</t></si><si><r><t>Score</t></r></si></sst>').join(',') === 'Name,Score'
+  && parseXlsxWorksheet('<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="inlineStr"><is><t>Note</t></is></c></row><row r="2"><c r="A2"><v>42</v></c><c r="B2" t="b"><v>1</v></c></row></sheetData>', ['Name']).map((row) => row.join('|')).join('/') === 'Name||Note/42|TRUE');
+
+const crcTable = Array.from({ length: 256 }, (_, index) => { let c = index; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = (data: Uint8Array): number => { let c = 0xffffffff; for (const byte of data) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+const storedZip = (files: { name: string; content: string }[]): Uint8Array => {
+  const encoder = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  const central: Uint8Array[] = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const data = encoder.encode(file.content);
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length + data.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0, true); lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, name.length, true);
+    local.set(name, 30); local.set(data, 30 + name.length);
+    parts.push(local);
+    const entry = new Uint8Array(46 + name.length);
+    const cv = new DataView(entry.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(10, 0, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true);
+    entry.set(name, 46); central.push(entry);
+    offset += local.length;
+  }
+  const centralSize = central.reduce((total, part) => total + part.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  const all = new Uint8Array(offset + centralSize + 22);
+  let cursor = 0;
+  for (const part of [...parts, ...central, eocd]) { all.set(part, cursor); cursor += part.length; }
+  return all;
+};
+const docxZip = storedZip([{ name: 'word/document.xml', content: '<w:document><w:body><w:p><w:t>Quarterly report for NOVA.</w:t></w:p><w:p><w:t>Revenue is 42.</w:t></w:p></w:body></w:document>' }]);
+ok('ZIP reader opens a stored DOCX entry', (await extractZipEntry(docxZip, 'word/document.xml'))?.text.includes('Quarterly report') === true);
+const docxFile = await extractDocument(new File([docxZip as unknown as BlobPart], 'report.docx'));
+ok('DOCX upload extracts real paragraph text', docxFile.error === null && docxFile.doc?.kind === 'DOCX' && docxFile.doc?.text.includes('Revenue is 42.'));
+const xlsxZip = storedZip([
+  { name: 'xl/sharedStrings.xml', content: '<sst><si><t>Name</t></si><si><t>Score</t></si></sst>' },
+  { name: 'xl/worksheets/sheet1.xml', content: '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>Asha</t></is></c><c r="B2"><v>91</v></c></row></sheetData></worksheet>' },
+]);
+const xlsxFile = await extractDocument(new File([xlsxZip as unknown as BlobPart], 'scores.xlsx'));
+ok('XLSX upload extracts rows and text from the first sheet', xlsxFile.error === null && xlsxFile.doc?.kind === 'XLSX' && xlsxFile.doc?.rows?.length === 2 && xlsxFile.doc.rows[1].join(',') === 'Asha,91');
+const badFile = await extractDocument(new File(['x'], 'photo.raw'));
+ok('unsupported upload gives a clear format error', badFile.doc === null && /Unsupported file type/.test(badFile.error || ''));
+
+const backup = conversationsToBackup([{ id: 'c1', title: 'Maths', updated: 1000, messages: [{ id: 'm1', role: 'user', text: '2 + 2', time: 900 }, { id: 'm2', role: 'assistant', text: '**4**', time: 950, meta: 'Calculation', downloadUrl: 'blob:old' }] }]);
+const restored = parseConversationsBackup(backup);
+ok('conversation backup round-trips messages without blob URLs', restored.length === 1 && restored[0].messages.length === 2 && restored[0].messages[1].text === '**4**' && restored[0].messages[1].downloadUrl === undefined);
+assert.throws(() => parseConversationsBackup('not json'), /not valid JSON/);
+assert.throws(() => parseConversationsBackup('{"app":"Other"}'), /not exported by Ask NOVA/);
+assert.throws(() => parseConversationsBackup(JSON.stringify({ app: 'NOVA Tools — Ask NOVA', version: 1, conversations: [] })), /no usable conversations|no conversations/);
+ok('conversation merge keeps imported and existing items without duplicates', mergeConversations([{ id: 'a', title: 'A', updated: 1, messages: [] }], restored).length === 2);
+ok('conversation Markdown export includes both speakers', conversationToMarkdown(restored[0]).includes('**You:**') && conversationToMarkdown(restored[0]).includes('**Ask NOVA:**'));
+
+ok('intent detection routes requests to the right local engine', detectIntent('18% GST on ₹2,500') === 'calculation'
+  && detectIntent('derivative of 3x^3 - 2x + 5') === 'calculus'
+  && detectIntent('mean and median of 2, 4, 4, 5') === 'statistics'
+  && detectIntent('Explain error: TypeError', 'dev') === 'developer'
+  && detectIntent('Summarize this', 'docs') === 'document'
+  && detectIntent('20% discount then add GST', 'flow') === 'flow'
+  && detectIntent('Find a tool to merge PDFs') === 'tool-lookup'
+  && detectIntent('Who won the 1994 football World Cup?') === 'general');
 
 console.log(`\nAsk NOVA tests passed: ${checks} checks.`);

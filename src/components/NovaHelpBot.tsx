@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot, X, Send, Sparkles, MessageCircle, ChevronRight, RotateCcw, Plus, Copy, Check,
-  FileText, Calculator, Code2, Workflow, Paperclip, Square, History, Trash2, Pencil, Search,
+  FileText, Calculator, Code2, Workflow, Paperclip, Square, History, Trash2, Pencil, Search, Download, Upload,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { TOOLS_DATA } from '../data/toolsData';
@@ -10,21 +10,13 @@ import { copyToClipboard } from '../utils/clipboard';
 import { runNovaAssistant, type AskMode, type DocContext } from '../features/askNova/assistant';
 import { extractDocument, extractPdfPages, matchPdfPageSpec } from '../features/askNova/documents';
 import { RichText } from '../features/askNova/RichText';
+import {
+  conversationToMarkdown, conversationsToBackup, mergeConversations, parseConversationsBackup,
+  type StoredConversation, type StoredMessage,
+} from '../features/askNova/conversations';
 
-type ChatMessage = {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-  steps?: string[];
-  links?: { label: string; path: string }[];
-  meta?: string;
-  error?: boolean;
-  downloadUrl?: string;
-  downloadName?: string;
-  time: number;
-};
-
-type Conversation = { id: string; title: string; messages: ChatMessage[]; updated: number };
+type ChatMessage = StoredMessage;
+type Conversation = StoredConversation;
 
 type AreaContext = { title: string; description: string; suite?: string; category?: string; guide?: boolean; workflows?: boolean; links?: { label: string; path: string }[] };
 
@@ -70,7 +62,7 @@ const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? c
 const welcome = (): ChatMessage => ({
   id: newId(),
   role: 'assistant',
-  text: 'Hi, I am **Ask NOVA**. I can calculate, read documents, review code and run multi-step flows with local engines and the live tool registry. I do not invent answers. General knowledge needs a language model, and none is connected.',
+  text: 'Hi, I am **Ask NOVA**. I can do maths and statistics, differentiate polynomials, integrate over a range, read PDF, DOCX, XLSX, CSV, JSON and text files, review code and run multi-step flows with local engines and the live tool registry. I do not invent answers. General knowledge needs a language model, and none is connected.',
   meta: 'Local assistant',
   time: Date.now(),
 });
@@ -85,6 +77,18 @@ const loadConversations = (): Conversation[] => {
 };
 
 const timeLabel = (time: number) => new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function downloadTextFile(filename: string, text: string, type = 'text/plain;charset=utf-8') {
+  if (!text) return;
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 const MODES: { id: AskMode; label: string; icon: React.ReactNode }[] = [
   { id: 'chat', label: 'Chat', icon: <Sparkles className="h-3 w-3" /> },
@@ -103,9 +107,9 @@ const placeholders: Record<AskMode, string> = {
 };
 
 const starters: Record<AskMode, string[]> = {
-  chat: ['Calculate 18% GST on ₹2,500', 'Count the words in: NOVA makes small tasks fast', 'Debug: TypeError: Cannot read properties of undefined', 'Find a tool to merge PDFs'],
+  chat: ['Calculate 18% GST on ₹2,500', 'Mean, median and mode of 2, 4, 4, 5, 7, 9', 'Derivative of 3x^3 - 2x + 5', 'Debug: TypeError: Cannot read properties of undefined', 'Find a tool to merge PDFs'],
   calc: ['EMI for ₹5,00,000 at 8.5% for 20 years', 'Convert 10 km to miles', 'Days between 2026-01-01 and 2026-01-31'],
-  docs: ['Summarize this document', 'Extract key points', 'Extract the table'],
+  docs: ['Summarize this document', 'Extract key points', 'Extract the table', 'Summarize pages 1-2', 'Find every occurrence of a name'],
   dev: ['Format JSON: {"name":"NOVA","tools":158}', 'Explain error: ModuleNotFoundError: No module named requests', 'Regex for an email address'],
   flow: ['20% discount on ₹4,999 then add 18% GST', 'Clean this text then count the words'],
 };
@@ -139,6 +143,7 @@ export const NovaHelpBot: React.FC = () => {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const backupRef = useRef<HTMLInputElement>(null);
   const runToken = useRef(0);
   const toolCount = useMemo(() => TOOLS_DATA.length, []);
 
@@ -227,7 +232,7 @@ export const NovaHelpBot: React.FC = () => {
     const question = value.trim();
     const useMode = forcedMode || mode;
     if (!question || busy) return;
-    if (useMode === 'docs' && !doc) { setNotice('Add a PDF, image, TXT, MD, CSV, JSON or DOCX file first.'); return; }
+    if (useMode === 'docs' && !doc) { setNotice('Add a PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX file first.'); return; }
     setChatMode(true);
     setMode(useMode);
     setInput('');
@@ -312,7 +317,7 @@ export const NovaHelpBot: React.FC = () => {
       setChatMode(true);
       appendMessage({
         id: newId(), role: 'assistant',
-        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages, or list key points. Image analysis is limited to metadata and text detected by this browser.',
+        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, or list key points. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.',
         meta: 'Document Assistant · processed in this browser',
         time: Date.now(),
       });
@@ -329,6 +334,38 @@ export const NovaHelpBot: React.FC = () => {
     if (await copyToClipboard(value)) {
       setCopiedId(message.id);
       window.setTimeout(() => setCopiedId(null), 1500);
+    }
+  };
+
+  const downloadAnswer = (message: ChatMessage) => {
+    const body = [message.text, ...(message.steps?.length ? ['', '## Steps', ...message.steps.map((step) => `- ${step}`)] : [])].join('\n');
+    downloadTextFile(`nova-answer-${new Date(message.time).toISOString().slice(0, 10)}.md`, body, 'text/markdown;charset=utf-8');
+  };
+
+  const exportConversations = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadTextFile(`nova-ask-backup-${stamp}.json`, conversationsToBackup(conversations), 'application/json;charset=utf-8');
+    setNotice(`Downloaded a backup of ${conversations.length} conversation(s).`);
+  };
+
+  const exportCurrentConversation = () => {
+    if (!active) return;
+    const safeTitle = (active.title || 'conversation').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40) || 'conversation';
+    downloadTextFile(`nova-ask-${safeTitle}.md`, conversationToMarkdown(active), 'text/markdown;charset=utf-8');
+    setNotice('Downloaded this conversation as Markdown.');
+  };
+
+  const importBackupFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('The backup file is larger than 5 MB.');
+      const imported = parseConversationsBackup(await file.text());
+      setConversations((current) => mergeConversations(current, imported));
+      setActiveId((current) => current || imported[0].id);
+      setHistoryOpen(true);
+      setNotice(`Imported ${imported.length} conversation(s). Your existing conversations are kept.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'The backup file could not be read.');
     }
   };
 
@@ -370,6 +407,12 @@ export const NovaHelpBot: React.FC = () => {
                     aria-label="Search conversations"
                     className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-slate-200 outline-none placeholder:text-slate-500"
                   />
+                </div>
+                <div className="mb-1.5 flex flex-wrap gap-1.5">
+                  <button type="button" onClick={exportConversations} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><Download className="h-3 w-3" />Export backup</button>
+                  <button type="button" onClick={() => backupRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><Upload className="h-3 w-3" />Import backup</button>
+                  <button type="button" onClick={exportCurrentConversation} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><FileText className="h-3 w-3" />Save chat as .md</button>
+                  <input ref={backupRef} type="file" accept=".json,application/json" className="hidden" aria-label="Import Ask NOVA backup" onChange={(event) => { importBackupFile(event.target.files?.[0]); event.target.value = ''; }} />
                 </div>
                 <div className="max-h-36 space-y-1 overflow-y-auto">
                 {filteredConversations.length === 0 && <p className="px-2 py-3 text-[11px] text-slate-400">No conversation matches this search.</p>}
@@ -512,8 +555,9 @@ export const NovaHelpBot: React.FC = () => {
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-700/60 pt-1.5">
                             <span className="text-[9px] text-slate-500">{message.meta || 'Local assistant'}</span>
                             <div className="flex items-center gap-1">
-                              <button onClick={() => copyMessage(message)} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label="Copy response">{copiedId === message.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}</button>
-                              {message.id === messages[messages.length - 1]?.id && message.role === 'assistant' && <button onClick={regenerate} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label="Regenerate response" title="Regenerate"><RotateCcw className="h-3 w-3" /></button>}
+                              <button onClick={() => copyMessage(message)} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label="Copy response" title="Copy response">{copiedId === message.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}</button>
+                              <button onClick={() => downloadAnswer(message)} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label="Download answer as Markdown" title="Download as .md"><Download className="h-3 w-3" /></button>
+                              {message.id === messages[messages.length - 1]?.id && message.role === 'assistant' && <button onClick={regenerate} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label={message.error ? 'Retry response' : 'Regenerate response'} title={message.error ? 'Retry' : 'Regenerate'}><RotateCcw className="h-3 w-3" /></button>}
                             </div>
                           </div>
                         )}
@@ -544,8 +588,8 @@ export const NovaHelpBot: React.FC = () => {
 
                 <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 border-t border-slate-800 bg-[#0a172a] p-2.5 pb-[max(0.7rem,env(safe-area-inset-bottom))]">
                   <div className="flex items-end gap-1.5">
-                    <input ref={fileRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.md,.markdown,.csv,.json,.docx" className="hidden" onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
-                    <button type="button" onClick={() => fileRef.current?.click()} disabled={docBusy} className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 text-slate-300 hover:bg-white/5 disabled:opacity-40" aria-label="Upload document" title="Upload PDF, image, TXT, MD, CSV, JSON or DOCX"><Paperclip className="h-4 w-4" /></button>
+                    <input ref={fileRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.md,.markdown,.csv,.json,.docx,.xlsx" className="hidden" onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
+                    <button type="button" onClick={() => fileRef.current?.click()} disabled={docBusy} className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 text-slate-300 hover:bg-white/5 disabled:opacity-40" aria-label="Upload document" title="Upload PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX"><Paperclip className="h-4 w-4" /></button>
                     <textarea
                       ref={inputRef}
                       value={input}

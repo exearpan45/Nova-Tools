@@ -3,14 +3,14 @@ import { PDFDocument } from 'pdf-lib';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_CHARS = 180000;
-const SUPPORTED = ['pdf', 'txt', 'md', 'markdown', 'csv', 'json', 'docx', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
+const SUPPORTED = ['pdf', 'txt', 'md', 'markdown', 'csv', 'json', 'docx', 'xlsx', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
 
 const STOP_WORDS = new Set('a an the and or but if then than of to in on at by for with from as is are was were be been it its this that these those i you he she we they my your our their not no so do does did can will would should could about into over under also more most very'.split(' '));
 
 export async function extractDocument(file: File): Promise<{ doc: DocContext | null; error: string | null }> {
   const extension = (file.name.split('.').pop() || '').toLowerCase();
   if (!SUPPORTED.includes(extension)) {
-    return { doc: null, error: `Unsupported file type “.${extension}”. Use PDF, TXT, MD, CSV, JSON, DOCX or a supported image (PNG, JPG, WEBP, GIF, BMP).` };
+    return { doc: null, error: `Unsupported file type “.${extension}”. Use PDF, TXT, MD, CSV, JSON, DOCX, XLSX or a supported image (PNG, JPG, WEBP, GIF, BMP).` };
   }
   if (file.size > MAX_BYTES) {
     return { doc: null, error: 'The file is larger than 10 MB. Use a smaller file.' };
@@ -18,6 +18,7 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
   try {
     let text = '';
     let kind = extension;
+    let preRows: string[][] | undefined;
     if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(extension)) {
       const imageUrl = URL.createObjectURL(file);
       try {
@@ -33,6 +34,11 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
     } else if (extension === 'docx') {
       text = await readDocx(file);
       kind = 'DOCX';
+    } else if (extension === 'xlsx') {
+      const sheet = await readXlsx(file);
+      preRows = sheet.rows;
+      text = sheet.rows.map((row) => row.map((cell) => cell.replace(/\t|\n/g, ' ')).join('\t')).join('\n');
+      kind = 'XLSX';
     } else {
       text = await file.text();
       kind = extension === 'md' || extension === 'markdown' ? 'Markdown' : extension.toUpperCase();
@@ -40,7 +46,7 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
     text = text.replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     if (!text) return { doc: null, error: 'No readable text was found in the file.' };
     if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS) + '\n\n[Text truncated at 180,000 characters.]';
-    const rows = extension === 'csv' ? parseCsv(text) : undefined;
+    const rows = extension === 'csv' ? parseCsv(text) : preRows;
     return { doc: { name: file.name, kind, text, rows }, error: null };
   } catch (error) {
     return { doc: null, error: `The file could not be read: ${error instanceof Error ? error.message : 'unknown error'}` };
@@ -71,50 +77,125 @@ async function readPdf(file: File): Promise<string> {
   return parts.join('\n\n');
 }
 
-/** Read word/document.xml from a DOCX zip without a new dependency. */
-async function readDocx(file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const view = new DataView(bytes.buffer);
+const decodeXmlEntities = (value: string): string => value
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+  .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+  .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)));
+
+/** Open one entry from a ZIP archive (stored or deflate-raw). No new dependency. */
+export async function extractZipEntry(bytes: Uint8Array, wanted: string | RegExp): Promise<{ name: string; text: string } | null> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i -= 1) {
     if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   }
-  if (eocd < 0) throw new Error('this is not a valid DOCX archive.');
-  const entries = view.getUint16(eocd + 10, true);
+  if (eocd < 0) throw new Error('this is not a valid ZIP archive.');
+  const entryCount = view.getUint16(eocd + 10, true);
   let offset = view.getUint32(eocd + 16, true);
-  for (let entry = 0; entry < entries; entry += 1) {
-    if (view.getUint32(offset, true) !== 0x02014b50) break;
+  if (offset === 0xffffffff || entryCount === 0xffff) throw new Error('this ZIP file is too large or uses ZIP64.');
+  for (let entry = 0; entry < entryCount; entry += 1) {
+    if (offset + 46 > bytes.length || view.getUint32(offset, true) !== 0x02014b50) break;
     const method = view.getUint16(offset + 10, true);
     const compressedSize = view.getUint32(offset + 20, true);
+    const uncompressedSize = view.getUint32(offset + 24, true);
     const nameLength = view.getUint16(offset + 28, true);
     const extraLength = view.getUint16(offset + 30, true);
     const commentLength = view.getUint16(offset + 32, true);
     const localOffset = view.getUint32(offset + 42, true);
     const name = new TextDecoder().decode(bytes.slice(offset + 46, offset + 46 + nameLength));
-    if (name === 'word/document.xml') {
+    const matches = typeof wanted === 'string' ? name === wanted : wanted.test(name);
+    if (matches) {
+      if (compressedSize > 50 * 1024 * 1024 || uncompressedSize > 80 * 1024 * 1024) throw new Error('the file inside the archive is too large to read here.');
+      if (localOffset + 30 > bytes.length) throw new Error('the ZIP file is damaged.');
       const localName = view.getUint16(localOffset + 26, true);
       const localExtra = view.getUint16(localOffset + 28, true);
       const start = localOffset + 30 + localName + localExtra;
       const data = bytes.slice(start, start + compressedSize);
-      let xml: string;
-      if (method === 0) {
-        xml = new TextDecoder().decode(data);
-      } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
-        const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        xml = await new Response(stream).text();
-      } else {
-        throw new Error('this DOCX uses a compression method the browser cannot open.');
+      if (method === 0) return { name, text: new TextDecoder().decode(data) };
+      if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return { name, text: await new Response(stream).text() };
       }
-      return xml
-        .replace(/<w:tab[^>]*\/>/g, '\t')
-        .replace(/<\/w:p>/g, '\n')
-        .replace(/<w:br[^>]*\/>/g, '\n')
-        .replace(/<[^>]+>/g, '')
-        .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      throw new Error('this file uses a compression method the browser cannot open.');
     }
     offset += 46 + nameLength + extraLength + commentLength;
   }
-  throw new Error('the DOCX file has no document text.');
+  return null;
+}
+
+export function parseDocxXml(xml: string): string {
+  return decodeXmlEntities(xml
+    .replace(/<w:tab[^>]*\/>/g, '\t')
+    .replace(/<\/w:p>/g, '\n')
+    .replace(/<w:br[^>]*\/>/g, '\n')
+    .replace(/<[^>]+>/g, ''));
+}
+
+/** Read word/document.xml from a DOCX zip without a new dependency. */
+async function readDocx(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const entry = await extractZipEntry(bytes, 'word/document.xml');
+  if (!entry) throw new Error('this DOCX archive has no document text.');
+  const text = parseDocxXml(entry.text);
+  if (!text.trim()) throw new Error('the DOCX file has no document text.');
+  return text;
+}
+
+export function parseXlsxSharedStrings(xml: string): string[] {
+  return [...xml.matchAll(/<si[\s>]([\s\S]*?)<\/si>/g)].map((match) => {
+    const parts = [...match[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((part) => decodeXmlEntities(part[1]));
+    return parts.join('');
+  });
+}
+
+const columnNumber = (letters: string): number => letters.toUpperCase().split('').reduce((total, letter) => total * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+
+export function parseXlsxWorksheet(xml: string, sharedStrings: string[] = []): string[][] {
+  const rows: string[][] = [];
+  const MAX_ROWS = 5000;
+  const MAX_COLUMNS = 100;
+  for (const rowMatch of xml.matchAll(/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+    if (rows.length >= MAX_ROWS) break;
+    if (!rowMatch[1]) { rows.push([]); continue; }
+    const row: string[] = [];
+    for (const cellMatch of rowMatch[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const attrs = cellMatch[1];
+      const body = cellMatch[2] || '';
+      const ref = /\br="([A-Z]+)\d+"/.exec(attrs)?.[1];
+      const type = /\bt="([^"]+)"/.exec(attrs)?.[1] || 'n';
+      const index = ref ? columnNumber(ref) : row.length;
+      if (index < 0 || index >= MAX_COLUMNS) continue;
+      let value = '';
+      if (type === 's') {
+        const pointer = /<v>\s*(\d+)\s*<\/v>/.exec(body)?.[1];
+        value = pointer === undefined ? '' : sharedStrings[Number(pointer)] ?? '';
+      } else if (type === 'inlineStr') {
+        value = [...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((part) => decodeXmlEntities(part[1])).join('');
+      } else if (type === 'b') {
+        value = /<v>\s*1\s*<\/v>/.test(body) ? 'TRUE' : 'FALSE';
+      } else {
+        const raw = /<v>([\s\S]*?)<\/v>/.exec(body)?.[1] ?? '';
+        value = type === 'str' ? decodeXmlEntities(raw) : raw;
+      }
+      while (row.length < index) row.push('');
+      row[index] = value;
+    }
+    while (row.length && row[row.length - 1] === '') row.pop();
+    rows.push(row);
+  }
+  return rows.filter((row) => row.some((cell) => cell.trim() !== ''));
+}
+
+/** Read the first worksheet from an XLSX file inside the browser. */
+async function readXlsx(file: File): Promise<{ rows: string[][] }> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const sheetEntry = await extractZipEntry(bytes, /^xl\/worksheets\/sheet\d+\.xml$/);
+  if (!sheetEntry) throw new Error('this XLSX archive has no worksheet.');
+  const sharedEntry = await extractZipEntry(bytes, 'xl/sharedStrings.xml');
+  const shared = sharedEntry ? parseXlsxSharedStrings(sharedEntry.text) : [];
+  const rows = parseXlsxWorksheet(sheetEntry.text, shared);
+  if (!rows.length) throw new Error('the first worksheet is empty or uses an unsupported format.');
+  return { rows };
 }
 
 export function parseCsv(text: string): string[][] {
@@ -243,6 +324,61 @@ export function extractDocumentDetails(text: string): string {
   return sections.length
     ? sections.map(([label, values]) => '**' + label + '**\n' + (values as string[]).map((value) => '• ' + value).join('\n')).join('\n\n')
     : 'No names, contact details, dates or links were confidently detected in the extracted text.';
+}
+
+export function extractPageText(text: string, page: number): string | null {
+  const blocks = text.split(/(?=^Page \d+\s*$)/m);
+  const block = blocks.find((part) => new RegExp(`^Page ${page}\\s*$`, 'm').test(part));
+  return block ? block.replace(/^Page \d+\s*$/m, '').trim() : null;
+}
+
+export function summarizePageRange(text: string, from: number, to: number, bullets = false): string {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < 1) throw new Error('Page numbers must be whole numbers of 1 or more.');
+  if (from > to) throw new Error('Page ranges must go from low to high, for example: pages 2-4.');
+  if (to - from > 39) throw new Error('That range is too wide. Ask for 40 pages or fewer at a time.');
+  const pages: { page: number; text: string }[] = [];
+  const missing: number[] = [];
+  for (let page = from; page <= to; page += 1) {
+    const content = extractPageText(text, page);
+    if (content) pages.push({ page, text: content });
+    else missing.push(page);
+  }
+  if (!pages.length) {
+    const found = [...text.matchAll(/^Page (\d+)\s*$/gm)].map((match) => Number(match[1]));
+    throw new Error(found.length
+      ? `Pages ${from}-${to} were not found in the extracted text. This file has pages ${found[0]}-${found[found.length - 1]}.`
+      : 'This file has no page marks. Page summaries work for PDF text extracted by Ask NOVA.');
+  }
+  const joined = pages.map((item) => `Page ${item.page}\n${item.text}`).join('\n\n');
+  const body = bullets ? summarizeDocument(joined, 7, true) : summarizeDocument(joined, 5);
+  const note = missing.length ? `\n\nPages not found in the indexed text: ${missing.join(', ')}.` : '';
+  return `**Pages ${from}–${to}** (${pages.length} page(s) indexed)\n\n${body}${note}`;
+}
+
+export function countInDocument(text: string, term: string): string {
+  const query = term.trim();
+  if (!query) return 'Tell me the word or phrase to count.';
+  if (query.length > 120) return 'Use a shorter word or phrase (120 characters or fewer).';
+  let total = 0;
+  const pages = new Set<string>();
+  let page = '';
+  const selected = query.toLowerCase();
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trim();
+    const pageMatch = /^Page (\d+)$/i.exec(line);
+    if (pageMatch) { page = pageMatch[1]; continue; }
+    const lower = line.toLowerCase();
+    let position = 0;
+    for (;;) {
+      const found = lower.indexOf(selected, position);
+      if (found < 0) break;
+      total += 1;
+      if (page) pages.add(page);
+      position = found + Math.max(1, selected.length);
+    }
+  }
+  if (!total) return `I could not find “${query}” in the extracted text.`;
+  return `**${total}** occurrence(s) of “${query}” found${pages.size ? ` on page(s) ${[...pages].join(', ')}` : ''}. Counts are case-insensitive and use the extracted text.`;
 }
 
 export { SUPPORTED };
