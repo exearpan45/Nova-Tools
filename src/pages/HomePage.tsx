@@ -8,7 +8,6 @@ import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDES } from '../data/guidesData';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
-import { getTrendingSlugs } from '../discovery/toolVisuals';
 import { VisualFinder } from '../components/VisualFinder';
 import { ToolVisualCard } from '../components/ToolVisualCard';
 import { CategoryExplorer } from '../components/CategoryExplorer';
@@ -51,6 +50,7 @@ export const HomePage: React.FC = () => {
   const totalTools = tools.length;
   const [heroPage, setHeroPage] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [trendingRefresh, setTrendingRefresh] = useState(0);
   const heroCatalogTools = useMemo(() => {
     const preferred = [...tools.filter((tool) => tool.featured), ...tools.filter((tool) => tool.popular)];
     const ordered = [...preferred, ...tools.filter((tool) => !preferred.some((item) => item.slug === tool.slug))];
@@ -78,9 +78,15 @@ export const HomePage: React.FC = () => {
     const popular = tools.filter((tool) => tool.popular && !tool.featured);
     return [...features, ...popular].slice(0, 4);
   }, [tools]);
+  // Fresh discovery rotation per homepage visit; never uses this browser's local usage history.
   const trending = useMemo(() => {
-    return getTrendingSlugs(4).map((slug) => toolsBySlug.get(slug)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
-  }, [toolsBySlug]);
+    const pool = [...tools];
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 4);
+  }, [tools, trendingRefresh]);
 
   const openSuite = (id: ToolSuite) => {
     const route = SUITE_LANDING_PAGES.find((page) => page.suite === id)?.path;
@@ -244,15 +250,15 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* TRENDING (real local usage only) */}
+      {/* TRENDING DISCOVERY (fresh randomized selection per visit) */}
       {trending.length > 0 && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-800 dark:text-cyan-300">Your last 14 days</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Trending on this device</h2>
+              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-800 dark:text-cyan-300">Fresh discovery</p>
+              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Trending tools</h2>
             </div>
-            <span className="text-[10px] text-slate-400">Based on tools you opened locally. No site-wide counts are invented.</span>
+            <button type="button" onClick={() => setTrendingRefresh((value) => value + 1)} className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/5 px-3 py-1.5 text-[10px] font-bold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-300"><Sparkles className="h-3 w-3" /> Refresh picks</button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {trending.map((tool) => (

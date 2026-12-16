@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { evaluateExpression, tryEvaluateExpression } from '../src/features/askNova/math';
+import { evaluateExpression, evaluateExpressionWithSteps, tryEvaluateExpression } from '../src/features/askNova/math';
 import { runNovaAssistant, runFlow } from '../src/features/askNova/assistant';
-import { summarizeDocument, answerFromDocument, parseCsv } from '../src/features/askNova/documents';
+import { summarizeDocument, answerFromDocument, extractDocumentDetails, findInDocument, parseCsv, parsePdfPageSelection, matchPdfPageSpec } from '../src/features/askNova/documents';
+import { normalizeRichText } from '../src/features/askNova/RichText';
 
 let checks = 0;
 const ok = (label: string, condition: boolean) => {
@@ -11,6 +12,17 @@ const ok = (label: string, condition: boolean) => {
 };
 
 console.log('Ask NOVA 2.0 engine tests');
+assert.equal(normalizeRichText('Answer' + String.fromCharCode(92) + 'n' + String.fromCharCode(92) + 'n### Steps' + String.fromCharCode(92) + 'n1. First'), 'Answer' + String.fromCharCode(10) + String.fromCharCode(10) + '### Steps' + String.fromCharCode(10) + '1. First');
+ok('escaped newlines render as real paragraphs and headings', true);
+assert.deepEqual(parsePdfPageSelection('1, 3-5, 8', 10), [1, 3, 4, 5, 8]);
+assert.deepEqual(parsePdfPageSelection('pages 2 to 4', 6), [2, 3, 4]);
+assert.throws(() => parsePdfPageSelection('12', 10), /outside this PDF/);
+assert.throws(() => parsePdfPageSelection('2-12', 10), /outside this PDF/);
+assert.deepEqual(parsePdfPageSelection('pages 2 through 4', 6), [2, 3, 4]);
+assert.equal(matchPdfPageSpec('Please extract pages 2 through 4 from this PDF'), '2 through 4');
+assert.equal(matchPdfPageSpec('extract pages 2, 4 and 5'), '2, 4 and 5');
+assert.throws(() => parsePdfPageSelection('5-2', 10), /ascending/);
+ok('PDF page selection handles individual pages, ranges and invalid input', true);
 
 // Safe maths
 assert.equal(evaluateExpression('2 + 3 * 4'), 14);
@@ -24,7 +36,11 @@ assert.equal(evaluateExpression('200 + 10%'), 220);
 assert.equal(evaluateExpression('200 * 10%'), 20);
 assert.equal(evaluateExpression('50%'), 0.5);
 assert.equal(evaluateExpression('7 mod 3'), 1);
-ok('arithmetic, precedence, functions, percent and factorials', true);
+const traced = evaluateExpressionWithSteps('2 + 3 * (4 - 1)');
+assert.equal(traced.value, 11);
+assert.ok(traced.steps.some((step) => step.includes('4 - 1')));
+assert.ok(traced.steps.some((step) => step.includes('3 × 3')));
+ok('arithmetic, precedence, functions, percent, factorials and operation traces', true);
 assert.throws(() => evaluateExpression('10 / 0'), /zero/);
 assert.throws(() => evaluateExpression('2 +'), /incomplete|extra|Unexpected/i);
 assert.equal(tryEvaluateExpression('abc + 2'), null);
@@ -48,7 +64,13 @@ ok('percentage change is 25%', change.text.includes('25'));
 const equation = await ask('solve 2x + 5 = 13');
 ok('linear equation returns x = 4', /x\s*=\s*\*\*4\*\*/.test(equation.text));
 const quadratic = await ask('x^2 - 5x + 6 = 0');
-ok('quadratic returns two roots', quadratic.text.includes('3') && quadratic.text.includes('2'));
+ok('quadratic returns two roots and a worked derivation', quadratic.text.includes('3') && quadratic.text.includes('2') && (quadratic.steps || []).some((step) => /discriminant/i.test(step)) && (quadratic.steps || []).some((step) => /quadratic formula/i.test(step)));
+const cubic = await ask('x^3 - 1 = 0');
+ok('higher-degree equations are rejected instead of being mis-solved', cubic.error === true && /linear and quadratic/i.test(cubic.text));
+const arithmetic = await ask('Calculate 2 + 3 * (4 - 1)');
+ok('arithmetic answer includes actual operation-by-operation working', arithmetic.text.includes('11') && /Multiply before addition|order of operations/i.test(arithmetic.text) && (arithmetic.steps?.length || 0) >= 4);
+const trig = await ask('What is sin(pi / 2)?');
+ok('trigonometric calculation includes function evaluation steps', trig.text.includes('1') && /sin\(/i.test(trig.text));
 const units = await ask('convert 10 km to miles');
 ok('unit conversion works', units.text.includes('6.2137'));
 const temperature = await ask('convert 100 C to F');
@@ -94,6 +116,14 @@ const summary = summarizeDocument(documentText, 3);
 ok('extractive summary returns real sentences', summary.length > 40 && documentText.includes(summary.split('. ')[0]));
 const answer = answerFromDocument(documentText, 'How many tools are included?');
 ok('document Q&A finds the relevant sentence', answer.includes('158 tools'));
+const details = extractDocumentDetails('Prepared by Arpan Goswami on 2026-12-15. Contact arpan@example.com or visit https://nova.example.com.');
+ok('document detail extraction finds likely names, dates, emails and links', /Arpan Goswami/.test(details) && /arpan@example.com/.test(details) && /2026-12-15/.test(details));
+const located = findInDocument('Page 1\nNOVA Tools includes browser utilities.\n\nPage 2\nArpan Goswami created NOVA Tools.', 'Arpan Goswami');
+ok('exact document search returns matching page references', located.includes('Page 2') && located.includes('Arpan Goswami'));
+const docSearch = await ask('Find every occurrence of Arpan', { mode: 'docs', doc: { name: 'people.pdf', kind: 'PDF', text: 'Page 1\nArpan Goswami signed the form.\n\nPage 2\nArpan appears again.' } });
+ok('Ask NOVA understands natural-language exact searches in documents', docSearch.text.includes('Arpan') && docSearch.text.includes('Page 1'));
+const docDetails = await ask('Extract all names and contact details', { mode: 'docs', doc: { name: 'contacts.txt', kind: 'TXT', text: 'Prepared by Arpan Goswami. Contact arpan@example.com.' } });
+ok('Ask NOVA routes detail extraction requests to the local extractor', docDetails.text.includes('Arpan Goswami') && docDetails.text.includes('arpan@example.com'));
 const missing = answerFromDocument(documentText, 'What is the stock price?');
 ok('document Q&A admits when the answer is absent', /did not find/i.test(missing));
 

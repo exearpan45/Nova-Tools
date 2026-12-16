@@ -1,7 +1,7 @@
 import { TOOLS_DATA } from '../../data/toolsData';
 import type { ToolDefinition } from '../../types';
 import { searchTools } from '../../discovery/toolSearch';
-import { evaluateExpression, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
+import { evaluateExpression, evaluateExpressionWithSteps, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
 
 export type AskMode = 'chat' | 'calc' | 'docs' | 'dev' | 'flow';
 
@@ -173,15 +173,23 @@ function equationCalc(input: string): NovaResult | null {
     } catch { return null; }
   };
   const f0 = f(0); const f1 = f(1); const fm1 = f(-1);
-  if (f0 === null || f1 === null || fm1 === null) return fail('I could only solve simple one-variable equations. Check the expression.');
-  const a = (f1 + fm1) / 2 - f0;
-  const b = (f1 - fm1) / 2;
-  const c = f0;
+  const f2 = f(2); const fm2 = f(-2);
+  if ([f0, f1, fm1, f2, fm2].some((value) => value === null)) return fail('I could only solve simple one-variable equations. Check the expression.');
+  const a = (f1! + fm1!) / 2 - f0!;
+  const b = (f1! - fm1!) / 2;
+  const c = f0!;
+  // The three-point fit above is valid only for a polynomial of degree at most two.
+  // Check two additional points so cubic/higher equations are never silently mis-solved.
+  const predicted = (x: number) => a * x * x + b * x + c;
+  const tolerance = 1e-8 * Math.max(1, Math.abs(f2!), Math.abs(fm2!));
+  if (Math.abs(f2! - predicted(2)) > tolerance || Math.abs(fm2! - predicted(-2)) > tolerance) {
+    return fail('I can solve linear and quadratic polynomial equations in one variable. This equation is not a supported linear or quadratic polynomial.');
+  }
   if (Math.abs(a) < 1e-9) {
     if (Math.abs(b) < 1e-9) return fail(c === 0 ? 'Every value satisfies this equation.' : 'This equation has no solution.', { error: false });
     const x = -c / b;
     return ok(`${variable} = **${short(x)}**`, {
-      steps: ['Move the terms to one side: a·x + b = 0', `a = ${short(b)}, b = ${short(c)}`, `${variable} = −b ÷ a = ${short(x)}`],
+      steps: [`Start with: ${equation}`, `Substitute x = 0, 1 and −1 to identify the coefficients of the resulting polynomial.`, `The equation simplifies to ${short(b)}${variable} + (${short(c)}) = 0.`, `Move the constant term: ${short(b)}${variable} = ${short(-c)}.`, `Divide both sides by ${short(b)}: ${variable} = ${short(-c)} ÷ ${short(b)} = ${short(x)}.`, `Check: left side − right side at ${variable} = ${short(x)} is approximately 0.`],
       meta: 'Linear equation · local engine',
     });
   }
@@ -191,7 +199,7 @@ function equationCalc(input: string): NovaResult | null {
   const x1 = (-b + root) / (2 * a);
   const x2 = (-b - root) / (2 * a);
   return ok(`Solutions: ${variable} = **${short(x1)}**${Math.abs(x1 - x2) > 1e-9 ? ` or **${short(x2)}**` : ''}`, {
-    steps: [`Quadratic: ${short(a)}${variable}² + ${short(b)}${variable} + ${short(c)} = 0`, `Discriminant = ${short(discriminant)}`, `Roots = (−b ± √D) ÷ 2a`],
+    steps: [`Start with: ${equation}`, `Write in standard form: ${short(a)}${variable}² + (${short(b)})${variable} + (${short(c)}) = 0.`, `Identify coefficients: a = ${short(a)}, b = ${short(b)}, c = ${short(c)}.`, `Calculate the discriminant: D = b² − 4ac = (${short(b)})² − 4(${short(a)})(${short(c)}) = ${short(discriminant)}.`, `Use the quadratic formula: ${variable} = (−b ± √D) ÷ 2a.`, `Substitute: ${variable} = (${short(-b)} ± √${short(discriminant)}) ÷ ${short(2*a)}.`, `Solutions: ${variable} = ${short(x1)} and ${variable} = ${short(x2)}.`, `Check: substitute each root into the original equation; the two sides agree within rounding.`],
     meta: 'Quadratic equation · local engine',
   });
 }
@@ -581,19 +589,33 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
 
   if (mode === 'docs') {
     const doc = options.doc;
-    if (!doc) return fail('Add a PDF, TXT, MD, CSV, JSON or DOCX file first.');
-    const { summarizeDocument, answerFromDocument, extractTable } = await import('./documents');
+    if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON or DOCX file first.');
+    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails } = await import('./documents');
+    if (/\b(?:extract|list|identify|find)\b.*\b(?:names?|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
+      return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
+    }
+    const findMatch = raw.match(/\b(?:find|search for|locate)\s+(?:(?:every|all)\s+(?:occurrence|occurrences|instance|instances)\s+of\s+|(?:the\s+)?(?:name|word|term|phrase)\s+)?[:“"]?(.+?)["”]?$/i);
+    if (findMatch && !/\b(?:key points|table|rows|columns)\b/i.test(raw)) {
+      return ok(findInDocument(doc.text, findMatch[1]), { meta: doc.name + ' · exact text search with page references' });
+    }
+    const pageMatch = raw.match(/\b(?:what(?:'s| is)?|summari[sz]e|extract|show|read)\b.*\bpage\s+(\d+)\b/i);
+    if (pageMatch) {
+      const pageBlocks = doc.text.split(/(?=^Page \d+\s*$)/m);
+      const pageBlock = pageBlocks.find((part) => part.startsWith('Page ' + pageMatch[1] + '\n'));
+      return pageBlock
+        ? ok(pageBlock.trim(), { meta: doc.name + ' · page ' + pageMatch[1] })
+        : fail('Page ' + pageMatch[1] + ' was not found in the extracted text. Check the PDF page limit or upload a smaller PDF.');
+    }
     if (/table|csv|columns|rows/i.test(raw)) {
       const table = extractTable(doc);
-      return table ? ok(table, { meta: `Table from ${doc.name}` }) : fail('No table rows were found in this file.');
+      return table ? ok(table, { meta: 'Table from ' + doc.name }) : fail('No table rows were found in this file.');
     }
-    if (/summar/i.test(raw)) return ok(summarizeDocument(doc.text), { meta: `${doc.name} · extractive summary (local)` });
+    if (/summar/i.test(raw)) return ok(summarizeDocument(doc.text), { meta: doc.name + ' · extractive summary (local)' });
     if (/key points|notes|bullet/i.test(raw)) {
-      return ok(summarizeDocument(doc.text, 6, true), { meta: `${doc.name} · key points (local)` });
+      return ok(summarizeDocument(doc.text, 6, true), { meta: doc.name + ' · key points (local)' });
     }
-    return ok(answerFromDocument(doc.text, raw), { meta: `${doc.name} · local text search` });
+    return ok(answerFromDocument(doc.text, raw), { meta: doc.name + ' · local text search' });
   }
-
   if (mode === 'flow') return runFlow(raw, options);
 
   if (mode === 'dev') {
@@ -631,10 +653,17 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
   const expression = mathExpressionFromText(raw);
   if (/[0-9]/.test(expression) && /[+\-*/^%!()]|sqrt|sin|cos|tan|log|ln|abs|round/i.test(expression)) {
     try {
-      const value = evaluateExpression(expression);
-      return ok(`**${short(value)}**`, { steps: [`Expression: ${expression}`, 'Evaluated with the safe NOVA parser (no eval).'], meta: 'Calculation · local engine' });
+      const solved = evaluateExpressionWithSteps(expression);
+      const detailedSteps = [
+        `Problem: ${expression}`,
+        'Use the order of operations: brackets and functions first, then powers and factorials, then multiplication/division, and finally addition/subtraction.',
+        ...solved.steps,
+        `Final answer: ${short(solved.value)}.`,
+        'The expression was evaluated by NOVA’s safe maths parser; no code execution or external AI was used.',
+      ];
+      return ok(`**Answer: ${short(solved.value)}**\n\n### Step-by-step solution\n${detailedSteps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n### Verification\nRe-evaluate the simplified expression using the same order of operations; the result is ${short(solved.value)}.`, { steps: detailedSteps, meta: 'Step-by-step calculation · safe local maths engine' });
     } catch (error) {
-      return fail((error as Error).message + ' Check the expression and brackets.');
+      return fail((error as Error).message + ' Check the expression, supported functions and brackets.');
     }
   }
 

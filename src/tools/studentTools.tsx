@@ -61,6 +61,12 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
 
   // Scientific Calc display
   const [calcDisplay, setCalcDisplay] = useState<string>('0');
+  const [calcAngle, setCalcAngle] = useState<'DEG' | 'RAD'>('DEG');
+  const [calcShift, setCalcShift] = useState(false);
+  const [calcModel, setCalcModel] = useState<'fx-82MS' | 'fx-991ES Plus' | 'fx-991EX ClassWiz' | 'fx-991CW'>('fx-991EX ClassWiz');
+  const [calcAns, setCalcAns] = useState('0');
+  const [calcMemory, setCalcMemory] = useState(0);
+  const [calcHistory, setCalcHistory] = useState<{ expr: string; result: string }[]>([]);
 
   // Random Question picker
   const [questionsInput, setQuestionsInput] = useState<string>(
@@ -152,21 +158,59 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
     };
   }, [num1, den1, fracOp, num2, den2]);
 
-  // Scientific Calc Handlers
+  // Scientific calculator engine and physical-keyboard support.
+  const insertCalc = (value: string) => setCalcDisplay((prev) =>
+    prev === '0' || prev === 'Error' ? value : prev + value
+  );
   const handleCalcButton = (btn: string) => {
-    if (btn === 'C') {
-      setCalcDisplay('0');
-    } else if (btn === '=') {
-      const evaluation = evaluateSafeMath(calcDisplay);
-      if (evaluation.error || evaluation.result === undefined) {
-        setCalcDisplay('Error');
-      } else {
-        setCalcDisplay(String(evaluation.result));
-      }
-    } else {
-      setCalcDisplay((prev) => (prev === '0' || prev === 'Error' ? btn : prev + btn));
+    if (btn === 'MC') { setCalcMemory(0); return; }
+    if (btn === 'MR') { insertCalc(String(calcMemory)); return; }
+    if (btn === 'M+' || btn === 'M-') {
+      const value = evaluateSafeMath(calcDisplay.replace(/Ans/g, calcAns), calcAngle);
+      if (!value.error && value.result !== undefined) setCalcMemory((m) => m + (btn === 'M+' ? value.result! : -value.result!));
+      return;
     }
+    if (btn === 'AC' || btn === 'C') { setCalcDisplay('0'); return; }
+    if (btn === 'DEL') { setCalcDisplay((prev) => prev.length <= 1 || prev === 'Error' ? '0' : prev.slice(0, -1)); return; }
+    if (btn === 'Ans') { insertCalc('Ans'); return; }
+    if (btn === '=') {
+      const expression = calcDisplay.replace(/Ans/g, calcAns);
+      const evaluation = evaluateSafeMath(expression, calcAngle);
+      if (evaluation.error || evaluation.result === undefined) setCalcDisplay('Error');
+      else {
+        const result = String(Number(evaluation.result.toPrecision(12)));
+        setCalcHistory((history) => [{ expr: calcDisplay, result }, ...history].slice(0, 12));
+        setCalcAns(result);
+        setCalcDisplay(result);
+      }
+      return;
+    }
+    const aliases: Record<string, string> = { '×': '*', '÷': '/', 'π': 'π', '√': 'sqrt(', 'x²': '^2', 'x³': '^3', 'x!': 'fact(', 'abs': 'abs(', 'sinh': 'sinh(', 'cosh': 'cosh(', 'tanh': 'tanh(', '10ˣ': '10^(', 'eˣ': 'exp(', 'sin⁻¹': 'asin(', 'cos⁻¹': 'acos(', 'tan⁻¹': 'atan(', 'logₐ': 'log(', 'ln': 'ln(', '1/x': '1/(' };
+    insertCalc(aliases[btn] ?? btn);
   };
+
+  const calcPreview = useMemo(() => {
+    if (!calcDisplay || calcDisplay === 'Error') return null;
+    const preview = evaluateSafeMath(calcDisplay.replace(/Ans/g, calcAns), calcAngle);
+    return preview.error || preview.result === undefined ? null : String(Number(preview.result.toPrecision(12)));
+  }, [calcDisplay, calcAns, calcAngle]);
+
+  useEffect(() => {
+    if (toolSlug !== 'scientific-calculator') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      const key = event.key;
+      if (/^[0-9.]$/.test(key) || ['+', '-', '*', '/', '^', '%', '(', ')'].includes(key)) {
+        event.preventDefault(); handleCalcButton(key);
+      } else if (key === 'Enter' || key === '=') { event.preventDefault(); handleCalcButton('='); }
+      else if (key === 'Backspace') { event.preventDefault(); handleCalcButton('DEL'); }
+      else if (key === 'Escape' || key === 'Delete') { event.preventDefault(); handleCalcButton('AC'); }
+      else if (key.toLowerCase() === 'p') { event.preventDefault(); handleCalcButton('π'); }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [toolSlug, calcAngle, calcAns, calcDisplay]);
 
   const handlePickQuestion = () => {
     const list = questionsInput
@@ -465,39 +509,82 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
         </div>
       )}
 
-      {/* Scientific Calculator */}
+      {/* NOVA Scientific Calculator — smart, responsive workspace */}
       {toolSlug === 'scientific-calculator' && (
-        <div className="max-w-md mx-auto p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-lg space-y-4">
-          <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 text-right overflow-x-auto border border-slate-200 dark:border-slate-800">
-            <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">
-              {calcDisplay}
-            </span>
+        <section className="mx-auto w-full max-w-5xl space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-500"><span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,.8)]" /> NOVA Math Engine</div>
+              <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">Smart Scientific Calculator</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">A focused workspace for everyday maths, scientific functions and quick calculations.</p>
+            </div>
+            <select aria-label="Calculator layout" value={calcModel} onChange={(e) => setCalcModel(e.target.value as typeof calcModel)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+              <option>fx-82MS</option><option>fx-991ES Plus</option><option>fx-991EX ClassWiz</option><option>fx-991CW</option>
+            </select>
           </div>
-
-          <div className="grid grid-cols-4 gap-2 text-xs font-semibold">
-            {['sin(', 'cos(', 'tan(', 'C', 'sqrt(', 'log(', 'π', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '(', ')'].map((btn) => (
-              <button
-                key={btn}
-                onClick={() => handleCalcButton(btn)}
-                className={`py-3 rounded-xl transition-colors ${
-                  btn === 'C'
-                    ? 'bg-rose-500/15 text-rose-600 hover:bg-rose-500/25'
-                    : ['÷', '×', '-', '+'].includes(btn)
-                    ? 'bg-violet-600 text-white hover:bg-violet-500'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                {btn}
-              </button>
-            ))}
-            <button
-              onClick={() => handleCalcButton('=')}
-              className="col-span-4 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm shadow"
-            >
-              =
-            </button>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+            <div className="overflow-hidden rounded-[1.8rem] border border-slate-300/80 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300 p-3 shadow-xl dark:border-slate-700 dark:from-[#1d293b] dark:via-[#172235] dark:to-[#0b1220] sm:p-5">
+              <div className="mb-3 flex items-center justify-between px-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                <span>NOVA / {calcModel}</span><span>Natural display</span>
+              </div>
+              <div className="mb-3 rounded-2xl border border-emerald-950/20 bg-gradient-to-br from-[#e7f0d8] to-[#c6d8b4] p-4 text-slate-900 shadow-inner sm:p-5">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                  <span>{calcShift ? 'SHIFT ACTIVE' : 'READY'} · {calcAngle}</span><span>M: {Number(calcMemory.toPrecision(8))}</span>
+                </div>
+                <div aria-live="polite" aria-label="Calculator display" className="mt-4 min-h-14 break-all text-right font-mono text-2xl font-bold tracking-tight sm:text-4xl">{calcDisplay}</div>
+                <div className="mt-2 flex min-h-5 items-center justify-between gap-2 border-t border-slate-700/15 pt-2 text-[11px] text-slate-600">
+                  <span className="truncate">Ans = {calcAns}</span>
+                  <span className="shrink-0 font-semibold">{calcPreview !== null ? 'Preview' : ' '}{calcPreview !== null ? ' · ' + calcPreview : ''}</span>
+                </div>
+              </div>
+              <div className="mb-3 flex flex-wrap gap-2">
+                <button onClick={() => setCalcAngle(calcAngle === 'DEG' ? 'RAD' : 'DEG')} className="rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-black text-white shadow-sm hover:bg-slate-700">{calcAngle}</button>
+                <button onClick={() => setCalcShift(!calcShift)} className={`rounded-xl px-3 py-2 text-[11px] font-black text-white shadow-sm ${calcShift ? 'bg-amber-600' : 'bg-slate-600 hover:bg-slate-500'}`}>SHIFT</button>
+                {['MC','MR','M+','M-'].map((key) => <button key={key} onClick={() => handleCalcButton(key)} className="rounded-xl bg-slate-600 px-3 py-2 text-[11px] font-black text-white shadow-sm hover:bg-slate-500">{key}</button>)}
+                <button onClick={() => { setCalcDisplay('0'); setCalcAns('0'); setCalcHistory([]); }} className="ml-auto rounded-xl border border-slate-400/50 bg-white/70 px-3 py-2 text-[11px] font-bold text-slate-700 hover:bg-white">Reset</button>
+              </div>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                {(calcModel === 'fx-82MS'
+                  ? ['sin(', 'cos(', 'tan(', '√', 'log(', 'ln', 'x²', '^', '(', ')', '7', '8', '9', 'DEL', '÷', '4', '5', '6', '×', 'AC', '1', '2', '3', '-', 'π', '0', '.', '%', '+', '=']
+                  : calcModel === 'fx-991CW'
+                  ? ['sin(', 'cos(', 'tan(', 'log(', 'ln', 'asin(', 'acos(', 'atan(', '√', 'x²', 'x³', '^', '(', ')', 'DEL', '7', '8', '9', '÷', 'AC', '4', '5', '6', '×', 'π', '1', '2', '3', '-', 'e', '0', '.', '%', '+', '=']
+                  : ['sin(', 'cos(', 'tan(', '√', 'log(', 'ln', 'asin(', 'acos(', 'atan(', 'sinh', 'cosh', 'tanh', 'x²', 'x³', 'x!', 'abs', '1/x', '10ˣ', 'eˣ', '(', ')', 'DEL', '7', '8', '9', '÷', 'AC', '4', '5', '6', '×', 'π', '1', '2', '3', '-', 'e', '0', '.', '%', '+', '=']
+                ).map((key, index) => {
+                  const isAction = ['AC', 'DEL', '='].includes(key);
+                  const isOperator = ['÷', '×', '-', '+', '^', '%'].includes(key);
+                  const shown = key.endsWith('(') ? key.slice(0, -1) : key;
+                  return <button key={key + index} type="button" onClick={() => handleCalcButton(calcShift && key === 'sin(' ? 'sin⁻¹' : calcShift && key === 'cos(' ? 'cos⁻¹' : calcShift && key === 'tan(' ? 'tan⁻¹' : key)}
+                    className={`min-h-11 rounded-xl border border-slate-400/40 px-1 py-2 text-xs font-extrabold shadow-sm transition hover:-translate-y-0.5 active:translate-y-px sm:min-h-12 sm:text-sm ${key === '=' ? 'col-span-2 bg-cyan-600 text-white hover:bg-cyan-500' : key === 'AC' ? 'bg-rose-600 text-white' : key === 'DEL' ? 'bg-amber-500 text-slate-950' : isOperator ? 'bg-slate-700 text-white hover:bg-slate-600' : isAction ? 'bg-slate-600 text-white' : 'bg-white text-slate-900 hover:bg-cyan-50 dark:bg-slate-200'}`}>
+                    {key === 'sqrt(' ? '√' : shown}
+                  </button>;
+                })}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                <span>Keyboard: numbers · operators · Enter · Backspace · Esc</span>
+                <button onClick={() => copyToClipboard(calcDisplay === 'Error' ? '' : calcDisplay)} className="font-bold text-cyan-700 hover:underline dark:text-cyan-300">Copy expression</button>
+              </div>
+            </div>
+            <aside className="space-y-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">Quick controls</h3>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button onClick={() => handleCalcButton('Ans')} className="rounded-xl bg-cyan-500/10 px-3 py-3 text-left text-xs font-bold text-cyan-700 dark:text-cyan-300">ANS <span className="mt-1 block text-[10px] font-normal opacity-70">Last answer</span></button>
+                  <button onClick={() => handleCalcButton('π')} className="rounded-xl bg-violet-500/10 px-3 py-3 text-left text-xs font-bold text-violet-700 dark:text-violet-300">π <span className="mt-1 block text-[10px] font-normal opacity-70">Pi constant</span></button>
+                  <button onClick={() => handleCalcButton('e')} className="rounded-xl bg-emerald-500/10 px-3 py-3 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300">e <span className="mt-1 block text-[10px] font-normal opacity-70">Euler constant</span></button>
+                  <button onClick={() => handleCalcButton('x!')} className="rounded-xl bg-amber-500/10 px-3 py-3 text-left text-xs font-bold text-amber-700 dark:text-amber-300">x! <span className="mt-1 block text-[10px] font-normal opacity-70">Factorial</span></button>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center justify-between"><h3 className="text-xs font-black uppercase tracking-wider text-slate-500">Recent calculations</h3><button onClick={() => setCalcHistory([])} className="text-[10px] font-bold text-rose-500 hover:underline">Clear</button></div>
+                {calcHistory.length ? <div className="mt-3 max-h-72 space-y-1 overflow-y-auto">{calcHistory.map((item, index) => <button key={index} onClick={() => setCalcDisplay(item.expr)} className="w-full rounded-xl border border-transparent px-2 py-2 text-left transition hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-700 dark:hover:bg-slate-800"><span className="block break-all font-mono text-[11px] text-slate-500">{item.expr}</span><strong className="mt-1 block font-mono text-sm text-cyan-600 dark:text-cyan-300">= {item.result}</strong></button>)}</div> : <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">Your calculations will appear here.</p>}
+              </div>
+              <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs text-slate-600 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-white">Tip</strong><p className="mt-1">Use SHIFT with sin, cos or tan for inverse trigonometry. Switch DEG/RAD to change angle units.</p>
+              </div>
+            </aside>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Random Question / Name Picker */}

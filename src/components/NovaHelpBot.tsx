@@ -8,7 +8,7 @@ import { TOOLS_DATA } from '../data/toolsData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { copyToClipboard } from '../utils/clipboard';
 import { runNovaAssistant, type AskMode, type DocContext } from '../features/askNova/assistant';
-import { extractDocument } from '../features/askNova/documents';
+import { extractDocument, extractPdfPages, matchPdfPageSpec } from '../features/askNova/documents';
 import { RichText } from '../features/askNova/RichText';
 
 type ChatMessage = {
@@ -19,6 +19,8 @@ type ChatMessage = {
   links?: { label: string; path: string }[];
   meta?: string;
   error?: boolean;
+  downloadUrl?: string;
+  downloadName?: string;
   time: number;
 };
 
@@ -122,6 +124,7 @@ export const NovaHelpBot: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<AskMode>('chat');
   const [doc, setDoc] = useState<DocContext | null>(null);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [docBusy, setDocBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>(() => loadConversations());
@@ -188,13 +191,19 @@ export const NovaHelpBot: React.FC = () => {
     setActiveId(next.id);
     setHistoryOpen(false);
     setDoc(null);
+    setSourceFile(null);
     setNotice(null);
   };
 
   const removeConversation = (id: string) => {
     setConversations((current) => {
       const next = current.filter((conversation) => conversation.id !== id);
-      if (id === active?.id) setActiveId(next[0]?.id || '');
+      if (id === active?.id) {
+        setActiveId(next[0]?.id || '');
+        setDoc(null);
+        setSourceFile(null);
+        setNotice(null);
+      }
       return next;
     });
   };
@@ -203,6 +212,7 @@ export const NovaHelpBot: React.FC = () => {
     updateActive((conversation) => ({ ...conversation, title: 'New conversation', messages: [welcome()] }));
     setMode('chat');
     setDoc(null);
+    setSourceFile(null);
     setNotice(null);
   };
 
@@ -217,7 +227,7 @@ export const NovaHelpBot: React.FC = () => {
     const question = value.trim();
     const useMode = forcedMode || mode;
     if (!question || busy) return;
-    if (useMode === 'docs' && !doc) { setNotice('Add a PDF, TXT, MD, CSV, JSON or DOCX file first.'); return; }
+    if (useMode === 'docs' && !doc) { setNotice('Add a PDF, image, TXT, MD, CSV, JSON or DOCX file first.'); return; }
     setChatMode(true);
     setMode(useMode);
     setInput('');
@@ -238,6 +248,19 @@ export const NovaHelpBot: React.FC = () => {
     const token = ++runToken.current;
     const history = messages.filter((message) => !message.error).map((message) => ({ role: message.role, text: message.text }));
     try {
+      const wantsPageExtract = /\b(?:extract|save|export|split)\b.*\bpages?\b|\bpages?\b.*\b(?:extract|save|export|split)\b/i.test(question);
+      if (wantsPageExtract) {
+        if (!sourceFile || !sourceFile.name.toLowerCase().endsWith('.pdf')) throw new Error('Upload a PDF first. I can create a separate PDF directly here.');
+        const pageSpec = matchPdfPageSpec(question);
+        if (!pageSpec) throw new Error('Tell me the page number or range, for example: “Extract page 3” or “Extract pages 2-4”.');
+        const extracted = await extractPdfPages(sourceFile, pageSpec);
+        const url = URL.createObjectURL(extracted.blob);
+        const base = sourceFile.name.replace(/\.pdf$/i, '');
+        const name = base + '.pages-' + extracted.pages.join('-') + '.pdf';
+        if (token !== runToken.current) { URL.revokeObjectURL(url); return; }
+        appendMessage({ id: newId(), role: 'assistant', text: 'Extracted page(s) ' + extracted.pages.join(', ') + ' from a ' + extracted.totalPages + '-page PDF. Your new PDF is ready.', downloadUrl: url, downloadName: name, meta: 'PDF page extraction · processed locally in your browser', time: Date.now() });
+        return;
+      }
       const result = await withTimeout(runNovaAssistant(question, { mode: useMode, doc, history }), ANSWER_TIMEOUT_MS);
       if (token !== runToken.current) return;
       appendMessage({
@@ -273,21 +296,32 @@ export const NovaHelpBot: React.FC = () => {
   };
 
   const onFile = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || busy) return;
     setDocBusy(true);
+    setBusy(true);
     setNotice(null);
-    const { doc: parsed, error } = await extractDocument(file);
-    setDocBusy(false);
-    if (error || !parsed) { setNotice(error || 'The file could not be read.'); return; }
-    setDoc(parsed);
-    setMode('docs');
-    setChatMode(true);
-    appendMessage({
-      id: newId(), role: 'assistant',
-      text: `Loaded **${parsed.name}** (${parsed.kind}, ${parsed.text.length.toLocaleString()} characters). You can ask me to summarize it, extract key points or tables, or answer a question from its text.`,
-      meta: 'Document Assistant · processed in this browser',
-      time: Date.now(),
-    });
+    try {
+      const { doc: parsed, error } = await extractDocument(file);
+      if (error || !parsed) {
+        setNotice(error || 'The file could not be read.');
+        return;
+      }
+      setDoc(parsed);
+      setSourceFile(file);
+      setMode('docs');
+      setChatMode(true);
+      appendMessage({
+        id: newId(), role: 'assistant',
+        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages, or list key points. Image analysis is limited to metadata and text detected by this browser.',
+        meta: 'Document Assistant · processed in this browser',
+        time: Date.now(),
+      });
+    } catch (error) {
+      setNotice('The file could not be processed: ' + (error instanceof Error ? error.message : 'unknown error'));
+    } finally {
+      setDocBusy(false);
+      setBusy(false);
+    }
   };
 
   const copyMessage = async (message: ChatMessage) => {
@@ -354,7 +388,7 @@ export const NovaHelpBot: React.FC = () => {
                         className="min-w-0 flex-1 rounded bg-black/40 px-2 py-1 text-xs outline-none"
                       />
                     ) : (
-                      <button onClick={() => { setActiveId(conversation.id); setHistoryOpen(false); }} className="min-w-0 flex-1 truncate text-left text-xs text-slate-200">{conversation.title}</button>
+                      <button onClick={() => { setActiveId(conversation.id); setDoc(null); setSourceFile(null); setNotice(null); setHistoryOpen(false); }} className="min-w-0 flex-1 truncate text-left text-xs text-slate-200">{conversation.title}</button>
                     )}
                     <button onClick={() => { setRenaming(conversation.id); setRenameValue(conversation.title); }} className="p-1 text-slate-400 hover:text-cyan-300" aria-label="Rename conversation"><Pencil className="h-3 w-3" /></button>
                     <button onClick={() => removeConversation(conversation.id)} className="p-1 text-slate-400 hover:text-rose-400" aria-label="Delete conversation"><Trash2 className="h-3 w-3" /></button>
@@ -383,7 +417,7 @@ export const NovaHelpBot: React.FC = () => {
               <div className="shrink-0 flex items-center gap-2 border-b border-slate-800 bg-[#0a172a] px-3 py-1.5 text-[10px] text-slate-300">
                 <FileText className="h-3 w-3 text-cyan-300" />
                 <span className="min-w-0 flex-1 truncate">{doc.name} · {doc.kind}</span>
-                <button onClick={() => setDoc(null)} className="rounded px-1.5 py-0.5 text-slate-400 hover:bg-white/10" aria-label="Remove document">Remove</button>
+                <button onClick={() => { setDoc(null); setSourceFile(null); }} className="rounded px-1.5 py-0.5 text-slate-400 hover:bg-white/10" aria-label="Remove document">Remove</button>
               </div>
             )}
 
@@ -466,6 +500,7 @@ export const NovaHelpBot: React.FC = () => {
                             </div>
                           )
                         ) : <RichText text={message.text} />}
+                        {message.downloadUrl && message.downloadName && <a href={message.downloadUrl} download={message.downloadName} className="mt-2 inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300">Download {message.downloadName}</a>}
                         {message.steps && message.steps.length > 0 && (
                           <details className="mt-2 rounded-lg border border-slate-700/70 bg-black/20 px-2 py-1.5">
                             <summary className="cursor-pointer text-[10px] font-semibold text-slate-400">Show steps</summary>
@@ -509,8 +544,8 @@ export const NovaHelpBot: React.FC = () => {
 
                 <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 border-t border-slate-800 bg-[#0a172a] p-2.5 pb-[max(0.7rem,env(safe-area-inset-bottom))]">
                   <div className="flex items-end gap-1.5">
-                    <input ref={fileRef} type="file" accept=".pdf,.txt,.md,.markdown,.csv,.json,.docx" className="hidden" onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
-                    <button type="button" onClick={() => fileRef.current?.click()} disabled={docBusy} className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 text-slate-300 hover:bg-white/5 disabled:opacity-40" aria-label="Upload document" title="Upload PDF, TXT, MD, CSV, JSON or DOCX"><Paperclip className="h-4 w-4" /></button>
+                    <input ref={fileRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.md,.markdown,.csv,.json,.docx" className="hidden" onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
+                    <button type="button" onClick={() => fileRef.current?.click()} disabled={docBusy} className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 text-slate-300 hover:bg-white/5 disabled:opacity-40" aria-label="Upload document" title="Upload PDF, image, TXT, MD, CSV, JSON or DOCX"><Paperclip className="h-4 w-4" /></button>
                     <textarea
                       ref={inputRef}
                       value={input}
