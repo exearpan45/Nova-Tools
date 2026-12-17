@@ -28,7 +28,6 @@ const STATIC_ROUTES = [
   '/browser-utilities',
   '/workflows',
   '/changelog',
-  '/whats-new',
   '/tools',
   '/visual-finder',
   '/about',

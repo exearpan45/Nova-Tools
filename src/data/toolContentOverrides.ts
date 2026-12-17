@@ -1,0 +1,408 @@
+import type { ToolDefinition } from '../types';
+
+/**
+ * Hand-written detail content for the older text and developer tools that
+ * previously shipped with the same generated placeholder instructions.
+ * Behaviour notes match the handlers in textTools.tsx, developerTools.tsx and
+ * webTools.tsx; nothing here adds a feature or claim that the tool does not have.
+ */
+export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
+  'uppercase-converter': {
+    description: 'Convert every letter in pasted text to uppercase while keeping line breaks, numbers and punctuation.',
+    seoDescription: 'Convert text to UPPERCASE in your browser while keeping line breaks, punctuation and numbers intact. Free, private and instant.',
+    whatItDoes: [
+      'Converts each letter in your text to uppercase and leaves numbers, spaces, punctuation and line breaks unchanged.',
+      'Useful for headings, labels, coupon codes, SQL keywords or checking how copy looks in all caps before publishing.',
+    ],
+    howToUse: ['Paste or type text into the input box.', 'Read the uppercase result in the output panel; it updates as you type.', 'Copy or download the converted text when it looks right.'],
+    example: { input: 'Order #42: shipped on Friday', output: 'ORDER #42: SHIPPED ON FRIDAY', note: 'Punctuation, digits and the line structure stay as they were.' },
+    howItWorks: 'Applies the browser’s standard JavaScript toUpperCase() method to your text in local memory.',
+    privacyInfo: 'The text stays in this browser tab. Nothing is sent to a server or saved after you close the page.',
+    relatedSlugs: ['lowercase-converter', 'title-case-converter', 'case-converter'],
+  },
+  'lowercase-converter': {
+    description: 'Convert pasted text to lowercase while preserving line breaks, numbers and punctuation.',
+    seoDescription: 'Convert text to lowercase in your browser without uploading it. Keep punctuation and line breaks while changing every letter.',
+    whatItDoes: [
+      'Changes every letter in the supplied text to lowercase without changing digits, punctuation or line breaks.',
+      'A quick way to normalise tags, email addresses, CSS class names or inconsistent copy before you paste it elsewhere.',
+    ],
+    howToUse: ['Paste the text you want to change.', 'Check the lowercase result in the output box.', 'Copy or download the result for your document or code.'],
+    example: { input: 'NOVA Tools — Version 2.0', output: 'nova tools — version 2.0', note: 'The version number, em dash and spacing remain unchanged.' },
+    howItWorks: 'Runs JavaScript toLowerCase() on the input and writes the result straight back to the output field.',
+    privacyInfo: 'All processing happens in your browser. The input is not uploaded or stored in a remote database.',
+    relatedSlugs: ['uppercase-converter', 'title-case-converter', 'case-converter'],
+  },
+  'title-case-converter': {
+    description: 'Convert text to title case by capitalising the first letter of each word and lowercasing the rest.',
+    seoDescription: 'Turn text into Title Case for headings and titles. Capitalises each word and handles short quoted forms in your browser.',
+    whatItDoes: [
+      'Converts words to title case: the first letter of each word is capitalised and the remaining letters are lowercased.',
+      'Keeps short quoted forms such as ‘n’ or ’til lowercase and works with accented Latin letters.',
+    ],
+    howToUse: ['Paste a heading, title or sentence into the input area.', 'Review the title-cased output in real time.', 'Copy the result or adjust specific words manually if your style guide requires it.'],
+    example: { input: 'a GUIDE to browser utilities', output: 'A Guide To Browser Utilities', note: 'Short function words are also capitalised unless they appear as a short quoted form.' },
+    howItWorks: 'Matches words with a Unicode-aware Latin expression, lowercases each word and capitalises its first character, then adjusts short quoted forms.',
+    privacyInfo: 'Text is transformed locally in the browser; no part of the input leaves the page.',
+    relatedSlugs: ['uppercase-converter', 'lowercase-converter', 'sentence-case-converter'],
+  },
+  'remove-duplicate-lines': {
+    description: 'Remove repeated lines from a list while keeping the first occurrence in its original position.',
+    seoDescription: 'Remove duplicate lines from lists in your browser. Choose case-insensitive matching, trimming and empty-line removal options.',
+    whatItDoes: [
+      'Scans a list one line at a time and removes later duplicates so only the first occurrence of each line remains.',
+      'You can ignore letter case, trim spaces before comparing lines and drop empty lines using the available options.',
+    ],
+    howToUse: ['Paste a list with one item per line.', 'Turn on ignore case, trim or drop empty lines if needed.', 'Copy or download the deduplicated list.'],
+    example: { input: 'apple\nbanana\napple\ncherry\nbanana', output: 'apple\nbanana\ncherry', note: 'The first appearance of each line is kept and the original order is preserved.' },
+    howItWorks: 'Tracks a set of normalised line values and keeps a line only when its value has not been seen earlier in the input.',
+    privacyInfo: 'The list is processed in local browser memory and is not uploaded.',
+    relatedSlugs: ['text-sorter', 'remove-extra-spaces', 'text-cleaner'],
+  },
+  'remove-extra-spaces': {
+    description: 'Collapse repeated spaces and tabs, trim line endings and reduce long blank gaps in pasted text.',
+    seoDescription: 'Clean pasted text by collapsing extra spaces and tabs, trimming each line and reducing runs of blank lines in your browser.',
+    whatItDoes: [
+      'Replaces every run of spaces or tabs inside a line with a single space and trims spaces from both ends of each line.',
+      'Also reduces three or more line breaks to a single blank line, which makes copied paragraph text easier to read and format.',
+    ],
+    howToUse: ['Paste text copied from a PDF, email or webpage.', 'Check the cleaned output beside the input.', 'Copy or download the cleaned version for your document.'],
+    example: { input: 'Hello    world  \n\n\nNext   line', output: 'Hello world\n\nNext line', note: 'Extra spaces inside each line are reduced to one and the long blank gap becomes one blank line.' },
+    howItWorks: 'Splits the input into lines, collapses horizontal whitespace with a regular expression, trims each line and joins the result back together.',
+    privacyInfo: 'Cleaning runs only in your browser. The pasted text is not sent to a server.',
+    relatedSlugs: ['text-cleaner', 'remove-duplicate-lines', 'find-and-replace'],
+  },
+  'text-reverser': {
+    description: 'Reverse the order of characters in text while keeping emoji and accented letters intact.',
+    seoDescription: 'Reverse text character by character in your browser. Unicode-aware handling keeps emoji and accented letters intact.',
+    whatItDoes: [
+      'Reverses the order of characters in the input, so the last character becomes the first.',
+      'Works by Unicode code point rather than raw UTF-16 units, so emoji and accented letters are not split into broken pieces.',
+    ],
+    howToUse: ['Type or paste the text you want to reverse.', 'Read the reversed copy in the output panel.', 'Copy the result for puzzles, testing or creative text work.'],
+    example: { input: 'NOVA Tools', output: 'slooN AVON', note: 'Spaces and capitalisation move with their characters.' },
+    howItWorks: 'Splits the string into Unicode code points with Array.from(), reverses the array and joins it back into a string.',
+    privacyInfo: 'The text never leaves your browser tab.',
+    relatedSlugs: ['text-cleaner', 'case-converter', 'word-counter'],
+  },
+  'text-cleaner': {
+    description: 'Clean pasted text by stripping HTML tags, decoding common entities and normalising quotes and dashes.',
+    seoDescription: 'Strip HTML tags, decode entities and normalise curly quotes and dashes in pasted text. Runs locally in your browser.',
+    whatItDoes: [
+      'Removes script, style and other HTML tags from pasted markup and decodes numeric and common named HTML entities.',
+      'Normalises non-breaking spaces, curly quotes and long dashes into plain text characters that are easier to reuse.',
+    ],
+    howToUse: ['Paste copied webpage or document text into the input area.', 'Review the cleaned plain text in the output panel.', 'Copy or download the cleaned text for your notes or publishing tool.'],
+    example: { input: '<p>Hello&nbsp;<strong>world</strong> — “ready”</p>', output: 'Hello world - "ready"', note: 'Tags are removed, the non-breaking space becomes a space and curly punctuation is simplified.' },
+    howItWorks: 'Uses ordered text replacements to remove script, style and tag blocks, decode numeric and named entities, then normalise special spaces and punctuation.',
+    privacyInfo: 'Cleaning is local JavaScript; your text is not transmitted or stored by NOVA Tools.',
+    relatedSlugs: ['remove-extra-spaces', 'html-entity-decoder', 'find-and-replace'],
+  },
+  'find-and-replace': {
+    description: 'Find literal text or a regular expression in your input and replace every match with new text.',
+    seoDescription: 'Replace text with literal or regular-expression matching, optional case-insensitive search, and live preview in your browser.',
+    whatItDoes: [
+      'Searches your text for a literal string or a regular-expression pattern and replaces matches with the replacement text you provide.',
+      'Supports case-insensitive matching and regular expressions so you can update repeated words, punctuation or structured patterns.',
+    ],
+    howToUse: ['Paste your text into the input area.', 'Enter the find text and the replacement text.', 'Enable Regex or ignore case if needed, then review and copy the result.'],
+    example: { input: 'Text: cat, cat\nFind: cat\nReplace: dog', output: 'dog, dog', note: 'With Replace All active, both occurrences are changed in one pass.' },
+    howItWorks: 'Builds a literal or RegExp pattern from your options and applies it to the text with a string replacement operation, returning the updated copy.',
+    privacyInfo: 'Search and replacement happen in local memory; no text is uploaded.',
+    relatedSlugs: ['regex-tester', 'remove-extra-spaces', 'text-cleaner'],
+  },
+  'json-validator': {
+    description: 'Check whether JSON text is valid and report its top-level type and content summary.',
+    seoDescription: 'Validate JSON in your browser. See whether the syntax is valid along with the top-level type and a concise content summary.',
+    whatItDoes: [
+      'Parses the supplied text with JavaScript’s JSON parser and reports whether it is valid.',
+      'For valid input it shows the top-level type (such as object or array) and a short count of the contents it found.',
+    ],
+    howToUse: ['Paste JSON into the input box.', 'Read the validation result: either a summary or a parsing error message.', 'Fix the reported syntax problem and check again.'],
+    example: { input: '{"name":"NOVA","tools":320}', output: 'Valid JSON — Type: object', note: 'Invalid input shows the parser error instead of a summary.' },
+    howItWorks: 'Runs JSON.parse inside a guarded block, then inspects the parsed value to describe its type and top-level size.',
+    privacyInfo: 'Validation is performed locally; the JSON is never sent to a server.',
+    relatedSlugs: ['json-formatter', 'json-minifier', 'json-to-csv'],
+  },
+  'json-minifier': {
+    description: 'Remove unnecessary whitespace from valid JSON to produce a compact single-line output.',
+    seoDescription: 'Minify valid JSON by stripping indentation and extra whitespace in your browser. Invalid JSON returns a clear syntax error.',
+    whatItDoes: [
+      'Checks that the input is valid JSON, then removes indentation, spaces and line breaks that are not needed inside strings.',
+      'Produces a compact string that is easier to paste into configuration files, API payloads or logs.',
+    ],
+    howToUse: ['Paste formatted JSON into the input area.', 'The minified output appears automatically if the JSON is valid.', 'Copy the compact result.'],
+    example: { input: '{\n  "name": "NOVA",\n  "tools": 320\n}', output: '{"name":"NOVA","tools":320}', note: 'Spacing inside quoted strings is preserved; formatting whitespace is removed.' },
+    howItWorks: 'Parses the input first so malformed text fails cleanly, then serialises the value again without indentation.',
+    privacyInfo: 'Parsing and serialising happen in your browser; JSON content is not uploaded.',
+    relatedSlugs: ['json-validator', 'json-formatter', 'json-to-csv'],
+  },
+  'json-to-csv': {
+    description: 'Convert a JSON array of objects into CSV rows with a header row built from the object keys.',
+    seoDescription: 'Convert JSON arrays of objects into CSV for spreadsheets. Column names come from keys; nested values are serialised safely.',
+    whatItDoes: [
+      'Reads a JSON array of plain objects and writes a CSV header from the keys it finds, keeping the first-seen column order.',
+      'Each object becomes one row. Missing fields become empty cells and nested objects or arrays are written as JSON text.',
+    ],
+    howToUse: ['Paste a JSON array of objects, or a single object.', 'Review the CSV output and its header row.', 'Copy or download the CSV and open it in a spreadsheet.'],
+    example: { input: '[{"name":"NOVA","tools":320}]', output: 'name,tools\nNOVA,320', note: 'Every key in the input appears once in the header row.' },
+    howItWorks: 'Validates each item as a plain object, collects the union of keys in order and serialises the rows with CSV quoting for commas and quotes.',
+    privacyInfo: 'The conversion runs locally in your browser; your JSON is not sent to a server.',
+    relatedSlugs: ['csv-to-json', 'json-validator', 'data-converter'],
+  },
+  'csv-to-json': {
+    description: 'Convert CSV rows with a header into a JSON array of objects, turning numeric cells into numbers.',
+    seoDescription: 'Convert CSV into a JSON array of objects in your browser. The first row is used as field names and numeric cells become numbers.',
+    whatItDoes: [
+      'Parses CSV text where the first row is a header and produces one JSON object per data row.',
+      'Numeric-looking cells are converted to numbers, and rows with the wrong number of columns return a clear error instead of being guessed.',
+    ],
+    howToUse: ['Paste CSV text with a header row.', 'Check that each data row has the same number of columns.', 'Review the JSON array, then copy or download it.'],
+    example: { input: 'name,tools\nNOVA,320', output: '[\n  {\n    "name": "NOVA",\n    "tools": 320\n  }\n]', note: 'The header becomes the object keys and the numeric cell becomes a number.' },
+    howItWorks: 'Parses quoted CSV fields, checks every row width against the header, then builds objects with numeric detection for cell values.',
+    privacyInfo: 'CSV parsing happens in your browser; no row data is uploaded.',
+    relatedSlugs: ['json-to-csv', 'csv-viewer', 'json-validator'],
+  },
+  'base64-encoder': {
+    description: 'Encode UTF-8 text as Base64 or URL-safe Base64 directly in your browser.',
+    seoDescription: 'Encode UTF-8 text to standard or URL-safe Base64 in your browser without uploading the input. Copy or download the encoded result.',
+    whatItDoes: [
+      'Encodes UTF-8 text into a Base64 string using the browser’s built-in encoding support.',
+      'The URL-safe option replaces + and / with - and _ and omits padding, which is useful for query strings and tokens.',
+    ],
+    howToUse: ['Paste or type text into the input area.', 'Turn on URL-safe Base64 if the output will be used in a URL or JWT-style token.', 'Copy or download the encoded string.'],
+    example: { input: 'NOVA', output: 'Tk9WQQ==', note: 'With URL-safe mode, Base64 padding and + or / characters are converted for URL use.' },
+    howItWorks: 'Encodes the text to UTF-8 bytes with TextEncoder, converts those bytes to a binary string and applies btoa(); the URL-safe option then swaps characters and strips padding.',
+    privacyInfo: 'Encoding is local to your browser; the input is not transmitted or logged by NOVA Tools.',
+    relatedSlugs: ['base64-decoder', 'base64', 'url-encoder'],
+  },
+  'base64-decoder': {
+    description: 'Decode standard or URL-safe Base64 back into readable UTF-8 text and report invalid input.',
+    seoDescription: 'Decode Base64 or URL-safe Base64 text into readable UTF-8 in your browser. Whitespace and missing padding are accepted safely.',
+    whatItDoes: [
+      'Decodes Base64 text, accepting whitespace, URL-safe - and _ characters and missing trailing padding.',
+      'Reports a clear error when the characters are not valid Base64 or when the bytes do not form readable UTF-8 text.',
+    ],
+    howToUse: ['Paste the Base64 string into the input box.', 'Read the decoded UTF-8 text in the output panel.', 'If an error appears, check for copied characters that are outside A–Z, a–z, 0–9, +, / and =.'],
+    example: { input: 'Tk9WQQ==', output: 'NOVA', note: 'URL-safe strings without padding decode the same way.' },
+    howItWorks: 'Normalises URL-safe characters and padding, decodes with atob(), then converts the bytes to UTF-8 with a fatal TextDecoder so binary data is rejected cleanly.',
+    privacyInfo: 'Decoding happens in local browser memory; the encoded text is not uploaded.',
+    relatedSlugs: ['base64-encoder', 'base64', 'url-decoder'],
+  },
+  'url-decoder': {
+    description: 'Decode percent-encoded URL text and report broken % escapes with their position.',
+    seoDescription: 'Decode percent-encoded URLs or components in your browser. Optional plus-to-space handling and clear errors for broken % escapes.',
+    whatItDoes: [
+      'Decodes percent escapes such as %20 and %2F back into readable URL text using decodeURIComponent().',
+      'You can treat plus signs as spaces for form-encoded query strings, and broken % escapes are reported with the character position.',
+    ],
+    howToUse: ['Paste the encoded URL or component into the input box.', 'Enable “plus as space” if the value came from a form-encoded query string.', 'Copy or download the decoded result.'],
+    example: { input: 'https%3A%2F%2Fnova-tools-dun.vercel.app%2Ftools%3Fq%3Dcsv', output: 'https://nova-tools-dun.vercel.app/tools?q=csv', note: 'Each %XX sequence is converted back to its character.' },
+    howItWorks: 'Optionally replaces plus signs with spaces, validates that every % is followed by two hex digits, then decodes with decodeURIComponent().',
+    privacyInfo: 'Decoding runs in your browser; the input is not sent to a server.',
+    relatedSlugs: ['url-parser', 'url-encoder', 'base64-decoder'],
+  },
+  'jwt-decoder': {
+    description: 'Inspect a JSON Web Token header, payload and time claims without verifying its signature.',
+    seoDescription: 'Decode a JWT header and payload in your browser and read exp and iat time claims. This inspector does not verify the signature.',
+    whatItDoes: [
+      'Splits a JSON Web Token into its header and payload segments and decodes the Base64URL JSON so you can read the claims.',
+      'Shows the expiration time (exp) and issued-at time (iat) as readable dates when those claims are present. It does not verify the signature or trust the token.',
+    ],
+    howToUse: ['Paste a JWT into the input box.', 'Read the decoded header and payload in the output area.', 'To verify a token for authentication, use your server-side library and secret or public key instead.'],
+    example: { input: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJOT1ZBLTciLCJleHAiOjE5MDAwMDAwMDB9.signature', output: '{"header":{"alg":"HS256"},"payload":{"sub":"NOVA-7","exp":1900000000},"expiresAt":"..."}', note: 'A decoded token is not proof that the token is valid or authentic.' },
+    howItWorks: 'Converts each Base64URL segment to standard Base64, decodes it as UTF-8 and parses the JSON. The signature segment is ignored.',
+    privacyInfo: 'Decoding happens locally in your browser, but avoid pasting live production credentials into any website. Prefer a short-lived test token when possible.',
+    relatedSlugs: ['base64-decoder', 'base64-encoder', 'hash-generator'],
+  },
+  'html-entity-encoder': {
+    description: 'Escape HTML-sensitive characters into entities so text displays safely inside markup.',
+    seoDescription: 'Encode &, <, >, double quotes and apostrophes as HTML entities for safe text display in your browser.',
+    whatItDoes: [
+      'Replaces the five HTML-sensitive characters &, <, >, " and \' with their named or numeric entities.',
+      'Useful when you need to show code or user text inside HTML without the browser interpreting it as tags or attributes.',
+    ],
+    howToUse: ['Paste the text or HTML snippet into the input area.', 'Review the encoded output where special characters became entities.', 'Copy the encoded text into your HTML source where it should display literally.'],
+    example: { input: '<a href="x">Link & more</a>', output: '&lt;a href=&quot;x&quot;&gt;Link &amp; more&lt;/a&gt;', note: 'Tags display as readable text instead of rendering as elements.' },
+    howItWorks: 'Applies ordered replacements for &, <, >, double quote and apostrophe with the matching HTML entity sequences.',
+    privacyInfo: 'The conversion runs locally in your browser; pasted text is not uploaded.',
+    relatedSlugs: ['html-entity-decoder', 'html-formatter', 'text-cleaner'],
+  },
+  'html-entity-decoder': {
+    description: 'Decode HTML character entities such as &amp; and &lt; into readable plain text in your browser.',
+    seoDescription: 'Decode named and numeric HTML entities into readable text in your browser. See the result instantly without uploading your input.',
+    whatItDoes: [
+      'Converts HTML entities such as &amp;, &lt;, &gt; and numeric references into the characters they represent.',
+      'Helpful when reading copied markup, RSS descriptions, CMS exports or JSON fields that store entity-escaped text.',
+    ],
+    howToUse: ['Paste the entity-escaped text into the input area.', 'Read the decoded plain text in the output panel.', 'Copy the result for your document or data file.'],
+    example: { input: '&lt;p&gt;Hello &amp; welcome&lt;/p&gt;', output: '<p>Hello & welcome</p>', note: 'The output is plain text; tags are decoded rather than rendered.' },
+    howItWorks: 'Uses the browser DOMParser in text/html mode to decode the entity string, then reads the decoded text content.',
+    privacyInfo: 'Decoding happens in your browser; the markup is not sent to a server.',
+    relatedSlugs: ['html-entity-encoder', 'text-cleaner', 'html-formatter'],
+  },
+  'random-string-generator': {
+    description: 'Generate random strings from selected character sets using browser cryptographic randomness.',
+    seoDescription: 'Generate random strings from 8 to 128 characters with upper, lower, number and symbol sets using crypto.getRandomValues in your browser.',
+    whatItDoes: [
+      'Creates a random string with a length from 8 to 128 characters using your chosen mix of uppercase, lowercase, numbers and symbols.',
+      'Random values come from the browser’s crypto.getRandomValues() API rather than Math.random().',
+    ],
+    howToUse: ['Choose a length with the slider.', 'Select one or more character sets; if all are cleared, lowercase letters are used as a fallback.', 'Copy the generated string. Generate again for a new value.'],
+    example: { input: 'Length: 16; Uppercase, lowercase, numbers', output: 'Example output (varies each time): 7Kp2mQ9xT4vR8sNz', note: 'Every run produces a new value, so the example is illustrative only.' },
+    howItWorks: 'Builds a pool from the checked character sets, picks each character with a rejection-sampled crypto random index and joins the results.',
+    privacyInfo: 'Strings are generated locally in your browser and are never transmitted or stored by NOVA Tools. For passwords, use the dedicated password generator with appropriate settings.',
+    relatedSlugs: ['random-password', 'uuid-generator', 'password-strength-checker'],
+  },
+  'user-agent-parser': {
+    description: 'View your current browser user-agent string, platform, language, CPU cores, screen size and online state.',
+    seoDescription: 'Inspect your current browser environment: user agent, platform, language, hardwareConcurrency, screen resolution, colour depth and online status.',
+    whatItDoes: [
+      'Shows a JSON summary of the browser environment you are using right now: userAgent, platform, language, logical CPU cores, screen resolution, colour depth and online status.',
+      'It reads live browser properties, so it describes the current device and browser rather than parsing an arbitrary pasted log line.',
+    ],
+    howToUse: ['Open the tool in the browser or device you want to check.', 'Read the generated JSON summary in the output panel.', 'Copy the values you need for a bug report or compatibility note.'],
+    example: { input: 'Open the tool in your current browser', output: '{\n  "userAgent": "…",\n  "platform": "…",\n  "language": "en-US",\n  "cores": 8,\n  "screenResolution": "1920x1080",\n  "colorDepth": "24-bit",\n  "online": true\n}', note: 'Values depend on the browser and device that opens the page.' },
+    howItWorks: 'Reads navigator.userAgent, navigator.platform, navigator.language, navigator.hardwareConcurrency, navigator.onLine and the screen dimensions, then formats them as JSON.',
+    privacyInfo: 'The summary is built in your browser from standard navigator and screen properties. It is not uploaded unless you copy and share it yourself.',
+    relatedSlugs: ['http-status-codes', 'url-parser', 'hash-generator'],
+  },
+  'regex-tester': {
+    whatItDoes: [
+      'Tests a regular-expression pattern against sample text and highlights every match.',
+      'Shows each match position and captured group, and previews replacement text when you supply a replacement.',
+    ],
+    example: { input: 'Pattern: support@[a-z.]+\nText: Contact support@nova.example for help.', output: '1 match: support@nova.example (index 8)', note: 'Enable the g flag to find every match instead of only the first.' },
+    howItWorks: 'Builds a RegExp with the selected g, i, m, s and u flags, runs it over the sample text with a 500-match safety limit, then highlights matches and records their index and groups. Syntax errors are shown as an error message.',
+    privacyInfo: 'The pattern and sample text stay in your browser; nothing is sent to a server.',
+  },
+  'cgpa-calculator': {
+    whatItDoes: [
+      'Calculates a credit-weighted grade point average on a 0–10 scale from the courses you enter.',
+      'Add or remove course rows, enter credits and grade points, and read the estimated GPA out of 10.0.',
+    ],
+    example: { input: 'Mathematics — 4 credits — grade 9\nPhysics — 3 credits — grade 8', output: '8.57 / 10.0', note: 'Calculation: (4×9 + 3×8) ÷ 7 credits = 60 ÷ 7 = 8.57.' },
+    howItWorks: 'Adds credit × grade for every course, divides the total by the sum of credits and rounds the result to two decimals with toFixed(2).',
+    privacyInfo: 'Course rows are stored only in page memory and are lost when you reload. Nothing is uploaded or saved to an account.',
+  },
+  'scientific-calculator': {
+    whatItDoes: [
+      'Evaluates scientific expressions with powers, roots, logarithms, trigonometry, factorials and constants.',
+      'Supports DEG and RAD angle modes, memory keys, a 12-entry history and physical-keyboard input.',
+    ],
+    example: { input: 'sqrt(144) + 2^3', output: '20', note: 'The expression preview shows the result before you press =; recent calculations remain in the history list.' },
+    howItWorks: 'Parses the expression with a safe math evaluator, respects the selected DEG or RAD angle mode and rounds displayed results to 12 significant digits. The Ans key inserts the previous answer.',
+    privacyInfo: 'Calculations run entirely in your browser. No expressions or history entries are sent to a server.',
+  },
+  'gradient-generator': {
+    whatItDoes: [
+      'Builds CSS linear or radial gradients from three colours and an angle, with a live preview.',
+      'Copies ready-to-paste background CSS for buttons, banners, cards and hero sections.',
+    ],
+    example: { input: 'Linear, 135°, #7657FF, #00D9FF, #FF6FD8', output: 'background: linear-gradient(135deg, #7657FF, #00D9FF, #FF6FD8);', note: 'Radial mode produces radial-gradient(circle at center, …) and hides the angle slider.' },
+    howItWorks: 'Reads the gradient type, angle and three colour inputs, generates the matching CSS background declaration and updates the preview and code box as you change controls.',
+    privacyInfo: 'The colours and CSS are generated locally in your browser; no design data is uploaded.',
+  },
+  'hash-generator': {
+    whatItDoes: [
+      'Computes SHA-256, SHA-384, SHA-512 and SHA-1 hexadecimal digests of typed text using Web Crypto.',
+      'Lets you switch to uppercase hex and copy all four hashes at once. Empty text shows a prompt instead of hashes.',
+    ],
+    example: { input: 'hello', output: 'SHA-256: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', note: 'SHA-1, SHA-384 and SHA-512 hashes are shown in the same panel; SHA-1 is included for legacy checksum checks, not security.' },
+    howItWorks: 'Encodes the text as UTF-8 with TextEncoder, asks crypto.subtle.digest() for each algorithm and converts the bytes to lowercase hex, optionally uppercasing the display.',
+    privacyInfo: 'Hashing is local and one-way. Your text is not transmitted or stored, but treat a hash of a short secret as sensitive because short inputs can be guessed.',
+  },
+  'csv-viewer': {
+    whatItDoes: [
+      'Displays pasted CSV text as a table with a searchable list of rows.',
+      'The viewer is intentionally simple: it splits rows on new lines and columns on commas, so quoted fields that contain commas are not combined into a single cell.',
+    ],
+    example: { input: 'name,role\nAda,Engineer\nGrace,Admiral', output: 'A table with columns name and role and two data rows: Ada / Engineer and Grace / Admiral.', note: 'The first line is always treated as the header row.' },
+    howItWorks: 'Splits the input on newlines, uses the first line for headers, trims cells and strips surrounding double quotes, then renders the rows and filters them with the search box.',
+    privacyInfo: 'CSV text is parsed in your browser and is not uploaded or saved.',
+  },
+  'readability-checker': {
+    whatItDoes: [
+      'Scores pasted text with the Flesch Reading Ease formula and estimates a US school grade level.',
+      'Shows a plain-language difficulty label and updates while you edit, alongside word and sentence counts.',
+    ],
+    example: { input: 'The cat sat on the mat. The dog ran fast.', output: 'Flesch Reading Ease: 100 / 100 — Very Easy (5th Grade)', note: 'Syllable counts are estimated from vowel groups, so treat the score as a guide rather than a precise editorial grade.' },
+    howItWorks: 'Counts words, sentences and estimated syllables, then applies 206.835 − 1.015 × (words ÷ sentences) − 84.6 × (syllables ÷ words), clamps the result to 0–100 and maps it to a grade band.',
+    privacyInfo: 'The text is analysed locally in your browser and is not sent to a server.',
+  },
+  'random-number': {
+    whatItDoes: [
+      'Generates up to 50 whole numbers between a minimum and maximum value, inclusive.',
+      'If you enter the minimum and maximum in reverse order, the tool swaps them before generating.',
+    ],
+    example: { input: 'Minimum: 1, Maximum: 6, Count: 3', output: 'Example output (varies): 4, 1, 6', note: 'Each draw is independent, so the same number can appear more than once.' },
+    howItWorks: 'Uses Math.min and Math.max to order the bounds, then calls Math.floor(Math.random() × (max − min + 1)) + min for each requested number. Count is kept between 1 and 50.',
+    privacyInfo: 'Numbers are generated locally using Math.random(). This is suitable for games, draws and sampling, but not for passwords, encryption keys or other security tokens.',
+  },
+  'jpg-to-pdf': {
+    whatItDoes: [
+      'Places one or more JPG, PNG, WebP, GIF, BMP or AVIF images into a single PDF, one image per page.',
+      'JPG and PNG files are embedded directly; other browser-supported formats are decoded and embedded as PNG. Animated GIFs use the first frame.',
+    ],
+    example: { input: 'cover.jpg and page-2.png', output: 'A two-page PDF with cover.jpg first and page-2.png second.', note: 'You can reorder selected images before converting; each page uses the image dimensions at 72 dpi.' },
+    howItWorks: 'Creates a new PDF with pdf-lib, embeds each JPG or PNG from its bytes, decodes other image formats through the browser canvas, adds a page per image and offers the finished PDF for download.',
+    privacyInfo: 'Images are read and converted locally in your browser; they are never uploaded to a server.',
+  },
+  'pdf-page-rotator': {
+    whatItDoes: [
+      'Rotates selected pages of a PDF by 90, 180 or 270 degrees clockwise and saves a new copy.',
+      'You can enter individual page numbers or ranges such as 1, 3, 5-8 while leaving all other pages unchanged.',
+    ],
+    example: { input: 'A 12-page PDF; pages 1, 3, 5-8; angle 90° clockwise', output: 'A new PDF where pages 1, 3, 5, 6, 7 and 8 are rotated 90° clockwise.', note: 'Page content is not rasterised; the page rotation value is changed and the rest of the document is preserved.' },
+    howItWorks: 'Loads the PDF with pdf-lib, parses the page-range expression, adds the chosen rotation to each matching page and saves the updated document for download.',
+    privacyInfo: 'PDF processing happens in your browser. Your file is not uploaded.',
+  },
+  'pdf-page-extractor': {
+    whatItDoes: [
+      'Extracts specific pages from a PDF into a new document using page numbers and ranges.',
+      'Accepts entries such as 1, 3, 5-8 and validates them against the page count before building the output file.',
+    ],
+    example: { input: 'A 10-page PDF; extract pages 2-4', output: 'A 3-page PDF containing pages 2, 3 and 4.', note: 'Ranges include both ends, so 2-4 means pages 2, 3 and 4.' },
+    howItWorks: 'Parses the range text, rejects invalid or out-of-range page numbers, copies the matching pages with pdf-lib into a new PDF and publishes the result for download.',
+    privacyInfo: 'The PDF stays on your device. Extraction uses browser code and no upload is performed.',
+  },
+  'pdf-page-deleter': {
+    whatItDoes: [
+      'Removes one or more selected pages from a PDF and saves the remaining pages as a new file.',
+      'Enter a page number, a list or a range. The tool rejects a request that would delete every page.',
+    ],
+    example: { input: 'An 8-page PDF; remove page 3', output: 'A 7-page PDF with page 3 removed and all other pages in their original order.', note: 'Page numbers refer to the original document before deletion.' },
+    howItWorks: 'Loads the PDF with pdf-lib, parses the pages to remove, checks that at least one page remains, deletes the selected indices and saves the new document.',
+    privacyInfo: 'Your PDF is processed locally in the browser and is not uploaded.',
+  },
+  'file-hash-checker': {
+    whatItDoes: [
+      'Calculates SHA-256, SHA-384 and SHA-1 fingerprints of a local file so you can compare it with a trusted checksum.',
+      'The selected file is read on your device and the resulting hex digests can be copied individually.',
+    ],
+    example: { input: 'A local file whose contents are the text hello', output: 'SHA-256: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', note: 'The same panel also shows SHA-384 and SHA-1; matching SHA-1 alone is not a strong security check.' },
+    howItWorks: 'Reads the file into an ArrayBuffer, hashes it with crypto.subtle.digest() for SHA-256, SHA-384 and SHA-1, and converts each digest to hexadecimal.',
+    privacyInfo: 'The file is read locally and never uploaded. Large files can take a moment because hashing uses your device CPU.',
+  },
+  'file-size-checker': {
+    whatItDoes: [
+      'Shows a file’s exact size in bytes, a readable size, reported MIME type and last-modified date.',
+      'Reads metadata from the browser File API without uploading or parsing the file contents.',
+    ],
+    example: { input: 'A 1,536,000-byte PDF file', output: 'Raw Bytes: 1,536,000 bytes\nHuman Readable: 1.46 MB\nMIME Type: application/pdf\nLast Modified: file date', note: 'Readable sizes use 1024-based units and two decimal places.' },
+    howItWorks: 'Reads size, type and lastModified from the selected File object and divides the byte count by powers of 1024 to produce the readable size.',
+    privacyInfo: 'Only file metadata is read in your browser; file contents are not uploaded.',
+  },
+  'file-type-detector': {
+    description: 'Inspect the browser-reported MIME type, filename and size of a selected file as a quick hint.',
+    seoDescription: 'Check the MIME type, name and size a browser reports for a local file. This metadata hint does not inspect magic bytes or guarantee file safety.',
+    whatItDoes: [
+      'Shows the MIME type, filename, raw byte size and last-modified date that the browser reports for a selected file.',
+      'This is metadata only: the tool does not inspect magic bytes, so a misleading extension or missing MIME type is possible.',
+    ],
+    howToUse: ['Select or drop a file from your device.', 'Read the reported MIME type and file details in the breakdown panel.', 'Use the MIME value only as a hint and verify unknown files with a dedicated security scanner when needed.'],
+    example: { input: 'photo.png with browser-reported MIME type image/png', output: 'MIME Type: image/png\nName: photo.png\nRaw Bytes: file size in bytes\nLast Modified: file date', note: 'If the browser cannot determine a type, the tool displays application/octet-stream.' },
+    howItWorks: 'Reads File.name, File.type, File.size and File.lastModified from the browser File API. It does not open the file to read magic-byte signatures.',
+    privacyInfo: 'The browser supplies the metadata locally; the file is not uploaded. Do not rely on this check alone to decide whether a file is safe.',
+  },
+};

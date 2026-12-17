@@ -82,6 +82,12 @@ const imagePdfRedirect = (vercelConfig.redirects || []).find((rule) => rule.sour
 if (!imagePdfRedirect || imagePdfRedirect.destination !== '/tools/jpg-to-pdf' || imagePdfRedirect.permanent !== true) {
   fail('The public Image to PDF route must permanently redirect to the registered JPG-to-PDF tool page.');
 }
+for (const [source, destination] of [['/whats-new', '/changelog'], ['/privacy', '/privacy-policy']]) {
+  const rule = (vercelConfig.redirects || []).find((item) => item.source === source);
+  if (!rule || rule.destination !== destination || rule.permanent !== true) {
+    fail(`${source} must permanently redirect to ${destination}.`);
+  }
+}
 const globalHeaders = vercelConfig.headers?.find((rule) => rule.source === '/(.*)')?.headers || [];
 const headerValue = (headers, key) => headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
 for (const [key, value] of [
@@ -153,6 +159,9 @@ if (locs.length === 0) fail('Sitemap contains no URLs.');
 if (locs.length !== unique.size) fail('Sitemap contains duplicate URLs.');
 if (locs.some((url) => !url.startsWith(`${BASE_URL}/`))) {
   fail('Sitemap contains a URL outside the production Vercel origin.');
+}
+for (const redirectSource of ['/whats-new', '/privacy', '/tools/image-to-pdf']) {
+  if (locs.includes(BASE_URL + redirectSource)) fail(`${redirectSource} redirects and must not appear in the sitemap.`);
 }
 
 // Verify every sitemap URL has a matching prerendered page and canonical.
@@ -257,8 +266,61 @@ for (const toolDir of fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: 
   try { schemas = JSON.parse(schemaText); } catch { fail(`Tool page /tools/${toolDir.name} has invalid JSON-LD.`); }
   const schemaTypes = (Array.isArray(schemas) ? schemas : [schemas]).map((schema) => schema['@type']);
   if (!schemaTypes.includes('WebApplication') || !schemaTypes.includes('BreadcrumbList')) fail(`Tool page /tools/${toolDir.name} is missing WebApplication or BreadcrumbList schema.`);
-  if (toolHtml.includes('Frequently asked questions') && !schemaTypes.includes('FAQPage')) fail(`Tool page /tools/${toolDir.name} has FAQs but no FAQPage schema.`);
+  if (!schemaTypes.includes('FAQPage')) fail(`Tool page /tools/${toolDir.name} is missing FAQPage schema.`);
+  if (!/name="robots"\s+content="index, follow"/i.test(toolHtml)) fail(`Tool page /tools/${toolDir.name} must be indexable.`);
+  if ((toolHtml.split('href="/tools/').length - 1) < 4) fail(`Tool page /tools/${toolDir.name} needs at least four related tool links.`);
 }
+
+// Sitemap pages must have unique titles, real descriptions, indexable robots
+// directives, enough visible text, and no broken internal links.
+const titlesSeen = new Map();
+const descriptionsSeen = new Map();
+const redirectSources = new Set((vercelConfig.redirects || []).map((rule) => rule.source));
+const brokenLinks = new Set();
+let shortestPage = { words: Infinity, url: '' };
+for (const url of locs) {
+  const route = new URL(url).pathname;
+  const relativePath = route === '/' ? 'index.html' : path.join(route.replace(/^\/+/, ''), 'index.html');
+  const html = read(relativePath);
+  const title = (html.match(/<title>([^<]+)<\/title>/i) || [])[1]?.trim() || '';
+  const description = (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1]?.trim() || '';
+  if (!title) fail(`Missing title for ${url}`);
+  if (titlesSeen.has(title)) fail(`Duplicate page title "${title}" on ${url} and ${titlesSeen.get(title)}`);
+  titlesSeen.set(title, url);
+  if (description.length < 50) fail(`Description too short for ${url}: ${description.length} chars`);
+  if (descriptionsSeen.has(description)) fail(`Duplicate meta description on ${url} and ${descriptionsSeen.get(description)}`);
+  descriptionsSeen.set(description, url);
+  if (!/name="robots"\s+content="index, follow"/i.test(html)) fail(`Sitemap URL is not indexable: ${url}`);
+  const canonical = (html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i) || [])[1];
+  if (canonical !== url) fail(`Canonical mismatch for ${url}: ${canonical || 'missing'}`);
+  const rootMatch = html.match(/<div id="root"[^>]*>([\s\S]*?)<\/div>\s*<script/);
+  if (rootMatch) {
+    const visibleText = rootMatch[1].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = visibleText ? visibleText.split(' ').length : 0;
+    if (words < shortestPage.words) shortestPage = { words, url };
+    if (words < 120) fail(`Sitemap page has too little visible text (${words} words): ${url}`);
+  } else {
+    fail(`Missing prerendered root content for ${url}`);
+  }
+  for (const script of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(script[1]); } catch { fail(`Invalid JSON-LD on ${url}`); }
+  }
+  for (const match of html.matchAll(/href="([^"]+)"/g)) {
+    const href = match[1];
+    const clean = href.split(/[?#]/, 1)[0];
+    if (!clean.startsWith('/') || clean.startsWith('//')) continue;
+    if (clean.startsWith('/assets/') || clean.startsWith('/api/') || clean.startsWith('/js/') || /\.[a-z0-9]+$/i.test(clean)) {
+      if (!fs.existsSync(path.join(dist, clean.replace(/^\//, '')))) brokenLinks.add(`${url} -> ${href}`);
+      continue;
+    }
+    const linkedRelative = clean === '/' ? 'index.html' : path.join(clean.replace(/^\/+/, ''), 'index.html');
+    if (!fs.existsSync(path.join(dist, linkedRelative)) && !redirectSources.has(clean.replace(/\/$/, ''))) {
+      brokenLinks.add(`${url} -> ${href}`);
+    }
+  }
+}
+if (brokenLinks.size > 0) fail(`Broken internal links in prerendered pages: ${[...brokenLinks].slice(0, 8).join('; ')}`);
+console.log(`[SEO VERIFY] Unique titles: ${titlesSeen.size}; unique descriptions: ${descriptionsSeen.size}; shortest sitemap page: ${shortestPage.words} words (${shortestPage.url}).`);
 
 // Catch stale custom-domain references anywhere in the generated HTML, not only the homepage.
 const htmlFiles = walkHtml(dist);

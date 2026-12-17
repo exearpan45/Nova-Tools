@@ -233,6 +233,16 @@
       "source": "/tools/image-to-pdf",
       "destination": "/tools/jpg-to-pdf",
       "permanent": true
+    },
+    {
+      "source": "/whats-new",
+      "destination": "/changelog",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
     }
   ],
   "functions": {

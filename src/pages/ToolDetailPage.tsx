@@ -11,6 +11,9 @@ import { ToolDispatcher } from '../tools/ToolDispatcher';
 import { copyToClipboard } from '../utils/clipboard';
 import { ToolRating } from '../components/ToolRating';
 import { trackToolOpen } from '../utils/analytics';
+import { getToolFaqs, getToolRelatedTools } from '../utils/toolContent';
+import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
+import { updatePageSeo } from '../utils/seo';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
@@ -26,6 +29,12 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
   useEffect(() => {
     addRecent(tool.slug);
     trackToolOpen(tool.slug, tool.suite);
+    updatePageSeo({
+      title: tool.seoTitle || `${tool.name} | NOVA Tools`,
+      description: tool.seoDescription || tool.description,
+      canonicalPath: `/tools/${tool.slug}`,
+      tool,
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [tool.slug]);
 
@@ -44,10 +53,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
     );
   }
 
-  // Find 4 related tools in the same suite
-  const relatedTools = visibleTools.filter(
-    (t) => t.suite === tool.suite && t.slug !== tool.slug
-  ).slice(0, 4);
+  const suiteRoute = SUITE_ROUTE_BY_ID[tool.suite] || `/tools?suite=${suite.id}`;
+  const relatedTools = getToolRelatedTools(tool, visibleTools, 6);
+  const toolFaqs = getToolFaqs(tool);
 
   const handleShare = async () => {
     const copied = await copyToClipboard(window.location.href);
@@ -63,24 +71,34 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
     <div className="nova-tool-page space-y-7 sm:space-y-9 animate-tool-enter" data-suite={tool.suite}>
       {/* Top Breadcrumb & Action Row */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs">
-          <button
-            onClick={() => navigate('/tools')}
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs">
+          <a
+            href="/"
+            onClick={(event) => { event.preventDefault(); navigate('/'); }}
+            className="text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            Home
+          </a>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
+          <a
+            href="/tools"
+            onClick={(event) => { event.preventDefault(); navigate('/tools'); }}
             className="flex items-center gap-1 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Tools
-          </button>
-          <span className="text-slate-300 dark:text-slate-700">/</span>
-          <button
-            onClick={() => navigate(`/tools?suite=${suite.id}`)}
+          </a>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
+          <a
+            href={suiteRoute}
+            onClick={(event) => { event.preventDefault(); navigate(suiteRoute); }}
             className="font-medium hover:underline"
             style={{ color: suite.accentColor }}
           >
             {suite.name}
-          </button>
-          <span className="text-slate-300 dark:text-slate-700">/</span>
-          <span className="text-slate-700 dark:text-slate-300 font-semibold">{tool.name}</span>
-        </div>
+          </a>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
+          <span aria-current="page" className="text-slate-700 dark:text-slate-300 font-semibold">{tool.name}</span>
+        </nav>
 
         <div className="flex items-center gap-2">
           <button
@@ -224,11 +242,11 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
           </section>
         )}
 
-        {tool.faqs && tool.faqs.length > 0 && (
+        {toolFaqs.length > 0 && (
           <section className="space-y-3">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently asked questions</h3>
             <div className="space-y-2">
-              {tool.faqs.map((faq, index) => (
+              {toolFaqs.map((faq, index) => (
                 <details key={index} className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/40 p-4">
                   <summary className="cursor-pointer list-none pr-5 text-sm font-semibold text-slate-900 dark:text-white marker:hidden">
                     {faq.question}
@@ -248,15 +266,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
             <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
               Related Tools in {suite.name}
             </h3>
-            <button
-              onClick={() => navigate(`/tools?suite=${suite.id}`)}
+            <a
+              href={suiteRoute}
+              onClick={(event) => { event.preventDefault(); navigate(suiteRoute); }}
               className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
             >
-              Explore suite <ChevronRight className="w-3 h-3" />
-            </button>
+              Explore {suite.name} <ChevronRight className="w-3 h-3" />
+            </a>
           </div>
 
-          <ul className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          <ul className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
             {relatedTools.map((rt) => (
               <li key={rt.slug}>
                 <a href={'/tools/' + rt.slug} onClick={(event) => { event.preventDefault(); navigate('/tools/' + rt.slug); }} className="block h-full p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-cyan-500/40 transition-all group">

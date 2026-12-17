@@ -1,4 +1,6 @@
 import { ToolDefinition } from '../types';
+import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
+import { getToolFaqs } from './toolContent';
 
 interface RouteSeoOptions {
   title: string;
@@ -82,6 +84,10 @@ export function updatePageSeo(options: RouteSeoOptions): void {
   const schemas: any[] = [];
 
   if (tool) {
+    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite);
+    const suitePath = suitePage?.path || '/categories';
+    const suiteName = suitePage?.name || tool.category || 'Tools';
+
     // WebApplication schema for tool
     schemas.push({
       '@context': 'https://schema.org',
@@ -92,6 +98,7 @@ export function updatePageSeo(options: RouteSeoOptions): void {
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'All',
       browserRequirements: 'Requires JavaScript. Requires HTML5.',
+      isAccessibleForFree: true,
       author: {
         '@type': 'Person',
         name: 'Arpan Goswami'
@@ -117,8 +124,8 @@ export function updatePageSeo(options: RouteSeoOptions): void {
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'Tools',
-          item: `${BASE_URL}/tools`
+          name: suiteName,
+          item: `${BASE_URL}${suitePath}`
         },
         {
           '@type': 'ListItem',
@@ -129,12 +136,13 @@ export function updatePageSeo(options: RouteSeoOptions): void {
       ]
     });
 
-    // FAQPage schema if tool has FAQs
-    if (tool.faqs && tool.faqs.length > 0) {
+    // FAQPage schema uses the same list rendered on the page.
+    const toolFaqs = getToolFaqs(tool);
+    if (toolFaqs.length > 0) {
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: tool.faqs.map((faq) => ({
+        mainEntity: toolFaqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
           acceptedAnswer: {

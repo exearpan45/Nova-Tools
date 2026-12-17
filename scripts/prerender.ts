@@ -7,6 +7,7 @@ import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
 import { GUIDES } from '../src/data/guidesData';
 import { DEFAULT_WORKFLOWS } from '../src/data/workflowsData';
 import { titleForPath } from '../src/utils/documentTitle';
+import { getToolFaqs, getToolRelatedTools } from '../src/utils/toolContent';
 import type { ToolSuite } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -139,11 +140,6 @@ const STATIC_PAGES: StaticPage[] = [
     description: 'Return to recently opened NOVA Tools utilities and continue your latest browser-based tasks.'
   },
   {
-    path: '/whats-new',
-    title: "What's New — NOVA Tools",
-    description: 'Explore recent NOVA Tools updates, improvements, and newly available features.'
-  },
-  {
     path: '/visual-finder',
     title: 'NOVA Visual Finder — Describe the Task, Find the Tool',
     description: 'Describe what you want to do in plain words. NOVA Visual Finder searches every registered NOVA Tools utility by purpose, keyword, synonym and common spelling.'
@@ -170,11 +166,6 @@ const STATIC_PAGES: StaticPage[] = [
   },
   {
     path: '/privacy-policy',
-    title: 'Privacy Policy — NOVA Tools',
-    description: 'Read how NOVA Tools handles browser-based tool inputs, locally saved preferences, hosting requests, analytics, advertising, and third-party services.'
-  },
-  {
-    path: '/privacy',
     title: 'Privacy Policy — NOVA Tools',
     description: 'Read how NOVA Tools handles browser-based tool inputs, locally saved preferences, hosting requests, analytics, advertising, and third-party services.'
   },
@@ -298,11 +289,12 @@ function injectSeoMetadata(template: string, title: string, description: string,
       }
     ];
 
-    if (tool.faqs?.length) {
+    const toolFaqs = getToolFaqs(tool);
+    if (toolFaqs.length) {
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: tool.faqs.map((faq) => ({
+        mainEntity: toolFaqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
           acceptedAnswer: { '@type': 'Answer', text: faq.answer }
@@ -523,6 +515,15 @@ const STATIC_SEO_CONTENT: Record<string, {
       { title: 'Use search when you know the task', body: 'If you already know what you want to do, open the full tools directory or use the site search to locate a matching utility by name or keyword.' }
     ],
     links: [{ label: 'All tools', path: '/tools' }, { label: 'Calculators', path: '/calculators' }, { label: 'Converters', path: '/converters' }, { label: 'Text tools', path: '/text-tools' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  '/visual-finder': {
+    intro: 'NOVA Visual Finder is a local search tool that turns a plain-language description of a task into a short list of matching NOVA Tools utilities. It searches the registered tool catalogue by purpose, keyword, synonym and common spelling, so you can describe the job instead of guessing a tool name.',
+    sections: [
+      { title: 'Describe the task in your own words', body: 'Type a short phrase such as “compress an image”, “convert CSV to JSON” or “make a QR code”. The search reads the live tool registry and ranks tools whose names, descriptions and keywords fit the request. It runs local matching in your browser and does not use a hosted AI chat service.' },
+      { title: 'Review the matching tools', body: 'Each result card shows the tool name, its suite and a short description of the job it handles. Open a card to use the tool, or choose the full tools directory when you want to browse by category. If the first phrase is too broad, add the file type or the result you need, such as “PDF” or “password”.' },
+      { title: 'Browse when you want a starting point', body: 'The Visual Finder is most useful when you know the task but not the tool name. You can also open the Categories page to see each suite with its most-used tools, or read the Guides library for step-by-step walkthroughs that link to the tools used in each workflow.' }
+    ],
+    links: [{ label: 'Browse all tools', path: '/tools' }, { label: 'Explore categories', path: '/categories' }, { label: 'Read the guides', path: '/guides' }]
   },
   '/changelog': {
     intro: 'The NOVA Tools changelog records project updates as features, fixes, and interface improvements are released. It is the place to review what has changed rather than assuming that every tool has remained the same.',
@@ -758,30 +759,26 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const paragraphs = (tool.whatItDoes || []).map((paragraph) => '<p>' + escapeHtml(paragraph) + '</p>').join('');
   const steps = (tool.howToUse || []).map((step) => '<li>' + escapeHtml(step) + '</li>').join('');
   const example = tool.example ? '<section><h2>Example</h2><p><strong>Input:</strong> ' + escapeHtml(tool.example.input) +
-    '</p><p><strong>Output:</strong> ' + escapeHtml(tool.example.output) + '</p><p>' + escapeHtml(tool.example.note) + '</p></section>' : '';
+    '</p><p><strong>Expected output:</strong> ' + escapeHtml(tool.example.output) + '</p>' + (tool.example.note ? '<p>' + escapeHtml(tool.example.note) + '</p>' : '') + '</section>' : '';
   const howItWorks = tool.howItWorks ? '<section><h2>How it works</h2><p>' + escapeHtml(tool.howItWorks) + '</p></section>' : '';
-  const faqs = (tool.faqs || []).map((faq) =>
+  const faqItems = getToolFaqs(tool);
+  const faqs = faqItems.map((faq) =>
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
   ).join('');
   const category = tool.category || 'Tools';
   const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite);
   const categoryPath = suitePage?.path || CATEGORY_HUB_PATHS[category] || '/categories';
   const breadcrumbName = suitePage?.name || category;
-  const relatedCandidates = [
-    ...(tool.relatedSlugs || []).map((slug) => TOOLS_DATA.find((candidate) => candidate.slug === slug)),
-    ...TOOLS_DATA.filter((candidate) => candidate.category === tool.category),
-    ...TOOLS_DATA.filter((candidate) => candidate.suite === tool.suite),
-    ...TOOLS_DATA.filter((candidate) => candidate.popular)
-  ].filter((candidate): candidate is (typeof TOOLS_DATA)[number] => candidate !== undefined && candidate.slug !== tool.slug);
-  const uniqueRelated = [...new Map(relatedCandidates.map((candidate) => [candidate.slug, candidate])).values()].slice(0, 6);
-  const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a></li>').join('');
-  const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li>' + (tool.privacyInfo ? '<li>' + escapeHtml(tool.privacyInfo) + '</li>' : '') + '</ul>';
-  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="' + categoryPath + '">' + escapeHtml(breadcrumbName) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
+  const uniqueRelated = getToolRelatedTools(tool, TOOLS_DATA, 6);
+  const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a> — ' + escapeHtml(candidate.description) + '</li>').join('');
+  const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li><li>Free to use for everyday tasks</li></ul>';
+  const privacy = tool.privacyInfo ? '<section><h2>Privacy and data</h2><p>' + escapeHtml(tool.privacyInfo) + '</p><p>Read the <a href="/privacy-policy">Privacy Policy</a> for site-wide analytics, advertising and browser storage details.</p></section>' : '';
+  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">Tools</a> / <a href="' + categoryPath + '">' + escapeHtml(breadcrumbName) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
     '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
     (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
-    '<section><h2>Key features</h2>' + features + '</section>' + example + howItWorks + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
-    (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul></section>' : '') +
+    '<section><h2>Key features</h2>' + features + '</section>' + example + howItWorks + privacy + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
+    (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul><p><a href="' + categoryPath + '">Explore all ' + escapeHtml(breadcrumbName) + ' tools</a> · <a href="/tools">Browse all NOVA Tools</a></p></section>' : '') +
   '</article></main>';
 }
 
@@ -827,7 +824,7 @@ export function prerenderRoutes(): void {
   for (const page of STATIC_PAGES) {
     const routeDir = path.resolve(DIST_DIR, page.path.replace(/^\//, ''));
     fs.mkdirSync(routeDir, { recursive: true });
-    const canonicalUrl = page.path === '/privacy' ? `${BASE_URL}/privacy-policy` : `${BASE_URL}${page.path}`;
+    const canonicalUrl = `${BASE_URL}${page.path}`;
     let pageHtml = injectSeoMetadata(templateHtml, page.title, page.description, canonicalUrl, undefined, page.suite, page.guideSlug);
     pageHtml = withSeoFallback(pageHtml, renderStaticSeoFallback(page.title, page.description, page.category, page.path, page.suite, page.guideSlug));
     if (NOINDEX_ROUTES.has(page.path)) pageHtml = withNoindex(pageHtml);

@@ -130,9 +130,9 @@ export const HomePage: React.FC = () => {
               />
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => navigate('/tools')} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:-translate-y-0.5">
+              <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:-translate-y-0.5">
                 <LayoutGrid className="h-4 w-4" /> Browse all tools
-              </button>
+              </a>
               <button type="button" onClick={() => setSearchOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
                 <Search className="h-4 w-4" /> Quick search
               </button>
@@ -276,9 +276,9 @@ export const HomePage: React.FC = () => {
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-700 dark:text-violet-300">One click away</p>
               <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Quick start</h2>
             </div>
-            <button type="button" onClick={() => navigate('/tools')} className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">
+            <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">
               More tools <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            </a>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {quickLaunch.map((tool) => (
@@ -385,8 +385,8 @@ export const HomePage: React.FC = () => {
           <h2 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-4xl">Describe it. Find it. Use it.</h2>
           <p className="mt-3 text-sm leading-6 text-slate-300">Open the Visual Finder, type the job in plain words, and start with a tool that actually exists.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => navigate('/visual-finder')} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-50">Open Visual Finder <ArrowRight className="h-4 w-4" /></button>
-            <button type="button" onClick={() => navigate('/tools')} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-5 py-3 text-xs font-bold text-white transition hover:bg-white/10"><Search className="h-4 w-4" /> Browse the directory</button>
+            <a href="/visual-finder" onClick={(event) => { event.preventDefault(); navigate('/visual-finder'); }} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-50">Open Visual Finder <ArrowRight className="h-4 w-4" /></a>
+            <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-5 py-3 text-xs font-bold text-white transition hover:bg-white/10"><Search className="h-4 w-4" /> Browse the directory</a>
           </div>
           <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[9px] font-semibold uppercase tracking-[.16em] text-slate-400">
             <span className="inline-flex items-center gap-1"><Check className="h-3 w-3" /> Free tools</span>

@@ -197,7 +197,7 @@ export const NOVA_LAB_TOOLS: ToolDefinition[] = [
   },
   {
     id: 'json-to-ini', slug: 'json-to-ini', name: 'JSON to INI',
-    description: 'Write INI sections from a JSON object of objects.',
+    description: 'Convert a JSON object of objects into INI section lines you can copy into config files.',
     suite: 'data', category: 'Converters', icon: 'Braces', keywords: ['json', 'ini', 'config'],
     ...guide('Turns a JSON object into INI sections.', ['Paste a JSON object.', 'Press Run tool.'], { input: '{"server":{"port":8080}}', output: '[server]\nport=8080' }, 'Top-level objects become sections. Plain values go under [default].'),
   },
@@ -257,7 +257,7 @@ export const NOVA_LAB_TOOLS: ToolDefinition[] = [
   },
   {
     id: 'csv-to-fixed-width', slug: 'csv-to-fixed-width', name: 'CSV to Fixed Width',
-    description: 'Pad CSV columns into aligned fixed-width text.',
+    description: 'Pad CSV columns to equal widths with left or right alignment for clean fixed-width text.',
     suite: 'data', category: 'Converters', icon: 'AlignLeft', keywords: ['csv', 'fixed width', 'align'],
     ...guide('Pads each column to the widest value.', ['Paste CSV.', 'Choose left or right alignment.', 'Press Run tool.'], { input: 'name,qty\nPen,2\nNotebook,10', output: 'name      qty\nPen       2\nNotebook  10' }, 'Column widths come from the longest value, so the output stays aligned.'),
   },

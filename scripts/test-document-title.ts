@@ -22,7 +22,10 @@ check('trailing slash', titleForPath('/about/'), 'About');
 const pages: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/workspace': 'Workspace',
-  '/changelog': "What's New",
+  '/changelog': 'Changelog',
+  '/converters': 'Converters',
+  '/generators': 'Generators',
+  '/text-tools': 'Text Tools',
   '/tools': 'Tools',
   '/guides': 'Guides',
   '/about': 'About',
@@ -56,7 +59,10 @@ for (const page of SUITE_LANDING_PAGES) {
 }
 
 const titles = new Set([...TOOLS_DATA.map((tool) => tool.name)]);
-if (titles.size < TOOLS_DATA.length) console.warn('Note: some tools share a display name; their titles are still per route.');
+if (titles.size !== TOOLS_DATA.length) {
+  failures += 1;
+  console.error(`FAIL: tool display names must be unique so tab titles stay unique (${TOOLS_DATA.length - titles.size} duplicate name(s)).`);
+}
 
 if (failures > 0) {
   console.error(`\n${failures} title check(s) failed.`);

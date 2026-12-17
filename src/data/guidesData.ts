@@ -306,7 +306,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Keep the tools you use', paragraphs: ['Use the favourite control on a tool page or card to add it to Favorites. Recently opened tools appear under Recently Used. Both lists are stored in this browser only.', 'Install the site from your browser menu if you want a home-screen icon and faster repeat visits. The app shell is cached, but individual tool results are never cached.'] },
       { heading: 'Choose a performance budget', paragraphs: ['Settings offers LOW, BALANCED and FULL visual modes. LOW reduces effects and background work for older phones and low-memory laptops. The app chooses LOW automatically on devices that report limited memory or reduced motion.', 'Changing the mode does not change tool results. It only changes visual and background behaviour.'] }
     ],
-    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Dashboard', path: '/dashboard' }, { label: 'Settings', path: '/settings' }]
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Categories', path: '/categories' }, { label: 'Guides', path: '/guides' }]
   },
   {
     slug: 'create-a-daily-dashboard-routine',
@@ -319,7 +319,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Pin the tools you repeat', paragraphs: ['Add a tool to Favorites from its card or page. Favourites then appear on the homepage and in the command search, which keeps a frequent task two clicks away.', 'For a one-off calculation, use the floating mini apps: calculator, quick notes, mini timer, colour inspector and unit converter. They stay available while you work on another tool.'] },
       { heading: 'Review the week', paragraphs: ['Open Recently Used to see what you actually worked on. If a tool keeps appearing there, add it to Favorites. If a saved item is no longer needed, remove it from the relevant list.', 'Settings includes data controls to clear a single area, such as search history or notes, without wiping everything else.'] }
     ],
-    relatedLinks: [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Favorites', path: '/favorites' }, { label: 'Recently used', path: '/recent' }]
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Pomodoro timer', path: '/tools/pomodoro-timer' }, { label: 'NOVA Flow', path: '/workflows' }]
   },
   {
     slug: 'organise-notes-and-tasks-in-workspace',
@@ -333,7 +333,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Group related items in collections', paragraphs: ['Collections group tools and links for one project. Create a collection, then add the tools you use for that project so you can open the group instead of searching each time.', 'Rename a collection when the project changes. Remove finished collections so the list stays short.'] },
       { heading: 'Export before you clear anything', paragraphs: ['Workspace data lives in this browser. Use the export control in the vault to download a JSON copy before clearing site data, changing browser or resetting a device.', 'The import control restores that JSON file. Review the preview before confirming an import, because it can add entries that already exist.'] }
     ],
-    relatedLinks: [{ label: 'Workspace', path: '/workspace' }, { label: 'Settings and data controls', path: '/settings' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Guides', path: '/guides' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
   },
   {
     slug: 'chain-tools-with-nova-flow',
@@ -361,7 +361,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Read a document or check code', paragraphs: ['Attach a supported text or image file to ask about its contents, or paste code to request a review. Reading happens in this browser tab. Large files are limited by available browser memory.', 'Treat every answer as a draft. Check numbers, quotations and code changes yourself before you use them in important work.'] },
       { heading: 'Know the limits', paragraphs: ['Ask NOVA is a local assistant, not a hosted language model. It does not answer open-ended general-knowledge questions, and it will say so instead of inventing a reply. Replies can be incomplete when a file is unusual or a request is ambiguous.', 'Conversations are stored in this browser. Clear them from the assistant panel when you no longer need them.'] }
     ],
-    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Workspace', path: '/workspace' }, { label: 'Disclaimer', path: '/disclaimer' }]
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Guides', path: '/guides' }, { label: 'Disclaimer', path: '/disclaimer' }]
   },
   {
     slug: 'manage-local-data-and-performance',
@@ -374,7 +374,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Clear one area at a time', paragraphs: ['Open Settings and use the data controls to clear a single category, such as recent tools or Ask NOVA conversations. Each control states what it removes before you confirm.', 'Clearing site data from the browser removes everything, including saved workflows. Export anything you need first.'] },
       { heading: 'Pick a visual mode', paragraphs: ['LOW reduces animation, blur and background work. BALANCED is the everyday default. FULL keeps all visual effects. The setting is remembered on this device.', 'The mode is a visual budget only. It does not change calculations, conversions or file output.'] }
     ],
-    relatedLinks: [{ label: 'Settings', path: '/settings' }, { label: 'Cookie Policy', path: '/cookie-policy' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
+    relatedLinks: [{ label: 'Privacy Policy', path: '/privacy-policy' }, { label: 'Cookie Policy', path: '/cookie-policy' }, { label: 'Terms of Service', path: '/terms' }]
   },
 
 ];

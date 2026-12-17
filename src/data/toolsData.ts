@@ -2,6 +2,7 @@ import { ToolDefinition, ToolCategory, ToolSuite } from '../types';
 import { EVERYDAY_TOOLS } from './everydayToolsData';
 import { NOVA_KIT_TOOLS } from './novaKitToolsData';
 import { NOVA_LAB_TOOLS } from './novaLabToolsData';
+import { TOOL_CONTENT_OVERRIDES } from './toolContentOverrides';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   // Calculators
@@ -1451,7 +1452,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     id: 'base64-encoder',
     slug: 'base64-encoder',
     name: 'Base64 Encoder',
-    description: 'Encode text as Base64 locally in your browser.',
+    description: 'Encode UTF-8 text as Base64 right in your browser without sending the input to a server.',
     category: 'Developer Tools',
     keywords: ["base64","encode","text","developer"],
     icon: 'LockKeyhole',
@@ -1468,7 +1469,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     id: 'base64-decoder',
     slug: 'base64-decoder',
     name: 'Base64 Decoder',
-    description: 'Decode valid Base64 text locally in your browser.',
+    description: 'Decode valid Base64 text back to readable UTF-8 in your browser without uploading it.',
     category: 'Developer Tools',
     keywords: ["base64","decode","text","developer"],
     icon: 'UnlockKeyhole',
@@ -1536,7 +1537,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     id: 'html-entity-decoder',
     slug: 'html-entity-decoder',
     name: 'HTML Entity Decoder',
-    description: 'Decode common HTML entities into readable text.',
+    description: 'Decode common HTML entities such as &amp; and &lt; into readable text right in your browser.',
     category: 'Developer Tools',
     keywords: ["html","entities","decode","developer"],
     icon: 'Code',
@@ -2387,8 +2388,8 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   {
   id: "hex-color-tools",
   slug: "hex-color-tools",
-  name: "WCAG Contrast Checker",
-  description: "Check color contrast ratios against WCAG 2.1 AA and AAA accessibility standards.",
+  name: "Live Contrast Checker",
+  description: "Preview text and background colours live and check WCAG 2.1 AA and AAA contrast ratios.",
   category: "Developer Tools",
   keywords: [
     "contrast checker",
@@ -3842,7 +3843,20 @@ type AdminToolOverrideManifest = { schemaVersion: number; overrides: Record<stri
 const ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED = ADMIN_TOOL_OVERRIDE_MANIFEST as AdminToolOverrideManifest;
 
 export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS, ...NOVA_LAB_TOOLS]
-  .map((tool) => ({ ...tool, ...(ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED.overrides[tool.id] || {}) }));
+  .map((tool) => {
+    const merged = {
+      ...tool,
+      ...(TOOL_CONTENT_OVERRIDES[tool.slug] || {}),
+      ...(ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED.overrides[tool.id] || {}),
+    };
+    return {
+      ...merged,
+      // Every tool needs a specific, unique social/search title and a real
+      // description. Older records keep their authored copy.
+      seoTitle: merged.seoTitle?.trim() || `${merged.name} — Free Online ${merged.category || 'Tool'} | NOVA Tools`,
+      seoDescription: merged.seoDescription?.trim() || merged.description,
+    };
+  });
 
 // The admin registry uses ALL_TOOLS_DATA so hidden/disabled entries remain recoverable.
 // Public navigation and search use only active, visible tools.
