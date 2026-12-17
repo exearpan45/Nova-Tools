@@ -170,7 +170,7 @@ async function checkTool(
     }
 
     result.checks.console = consoleErrors.length === 0;
-    const passed = result.checks.route && result.checks.render && result.checks.console && (result.checks.interaction ?? true);
+    const passed = result.checks.route && result.checks.render && result.checks.interactive && result.checks.mobile && result.checks.console && (result.checks.interaction ?? true);
     result.status = passed ? (result.checks.interaction === undefined ? 'PARTIAL' : 'PASS') : 'FAIL';
   } catch (error) {
     result.detail = error instanceof Error ? error.message.slice(0, 200) : 'Unknown failure';
