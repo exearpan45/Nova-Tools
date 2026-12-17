@@ -288,6 +288,12 @@ for (const url of locs) {
   if (titlesSeen.has(title)) fail(`Duplicate page title "${title}" on ${url} and ${titlesSeen.get(title)}`);
   titlesSeen.set(title, url);
   if (description.length < 50) fail(`Description too short for ${url}: ${description.length} chars`);
+  for (const metaMatch of html.matchAll(/<meta\s+(?:name|property)="(?:description|og:description|twitter:description)"[^>\n]*>/g)) {
+    const tag = metaMatch[0];
+    const content = (tag.match(/content="([^"]*)"/) || [])[1];
+    if (content === undefined) fail(`Malformed meta description tag on ${url}: ${tag.slice(0, 80)}`);
+    if (/[<>]/.test(content)) fail(`Unescaped angle bracket in meta description on ${url}`);
+  }
   if (descriptionsSeen.has(description)) fail(`Duplicate meta description on ${url} and ${descriptionsSeen.get(description)}`);
   descriptionsSeen.set(description, url);
   if (!/name="robots"\s+content="index, follow"/i.test(html)) fail(`Sitemap URL is not indexable: ${url}`);

@@ -208,10 +208,11 @@ function injectSeoMetadata(template: string, title: string, description: string,
   }
   html = html.replace(/<title>.*?<\/title>/i, `<title>${tabTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`);
 
-  // Replace meta description
+  // Replace meta description with a fully escaped attribute value so raw
+  // angle brackets or ampersands cannot break crawler parsing.
   html = html.replace(
     /<meta\s+name="description"\s+content=".*?"\s*\/?>/i,
-    `<meta name="description" content="${description.replace(/"/g, '&quot;')}" />`
+    `<meta name="description" content="${escapeHtml(description)}" />`
   );
 
   // Replace canonical
@@ -229,25 +230,25 @@ function injectSeoMetadata(template: string, title: string, description: string,
   // Replace OG Title
   html = html.replace(
     /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i,
-    `<meta property="og:title" content="${title.replace(/"/g, '&quot;')}" />`
+    `<meta property="og:title" content="${escapeHtml(title)}" />`
   );
 
   // Replace OG Description
   html = html.replace(
     /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i,
-    `<meta property="og:description" content="${description.replace(/"/g, '&quot;')}" />`
+    `<meta property="og:description" content="${escapeHtml(description)}" />`
   );
 
   // Replace Twitter Title
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/i,
-    `<meta name="twitter:title" content="${title.replace(/"/g, '&quot;')}" />`
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`
   );
 
   // Replace Twitter Description
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/i,
-    `<meta name="twitter:description" content="${description.replace(/"/g, '&quot;')}" />`
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`
   );
 
   // Keep each prerendered page's Twitter URL aligned with its canonical.
