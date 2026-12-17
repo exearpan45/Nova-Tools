@@ -1,7 +1,6 @@
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { TOOLS_DATA } from '../src/data/toolsData';
-import { NOVA_LAB_TOOLS } from '../src/data/novaLabToolsData';
 
 const componentBySuite: Record<string, string> = {
   image: 'src/tools/imageTools.tsx',
@@ -19,8 +18,6 @@ const componentBySuite: Record<string, string> = {
   everyday: 'src/tools/everydayTools.tsx',
   kit: 'src/tools/novaKitTools.tsx',
 };
-
-const novaLabSlugs = new Set(NOVA_LAB_TOOLS.map((tool) => tool.slug));
 
 const browserVerified: Record<string, string> = {
   'password-generator': 'Generated an 18-character password and verified uppercase, lowercase, numeric, and symbol groups in Chromium.',
@@ -52,9 +49,7 @@ const inventory = TOOLS_DATA.map((tool, index) => {
     category: tool.category || 'General',
     suite: tool.suite,
     status,
-    implementationFile: novaLabSlugs.has(tool.slug)
-      ? 'src/tools/novaLabTools.tsx'
-      : componentBySuite[tool.suite] || 'src/tools/developerTools.tsx',
+    implementationFile: componentBySuite[tool.suite] || 'src/tools/developerTools.tsx',
     functionalTestLocation: browserEvidence
       ? 'scripts/test-browser.ts'
       : pendingNote
