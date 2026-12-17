@@ -12,6 +12,37 @@ interface RouteSeoOptions {
 const BASE_URL = 'https://nova-tools-dun.vercel.app';
 
 /**
+ * Script text assignment is a Trusted Types sink under the production CSP.
+ * Use the site's existing policy when it exposes createScript, otherwise try
+ * to create an allowed policy. If that fails, return the raw text and let the
+ * caller fall back without crashing the tool UI.
+ */
+function trustedScriptText(value: string): string {
+  const win = window as unknown as {
+    trustedTypes?: {
+      createPolicy?: (name: string, rules: { createScript?: (input: string) => string }) => {
+        createScript?: (input: string) => unknown;
+      };
+    };
+    __novaTrustedTypes?: { createScript?: (input: string) => unknown };
+  };
+  if (!win.trustedTypes) return value;
+  const existing = win.__novaTrustedTypes;
+  if (existing && typeof existing.createScript === 'function') {
+    return existing.createScript(value) as string;
+  }
+  try {
+    const policy = win.trustedTypes.createPolicy?.('nova', { createScript: (input: string) => input });
+    if (policy && typeof policy.createScript === 'function') {
+      return policy.createScript(value) as string;
+    }
+  } catch {
+    // Fall through to the raw value; the assignment below is guarded too.
+  }
+  return value;
+}
+
+/**
  * Updates DOM head elements (title, meta description, canonical, OG tags, Twitter tags, JSON-LD)
  */
 export function updatePageSeo(options: RouteSeoOptions): void {
@@ -73,7 +104,15 @@ export function updatePageSeo(options: RouteSeoOptions): void {
   setMeta('meta[name="twitter:image"]', 'content', `${BASE_URL}/og-image.png`);
 
   // 7. Dynamic JSON-LD Structured Data
+  // Reuse the prerendered route-specific JSON-LD block so client navigation
+  // refreshes it in place instead of adding duplicate schemas.
   let jsonLdEl = document.getElementById('route-jsonld') as HTMLScriptElement | null;
+  if (!jsonLdEl) {
+    jsonLdEl = document.head.querySelector('script[type="application/ld+json"]') as HTMLScriptElement | null;
+    if (jsonLdEl) {
+      jsonLdEl.id = 'route-jsonld';
+    }
+  }
   if (!jsonLdEl) {
     jsonLdEl = document.createElement('script');
     jsonLdEl.id = 'route-jsonld';
@@ -188,5 +227,11 @@ export function updatePageSeo(options: RouteSeoOptions): void {
     });
   }
 
-  jsonLdEl.textContent = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas, null, 2);
+  const jsonLdPayload = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas, null, 2);
+  try {
+    jsonLdEl.textContent = trustedScriptText(jsonLdPayload) as unknown as string;
+  } catch {
+    // Keep the tool usable even if a browser blocks dynamic script text.
+    // The prerendered JSON-LD block remains in the document head.
+  }
 }

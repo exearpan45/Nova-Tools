@@ -29,12 +29,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
   useEffect(() => {
     addRecent(tool.slug);
     trackToolOpen(tool.slug, tool.suite);
-    updatePageSeo({
-      title: tool.seoTitle || `${tool.name} | NOVA Tools`,
-      description: tool.seoDescription || tool.description,
-      canonicalPath: `/tools/${tool.slug}`,
-      tool,
-    });
+    try {
+      updatePageSeo({
+        title: tool.seoTitle || `${tool.name} | NOVA Tools`,
+        description: tool.seoDescription || tool.description,
+        canonicalPath: `/tools/${tool.slug}`,
+        tool,
+      });
+    } catch {
+      // Metadata refresh must never prevent a tool from rendering.
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [tool.slug]);
 
