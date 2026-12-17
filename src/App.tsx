@@ -88,11 +88,8 @@ const AppContent: React.FC = () => {
     featureFlags: { guidesEnabled: true, ratingsEnabled: true, contactFormEnabled: true, pwaEnabled: true },
   });
   React.useEffect(() => {
-    if (siteConfig.siteDescription) {
-      let description = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
-      if (!description) { description = document.createElement('meta'); description.name = 'description'; document.head.appendChild(description); }
-      description.content = siteConfig.siteDescription;
-    }
+    // Keep the per-route prerendered meta description intact; siteDescription is
+    // a global tagline and must not replace page-specific search snippets.
     if (siteConfig.siteName) {
       let siteName = document.querySelector('meta[property="og:site_name"]') as HTMLMetaElement | null;
       if (!siteName) { siteName = document.createElement('meta'); siteName.setAttribute('property', 'og:site_name'); document.head.appendChild(siteName); }
@@ -102,7 +99,7 @@ const AppContent: React.FC = () => {
     if (icon && typeof (siteConfig as { logoUrl?: string }).logoUrl === 'string' && (siteConfig as { logoUrl?: string }).logoUrl) {
       icon.href = (siteConfig as { logoUrl: string }).logoUrl;
     }
-  }, [siteConfig.siteDescription, siteConfig.siteName, siteConfig.logoUrl]);
+  }, [siteConfig.siteName, siteConfig.logoUrl]);
 
   React.useEffect(() => {
     let active = true;
