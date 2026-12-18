@@ -2,6 +2,7 @@ import { ToolDefinition, ToolCategory, ToolSuite } from '../types';
 import { EVERYDAY_TOOLS } from './everydayToolsData';
 import { NOVA_KIT_TOOLS } from './novaKitToolsData';
 import { NOVA_LAB_TOOLS } from './novaLabToolsData';
+import { NOVA3_TOOLS } from './nova3ToolsData';
 import { TOOL_CONTENT_OVERRIDES } from './toolContentOverrides';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
@@ -3842,7 +3843,7 @@ type AdminToolOverride = Partial<ToolDefinition> & { status?: 'active' | 'disabl
 type AdminToolOverrideManifest = { schemaVersion: number; overrides: Record<string, AdminToolOverride>; revisions: Array<Record<string, unknown>> };
 const ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED = ADMIN_TOOL_OVERRIDE_MANIFEST as AdminToolOverrideManifest;
 
-export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS, ...NOVA_LAB_TOOLS]
+export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYDAY_TOOLS, ...NOVA_KIT_TOOLS, ...NOVA_LAB_TOOLS, ...NOVA3_TOOLS]
   .map((tool) => {
     const merged = {
       ...tool,

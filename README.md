@@ -216,7 +216,7 @@ The current product release is **NOVA Tools 3.0**. The public product and instal
 
 ### 3.0 summary
 
-- **320 working tools** across 14 suites. NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools. NOVA Lab adds 96 PDF page-numbering and page-maths tools, image DPI and crop tools, file converters, education utilities and business utilities.
+- **331 working tools** across 14 suites. NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools. NOVA Lab adds 96 PDF page-numbering and page-maths tools, image DPI and crop tools, file converters, education utilities and business utilities. The NOVA 3.0 expansion adds 11 tools: PDF metadata editing, PDF page comparison, PDF blank-page detection, SVG optimization, sprite sheets, responsive image sets, TOML formatting, Open Graph previews, HTTP header analysis, meeting notes formatting and text templates.
 - **AMOLED is the default theme** (`amoled`, `dark`, `light`, `system`). Accent colour, text size and appearance defaults are stored in `nova_v2_settings`.
 - **New logo:** `public/nova-brand.svg`. The build regenerates the favicon, Apple touch icon, PWA icons and social preview from it.
 - **Adding an everyday tool:** add metadata to `src/data/everydayToolsData.ts` and a handler in `src/tools/everydayTools.tsx` (`src/tools/everydayMediaTools.tsx` for media/storage tools). The registry audit checks both files.

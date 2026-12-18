@@ -4,6 +4,8 @@ import {
   Search, Layers, ShieldCheck, CheckCircle2, AlertCircle, Info
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
+import { TOOLS_DATA } from '../data/toolsData';
+import { SUITE_LIST } from '../data/suitesData';
 
 export const ExperienceModals: React.FC = () => {
   const {
@@ -31,7 +33,7 @@ export const ExperienceModals: React.FC = () => {
       icon: Search,
       accent: 'from-cyan-500 to-blue-600',
       description:
-        'Press Ctrl+K (or Cmd+K on Mac) from any screen to search across all 107 browser tools, 12 suites, saved pipelines, Learning Hub references, and studio workbenches.',
+        `Press Ctrl+K (or Cmd+K on Mac) from any screen to search across all ${TOOLS_DATA.length} browser tools, ${SUITE_LIST.length} suites, saved pipelines, Learning Hub references, and studio workbenches.`,
       ctaLabel: 'Try Command Search',
       ctaAction: () => {
         setTourOpen(false);

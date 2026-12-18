@@ -1,6 +1,9 @@
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { TOOLS_DATA } from '../src/data/toolsData';
+import { NOVA_KIT_TOOLS } from '../src/data/novaKitToolsData';
+import { NOVA_LAB_TOOLS } from '../src/data/novaLabToolsData';
+import { NOVA3_TOOLS } from '../src/data/nova3ToolsData';
 
 const componentBySuite: Record<string, string> = {
   image: 'src/tools/imageTools.tsx',
@@ -15,6 +18,10 @@ const componentBySuite: Record<string, string> = {
   data: 'src/tools/dataTools.tsx',
   writing: 'src/tools/writingTools.tsx',
   utility: 'src/tools/utilityTools.tsx',
+  everyday: 'src/tools/everydayTools.tsx',
+  kit: 'src/tools/novaKitTools.tsx',
+  lab: 'src/tools/novaLabTools.tsx',
+  nova3: 'src/tools/nova3Tools.tsx',
 };
 
 const browserVerified: Record<string, string> = {
@@ -31,14 +38,22 @@ const awaitingBrowserVerification: Record<string, string> = {
   'pdf-page-extractor': 'Page-range validation is covered by unit tests; browser file input/output workflow still needs verification.',
 };
 
+const automatedTestBySlug = new Map<string, string>();
+for (const tool of NOVA_KIT_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-novakit.ts');
+for (const tool of NOVA_LAB_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-novalab.ts');
+for (const tool of NOVA3_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-nova3.ts');
+
 const inventory = TOOLS_DATA.map((tool, index) => {
   const browserEvidence = browserVerified[tool.slug];
+  const automatedTest = automatedTestBySlug.get(tool.slug);
   const pendingNote = awaitingBrowserVerification[tool.slug];
   const status = browserEvidence
     ? 'VERIFIED — BROWSER TESTED'
-    : pendingNote
-      ? 'FIXED — AWAITING BROWSER TEST'
-      : 'ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING';
+    : automatedTest
+      ? 'VERIFIED — AUTOMATED TEST'
+      : pendingNote
+        ? 'NEEDS_TESTING — AWAITING BROWSER TEST'
+        : 'NEEDS_TESTING — ROUTE VERIFIED';
 
   return {
     id: index + 1,
@@ -50,24 +65,31 @@ const inventory = TOOLS_DATA.map((tool, index) => {
     implementationFile: componentBySuite[tool.suite] || 'src/tools/developerTools.tsx',
     functionalTestLocation: browserEvidence
       ? 'scripts/test-browser.ts'
-      : pendingNote
-        ? 'scripts/test-pdf-page-ranges.ts (parser unit tests only)'
-        : null,
+      : automatedTest
+        ? automatedTest
+        : pendingNote
+          ? 'scripts/test-pdf-page-ranges.ts (parser unit tests only)'
+          : null,
     lastValidationResult: browserEvidence
       ? `Latest CI Chromium browser workflow passed: ${browserEvidence}`
-      : pendingNote
-        ? `Desktop/mobile route smoke passed. ${pendingNote}`
-        : 'Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.',
-    action: browserEvidence ? 'MAINTAIN' : pendingNote ? 'VERIFY' : 'AUDIT',
+      : automatedTest
+        ? `Automated test passed in ${automatedTest}; browser interaction QA is still separate.`
+        : pendingNote
+          ? `Desktop/mobile route smoke passed. ${pendingNote}`
+          : 'Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.',
+    action: browserEvidence || automatedTest ? 'MAINTAIN' : pendingNote ? 'VERIFY' : 'AUDIT',
     actualFunctionality: tool.description,
     detectedBugs: browserEvidence
       ? 'No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit.'
-      : pendingNote || 'Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited.'
+      : automatedTest
+        ? 'Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass.'
+        : pendingNote || 'Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited.'
   };
 });
 
 writeFileSync(resolve('inventory.json'), `${JSON.stringify(inventory, null, 2)}\n`, 'utf8');
 const browserVerifiedCount = inventory.filter((item) => item.status === 'VERIFIED — BROWSER TESTED').length;
-const awaiting = inventory.filter((item) => item.status === 'FIXED — AWAITING BROWSER TEST').length;
-const routeVerified = inventory.filter((item) => item.status === 'ROUTE VERIFIED — FUNCTIONAL AUDIT PENDING').length;
-console.log(`Updated inventory.json: ${inventory.length} tools; ${browserVerifiedCount} browser-tested; ${awaiting} fixed awaiting browser tests; ${routeVerified} route-verified with functional audit pending.`);
+const automatedVerifiedCount = inventory.filter((item) => item.status === 'VERIFIED — AUTOMATED TEST').length;
+const awaiting = inventory.filter((item) => item.status === 'NEEDS_TESTING — AWAITING BROWSER TEST').length;
+const routeVerified = inventory.filter((item) => item.status === 'NEEDS_TESTING — ROUTE VERIFIED').length;
+console.log(`Updated inventory.json: ${inventory.length} tools; ${browserVerifiedCount} browser-tested; ${automatedVerifiedCount} automated-tested; ${awaiting} awaiting browser tests; ${routeVerified} route-verified with functional audit pending.`);

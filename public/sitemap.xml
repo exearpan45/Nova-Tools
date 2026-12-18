@@ -383,4 +383,15 @@
   <url><loc>https://nova-tools-dun.vercel.app/tools/inventory-turnover-calculator</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/cash-runway-calculator</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/tools/price-per-unit-comparator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pdf-metadata-editor</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pdf-page-comparison</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/pdf-blank-page-detector</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/svg-optimizer</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/image-sprite-sheet-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/responsive-image-generator</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/toml-formatter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/open-graph-preview</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/http-header-analyzer</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/meeting-notes-formatter</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools/text-template-generator</loc></url>
 </urlset>

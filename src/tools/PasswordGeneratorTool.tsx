@@ -30,20 +30,18 @@ const DEFAULT_PASSWORD_PREFS: PasswordPreferences = {
  */
 export function secureRandomInt(max: number): number {
   if (max <= 1) return 0;
-  if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.getRandomValues === 'function') {
-    const maxUint32 = 0x100000000; // 4294967296
-    const limit = Math.floor(maxUint32 / max) * max;
-    const buf = new Uint32Array(1);
-
-    while (true) {
-      window.crypto.getRandomValues(buf);
-      const rand = buf[0];
-      if (rand < limit) {
-        return rand % max;
-      }
-    }
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+    throw new Error('Web Crypto is not available in this browser. Use a current browser to generate passwords.');
   }
-  return Math.floor(Math.random() * max);
+  const maxUint32 = 0x100000000; // 4294967296
+  const limit = Math.floor(maxUint32 / max) * max;
+  const buf = new Uint32Array(1);
+  while (true) {
+    cryptoApi.getRandomValues(buf);
+    const rand = buf[0];
+    if (rand < limit) return rand % max;
+  }
 }
 
 /**

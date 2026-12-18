@@ -1,5 +1,7 @@
 # NOVA Tools 3.0 — Progress and Verification
 
+> Historical snapshot from the 158-tool release. Current status is in `docs/NOVA-3.0-TOOL-STATUS.md` and `docs/NOVA-3.0-COMPLETE-AUDIT.md` (331 tools).
+
 ## What changed
 
 ### Tool library: 107 → 158

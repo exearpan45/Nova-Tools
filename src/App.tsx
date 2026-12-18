@@ -169,7 +169,7 @@ const AppContent: React.FC = () => {
       return guide ? <GuideDetailPage guide={guide} /> : <GuidesPage />;
     }
 
-    // Dedicated, crawlable landing pages for each of the 12 curated tool suites.
+    // Dedicated, crawlable landing pages for each curated tool suite.
     const suiteLandingPage = SUITE_LANDING_PAGES.find((page) => page.path === normalizedPath);
     if (suiteLandingPage) {
       return (

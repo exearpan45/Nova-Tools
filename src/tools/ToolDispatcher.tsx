@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ToolDefinition, ToolSuite } from '../types';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { LAB_TOOL_SLUGS } from '../data/novaLabToolsData';
+import { NOVA3_TOOL_SLUGS } from '../data/nova3ToolsData';
 
 type ToolComponent = React.ComponentType<{ toolSlug: string }>;
 type SuiteModule = { default: ToolComponent };
@@ -27,6 +28,7 @@ const SUITE_LOADERS: Record<string, () => Promise<SuiteModule>> = {
   everyday: () => import('./everydayTools').then((m) => ({ default: m.EverydayTools })),
   kit: () => import('./novaKitTools').then((m) => ({ default: m.NovaKitTools })),
   lab: () => import('./novaLabTools').then((m) => ({ default: m.NovaLabTools })),
+  nova3: () => import('./nova3Tools').then((m) => ({ default: m.Nova3Tools })),
 };
 
 const LOAD_TIMEOUT_MS = 15_000;
@@ -99,7 +101,7 @@ interface LoaderState {
 
 export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   const { suite, slug } = tool;
-  const loaderKey = LAB_TOOL_SLUGS.has(slug) ? 'lab' : (suite as ToolSuite);
+  const loaderKey = NOVA3_TOOL_SLUGS.has(slug) ? 'nova3' : LAB_TOOL_SLUGS.has(slug) ? 'lab' : (suite as ToolSuite);
   const loader = SUITE_LOADERS[loaderKey] ?? SUITE_LOADERS.developer;
 
   const [attempt, setAttempt] = useState(0);

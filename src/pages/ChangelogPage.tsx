@@ -7,10 +7,40 @@ import {
 export const ChangelogPage: React.FC = () => {
   const releases = [
     {
+      version: 'v3.0.0',
+      date: 'December 18, 2026',
+      title: 'NOVA 3.0 expansion: 11 new tools, clearer labels and stronger checks',
+      badge: 'Current Release',
+      badgeColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
+      items: [
+        {
+          category: 'New Tools',
+          icon: Wrench,
+          color: 'text-cyan-400',
+          points: [
+            'PDF: metadata editor, page comparison and blank-page detector.',
+            'Images: SVG optimizer, sprite sheet generator and responsive image generator.',
+            'Developer and writing: TOML formatter, Open Graph preview, HTTP header analyzer, meeting notes formatter and text template generator.',
+            'The live registry now contains 331 tools across 14 suites.',
+          ],
+        },
+        {
+          category: 'Fixes & Honesty',
+          icon: CheckCircle2,
+          color: 'text-emerald-400',
+          points: [
+            'The homepage random picks are now labelled as fresh picks, not trending usage data.',
+            'Search no longer shows a stale hardcoded suite count or claims zero quality loss for lossy compression.',
+            'The password helper no longer falls back to Math.random when Web Crypto is unavailable.',
+          ],
+        },
+      ],
+    },
+    {
       version: 'v2.3.0',
       date: 'December 14, 2026',
       title: 'Clear branding, honest legal pages and a faster everyday platform',
-      badge: 'Current Release',
+      badge: 'Previous Release',
       badgeColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
       items: [
         {

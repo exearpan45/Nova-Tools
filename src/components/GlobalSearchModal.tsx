@@ -34,7 +34,7 @@ const STUDIO_ITEMS = [
   { id: 'studio-focus', title: 'Focus & Productivity Studio', subtitle: 'Timestamp-accurate Pomodoro, Countdown presets, Stopwatch & Zen mode', path: '/focus', badge: 'Focus', color: '#f43f5e', keywords: 'focus pomodoro timer stopwatch countdown zen' },
   { id: 'studio-learn', title: 'Learning & Reference Hub', subtitle: 'Searchable cheatsheets for HTML, CSS, JS, Python, Math & Units', path: '/learning-hub', badge: 'Reference', color: '#0ea5e9', keywords: 'learning hub reference cheatsheet html css python math formulas' },
   { id: 'studio-browser', title: 'Browser & Device Utilities', subtitle: 'Viewport monitor, Storage inspector, Keyboard & Mouse event testers', path: '/browser-utilities', badge: 'System', color: '#14b8a6', keywords: 'browser utilities viewport dpr storage cookies keyboard mouse tester' },
-  { id: 'studio-categories', title: 'Categories Explorer', subtitle: 'Browse all 12 curated tool suites & platform capabilities', path: '/categories', badge: 'Directory', color: '#a855f7', keywords: 'categories suites directory explore' },
+  { id: 'studio-categories', title: 'Categories Explorer', subtitle: 'Browse all curated tool suites and platform capabilities', path: '/categories', badge: 'Directory', color: '#a855f7', keywords: 'categories suites directory explore' },
 ];
 
 
@@ -86,7 +86,7 @@ export const GlobalSearchModal: React.FC = () => {
     }
     if (q.includes('shrink') || q.includes('compress photo') || q.includes('reduce image size') || q.includes('smaller image')) {
       const tool = tools.find((t) => t.slug === 'image-compressor');
-      if (tool) return { tool, reason: 'Compresses JPEG, PNG, and WebP files locally with zero quality loss.' };
+      if (tool) return { tool, reason: 'Compresses JPEG, PNG, and WebP files locally in your browser.' };
     }
     if (q.includes('contrast') || q.includes('wcag') || q.includes('color blindness') || q.includes('accessible')) {
       const tool = tools.find((t) => t.slug === 'contrast-checker' || t.slug === 'hex-color-tools');
@@ -546,7 +546,7 @@ export const GlobalSearchModal: React.FC = () => {
             <span>esc close</span>
           </div>
           <span className="font-semibold text-cyan-600 dark:text-cyan-400">
-            {tools.length} Tools · 11 Studios & Hubs
+            {tools.length} Tools · {STUDIO_ITEMS.length} Studios & Hubs
           </span>
         </div>
       </div>

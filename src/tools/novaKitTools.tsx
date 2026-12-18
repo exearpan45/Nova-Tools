@@ -23,6 +23,10 @@ function outputExtension(toolSlug: string): string {
   if (toolSlug.endsWith('-to-csv') || toolSlug.startsWith('csv-')) return '.csv';
   if (toolSlug.endsWith('-to-tsv')) return '.tsv';
   if (toolSlug.endsWith('-to-html-table') || toolSlug === 'html-to-plain-text') return '.html';
+  if (toolSlug === 'toml-formatter') return '.toml';
+  if (toolSlug === 'svg-optimizer') return '.svg';
+  if (toolSlug === 'meeting-notes-formatter') return '.md';
+  if (toolSlug === 'open-graph-preview') return '.html';
   return '.txt';
 }
 

@@ -37,7 +37,7 @@ const quickActions = [
 
 const homepageFaqs = [
   { question: 'What is NOVA Tools?', answer: 'NOVA Tools is a collection of browser-based utilities, studios, tool categories and workflows for everyday tasks such as working with files, images, text, code and calculations.' },
-  { question: 'Are NOVA tools free to use?', answer: 'The public tools are available to use without a paid subscription. Some personal workspace features may ask you to sign in so your saved information can be associated with your account.' },
+  { question: 'Are NOVA tools free to use?', answer: 'The public tools are available without a paid subscription. No account is needed for the public tools, and workspace data stays in this browser.' },
   { question: 'Are my files uploaded when I use a tool?', answer: 'Processing depends on the individual tool. Many utilities work locally in your browser, while some features may use external services. Check the Privacy information on a tool page before selecting sensitive files.' },
   { question: 'How do I find a particular tool?', answer: 'Use the Visual Finder on this page or open the complete Tools directory. You can search by tool name, task, keyword or a plain description of the job.' },
   { question: 'Does the Visual Finder use paid AI?', answer: 'No. It is a local search engine that reads the registered tool names, descriptions, keywords and synonyms. It cannot invent tools or routes.' },
@@ -61,6 +61,7 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (heroPaused || heroPageCount <= 1) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => setHeroPage((page) => (page + 1) % heroPageCount), 5000);
     return () => window.clearInterval(timer);
   }, [heroPaused, heroPageCount]);
@@ -79,7 +80,7 @@ export const HomePage: React.FC = () => {
     return [...features, ...popular].slice(0, 4);
   }, [tools]);
   // Fresh discovery rotation per homepage visit; never uses this browser's local usage history.
-  const trending = useMemo(() => {
+  const freshPicks = useMemo(() => {
     const pool = [...tools];
     for (let i = pool.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -250,18 +251,19 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* TRENDING DISCOVERY (fresh randomized selection per visit) */}
-      {trending.length > 0 && (
+      {/* FRESH PICKS (random selection per visit; not presented as usage data) */}
+      {freshPicks.length > 0 && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-800 dark:text-cyan-300">Fresh discovery</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Trending tools</h2>
+              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Explore something new</h2>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">A random selection from the live registry. It is not based on usage data.</p>
             </div>
             <button type="button" onClick={() => setTrendingRefresh((value) => value + 1)} className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/5 px-3 py-1.5 text-[10px] font-bold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-300"><Sparkles className="h-3 w-3" /> Refresh picks</button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {trending.map((tool) => (
+            {freshPicks.map((tool) => (
               <ToolVisualCard key={tool.slug} tool={tool} compact favorite={isFavorite(tool.slug)} onToggleFavorite={toggleFavorite} onOpen={(slug) => navigate(`/tools/${slug}`)} />
             ))}
           </div>
