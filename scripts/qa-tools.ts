@@ -23,7 +23,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium, type Page } from 'playwright';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import sharp from 'sharp';
 import { TOOLS_DATA } from '../src/data/toolsData';
 import { QA_CASES, type QaCase, type QaFixtures } from './qa/tool-qa-cases';
@@ -61,20 +61,31 @@ interface ToolResult {
 async function makeFixtures(): Promise<QaFixtures> {
   mkdirSync('/tmp/nova-qa', { recursive: true });
   const imagePath = '/tmp/nova-qa/sample.png';
+  const secondImagePath = '/tmp/nova-qa/sample2.png';
   await sharp({ create: { width: 320, height: 240, channels: 3, background: { r: 40, g: 90, b: 200 } } })
     .png()
     .toFile(imagePath);
+  await sharp({ create: { width: 160, height: 120, channels: 3, background: { r: 200, g: 80, b: 40 } } })
+    .png()
+    .toFile(secondImagePath);
 
-  const makePdf = async (file: string) => {
+  const makePdf = async (file: string, size: [number, number] = [300, 200]) => {
     const doc = await PDFDocument.create();
-    doc.addPage([300, 200]);
+    doc.addPage(size);
     writeFileSync(file, await doc.save());
   };
   const pdfPath = '/tmp/nova-qa/one.pdf';
   const secondPdfPath = '/tmp/nova-qa/two.pdf';
+  const blankPdfPath = '/tmp/nova-qa/blank-pages.pdf';
   await makePdf(pdfPath);
-  await makePdf(secondPdfPath);
-  return { imagePath, pdfPath, secondPdfPath };
+  await makePdf(secondPdfPath, [612, 792]);
+  const blankDoc = await PDFDocument.create();
+  const font = await blankDoc.embedFont(StandardFonts.Helvetica);
+  const firstPage = blankDoc.addPage([300, 200]);
+  firstPage.drawText('Hello NOVA', { x: 30, y: 100, size: 18, font, color: rgb(0, 0, 0) });
+  blankDoc.addPage([300, 200]);
+  writeFileSync(blankPdfPath, await blankDoc.save());
+  return { imagePath, secondImagePath, pdfPath, secondPdfPath, blankPdfPath };
 }
 
 function toolFilter(): typeof TOOLS_DATA {

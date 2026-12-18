@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-14T07:55:33.963Z",
+  "generatedAt": "2026-12-18T07:45:20.578681Z",
   "counts": {
-    "total": 320,
-    "tested": 320,
-    "pass": 14,
+    "total": 331,
+    "tested": 331,
+    "pass": 25,
     "fail": 0,
     "partial": 306,
     "notTested": 0
@@ -332,5 +332,6 @@
     "image-compressor": "Compressed a 320x240 PNG and offered a download",
     "image-resizer": "Accepted a PNG and created a download output",
     "pdf-merger": "Merged two PDFs and offered the merged download"
-  }
+  },
+  "notTestedSlugs": []
 }

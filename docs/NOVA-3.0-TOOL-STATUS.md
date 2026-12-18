@@ -8,8 +8,8 @@ Registry version: `79614e11d6e6`
 
 | Status | Count |
 | --- | ---: |
-| VERIFIED — BROWSER TESTED | 6 |
-| VERIFIED — AUTOMATED TEST | 173 |
+| VERIFIED — BROWSER TESTED | 17 |
+| VERIFIED — AUTOMATED TEST | 162 |
 | NEEDS_TESTING — AWAITING BROWSER TEST | 2 |
 | NEEDS_TESTING — ROUTE VERIFIED | 150 |
 
@@ -337,14 +337,14 @@ Registry version: `79614e11d6e6`
 | 318 | Inventory Turnover Calculator | `inventory-turnover-calculator` | calculators | VERIFIED — AUTOMATED TEST | scripts/test-novalab.ts | MAINTAIN |
 | 319 | Cash Runway Calculator | `cash-runway-calculator` | calculators | VERIFIED — AUTOMATED TEST | scripts/test-novalab.ts | MAINTAIN |
 | 320 | Price Per Unit Comparator | `price-per-unit-comparator` | calculators | VERIFIED — AUTOMATED TEST | scripts/test-novalab.ts | MAINTAIN |
-| 321 | PDF Metadata Editor | `pdf-metadata-editor` | pdf | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 322 | PDF Page Comparison | `pdf-page-comparison` | pdf | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 323 | PDF Blank Page Detector | `pdf-blank-page-detector` | pdf | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 324 | SVG Optimizer | `svg-optimizer` | image | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 325 | Image Sprite Sheet Generator | `image-sprite-sheet-generator` | image | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 326 | Responsive Image Generator | `responsive-image-generator` | image | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 327 | TOML Formatter & Validator | `toml-formatter` | developer | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 328 | Open Graph Preview Generator | `open-graph-preview` | developer | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 329 | HTTP Header Analyzer | `http-header-analyzer` | developer | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 330 | Meeting Notes Formatter | `meeting-notes-formatter` | writing | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
-| 331 | Text Template Generator | `text-template-generator` | text | VERIFIED — AUTOMATED TEST | scripts/test-nova3.ts | MAINTAIN |
+| 321 | PDF Metadata Editor | `pdf-metadata-editor` | pdf | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 322 | PDF Page Comparison | `pdf-page-comparison` | pdf | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 323 | PDF Blank Page Detector | `pdf-blank-page-detector` | pdf | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 324 | SVG Optimizer | `svg-optimizer` | image | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 325 | Image Sprite Sheet Generator | `image-sprite-sheet-generator` | image | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 326 | Responsive Image Generator | `responsive-image-generator` | image | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 327 | TOML Formatter & Validator | `toml-formatter` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 328 | Open Graph Preview Generator | `open-graph-preview` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 329 | HTTP Header Analyzer | `http-header-analyzer` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 330 | Meeting Notes Formatter | `meeting-notes-formatter` | writing | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 331 | Text Template Generator | `text-template-generator` | text | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |

@@ -4485,13 +4485,13 @@
     "name": "PDF Metadata Editor",
     "category": "PDF Tools",
     "suite": "pdf",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA edited PDF metadata, created a download link, and passed the 375px mobile overflow check.",
     "action": "MAINTAIN",
     "actualFunctionality": "Edit a PDF title, author, subject, keywords, creator and producer, then download a new copy.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 322,
@@ -4499,13 +4499,13 @@
     "name": "PDF Page Comparison",
     "category": "PDF Tools",
     "suite": "pdf",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA compared two real PDFs and reported page count and page-size differences.",
     "action": "MAINTAIN",
     "actualFunctionality": "Compare two PDFs page by page for page count, page size, rotation and metadata differences.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 323,
@@ -4513,13 +4513,13 @@
     "name": "PDF Blank Page Detector",
     "category": "PDF Tools",
     "suite": "pdf",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/pdfTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA scanned a two-page PDF and reported page 2 as likely blank.",
     "action": "MAINTAIN",
     "actualFunctionality": "Find pages with no selectable text and no images, and list image-only pages separately.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 324,
@@ -4527,13 +4527,13 @@
     "name": "SVG Optimizer",
     "category": "Image Tools",
     "suite": "image",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/imageTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA removed a script and event handler and rounded decimals.",
     "action": "MAINTAIN",
     "actualFunctionality": "Clean SVG code by removing comments, metadata, editor data, scripts and extra whitespace.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 325,
@@ -4541,13 +4541,13 @@
     "name": "Image Sprite Sheet Generator",
     "category": "Image Tools",
     "suite": "image",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/imageTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA built a sprite sheet preview and CSS output from two PNG files.",
     "action": "MAINTAIN",
     "actualFunctionality": "Combine several images into one PNG sprite sheet with a chosen grid, cell size and gap.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 326,
@@ -4555,13 +4555,13 @@
     "name": "Responsive Image Generator",
     "category": "Image Tools",
     "suite": "image",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/imageTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA created two responsive downloads and a srcset snippet.",
     "action": "MAINTAIN",
     "actualFunctionality": "Create several resized copies of one image and a ready-to-use srcset list.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 327,
@@ -4569,13 +4569,13 @@
     "name": "TOML Formatter & Validator",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA formatted TOML keys with spacing.",
     "action": "MAINTAIN",
     "actualFunctionality": "Validate common TOML and format keys, tables, arrays and comments with clear line errors.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 328,
@@ -4583,13 +4583,13 @@
     "name": "Open Graph Preview Generator",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA built escaped Open Graph and Twitter tags.",
     "action": "MAINTAIN",
     "actualFunctionality": "Build Open Graph and Twitter card meta tags and preview how a shared link card will look.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 329,
@@ -4597,13 +4597,13 @@
     "name": "HTTP Header Analyzer",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA found present and missing security headers and cookie flags.",
     "action": "MAINTAIN",
     "actualFunctionality": "Paste HTTP response headers to check security headers, cookie flags and caching details.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 330,
@@ -4611,13 +4611,13 @@
     "name": "Meeting Notes Formatter",
     "category": "Writing Tools",
     "suite": "writing",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/writingTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA built a Markdown heading, decision and action item.",
     "action": "MAINTAIN",
     "actualFunctionality": "Turn rough meeting notes into a clean Markdown summary with attendees, decisions and actions.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 331,
@@ -4625,12 +4625,12 @@
     "name": "Text Template Generator",
     "category": "Text Tools",
     "suite": "text",
-    "status": "VERIFIED — AUTOMATED TEST",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/textTools.tsx",
-    "functionalTestLocation": "scripts/test-nova3.ts",
-    "lastValidationResult": "Automated test passed in scripts/test-nova3.ts; browser interaction QA is still separate.",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Chromium QA filled two placeholders and produced the expected text.",
     "action": "MAINTAIN",
     "actualFunctionality": "Fill a reusable text template with {{placeholders}} and download the finished message.",
-    "detectedBugs": "Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   }
 ]

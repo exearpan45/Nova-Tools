@@ -47,10 +47,11 @@
 - `npm run test:nova3` — pass, 15 checks, 11 tools.
 - `npm run build` — pass, 331 tool routes, 394 sitemap URLs, 402 HTML files, SEO verification pass.
 - `npm audit --omit=dev` — 0 vulnerabilities.
+- Browser QA for all 11 new tools passed in the preview browser, including a 375 px overflow check. QA cases were added to `scripts/qa/tool-qa-cases.ts` and results to `qa/tool-qa-report.json`.
 
 ### Not done
 
 - No production deployment was performed.
-- No full browser interaction pass was run for the 11 new tools.
+- No full browser interaction pass was run for the remaining 150 route-verified tools or the 2 PDF tools awaiting a browser file test.
 - No full visual redesign of legacy pages.
 - No Ask NOVA, Workspace, Flow or Quick Actions changes.

@@ -1,5 +1,14 @@
 # NOVA Tools — QA report (14 December 2026)
 
+## NOVA 3.0 browser QA (18 December 2026)
+
+- Registry: 331 tools.
+- Browser QA report: 331 tools tested, 25 PASS, 306 PARTIAL, 0 FAIL.
+- The 11 new NOVA 3.0 tools passed their scripted browser interaction at 1280 × 900 and had no horizontal overflow at 375 × 780.
+- QA cases for the new tools are in `scripts/qa/tool-qa-cases.ts`.
+- The preview proxy returned 403 for `manifest.json` and 404 for `/api/feedback` and `/api/activity`; these are static-preview host noise, not tool errors.
+- Not done: browser interaction cases for the remaining 150 route-verified tools and the 2 PDF tools awaiting a browser file test.
+
 ## Scope of this round
 
 - Tool inventory: 320 tools read from `inventory.json` (65 core tools plus studio, lab, kit and utility tools).

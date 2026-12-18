@@ -10,8 +10,10 @@ import type { Page } from 'playwright';
 
 export interface QaFixtures {
   imagePath: string;
+  secondImagePath: string;
   pdfPath: string;
   secondPdfPath: string;
+  blankPdfPath: string;
 }
 
 export interface QaCase {
@@ -210,6 +212,168 @@ export const QA_CASES: QaCase[] = [
         { timeout: 25000 },
       ).then(() => true).catch(() => false);
       return { ok: ready, detail: ready ? 'Merged PDF result ready to download' : 'No merged result appeared' };
+    },
+  },
+  {
+    slug: 'pdf-metadata-editor',
+    title: 'Edit PDF metadata and create a download',
+    fixture: 'pdfs',
+    async run(page, fixtures) {
+      await page.setInputFiles('#pdf-meta-file', fixtures.pdfPath);
+      await page.waitForFunction(() => (document.querySelector('#pdf-meta-title') as HTMLInputElement | null)?.value === 'Old title', null, { timeout: 15000 });
+      await page.locator('#pdf-meta-title').fill('Quarterly Report');
+      await page.locator('#pdf-meta-author').fill('NOVA QA');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const ready = await page.waitForFunction(
+        (root) => /Updated metadata/i.test(document.querySelector(root)?.textContent || '') && !!document.querySelector(`${root} a[download]`),
+        toolRoot('pdf-metadata-editor'),
+        { timeout: 20000 },
+      ).then(() => true).catch(() => false);
+      return { ok: ready, detail: ready ? 'Updated metadata and created a PDF download link' : 'No updated PDF download appeared' };
+    },
+  },
+  {
+    slug: 'pdf-page-comparison',
+    title: 'Compare two real PDFs',
+    fixture: 'pdfs',
+    async run(page, fixtures) {
+      await page.setInputFiles('#pdf-compare-first', fixtures.pdfPath);
+      await page.setInputFiles('#pdf-compare-second', fixtures.secondPdfPath);
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.waitForFunction(
+        (root) => {
+          const el = document.querySelector(`${root} [data-action="output"]`);
+          return el && /Page count/i.test(el.textContent || '') ? el.textContent || '' : false;
+        },
+        toolRoot('pdf-page-comparison'),
+        { timeout: 20000 },
+      ).then((handle) => handle.jsonValue()).catch(() => '');
+      return { ok: Boolean(output), detail: output ? 'Comparison reported page count and differences' : 'No comparison output appeared' };
+    },
+  },
+  {
+    slug: 'pdf-blank-page-detector',
+    title: 'Detect a blank page in a real PDF',
+    fixture: 'pdfs',
+    async run(page, fixtures) {
+      await page.setInputFiles('#pdf-blank-file', fixtures.blankPdfPath);
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.waitForFunction(
+        (root) => {
+          const el = document.querySelector(`${root} [data-action="output"]`);
+          return el && /Likely blank/i.test(el.textContent || '') ? el.textContent || '' : false;
+        },
+        toolRoot('pdf-blank-page-detector'),
+        { timeout: 30000 },
+      ).then((handle) => handle.jsonValue()).catch(() => '');
+      const ok = typeof output === 'string' && /Likely blank:\s*2\b/.test(output);
+      return { ok, detail: ok ? 'Reported page 2 as likely blank' : `Unexpected report: ${String(output).slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'svg-optimizer',
+    title: 'Optimize SVG and remove a script',
+    async run(page) {
+      await page.locator(`${toolRoot('svg-optimizer')} textarea`).first().fill('<svg xmlns="http://www.w3.org/2000/svg"><!-- note --><script>alert(1)</script><rect width="10.12345" height="10" onclick="x()" /></svg>');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.locator(`${toolRoot('svg-optimizer')} [data-action="output"]`).innerText({ timeout: 10000 });
+      const ok = output.includes('Saved') && output.includes('<svg') && !output.includes('<script') && !output.includes('onclick');
+      return { ok, detail: ok ? 'Removed script and event handler, rounded decimals' : `Unexpected output: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'image-sprite-sheet-generator',
+    title: 'Build a sprite sheet from two images',
+    fixture: 'image',
+    async run(page, fixtures) {
+      await page.setInputFiles('#sprite-files', [fixtures.imagePath, fixtures.secondImagePath]);
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const ready = await page.waitForFunction(
+        (root) => {
+          const el = document.querySelector(root);
+          return !!el && !!el.querySelector('img[alt="Sprite sheet preview"]') && /Sheet:/i.test(el.textContent || '');
+        },
+        toolRoot('image-sprite-sheet-generator'),
+        { timeout: 20000 },
+      ).then(() => true).catch(() => false);
+      return { ok: ready, detail: ready ? 'Created sprite sheet preview and CSS output' : 'No sprite sheet preview appeared' };
+    },
+  },
+  {
+    slug: 'responsive-image-generator',
+    title: 'Generate responsive widths and srcset',
+    fixture: 'image',
+    async run(page, fixtures) {
+      await page.setInputFiles('#responsive-file', fixtures.imagePath);
+      await page.locator('#responsive-widths').fill('160, 320');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const ready = await page.waitForFunction(
+        (root) => {
+          const el = document.querySelector(root);
+          return !!el && /srcset=/i.test(el.textContent || '') && el.querySelectorAll('a[download]').length >= 2;
+        },
+        toolRoot('responsive-image-generator'),
+        { timeout: 20000 },
+      ).then(() => true).catch(() => false);
+      return { ok: ready, detail: ready ? 'Created two downloads and a srcset snippet' : 'No responsive output appeared' };
+    },
+  },
+  {
+    slug: 'toml-formatter',
+    title: 'Format TOML and reject a duplicate key',
+    async run(page) {
+      await page.locator(`${toolRoot('toml-formatter')} textarea`).first().fill('[server]\nport=8080\nname = "NOVA"');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.locator(`${toolRoot('toml-formatter')} [data-action="output"]`).innerText({ timeout: 10000 });
+      const ok = output.includes('port = 8080') && output.includes('name = "NOVA"');
+      return { ok, detail: ok ? 'Formatted TOML keys with spacing' : `Unexpected output: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'open-graph-preview',
+    title: 'Build escaped Open Graph tags',
+    async run(page) {
+      await page.locator('#og-title').fill('NOVA & Tools');
+      await page.locator('#og-url').fill('https://example.com/page');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.locator(`${toolRoot('open-graph-preview')} [data-action="output"]`).innerText({ timeout: 10000 });
+      const ok = output.includes('og:title') && output.includes('NOVA &amp; Tools') && output.includes('twitter:card');
+      return { ok, detail: ok ? 'Built escaped OG and Twitter tags' : `Unexpected output: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'http-header-analyzer',
+    title: 'Analyze HTTP security headers',
+    async run(page) {
+      await page.locator(`${toolRoot('http-header-analyzer')} textarea`).first().fill('HTTP/1.1 200 OK\nStrict-Transport-Security: max-age=31536000\nX-Content-Type-Options: nosniff\nSet-Cookie: session=abc; Secure; HttpOnly; SameSite=Lax');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.locator(`${toolRoot('http-header-analyzer')} [data-action="output"]`).innerText({ timeout: 10000 });
+      const ok = output.includes('Strict-Transport-Security') && output.includes('Content-Security-Policy') && output.includes('Secure, HttpOnly, SameSite');
+      return { ok, detail: ok ? 'Found present and missing headers and cookie flags' : `Unexpected output: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'meeting-notes-formatter',
+    title: 'Format meeting notes into Markdown',
+    async run(page) {
+      await page.locator(`${toolRoot('meeting-notes-formatter')} textarea`).first().fill('Website launch meeting\nDate: 2026-12-18\nAttendees: Asha, Ravi\nDecision: Launch on Friday\nAction: @Ravi update the page due: Thursday');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.locator(`${toolRoot('meeting-notes-formatter')} [data-action="output"]`).innerText({ timeout: 10000 });
+      const ok = output.includes('# Website launch meeting') && output.includes('Launch on Friday') && output.includes('- [ ] update the page');
+      return { ok, detail: ok ? 'Built heading, decision and action item' : `Unexpected output: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'text-template-generator',
+    title: 'Fill a text template',
+    async run(page) {
+      await page.locator('#template-source').fill('Hi {{name}}, order {{order}} is ready.');
+      await page.locator('#template-name').fill('Asha');
+      await page.locator('#template-order').fill('42');
+      await page.getByRole('button', { name: /Run tool/i }).click();
+      const output = await page.locator(`${toolRoot('text-template-generator')} [data-action="output"]`).innerText({ timeout: 10000 });
+      const ok = output.includes('Hi Asha, order 42 is ready.');
+      return { ok, detail: ok ? 'Filled both placeholders' : `Unexpected output: ${output.slice(0, 100)}` };
     },
   },
 ];

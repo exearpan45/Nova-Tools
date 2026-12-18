@@ -10,7 +10,7 @@ Generated: 2026-12-18
 | `npm run audit:registry` | Pass | 331 entries; 331 unique IDs; 331 unique slugs; icons, related links, workflows, quick actions and suite handlers checked. |
 | `npm run test:nova3` | Pass | 15 checks across 11 new tools: registry, metadata, handlers, TOML, Open Graph, HTTP headers, meeting notes, text templates, SVG optimizer, sprite layout, responsive widths, PDF comparison, blank-page classification, PDF metadata writing and server rendering. |
 | `npm run build` | Pass | Runs lint, registry audit, routing, titles, guides, PDF ops, image metadata, text transforms, dev codecs, converters, security, math, theme, everyday smoke, Ask NOVA, Workshop, Lab, NOVA 3.0, feedback, activity, discovery and visuals tests, then registry, sitemap, Vite build, prerender and SEO verify. |
-| `npm run inventory:refresh` | Pass | 331 tools: 6 browser-tested, 173 automated-tested, 2 awaiting browser tests, 150 route-verified with functional audit pending. |
+| `npm run inventory:refresh` | Pass | 331 tools: 17 browser-tested, 162 automated-tested, 2 awaiting browser tests, 150 route-verified with functional audit pending. |
 | `npm run test:search` | Pass | Multi-word, reversed, cross-field, exact, partial and no-match search scoring cases. |
 | `npx tsx scripts/test-tools.ts` | Pass | 12 checks: unique slugs, minimum count, required metadata, related links and core math/format checks. |
 | `npm audit --omit=dev` | Pass | 0 vulnerabilities in production dependencies. |
@@ -23,20 +23,40 @@ Generated: 2026-12-18
 - SEO verifier: 394 unique titles, 394 unique descriptions, 394 sitemap URLs with matching prerendered pages and canonicals, 402 HTML files verified.
 - New lazy chunk: `nova3Tools-*.js` at 43.07 kB (12.92 kB gzip).
 
+## Browser QA for the 11 new tools
+
+Ran in the preview browser against the production build at 1280 × 900 and 375 × 780. All 11 tools passed the main interaction and had no horizontal overflow at 375 px. The QA cases are now in `scripts/qa/tool-qa-cases.ts` and the results are in `qa/tool-qa-report.json`.
+
+| Tool | Browser result |
+| --- | --- |
+| PDF Metadata Editor | Edited metadata and created a PDF download link |
+| PDF Page Comparison | Compared two real PDFs and reported page count and size differences |
+| PDF Blank Page Detector | Scanned a two-page PDF and reported page 2 as likely blank |
+| SVG Optimizer | Removed a script and event handler and rounded decimals |
+| Image Sprite Sheet Generator | Built a sprite sheet preview and CSS output from two PNGs |
+| Responsive Image Generator | Created two responsive downloads and a `srcset` snippet |
+| TOML Formatter & Validator | Formatted TOML keys with spacing |
+| Open Graph Preview Generator | Built escaped OG and Twitter tags |
+| HTTP Header Analyzer | Found present and missing security headers and cookie flags |
+| Meeting Notes Formatter | Built a Markdown heading, decision and action item |
+| Text Template Generator | Filled two placeholders |
+
+The preview proxy returned 403 for `manifest.json` and 404 for `/api/feedback` and `/api/activity` because static preview has no serverless functions. These are host noise, not tool errors.
+
 ## Tests that did not run in this session
 
 | Check | Status | Reason |
 | --- | --- | --- |
-| Browser interaction QA (`npm run qa:tools`) | Not run | Needs a running preview server and Chromium. The existing `qa/tool-qa-report.json` is from 14 December 2026 and covers the earlier 320 tools: 14 PASS, 306 PARTIAL, 0 FAIL. It does not cover the 11 new tools. |
+| Full `npm run qa:tools` run | Not run | The local Chromium binary is missing system libraries in this VM. The 11 new tools were run with the preview browser instead. The existing report covers 331 tools: 25 PASS, 306 PARTIAL, 0 FAIL. |
 | Browser tool tests (`npm run test:browser`, `npm run test:kit:browser`) | Not run | Need Chromium and a preview server. |
-| Mobile screenshots and visual review | Not run | No browser session was opened for this change. |
+| Mobile screenshots and visual review | Not run | Only the 375 px overflow check was measured; no screenshots were reviewed. |
 | Production smoke test (`npm run smoke:live`) | Not run | No deployment was made. |
 | `npm run test:tools` | Not available | The package has no script with that name. The underlying `scripts/test-tools.ts` was run directly with `npx tsx` and passed. |
 
 ## Unresolved defects and risks
 
 - 150 tools still need a tool-specific functional test; 2 PDF tools have parser tests but still need a browser file pass.
-- The 11 new tools have automated tests and server-render checks, but no recorded browser interaction or mobile layout pass.
+- The 11 new tools passed the main browser interaction and 375 px overflow check, but invalid-input, reset, copy and download edge cases are not all scripted yet.
 - The production build warns that `shared-*.js` is larger than 500 kB (590.42 kB, 169.25 kB gzip). It is lazy-loaded, but it is still a large shared chunk.
 - The build warns that `src/features/askNova/documents.ts` is both dynamically and statically imported, so the dynamic import does not create a separate chunk.
 - No production deployment or live verification was performed.

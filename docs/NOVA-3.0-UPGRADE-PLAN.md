@@ -18,7 +18,7 @@ Improve the existing NOVA Tools platform without replacing working tools, adding
 | F | Ask NOVA, Workspace, Flow and Quick Actions | Not changed | Existing implementations were preserved. | Further upgrades need separate scoped work and browser tests. |
 | G | Add about 30 new tools | Partial | Added 11 genuinely missing tools. Documented 19 proposals that already exist or overlap existing tools. | Add only new, non-duplicate tools after checking the registry. |
 | H | Performance, privacy, accessibility and SEO | Partial | New tools load in a separate lazy chunk; PDF and image libraries load on demand; SEO build verifier passes for 331 tools; reduced-motion check added; dependency audit has 0 vulnerabilities. | Browser performance profiling, mobile screenshots and a full accessibility audit. |
-| I | Full regression testing | Partial | Typecheck, registry audit, unit tests, production build, sitemap and SEO verification pass. | Browser interaction QA for all tools, including the 11 new tools. |
+| I | Full regression testing | Partial | Typecheck, registry audit, unit tests, production build, sitemap and SEO verification pass. Browser QA passed for the 11 new tools, including a 375 px overflow check. | Browser interaction QA for the remaining 150 route-verified tools and the 2 PDF tools awaiting a browser file test. |
 | J | Production release and final report | Blocked | Production build is ready in `dist/`. | Deployment needs the owner’s Vercel/GitHub credentials. No deployment was claimed. |
 
 ## New tools added
@@ -61,7 +61,7 @@ The PRD listed 30 target tools. These 19 already exist under another name or ove
 
 ## Next actions
 
-1. Run a browser pass for the 11 new tools and the 150 route-verified tools.
-2. Add browser interaction cases to `scripts/qa/tool-qa-cases.ts` for high-value tools.
+1. Run a browser pass for the 150 route-verified tools and the 2 PDF tools awaiting a browser file test.
+2. Add browser interaction cases to `scripts/qa/tool-qa-cases.ts` for high-value legacy tools.
 3. Deploy with owner credentials and verify the live site.
 4. Continue individual upgrades for legacy tools only where a real gap is confirmed.

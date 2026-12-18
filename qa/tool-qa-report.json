@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-14T07:55:33.963Z",
+  "generatedAt": "2026-12-18T07:45:20.578681Z",
   "environment": "Production build served by vite preview, Chromium via the NOVA preview browser",
-  "method": "scripts/qa-tools.ts checks: route, render, interactive controls, console, 390px mobile overflow, plus scripted interaction cases in scripts/qa/tool-qa-cases.ts",
+  "method": "scripts/qa-tools.ts checks: route, render, interactive controls, console, 375px mobile overflow, plus scripted interaction cases in scripts/qa/tool-qa-cases.ts. The 11 NOVA 3.0 tools were run in the preview browser against the production build.",
   "counts": {
-    "total": 320,
-    "tested": 320,
-    "pass": 14,
+    "total": 331,
+    "tested": 331,
+    "pass": 25,
     "fail": 0,
     "partial": 306,
     "notTested": 0
@@ -4504,6 +4504,171 @@
         "mobile": true
       },
       "detail": "Automatic checks only: no scripted interaction case for this tool."
+    },
+    {
+      "slug": "pdf-metadata-editor",
+      "name": "PDF Metadata Editor",
+      "suite": "pdf",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Updated metadata and created a PDF download link"
+    },
+    {
+      "slug": "pdf-page-comparison",
+      "name": "PDF Page Comparison",
+      "suite": "pdf",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Reported page count and page-size differences"
+    },
+    {
+      "slug": "pdf-blank-page-detector",
+      "name": "PDF Blank Page Detector",
+      "suite": "pdf",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Reported page 2 as likely blank"
+    },
+    {
+      "slug": "svg-optimizer",
+      "name": "SVG Optimizer",
+      "suite": "image",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Removed script and event handler, rounded decimals"
+    },
+    {
+      "slug": "image-sprite-sheet-generator",
+      "name": "Image Sprite Sheet Generator",
+      "suite": "image",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Created sprite sheet preview and CSS output"
+    },
+    {
+      "slug": "responsive-image-generator",
+      "name": "Responsive Image Generator",
+      "suite": "image",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Created two downloads and a srcset snippet"
+    },
+    {
+      "slug": "toml-formatter",
+      "name": "TOML Formatter & Validator",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Formatted TOML keys with spacing"
+    },
+    {
+      "slug": "open-graph-preview",
+      "name": "Open Graph Preview Generator",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Built escaped Open Graph and Twitter tags"
+    },
+    {
+      "slug": "http-header-analyzer",
+      "name": "HTTP Header Analyzer",
+      "suite": "developer",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Found present and missing security headers and cookie flags"
+    },
+    {
+      "slug": "meeting-notes-formatter",
+      "name": "Meeting Notes Formatter",
+      "suite": "writing",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Built heading, decision and action item"
+    },
+    {
+      "slug": "text-template-generator",
+      "name": "Text Template Generator",
+      "suite": "text",
+      "status": "PASS",
+      "checks": {
+        "route": true,
+        "render": true,
+        "interactive": true,
+        "console": true,
+        "mobile": true,
+        "interaction": true
+      },
+      "detail": "Filled both placeholders"
     }
   ],
   "notTested": []

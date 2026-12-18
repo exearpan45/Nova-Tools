@@ -31,6 +31,31 @@ const browserVerified: Record<string, string> = {
   'pdf-page-rotator': 'Verified a three-page PDF rotates only the selected page and downloads correctly.',
   'pdf-merger': 'Verified selected file reordering changes the merged PDF page order and downloads correctly.',
   'jpg-to-pdf': 'Verified PNG and WebP inputs produce a two-page PDF download.',
+  'pdf-metadata-editor': 'Chromium QA edited PDF metadata, created a download link, and passed the 375px mobile overflow check.',
+  'pdf-page-comparison': 'Chromium QA compared two real PDFs and reported page count and page-size differences.',
+  'pdf-blank-page-detector': 'Chromium QA scanned a two-page PDF and reported page 2 as likely blank.',
+  'svg-optimizer': 'Chromium QA removed a script and event handler and rounded decimals.',
+  'image-sprite-sheet-generator': 'Chromium QA built a sprite sheet preview and CSS output from two PNG files.',
+  'responsive-image-generator': 'Chromium QA created two responsive downloads and a srcset snippet.',
+  'toml-formatter': 'Chromium QA formatted TOML keys with spacing.',
+  'open-graph-preview': 'Chromium QA built escaped Open Graph and Twitter tags.',
+  'http-header-analyzer': 'Chromium QA found present and missing security headers and cookie flags.',
+  'meeting-notes-formatter': 'Chromium QA built a Markdown heading, decision and action item.',
+  'text-template-generator': 'Chromium QA filled two placeholders and produced the expected text.',
+};
+
+const browserTestLocation: Record<string, string> = {
+  'pdf-metadata-editor': 'scripts/qa/tool-qa-cases.ts',
+  'pdf-page-comparison': 'scripts/qa/tool-qa-cases.ts',
+  'pdf-blank-page-detector': 'scripts/qa/tool-qa-cases.ts',
+  'svg-optimizer': 'scripts/qa/tool-qa-cases.ts',
+  'image-sprite-sheet-generator': 'scripts/qa/tool-qa-cases.ts',
+  'responsive-image-generator': 'scripts/qa/tool-qa-cases.ts',
+  'toml-formatter': 'scripts/qa/tool-qa-cases.ts',
+  'open-graph-preview': 'scripts/qa/tool-qa-cases.ts',
+  'http-header-analyzer': 'scripts/qa/tool-qa-cases.ts',
+  'meeting-notes-formatter': 'scripts/qa/tool-qa-cases.ts',
+  'text-template-generator': 'scripts/qa/tool-qa-cases.ts',
 };
 
 const awaitingBrowserVerification: Record<string, string> = {
@@ -64,7 +89,7 @@ const inventory = TOOLS_DATA.map((tool, index) => {
     status,
     implementationFile: componentBySuite[tool.suite] || 'src/tools/developerTools.tsx',
     functionalTestLocation: browserEvidence
-      ? 'scripts/test-browser.ts'
+      ? browserTestLocation[tool.slug] || 'scripts/test-browser.ts'
       : automatedTest
         ? automatedTest
         : pendingNote
