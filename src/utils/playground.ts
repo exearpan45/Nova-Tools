@@ -112,6 +112,42 @@ function serializeAttributes(attributes: NamedNodeMap): string {
 const isCompleteDocument = (source: string): boolean =>
   /<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]/i.test(source);
 
+type TrustedHtmlFactory = (value: string) => string;
+let trustedHtmlFactory: TrustedHtmlFactory | null | undefined;
+
+/**
+ * DOMParser.parseFromString is a Trusted Types sink under the production CSP.
+ * Create (or reuse) an allowlisted pass-through policy so parsing is permitted.
+ */
+function getTrustedHtmlFactory(): TrustedHtmlFactory | null {
+  if (trustedHtmlFactory !== undefined) return trustedHtmlFactory;
+  if (typeof window === 'undefined') {
+    trustedHtmlFactory = null;
+    return null;
+  }
+  const win = window as unknown as {
+    trustedTypes?: {
+      createPolicy?: (name: string, rules: { createHTML: (value: string) => string }) => {
+        createHTML: (value: string) => unknown;
+      };
+    };
+    __novaTrustedTypes?: { createHTML: (value: string) => unknown };
+  };
+  const api = win.trustedTypes;
+  if (!api || typeof api.createPolicy !== 'function') {
+    trustedHtmlFactory = null;
+    return null;
+  }
+  try {
+    const policy = api.createPolicy('nova-playground', { createHTML: (value) => value });
+    trustedHtmlFactory = (value) => policy.createHTML(value) as string;
+  } catch {
+    const existing = win.__novaTrustedTypes;
+    trustedHtmlFactory = existing ? (value) => existing.createHTML(value) as string : null;
+  }
+  return trustedHtmlFactory;
+}
+
 /**
  * Builds a complete HTML document from the playground editors. A complete
  * pasted HTML document keeps its <html>/<head>/<body> attributes and head
@@ -125,7 +161,9 @@ export function buildPlaygroundDocument({ html, css, js, includeBridge = true }:
   const source = html || '';
 
   if (isCompleteDocument(source) && typeof DOMParser !== 'undefined') {
-    const parsed = new DOMParser().parseFromString(source, 'text/html');
+    const htmlFactory = getTrustedHtmlFactory();
+    const parserInput = htmlFactory ? htmlFactory(source) : source;
+    const parsed = new DOMParser().parseFromString(parserInput, 'text/html');
     const htmlAttributes = parsed.documentElement ? serializeAttributes(parsed.documentElement.attributes) : '';
     const bodyAttributes = parsed.body ? serializeAttributes(parsed.body.attributes) : '';
     const headContent = parsed.head ? parsed.head.innerHTML : '';
