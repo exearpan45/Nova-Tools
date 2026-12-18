@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- **Live Code Playground:** preview now works on the production CSP. The old preview assigned user HTML with `innerHTML`, which the production Trusted Types policy blocked, and it used a blob URL whose document inherited the strict site CSP. The preview now uses `DOMParser` only, hosts user websites in a sandboxed frame served from `/playground-frame.html` with its own scoped CSP, and sends the generated document through `postMessage` with source checks.
+- **Live Code Playground:** preview now works on the production CSP. The old preview assigned user HTML with `innerHTML`, which the production Trusted Types policy blocked, and it used a blob URL whose document inherited the strict site CSP. The preview now builds the document as text without `innerHTML` or `DOMParser` Trusted Types sinks, hosts user websites in a sandboxed frame served from the clean `/playground-frame` URL with its own scoped CSP, and sends the generated document through `postMessage` with source checks.
 - Payloads now keep complete pasted HTML documents: `<html>` and `<body>` attributes, head styles/links/scripts, body markup, external CDN CSS and JS, and inline event handlers all work.
 - Inline CSS and JS tabs append to full documents; fragments are wrapped in a complete document with charset and viewport meta tags.
 - The preview console captures `log`, `info`, `warn`, `error`, `debug`, uncaught errors and unhandled promise rejections. `localStorage` and `sessionStorage` fall back to per-run in-memory storage because the sandbox has an opaque origin.

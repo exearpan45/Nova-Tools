@@ -6,13 +6,6 @@ export interface PlaygroundDocumentInput {
   includeBridge?: boolean;
 }
 
-const escapeAttribute = (value: string): string =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
 const escapeScriptClose = (code: string): string => code.replace(/<\/script/gi, '<\\/script');
 
 /**
@@ -100,59 +93,66 @@ export const PLAYGROUND_BRIDGE_SCRIPT = `(function () {
   installStorage('sessionStorage');
 })();`;
 
-function serializeAttributes(attributes: NamedNodeMap): string {
-  let result = '';
-  for (let index = 0; index < attributes.length; index += 1) {
-    const attribute = attributes[index];
-    result += ` ${attribute.name}="${escapeAttribute(attribute.value)}"`;
-  }
-  return result;
+interface OpenTag {
+  attrs: string;
+  start: number;
+  end: number;
+}
+
+interface ClosingTag {
+  start: number;
+  end: number;
 }
 
 const isCompleteDocument = (source: string): boolean =>
   /<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]/i.test(source);
 
-type TrustedHtmlFactory = (value: string) => string;
-let trustedHtmlFactory: TrustedHtmlFactory | null | undefined;
-
-/**
- * DOMParser.parseFromString is a Trusted Types sink under the production CSP.
- * Create (or reuse) an allowlisted pass-through policy so parsing is permitted.
- */
-function getTrustedHtmlFactory(): TrustedHtmlFactory | null {
-  if (trustedHtmlFactory !== undefined) return trustedHtmlFactory;
-  if (typeof window === 'undefined') {
-    trustedHtmlFactory = null;
-    return null;
+// Finds an opening tag while skipping `>` characters inside quoted attribute values.
+function findOpenTag(source: string, tagName: string): OpenTag | null {
+  const pattern = new RegExp(`<\\s*${tagName}\\b`, 'ig');
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(source))) {
+    let index = pattern.lastIndex;
+    let quote = '';
+    while (index < source.length) {
+      const char = source[index];
+      if (quote) {
+        if (char === quote) quote = '';
+      } else if (char === '"' || char === "'") {
+        quote = char;
+      } else if (char === '>') {
+        return { attrs: source.slice(pattern.lastIndex, index).trim(), start: match.index, end: index + 1 };
+      }
+      index += 1;
+    }
   }
-  const win = window as unknown as {
-    trustedTypes?: {
-      createPolicy?: (name: string, rules: { createHTML: (value: string) => string }) => {
-        createHTML: (value: string) => unknown;
-      };
-    };
-    __novaTrustedTypes?: { createHTML: (value: string) => unknown };
-  };
-  const api = win.trustedTypes;
-  if (!api || typeof api.createPolicy !== 'function') {
-    trustedHtmlFactory = null;
-    return null;
-  }
-  try {
-    const policy = api.createPolicy('nova-playground', { createHTML: (value) => value });
-    trustedHtmlFactory = (value) => policy.createHTML(value) as string;
-  } catch {
-    const existing = win.__novaTrustedTypes;
-    trustedHtmlFactory = existing ? (value) => existing.createHTML(value) as string : null;
-  }
-  return trustedHtmlFactory;
+  return null;
 }
 
+function findClosingTag(source: string, tagName: string, from = 0): ClosingTag | null {
+  const pattern = new RegExp(`<\\/\\s*${tagName}\\s*>`, 'ig');
+  pattern.lastIndex = from;
+  const match = pattern.exec(source);
+  return match ? { start: match.index, end: match.index + match[0].length } : null;
+}
+
+function findLastClosingTag(source: string, tagName: string, from = 0): ClosingTag | null {
+  const pattern = new RegExp(`<\\/\\s*${tagName}\\s*>`, 'ig');
+  let last: ClosingTag | null = null;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(source))) {
+    if (match.index >= from) last = { start: match.index, end: match.index + match[0].length };
+  }
+  return last;
+}
+
+const withoutHtmlClose = (text: string): string => text.replace(/\s*<\/\s*html\s*>\s*$/i, '');
+
 /**
- * Builds a complete HTML document from the playground editors. A complete
- * pasted HTML document keeps its <html>/<head>/<body> attributes and head
- * contents; CSS and JS tabs are appended on top. Fragments are wrapped.
- * Uses DOMParser only (never innerHTML assignment) so it works with Trusted Types.
+ * Builds a complete HTML document from the playground editors without using
+ * innerHTML or DOMParser (both are Trusted Types sinks under the production
+ * CSP). A complete pasted HTML document keeps its <html>/<head>/<body>
+ * attributes and head contents; CSS and JS tabs are appended on top.
  */
 export function buildPlaygroundDocument({ html, css, js, includeBridge = true }: PlaygroundDocumentInput): string {
   const bridgeTag = includeBridge ? `<script>${PLAYGROUND_BRIDGE_SCRIPT}</script>\n` : '';
@@ -160,14 +160,27 @@ export function buildPlaygroundDocument({ html, css, js, includeBridge = true }:
   const scriptTag = js.trim() ? `<script>\n${escapeScriptClose(js)}\n</script>\n` : '';
   const source = html || '';
 
-  if (isCompleteDocument(source) && typeof DOMParser !== 'undefined') {
-    const htmlFactory = getTrustedHtmlFactory();
-    const parserInput = htmlFactory ? htmlFactory(source) : source;
-    const parsed = new DOMParser().parseFromString(parserInput, 'text/html');
-    const htmlAttributes = parsed.documentElement ? serializeAttributes(parsed.documentElement.attributes) : '';
-    const bodyAttributes = parsed.body ? serializeAttributes(parsed.body.attributes) : '';
-    const headContent = parsed.head ? parsed.head.innerHTML : '';
-    const bodyContent = parsed.body ? parsed.body.innerHTML : '';
+  if (isCompleteDocument(source)) {
+    const htmlOpen = findOpenTag(source, 'html');
+    const headOpen = findOpenTag(source, 'head');
+    const headClose = headOpen ? findClosingTag(source, 'head', headOpen.end) : null;
+    const bodyOpen = findOpenTag(source, 'body');
+    const headContent = headOpen && headClose ? source.slice(headOpen.end, headClose.start) : '';
+    let bodyContent = '';
+    if (bodyOpen) {
+      const bodyClose = findLastClosingTag(source, 'body', bodyOpen.end);
+      bodyContent = bodyClose
+        ? source.slice(bodyOpen.end, bodyClose.start)
+        : withoutHtmlClose(source.slice(bodyOpen.end));
+    } else if (headClose) {
+      bodyContent = withoutHtmlClose(source.slice(headClose.end));
+    } else if (htmlOpen) {
+      bodyContent = withoutHtmlClose(source.slice(htmlOpen.end));
+    } else {
+      bodyContent = withoutHtmlClose(source.replace(/^\s*<!doctype[^>]*>/i, ''));
+    }
+    const htmlAttributes = htmlOpen?.attrs ? ` ${htmlOpen.attrs}` : '';
+    const bodyAttributes = bodyOpen?.attrs ? ` ${bodyOpen.attrs}` : '';
     return `<!doctype html>\n<html${htmlAttributes}>\n<head>\n<meta charset="utf-8">\n${bridgeTag}${headContent}\n${styleTag}</head>\n<body${bodyAttributes}>\n${bodyContent}\n${scriptTag}</body>\n</html>`;
   }
 

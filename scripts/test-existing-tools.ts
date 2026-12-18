@@ -187,6 +187,25 @@ check('playground builds complete fragment documents with CSS, JS and bridge', (
   includes(preview, 'document.getElementById("go").onclick');
 });
 
+check('playground preserves complete HTML documents and appends tab CSS/JS', () => {
+  const doc = buildPlaygroundDocument({
+    html: '<!doctype html>\n<html lang="en" class="theme-x">\n<head>\n<title>Site</title>\n<style>.inline-test { color: green; }</style>\n<script>window.headScript = true;</script>\n</head>\n<body class="site-body" data-mode="full">\n<main id="app">Hi</main>\n</body>\n</html>',
+    css: '#app { font-size: 36px; }',
+    js: 'console.log("app");',
+    includeBridge: false,
+  });
+  includes(doc, '<html lang="en" class="theme-x">');
+  includes(doc, '<body class="site-body" data-mode="full">');
+  includes(doc, '<title>Site</title>');
+  includes(doc, '<script>window.headScript = true;</script>');
+  includes(doc, '<main id="app">Hi</main>');
+  includes(doc, '#app { font-size: 36px; }');
+  includes(doc, 'console.log("app");');
+  if (doc.includes('<title>Site</title>\n</head>') || doc.includes('<main id="app">Hi</main>\n</head>')) {
+    throw new Error('head and body content were not separated correctly');
+  }
+});
+
 check('playground export omits the bridge and escapes closing script tags', () => {
   const exported = buildPlaygroundDocument({
     html: '<p>Hello</p>',
