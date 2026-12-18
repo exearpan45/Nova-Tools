@@ -1437,7 +1437,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <iframe
                   ref={previewFrameRef}
                   title="NOVA Code Playground Preview"
-                  src="/playground-frame.html"
+                  src="/playground-frame"
                   sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock"
                   key={previewRunId}
                   onLoad={handlePreviewLoaded}

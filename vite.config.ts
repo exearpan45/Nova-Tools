@@ -1,12 +1,39 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+function rewritePlaygroundFrameUrl(url: string | undefined): string | undefined {
+  if (!url) return url;
+  if (url === '/playground-frame' || url.startsWith('/playground-frame?')) {
+    return '/playground-frame.html' + url.slice('/playground-frame'.length);
+  }
+  return url;
+}
+
+// Serve the clean production URL `/playground-frame` in dev and preview too, so
+// the preview iframe never relies on a redirect (service workers reject
+// redirected navigation responses).
+const playgroundFramePlugin: Plugin = {
+  name: 'playground-frame-clean-url',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      req.url = rewritePlaygroundFrameUrl(req.url);
+      next();
+    });
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      req.url = rewritePlaygroundFrameUrl(req.url);
+      next();
+    });
+  },
+};
 
 export default defineConfig({
   // Publish at the site root so assets work on the custom domain and Pages host.
   base: '/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), playgroundFramePlugin],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname || process.cwd(), '.'),
