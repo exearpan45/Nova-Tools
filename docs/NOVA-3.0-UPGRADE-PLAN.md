@@ -12,13 +12,13 @@ Improve the existing NOVA Tools platform without replacing working tools, adding
 | --- | --- | --- | --- | --- |
 | A | Complete audit and backup | Done | Created tag `pre-nova-3.0-upgrade`; read the registry, tool engines, tests and QA report; generated `docs/NOVA-3.0-COMPLETE-AUDIT.md` and `docs/NOVA-3.0-TOOL-STATUS.md`. | Keep the audit current when tools change. |
 | B | Critical infrastructure and data persistence | Not changed | The public site has no server database. The separate admin app and Supabase migration were not changed in this workspace. | Admin deployment, migration and production verification need owner credentials. |
-| C | Repair confirmed broken tools | Partial | Fixed the password helper fallback to `Math.random`; removed stale hardcoded suite counts; corrected misleading “Trending” and “zero quality loss” copy; kept all existing tests passing. | Run a browser pass on the 150 route-verified tools and the 2 PDF tools awaiting a browser file test. |
-| D | Upgrade every existing tool | Partial | Added real validation, clear errors, copy/download/reset controls and tests for 11 new tools. Existing tool suites already had many upgrades from earlier batches. | Individual UX and edge-case upgrades for the remaining legacy tools. |
+| C | Repair confirmed broken tools | Partial | Fixed the password helper fallback to `Math.random`; removed stale hardcoded suite counts; corrected misleading “Trending” and “zero quality loss” copy. Then fixed 14 older tools: Roman validation, local-date parsing, BMI zero-height, base converter invalid output, UUID Re-Generate, missing CSV input and parser, contrast validation, meta-tag escaping, QR error state, robots paths, timestamp seconds/milliseconds and date-to-epoch, user-agent parsing, empty random-string sets, invalid HTML entities and real symbol entropy. Also fixed the Live Code Playground CSP/Trusted Types failure so it runs full HTML/CSS/JS websites on production. | Run a browser pass on the 138 route-verified tools and the 2 PDF tools awaiting a browser file test. |
+| D | Upgrade every existing tool | Partial | Added real validation, clear errors, copy/download/reset controls and tests for 11 new tools. Upgraded 14 older tools with shared validation helpers and `scripts/test-existing-tools.ts`. Existing tool suites already had many upgrades from earlier batches. | Individual UX and edge-case upgrades for the remaining legacy tools. |
 | E | Shared UI and homepage redesign | Partial | Kept the existing AMOLED-first design system; fixed homepage copy and reduced-motion behaviour; improved search labels. | A full visual redesign of every legacy page was not attempted. |
 | F | Ask NOVA, Workspace, Flow and Quick Actions | Not changed | Existing implementations were preserved. | Further upgrades need separate scoped work and browser tests. |
 | G | Add about 30 new tools | Partial | Added 11 genuinely missing tools. Documented 19 proposals that already exist or overlap existing tools. | Add only new, non-duplicate tools after checking the registry. |
 | H | Performance, privacy, accessibility and SEO | Partial | New tools load in a separate lazy chunk; PDF and image libraries load on demand; SEO build verifier passes for 331 tools; reduced-motion check added; dependency audit has 0 vulnerabilities. | Browser performance profiling, mobile screenshots and a full accessibility audit. |
-| I | Full regression testing | Partial | Typecheck, registry audit, unit tests, production build, sitemap and SEO verification pass. Browser QA passed for the 11 new tools, including a 375 px overflow check. | Browser interaction QA for the remaining 150 route-verified tools and the 2 PDF tools awaiting a browser file test. |
+| I | Full regression testing | Partial | Typecheck, registry audit, unit tests, production build, sitemap and SEO verification pass. Browser QA passed for the 11 new tools, 11 fixed older tools and the Live Code Playground under the production CSP, including a 375 px overflow check. QA report: 36 PASS, 295 PARTIAL, 0 FAIL. | Browser interaction QA for the remaining 138 route-verified tools and the 2 PDF tools awaiting a browser file test. |
 | J | Production release and final report | Blocked | Production build is ready in `dist/`. | Deployment needs the owner’s Vercel/GitHub credentials. No deployment was claimed. |
 
 ## New tools added
@@ -61,7 +61,7 @@ The PRD listed 30 target tools. These 19 already exist under another name or ove
 
 ## Next actions
 
-1. Run a browser pass for the 150 route-verified tools and the 2 PDF tools awaiting a browser file test.
-2. Add browser interaction cases to `scripts/qa/tool-qa-cases.ts` for high-value legacy tools.
+1. Run a browser pass for the 138 route-verified tools and the 2 PDF tools awaiting a browser file test.
+2. Add more browser interaction cases to `scripts/qa/tool-qa-cases.ts` for high-value legacy tools (36 cases exist today).
 3. Deploy with owner credentials and verify the live site.
 4. Continue individual upgrades for legacy tools only where a real gap is confirmed.

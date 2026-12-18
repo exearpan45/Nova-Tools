@@ -1,4 +1,4 @@
-import type { Page } from 'playwright';
+import type { Frame, Page } from 'playwright';
 
 /**
  * Interaction QA cases.
@@ -155,13 +155,17 @@ export const QA_CASES: QaCase[] = [
   },
   {
     slug: 'timestamp-converter',
-    title: 'Convert epoch 0',
+    title: 'Convert epoch milliseconds and a local date back',
     async run(page) {
-      await page.locator(`${toolRoot('timestamp-converter')} input[type="number"]`).first().fill('0');
+      await page.locator(`${toolRoot('timestamp-converter')} input[type="number"]`).first().fill('1767225600000');
       await page.waitForTimeout(300);
       const shown = await text(page, 'timestamp-converter');
-      const ok = shown.includes('1970');
-      return { ok, detail: ok ? 'Showed a 1970 date' : `Unexpected result: ${shown.slice(0, 80)}` };
+      const parsed = shown.includes('Read as milliseconds') && shown.includes('2026-01-01T00:00:00.000Z') && shown.includes('1767225600');
+      await page.locator(`${toolRoot('timestamp-converter')} input[type="datetime-local"]`).fill('2026-01-01T00:00');
+      await page.waitForTimeout(250);
+      const later = await text(page, 'timestamp-converter');
+      const dateBack = later.includes('Epoch Seconds') && later.includes('Epoch Milliseconds');
+      return { ok: parsed && dateBack, detail: parsed && dateBack ? 'Parsed milliseconds and converted a local date back' : `Unexpected result: ${shown.slice(0, 80)}` };
     },
   },
   {
@@ -374,6 +378,166 @@ export const QA_CASES: QaCase[] = [
       const output = await page.locator(`${toolRoot('text-template-generator')} [data-action="output"]`).innerText({ timeout: 10000 });
       const ok = output.includes('Hi Asha, order 42 is ready.');
       return { ok, detail: ok ? 'Filled both placeholders' : `Unexpected output: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'roman-numeral-converter',
+    title: 'Convert MMXXVI and reject non-standard IIII',
+    async run(page) {
+      const input = page.locator(`${toolRoot('roman-numeral-converter')} input[type="text"]`).first();
+      await input.fill('IIII');
+      await page.waitForTimeout(150);
+      const rejected = (await text(page, 'roman-numeral-converter')).includes('not a standard Roman numeral');
+      await input.fill('MMXXVI');
+      await page.waitForTimeout(150);
+      const shown = (await text(page, 'roman-numeral-converter')).replace(/\s+/g, ' ');
+      const ok = rejected && /Converted Output\s*2026/i.test(shown);
+      return { ok, detail: ok ? 'Rejected IIII and converted MMXXVI to 2026' : `Unexpected result: ${shown.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'number-base-converter',
+    title: 'Convert 255 to binary, octal and hex',
+    async run(page) {
+      await page.locator(`${toolRoot('number-base-converter')} input[type="number"]`).first().fill('255');
+      await page.waitForTimeout(200);
+      const shown = (await text(page, 'number-base-converter')).replace(/\s+/g, ' ');
+      const ok = shown.includes('11111111') && shown.includes('377') && shown.includes('FF');
+      return { ok, detail: ok ? 'Showed 11111111, 377 and FF' : `Unexpected output: ${shown.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'age-calculator',
+    title: 'Calculate age on an exact birthday',
+    async run(page) {
+      const inputs = page.locator(`${toolRoot('age-calculator')} input[type="date"]`);
+      await inputs.nth(0).fill('2000-01-15');
+      await inputs.nth(1).fill('2026-01-15');
+      await page.waitForTimeout(200);
+      const shown = (await text(page, 'age-calculator')).replace(/\s+/g, ' ');
+      const ok = /26 years, 0 months, 0 days/.test(shown);
+      return { ok, detail: ok ? 'Showed 26 years, 0 months, 0 days' : `Unexpected age: ${shown.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'date-difference-calculator',
+    title: 'Count business days between two dates',
+    async run(page) {
+      const inputs = page.locator(`${toolRoot('date-difference-calculator')} input[type="date"]`);
+      await inputs.nth(0).fill('2026-01-01');
+      await inputs.nth(1).fill('2026-01-08');
+      await page.waitForTimeout(200);
+      const shown = (await text(page, 'date-difference-calculator')).replace(/\s+/g, ' ');
+      const ok = /Total Days\s*7\b/.test(shown) && /Business Days\s*5\b/.test(shown);
+      return { ok, detail: ok ? 'Showed 7 total days and 5 business days' : `Unexpected result: ${shown.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'uuid-generator',
+    title: 'Re-generate produces new UUIDs',
+    async run(page) {
+      const grab = async () => {
+        const all = await values(page, 'uuid-generator');
+        return (all.join('\n').match(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi) ?? []);
+      };
+      const first = await grab();
+      await page.getByRole('button', { name: /Re-Generate UUIDs/i }).click();
+      await page.waitForTimeout(200);
+      const second = await grab();
+      const ok = first.length === 5 && second.length === 5 && first.join() !== second.join();
+      return { ok, detail: ok ? 'Five new UUIDs generated after clicking Re-Generate' : `UUIDs did not change: ${first.length} -> ${second.length}` };
+    },
+  },
+  {
+    slug: 'csv-viewer',
+    title: 'Read a quoted comma in CSV',
+    async run(page) {
+      await page.locator(`${toolRoot('csv-viewer')} textarea`).first().fill('name,note\nPen,"red, blue"\nBook,"a ""quote"" here"');
+      await page.waitForTimeout(250);
+      const cells = await page.locator(`${toolRoot('csv-viewer')} table tbody tr`).first().locator('td').count();
+      const shown = await text(page, 'csv-viewer');
+      const ok = cells === 2 && shown.includes('red, blue') && shown.includes('a "quote" here');
+      return { ok, detail: ok ? 'Kept quoted comma and quotes in two cells' : `Cells: ${cells}; text: ${shown.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'hex-color-tools',
+    title: 'Check contrast of #fff on #000',
+    async run(page) {
+      const inputs = page.locator(`${toolRoot('hex-color-tools')} input[type="text"]`);
+      await inputs.nth(0).fill('#fff');
+      await inputs.nth(1).fill('#000');
+      await page.waitForTimeout(200);
+      const shown = (await text(page, 'hex-color-tools')).replace(/\s+/g, ' ');
+      const ok = shown.includes('Contrast Ratio: 21 : 1') && shown.includes('WCAG AA Normal (PASS)');
+      await inputs.nth(0).fill('#12');
+      await page.waitForTimeout(150);
+      const invalid = (await text(page, 'hex-color-tools')).includes('Enter a 3-digit or 6-digit hex colour');
+      return { ok: ok && invalid, detail: ok && invalid ? 'Computed 21:1 for #fff/#000 and rejected #12' : `Unexpected contrast: ${shown.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'meta-tag-generator',
+    title: 'Escape quotes in generated meta tags',
+    async run(page) {
+      await page.locator(`${toolRoot('meta-tag-generator')} input[type="text"]`).first().fill('NOVA "Quoted" & <Tools>');
+      await page.waitForTimeout(200);
+      const output = await page.locator(`${toolRoot('meta-tag-generator')} textarea`).last().inputValue();
+      const ok = output.includes('content="NOVA &quot;Quoted&quot; &amp; &lt;Tools&gt;"') && output.includes('<title>NOVA &quot;Quoted&quot; &amp; &lt;Tools&gt;</title>');
+      return { ok, detail: ok ? 'Escaped quotes, ampersand and angle brackets' : `Unexpected HTML: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'robots-txt-generator',
+    title: 'Build robots.txt with fixed paths',
+    async run(page) {
+      await page.locator(`${toolRoot('robots-txt-generator')} textarea`).first().fill('admin\n/api/');
+      await page.waitForTimeout(200);
+      const output = await page.locator(`${toolRoot('robots-txt-generator')} textarea`).last().inputValue();
+      const ok = output.includes('Disallow: /admin') && output.includes('Disallow: /api/') && output.includes('Sitemap: https://');
+      return { ok, detail: ok ? 'Added missing leading slash and kept sitemap' : `Unexpected robots.txt: ${output.slice(0, 100)}` };
+    },
+  },
+  {
+    slug: 'user-agent-parser',
+    title: 'Parse a Chrome user-agent string',
+    async run(page) {
+      const root = toolRoot('user-agent-parser');
+      await page.locator(`${root} textarea`).first().fill('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+      await page.waitForTimeout(250);
+      const output = await page.locator(`${root} textarea`).last().inputValue();
+      const ok = output.includes('"browser": "Chrome"') && output.includes('"operatingSystem": "Windows 10 or 11"') && output.includes('"engine": "Blink"');
+      return { ok, detail: ok ? 'Identified Chrome on Windows with Blink' : `Unexpected output: ${output.slice(0, 120)}` };
+    },
+  },
+  {
+    slug: 'code-playground',
+    title: 'Run an HTML/CSS/JS preview with inline handler, storage and console',
+    async run(page) {
+      const root = toolRoot('code-playground');
+      await page.locator(`${root} textarea`).fill('<h1 id="title">Hello NOVA</h1><button id="go" onclick="window.clicked = true; console.log(\'inline clicked\')">Go</button>');
+      await page.locator(`${root} button`).filter({ hasText: /^CSS$/ }).click();
+      await page.locator(`${root} textarea`).fill('#title { color: rgb(220, 38, 38); }');
+      await page.locator(`${root} button`).filter({ hasText: /^JS$/ }).click();
+      await page.locator(`${root} textarea`).fill("localStorage.setItem('nova-qa', 'ok'); console.log('storage:' + localStorage.getItem('nova-qa'));");
+      await page.locator(`${root} button`).filter({ hasText: 'Run Preview' }).click();
+      let preview: Frame | undefined;
+      for (let attempt = 0; attempt < 30 && !preview; attempt += 1) {
+        preview = page.frames().find((frame) => frame.url() === 'about:srcdoc');
+        if (!preview) await page.waitForTimeout(200);
+      }
+      if (!preview) return { ok: false, detail: 'Sandboxed preview frame did not render' };
+      const color = await preview.locator('#title').evaluate((el) => getComputedStyle(el).color);
+      if (color !== 'rgb(220, 38, 38)') return { ok: false, detail: `CSS was not applied: ${color}` };
+      await preview.locator('#go').click();
+      const clicked = await preview.evaluate(() => (window as unknown as { clicked?: boolean }).clicked === true);
+      const storage = await preview.evaluate(() => localStorage.getItem('nova-qa'));
+      if (!clicked || storage !== 'ok') return { ok: false, detail: `Inline handler/storage failed: clicked=${clicked}, storage=${storage}` };
+      await page.locator(`${root} button`).filter({ hasText: /^Console$/ }).click();
+      await page.waitForTimeout(250);
+      const logs = await text(page, 'code-playground');
+      const ok = logs.includes('storage:ok') && logs.includes('inline clicked');
+      return { ok, detail: ok ? 'Ran HTML, CSS, inline handler, localStorage and console' : `Console missing entries: ${logs.slice(0, 120)}` };
     },
   },
 ];

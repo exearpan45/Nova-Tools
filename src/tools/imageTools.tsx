@@ -458,6 +458,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
               </button>
               <button
                 onClick={() => {
+                  if (processedUrl) URL.revokeObjectURL(processedUrl);
                   setImageFile(null);
                   setImageSrc(null);
                   setProcessedUrl(null);

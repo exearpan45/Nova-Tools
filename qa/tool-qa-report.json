@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-18T07:45:20.578681Z",
-  "environment": "Production build served by vite preview, Chromium via the NOVA preview browser",
-  "method": "scripts/qa-tools.ts checks: route, render, interactive controls, console, 375px mobile overflow, plus scripted interaction cases in scripts/qa/tool-qa-cases.ts. The 11 NOVA 3.0 tools were run in the preview browser against the production build.",
+  "generatedAt": "2026-12-18T08:50:00.000Z",
+  "environment": "Production build served with the production Vercel CSP headers (emulated for localhost), Chromium via the NOVA preview browser",
+  "method": "scripts/qa-tools.ts checks: route, render, interactive controls, console, 375px mobile overflow, plus scripted interaction cases in scripts/qa/tool-qa-cases.ts. The 11 NOVA 3.0 tools, 11 older tools and the Live Code Playground were run in the preview browser against the production build.",
   "counts": {
     "total": 331,
     "tested": 331,
-    "pass": 25,
+    "pass": 36,
     "fail": 0,
-    "partial": 306,
+    "partial": 295,
     "notTested": 0
   },
   "tools": [
@@ -45,15 +45,16 @@
       "slug": "age-calculator",
       "name": "Age Calculator",
       "suite": "calculators",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Showed 26 years, 0 months, 0 days"
     },
     {
       "slug": "bmi-calculator",
@@ -245,15 +246,16 @@
       "slug": "uuid-generator",
       "name": "UUID Generator",
       "suite": "developer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Clicking Re-Generate produced five new UUIDs"
     },
     {
       "slug": "timestamp-converter",
@@ -268,7 +270,7 @@
         "mobile": true,
         "interaction": true
       },
-      "detail": "Showed 1 Jan 1970 for epoch 0"
+      "detail": "Parsed milliseconds and converted a local date back"
     },
     {
       "slug": "text-sorter",
@@ -460,15 +462,16 @@
       "slug": "csv-viewer",
       "name": "CSV Viewer",
       "suite": "data",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Kept quoted comma and quotes in two cells"
     },
     {
       "slug": "readability-checker",
@@ -771,15 +774,16 @@
       "slug": "user-agent-parser",
       "name": "User Agent Parser",
       "suite": "developer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Identified Chrome on Windows with Blink"
     },
     {
       "slug": "jpg-to-pdf",
@@ -1079,43 +1083,46 @@
       "slug": "meta-tag-generator",
       "name": "HTML Meta Tags Generator",
       "suite": "web",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Escaped quotes, ampersand and angle brackets"
     },
     {
       "slug": "hex-color-tools",
       "name": "WCAG Contrast Checker",
       "suite": "web",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Computed 21:1 for #fff on #000 and rejected #12"
     },
     {
       "slug": "robots-txt-generator",
       "name": "Robots.txt Generator",
       "suite": "web",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Added missing leading slash and kept sitemap"
     },
     {
       "slug": "jpg-to-png",
@@ -1317,15 +1324,16 @@
       "slug": "number-base-converter",
       "name": "Number Base Converter",
       "suite": "utility",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Converted 255 to 11111111, 377 and FF"
     },
     {
       "slug": "markdown-editor",
@@ -1443,43 +1451,46 @@
       "slug": "date-difference-calculator",
       "name": "Date Difference Calculator",
       "suite": "calculators",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Showed 7 total days and 5 business days"
     },
     {
       "slug": "roman-numeral-converter",
       "name": "Roman Numeral Converter",
       "suite": "calculators",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Rejected IIII and converted MMXXVI to 2026"
     },
     {
       "slug": "code-playground",
       "name": "Live Code Playground",
       "suite": "developer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "checks": {
         "route": true,
         "render": true,
         "interactive": true,
         "console": true,
-        "mobile": true
+        "mobile": true,
+        "interaction": true
       },
-      "detail": "Automatic checks only: no scripted interaction case for this tool."
+      "detail": "Under production CSP, ran inline CSS/JS, inline handlers, localStorage, CDN assets and full HTML documents; verified console bridge, rerun, stop and export"
     },
     {
       "slug": "file-inspector",

@@ -7,6 +7,8 @@ import {
 import { copyToClipboard } from '../utils/clipboard';
 import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, validateJson } from '../utils/devCodecs';
 import { csvToJson, jsonToCsv } from '../utils/converters';
+import { parseEpochInput, parseUserAgent } from '../utils/toolValidation';
+import { buildPlaygroundDocument } from '../utils/playground';
 
 interface DevProps {
   toolSlug: string;
@@ -21,6 +23,18 @@ const decodeBase64Url = (segment: string): string => {
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
+function describeRelativeTime(date: Date): string {
+  const diffMs = date.getTime() - Date.now();
+  const abs = Math.abs(diffMs);
+  const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  if (abs < 60_000) return formatter.format(Math.round(diffMs / 1000), 'second');
+  if (abs < 3_600_000) return formatter.format(Math.round(diffMs / 60_000), 'minute');
+  if (abs < 86_400_000) return formatter.format(Math.round(diffMs / 3_600_000), 'hour');
+  if (abs < 2_592_000_000) return formatter.format(Math.round(diffMs / 86_400_000), 'day');
+  if (abs < 31_536_000_000) return formatter.format(Math.round(diffMs / 2_592_000_000), 'month');
+  return formatter.format(Math.round(diffMs / 31_536_000_000), 'year');
+}
+
 function secureRandomIndex(max: number): number {
   if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) throw new Error('Invalid random selection range.');
   const range = 0x100000000;
@@ -49,10 +63,11 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   );
   const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css' | 'js' | 'console'>('html');
   const [consoleLogs, setConsoleLogs] = useState<Array<{ type: 'log' | 'error' | 'warn'; text: string; time: string }>>([]);
-  const [previewUrl, setPreviewUrl] = useState<string>('');
-  const previewUrlRef = useRef<string | null>(null);
-  const previewScriptUrlRef = useRef<string | null>(null);
+  const [previewActive, setPreviewActive] = useState<boolean>(false);
+  const previewFrameRef = useRef<HTMLIFrameElement | null>(null);
   const previewPanelRef = useRef<HTMLDivElement | null>(null);
+  const pendingPreviewHtmlRef = useRef<string | null>(null);
+  const frameReadyRef = useRef<boolean>(false);
   const [previewRunId, setPreviewRunId] = useState<number>(0);
   const [previewStatus, setPreviewStatus] = useState<'paused' | 'running' | 'ready' | 'stopped'>('paused');
   const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -87,6 +102,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
   // UUID batch count
   const [uuidCount, setUuidCount] = useState<number>(5);
+  const [uuidNonce, setUuidNonce] = useState<number>(0);
   // Hash algorithm
   const [hashResults, setHashResults] = useState<{ sha256: string; sha512: string; sha384: string; sha1: string }>({
     sha256: '',
@@ -97,6 +113,17 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
   // Timestamp
   const [epochInput, setEpochInput] = useState<string>(Math.floor(Date.now() / 1000).toString());
+  const [localDateInput, setLocalDateInput] = useState<string>('');
+  const epochResult = useMemo(
+    () => (toolSlug === 'timestamp-converter' ? parseEpochInput(epochInput) : null),
+    [toolSlug, epochInput],
+  );
+  const dateToEpoch = useMemo(() => {
+    if (!localDateInput) return null;
+    const date = new Date(localDateInput);
+    if (Number.isNaN(date.getTime())) return { error: 'Choose a valid date and time.' };
+    return { seconds: Math.floor(date.getTime() / 1000), milliseconds: date.getTime(), date };
+  }, [localDateInput]);
 
   // Random string generator
   const [strLength, setStrLength] = useState<number>(32);
@@ -153,163 +180,112 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     });
   }, [httpStatusCatalog, httpFilter, httpSearch]);
 
-  // Code playground message listener for logs
+  // Code playground message listener (validated to the sandboxed preview frame).
   useEffect(() => {
+    if (toolSlug !== 'code-playground') return;
     const handleMsg = (e: MessageEvent) => {
-      if (e.data && e.data.type === 'NOVA_CONSOLE') {
+      const frameWindow = previewFrameRef.current?.contentWindow;
+      if (!frameWindow || e.source !== frameWindow) return;
+      const data = e.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'NOVA_PLAYGROUND_LOADED') {
+        if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
+        previewTimeoutRef.current = null;
+        setPreviewStatus('ready');
+        return;
+      }
+      if (data.type === 'NOVA_CONSOLE') {
+        const level = data.level === 'error' ? 'error' : data.level === 'warn' ? 'warn' : 'log';
         const time = new Date().toLocaleTimeString();
-        setConsoleLogs((prev) => [{ type: e.data.level, text: e.data.text, time }, ...prev.slice(0, 49)]);
+        setConsoleLogs((prev) => [{ type: level, text: String(data.text ?? ''), time }, ...prev.slice(0, 49)]);
       }
     };
     window.addEventListener('message', handleMsg);
     return () => window.removeEventListener('message', handleMsg);
-  }, []);
+  }, [toolSlug]);
 
-  const playgroundSrcDoc = useMemo(() => {
-    return `<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <style>${cssCode}</style>
-    <script>
-      const _log = console.log;
-      const _err = console.error;
-      window.addEventListener('error', (e) => {
-        window.parent.postMessage({ type: 'NOVA_CONSOLE', level: 'error', text: e.message }, '*');
-      });
-      console.log = (...args) => {
-        _log(...args);
-        window.parent.postMessage({ type: 'NOVA_CONSOLE', level: 'log', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }, '*');
-      };
-      console.error = (...args) => {
-        _err(...args);
-        window.parent.postMessage({ type: 'NOVA_CONSOLE', level: 'error', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }, '*');
-      };
-    </script>
-  </head>
-  <body>
-    ${htmlCode}
-    <script>${jsCode}</script>
-  </body>
-</html>`;
-  }, [htmlCode, cssCode, jsCode]);
-
-  const handleRunPreview = () => {
+  const armPreviewTimeout = () => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
-    setConsoleLogs([]);
-    setPreviewStatus('running');
-
-    // Accept either editor fragments OR a complete HTML document pasted into the HTML tab.
-    // Pull embedded styles/scripts out before building the preview so CSP does not silently
-    // block inline scripts inside the sandboxed document.
-    let previewBody = htmlCode;
-    let embeddedCss = '';
-    const embeddedScripts: string[] = [];
-    if (/<\s*!doctype\s+html|<\s*html[\s>]/i.test(htmlCode)) {
-      const parsed = new DOMParser().parseFromString(htmlCode, 'text/html');
-      embeddedCss = Array.from(parsed.querySelectorAll('style')).map((node) => node.textContent || '').join('\n');
-      parsed.querySelectorAll('script').forEach((node) => {
-        if (!node.src && node.textContent) embeddedScripts.push(node.textContent);
-        else if (node.src) embeddedScripts.push(`const s=document.createElement('script');s.src=${JSON.stringify(node.src)};document.head.appendChild(s);`);
-      });
-      previewBody = parsed.body.innerHTML;
-    } else {
-      // Also support script/style tags pasted into an HTML fragment.
-      const wrapper = document.createElement('template');
-      wrapper.innerHTML = htmlCode;
-      embeddedCss = Array.from(wrapper.content.querySelectorAll('style')).map((node) => node.textContent || '').join('\n');
-      wrapper.content.querySelectorAll('script').forEach((node) => {
-        if (!node.src && node.textContent) embeddedScripts.push(node.textContent);
-        else if (node.src) embeddedScripts.push(`const s=document.createElement('script');s.src=${JSON.stringify(node.src)};document.head.appendChild(s);`);
-        node.remove();
-      });
-      wrapper.content.querySelectorAll('style').forEach((node) => node.remove());
-      previewBody = wrapper.innerHTML;
-    }
-
-    const bridge = `
-      const _log = console.log.bind(console);
-      const _error = console.error.bind(console);
-      const _warn = console.warn.bind(console);
-      const send = (level, args) => {
-        let text;
-        try { text = args.map((a) => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '); }
-        catch { text = 'Console output could not be serialized'; }
-        parent.postMessage({ type: 'NOVA_CONSOLE', level, text }, '*');
-      };
-      console.log = (...args) => { _log(...args); send('log', args); };
-      console.error = (...args) => { _error(...args); send('error', args); };
-      console.warn = (...args) => { _warn(...args); send('warn', args); };
-      window.addEventListener('error', (event) => send('error', [event.message || 'Script error']));
-      window.addEventListener('unhandledrejection', (event) => send('error', [event.reason]));
-    `;
-    const combinedJs = [bridge, ...embeddedScripts, jsCode].filter(Boolean).join('\n;\n');
-    // Keep preview JavaScript inline inside the sandboxed document. A second blob URL
-    // for the script can be blocked in opaque-origin sandboxed iframes in some browsers.
-    // Escape closing script tags so pasted code cannot terminate this wrapper element.
-    const safeInlineScript = combinedJs.replace(/<\/script/gi, '<\\/script');
-
-    const documentHtml = `<!doctype html>
-<html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>${cssCode}\n${embeddedCss}</style>
-</head><body>${previewBody}
-<script>${safeInlineScript}</script>
-</body></html>`;
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    const nextPreviewUrl = URL.createObjectURL(new Blob([documentHtml], { type: 'text/html' }));
-    previewUrlRef.current = nextPreviewUrl;
-    setPreviewRunId((runId) => runId + 1);
-    setPreviewUrl(nextPreviewUrl);
     previewTimeoutRef.current = setTimeout(() => {
-      setPreviewUrl('');
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-      if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
-      previewUrlRef.current = null;
-      previewScriptUrlRef.current = null;
+      pendingPreviewHtmlRef.current = null;
+      frameReadyRef.current = false;
+      setPreviewActive(false);
       setPreviewStatus('stopped');
       setConsoleLogs((prev) => [
-        { type: 'error', text: 'Preview stopped: it did not finish loading within 8 seconds. Check the Console for script errors.', time: new Date().toLocaleTimeString() },
+        { type: 'error', text: 'Preview stopped: the sandbox did not respond within 8 seconds. Check the Console for script errors.', time: new Date().toLocaleTimeString() },
         ...prev.slice(0, 49),
       ]);
       previewTimeoutRef.current = null;
     }, 8000);
   };
 
+  const handleRunPreview = () => {
+    setConsoleLogs([]);
+    setPreviewStatus('running');
+    const documentHtml = buildPlaygroundDocument({
+      html: htmlCode,
+      css: cssCode,
+      js: jsCode,
+      includeBridge: true,
+    });
+
+    const frameWindow = previewFrameRef.current?.contentWindow;
+    if (previewActive && frameReadyRef.current && frameWindow) {
+      pendingPreviewHtmlRef.current = null;
+      frameWindow.postMessage({ type: 'NOVA_PLAYGROUND_RUN', html: documentHtml }, '*');
+      armPreviewTimeout();
+      return;
+    }
+
+    pendingPreviewHtmlRef.current = documentHtml;
+    armPreviewTimeout();
+    if (!previewActive) {
+      frameReadyRef.current = false;
+      setPreviewRunId((runId) => runId + 1);
+      setPreviewActive(true);
+    }
+  };
+
   const handlePreviewLoaded = () => {
-    if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
-    previewTimeoutRef.current = null;
-    setPreviewStatus('ready');
+    frameReadyRef.current = true;
+    const pendingHtml = pendingPreviewHtmlRef.current;
+    const frameWindow = previewFrameRef.current?.contentWindow;
+    if (!pendingHtml || !frameWindow) return;
+    pendingPreviewHtmlRef.current = null;
+    frameWindow.postMessage({ type: 'NOVA_PLAYGROUND_RUN', html: pendingHtml }, '*');
   };
 
   const handleStopPreview = () => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
     previewTimeoutRef.current = null;
-    setPreviewUrl('');
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
-    previewUrlRef.current = null;
-    previewScriptUrlRef.current = null;
+    pendingPreviewHtmlRef.current = null;
+    frameReadyRef.current = false;
+    setPreviewActive(false);
     setPreviewStatus('stopped');
   };
 
   useEffect(() => () => {
     if (previewTimeoutRef.current) clearTimeout(previewTimeoutRef.current);
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    if (previewScriptUrlRef.current) URL.revokeObjectURL(previewScriptUrlRef.current);
-    previewUrlRef.current = null;
-    previewScriptUrlRef.current = null;
+    previewTimeoutRef.current = null;
+    pendingPreviewHtmlRef.current = null;
   }, []);
 
   const handleDownloadPlayground = () => {
-    const blob = new Blob([playgroundSrcDoc], { type: 'text/html' });
+    const exportHtml = buildPlaygroundDocument({
+      html: htmlCode,
+      css: cssCode,
+      js: jsCode,
+      includeBridge: false,
+    });
+    const blob = new Blob([exportHtml], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `nova-playground-${Date.now()}.html`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const loadPlaygroundTemplate = (name: 'counter' | 'neon' | 'particles') => {
@@ -448,6 +424,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
         }
         case 'uuid-generator': {
           const list = Array.from({ length: uuidCount }, () => crypto.randomUUID());
+          void uuidNonce;
           return { outputText: list.join('\n'), error: null };
         }
         case 'jwt-decoder': {
@@ -482,20 +459,21 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           if (charSet.lower) pool += 'abcdefghijklmnopqrstuvwxyz';
           if (charSet.numbers) pool += '0123456789';
           if (charSet.symbols) pool += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-          if (!pool) pool = 'abcdefghijklmnopqrstuvwxyz';
+          if (!pool) return { outputText: '', error: 'Select at least one character set.' };
           const res = Array.from({ length: strLength }, () => pool[secureRandomIndex(pool.length)]).join('');
           return { outputText: res, error: null };
         }
         case 'user-agent-parser': {
-          const ua = navigator.userAgent;
+          const ua = inputVal.trim() || navigator.userAgent;
           const info = {
-            userAgent: ua,
+            ...parseUserAgent(ua),
             platform: navigator.platform,
             language: navigator.language,
             cores: navigator.hardwareConcurrency || 'Unknown',
             screenResolution: `${window.screen.width}x${window.screen.height}`,
             colorDepth: `${window.screen.colorDepth}-bit`,
             online: navigator.onLine,
+            source: inputVal.trim() ? 'Entered user-agent string' : 'This browser',
           };
           return { outputText: JSON.stringify(info, null, 2), error: null };
         }
@@ -567,7 +545,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
     } catch (e: any) {
       return { outputText: '', error: e.message || 'Syntax Error' };
     }
-  }, [inputVal, toolSlug, uuidCount, strLength, charSet, base64Mode, base64UrlSafe, jsonMinify, jsonSortKeys, urlFull, urlPlusAsSpace]);
+  }, [inputVal, toolSlug, uuidCount, uuidNonce, strLength, charSet, base64Mode, base64UrlSafe, jsonMinify, jsonSortKeys, urlFull, urlPlusAsSpace]);
 
   // Regex parsed analysis
   const regexAnalysis = useMemo(() => {
@@ -693,7 +671,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
             />
           </div>
           <button
-            onClick={() => setUuidCount((c) => c)}
+            onClick={() => setUuidNonce((value) => value + 1)}
             className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm ml-auto"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Re-Generate UUIDs
@@ -1157,37 +1135,95 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
       {/* Unix Timestamp Converter Special View */}
       {toolSlug === 'timestamp-converter' && (
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Unix Epoch Seconds
-            </label>
-            <button
-              onClick={() => setEpochInput(Math.floor(Date.now() / 1000).toString())}
-              className="text-xs text-emerald-500 hover:underline"
-            >
-              Current Epoch Time
-            </button>
+        <div className="space-y-4">
+          <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label htmlFor="epoch-input" className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Unix Epoch Timestamp (seconds or milliseconds)
+              </label>
+              <button
+                type="button"
+                onClick={() => setEpochInput(Math.floor(Date.now() / 1000).toString())}
+                className="text-xs text-emerald-500 hover:underline"
+              >
+                Current Epoch Time
+              </button>
+            </div>
+            <input
+              id="epoch-input"
+              type="number"
+              value={epochInput}
+              onChange={(e) => setEpochInput(e.target.value)}
+              className="w-full px-4 py-2.5 font-mono text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+            />
+            {epochResult && 'error' in epochResult ? (
+              <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">{epochResult.error}</p>
+            ) : epochResult ? (
+              <>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Read as {epochResult.unit}. Values with 13 or more digits are treated as milliseconds.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-400 block mb-1 font-sans">Unix Seconds</span>
+                    <span className="font-semibold text-slate-900 dark:text-white break-all">{epochResult.seconds}</span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-400 block mb-1 font-sans">Unix Milliseconds</span>
+                    <span className="font-semibold text-slate-900 dark:text-white break-all">{epochResult.milliseconds}</span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-400 block mb-1 font-sans">GMT / UTC</span>
+                    <span className="font-semibold text-slate-900 dark:text-white break-all">{epochResult.date.toUTCString()}</span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-400 block mb-1 font-sans">Local Time</span>
+                    <span className="font-semibold text-slate-900 dark:text-white break-all">{epochResult.date.toString()}</span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-400 block mb-1 font-sans">ISO 8601</span>
+                    <span className="font-semibold text-slate-900 dark:text-white break-all">{epochResult.date.toISOString()}</span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-400 block mb-1 font-sans">Relative to Now</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{describeRelativeTime(epochResult.date)}</span>
+                  </div>
+                </div>
+              </>
+            ) : null}
           </div>
-          <input
-            type="number"
-            value={epochInput}
-            onChange={(e) => setEpochInput(e.target.value)}
-            className="w-full px-4 py-2.5 font-mono text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono pt-2">
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-slate-400 block mb-1 font-sans">GMT / UTC</span>
-              <span className="font-semibold text-slate-900 dark:text-white">
-                {new Date(Number(epochInput) * 1000).toUTCString()}
-              </span>
-            </div>
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-slate-400 block mb-1 font-sans">Local Time</span>
-              <span className="font-semibold text-slate-900 dark:text-white">
-                {new Date(Number(epochInput) * 1000).toString()}
-              </span>
-            </div>
+
+          <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
+            <label htmlFor="date-to-epoch" className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+              Date and Time to Unix Timestamp (local time)
+            </label>
+            <input
+              id="date-to-epoch"
+              type="datetime-local"
+              value={localDateInput}
+              onChange={(e) => setLocalDateInput(e.target.value)}
+              className="w-full px-4 py-2.5 font-mono text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+            />
+            {dateToEpoch && ('error' in dateToEpoch ? (
+              <p role="alert" className="text-xs text-rose-500">{dateToEpoch.error}</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-400 font-sans">Epoch Seconds</span>
+                    <button type="button" onClick={() => handleCopy(String(dateToEpoch.seconds))} className="text-[11px] text-emerald-500 hover:underline">Copy</button>
+                  </div>
+                  <span className="font-semibold text-slate-900 dark:text-white break-all">{dateToEpoch.seconds}</span>
+                </div>
+                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-400 font-sans">Epoch Milliseconds</span>
+                    <button type="button" onClick={() => handleCopy(String(dateToEpoch.milliseconds))} className="text-[11px] text-emerald-500 hover:underline">Copy</button>
+                  </div>
+                  <span className="font-semibold text-slate-900 dark:text-white break-all">{dateToEpoch.milliseconds}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -1326,7 +1362,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {activeEditorTab.toUpperCase()} Editor
                 </span>
-                <div className="flex items-center gap-2"><button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>{previewUrl && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
+                <div className="flex items-center gap-2"><button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>{previewActive && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
               </div>
 
               {activeEditorTab === 'html' && (
@@ -1397,11 +1433,12 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 </div>
               </div>
 
-              {previewUrl ? (
+              {previewActive ? (
                 <iframe
+                  ref={previewFrameRef}
                   title="NOVA Code Playground Preview"
-                  src={previewUrl}
-                  sandbox="allow-scripts"
+                  src="/playground-frame.html"
+                  sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock"
                   key={previewRunId}
                   onLoad={handlePreviewLoaded}
                   onError={handleStopPreview}

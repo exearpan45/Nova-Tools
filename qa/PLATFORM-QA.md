@@ -3,11 +3,12 @@
 ## NOVA 3.0 browser QA (18 December 2026)
 
 - Registry: 331 tools.
-- Browser QA report: 331 tools tested, 25 PASS, 306 PARTIAL, 0 FAIL.
-- The 11 new NOVA 3.0 tools passed their scripted browser interaction at 1280 × 900 and had no horizontal overflow at 375 × 780.
+- Browser QA report: 331 tools tested, 36 PASS, 295 PARTIAL, 0 FAIL.
+- The 11 new NOVA 3.0 tools and 11 fixed older tools passed their scripted browser interaction at 1280 × 900 and had no horizontal overflow at 375 × 780.
+- The Live Code Playground passed under the production CSP headers (emulated locally): inline CSS/JS, inline handlers, localStorage, console/errors, complete HTML documents, external CDN CSS/JS, rerun, Stop, restart, templates, Export .HTML and 375 px mobile overflow.
 - QA cases for the new tools are in `scripts/qa/tool-qa-cases.ts`.
 - The preview proxy returned 403 for `manifest.json` and 404 for `/api/feedback` and `/api/activity`; these are static-preview host noise, not tool errors.
-- Not done: browser interaction cases for the remaining 150 route-verified tools and the 2 PDF tools awaiting a browser file test.
+- Not done: browser interaction cases for the remaining 138 route-verified tools and the 2 PDF tools awaiting a browser file test.
 
 ## Scope of this round
 
@@ -208,3 +209,25 @@ Shared code: `src/utils/security.ts` and `scripts/test-security.ts` (28 checks, 
 10. **Calculus and maths scope.** Derivatives and indefinite antiderivatives cover polynomials in `x` only; every antiderivative is verified by differentiation and gets `+ C`. Limits are two-sided numeric estimates at finite points, not symbolic proofs. Matrices are up to 4 × 4; linear systems have 2–3 variables and linear equations. Probability covers single-die events, binomial cases, combinations and permutations. Unsupported questions get an honest limit message.
 11. **Code is never executed.** Ask NOVA detects common languages, reviews, explains and outlines code with local static pattern rules. It does not run untrusted code, prove correctness or replace a compiler.
 12. **Dataset and document limits.** Dataset actions use rows extracted from CSV, XLSX (first sheet), JSON object arrays and tab or pipe tables in text. Preview shows limited rows; CSV export uses all extracted rows. Formula cells in XLSX are not recalculated and old `.xls` is not supported.
+
+## NOVA 3.0 existing-tool upgrade QA (2026-12-18)
+
+Ran against the production build in the preview browser at 1280 × 900 and 375 × 780. All 11 fixed tools passed the main interaction and had no horizontal overflow.
+
+| Tool | QA result |
+| --- | --- |
+| Roman Numeral Converter | PASS — `IIII` rejected with a message that suggests `IV`; `MMXXVI` returns 2026 |
+| Number Base Converter | PASS — 255 returns `11111111`, `377` and `FF`; copy buttons shown |
+| Age Calculator | PASS — 2000-01-15 to 2026-01-15 gives 26 years, 0 months, 0 days |
+| Date Difference Calculator | PASS — 2026-01-01 to 2026-01-08 gives 7 total days and 5 business days |
+| UUID Generator | PASS — Re-Generate button creates five new UUIDv4 values |
+| CSV Viewer | PASS — pasted CSV with quoted comma and escaped quotes stays in two cells |
+| Live Contrast Checker | PASS — `#fff` on `#000` gives 21:1; `#12` shows a clear error |
+| Meta Tags Generator | PASS — quotes, `&`, `<` and `>` are escaped in generated HTML |
+| Robots.txt Generator | PASS — `admin` becomes `Disallow: /admin` and the sitemap line stays |
+| User Agent Parser | PASS — Chrome 120 / Windows 10 or 11 / Blink identified from the pasted string |
+| Timestamp Converter | PASS — 13-digit value read as milliseconds; local date converts back to epoch |
+
+QA report: 331 tools, 35 PASS, 296 PARTIAL, 0 FAIL. Inventory: 28 browser-tested, 162 automated-tested, 2 awaiting browser tests, 139 route-verified. Full `npm run qa:tools` was not run because local Chromium lacks system libraries; the preview browser was used instead.
+
+Remaining gaps: 139 route-verified tools still need individual functional tests and browser interaction cases. The 2 PDF tools (`pdf-splitter`, `pdf-page-extractor`) still need a browser file pass.

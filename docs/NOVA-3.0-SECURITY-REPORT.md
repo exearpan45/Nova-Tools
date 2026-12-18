@@ -34,7 +34,7 @@ Generated: 2026-12-18
 ## Existing protections preserved
 
 - No secrets were added to frontend code.
-- The existing CSP, Trusted Types handling and security headers in `vercel.json` were not weakened.
+- The main app keeps the strict CSP, Trusted Types policy and security headers in `vercel.json`. One scoped exception was added for the Live Code Playground host frame (`/playground-frame` and `/playground-frame.html`): that page needs inline/external scripts and styles for user websites and has its own CSP with `frame-ancestors 'self'`, `object-src 'none'` and `nosniff`. It runs in a sandboxed opaque-origin iframe with scripts only; messages from the parent and nested preview are validated by source, and the main playground no longer uses any `innerHTML` assignment. All other paths still use the strict CSP with Trusted Types.
 - The existing local-only processing model for public tools was preserved.
 - The admin app, Supabase migration and server API routes were not changed in this workspace.
 
@@ -42,7 +42,7 @@ Generated: 2026-12-18
 
 - No penetration test or manual security review of the full platform was run.
 - No live header check was run because no deployment was made.
-- The new tools have automated tests but no recorded browser interaction pass.
+- The new tools and the fixed older tools have recorded preview-browser interactions; the full `npm run qa:tools` run still needs a Chromium with system libraries.
 - The HTTP header analyzer is an educational static check; it does not prove that a live server is secure.
 - PDF encryption/protection and PDF-to-image are not implemented; no encrypted-PDF writer is present.
 - The admin deployment, migration and production environment variables remain unverified without owner credentials.

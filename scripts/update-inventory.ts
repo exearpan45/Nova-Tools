@@ -42,6 +42,18 @@ const browserVerified: Record<string, string> = {
   'http-header-analyzer': 'Chromium QA found present and missing security headers and cookie flags.',
   'meeting-notes-formatter': 'Chromium QA built a Markdown heading, decision and action item.',
   'text-template-generator': 'Chromium QA filled two placeholders and produced the expected text.',
+  'roman-numeral-converter': 'Preview browser QA rejected non-standard IIII and converted MMXXVI to 2026; no 375px overflow.',
+  'number-base-converter': 'Preview browser QA converted 255 to 11111111, 377 and FF; no 375px overflow.',
+  'age-calculator': 'Preview browser QA calculated 26 years, 0 months, 0 days for 2000-01-15 to 2026-01-15; no 375px overflow.',
+  'date-difference-calculator': 'Preview browser QA counted 7 total days and 5 business days between 2026-01-01 and 2026-01-08; no 375px overflow.',
+  'uuid-generator': 'Preview browser QA generated five new UUIDs after Re-Generate; no 375px overflow.',
+  'csv-viewer': 'Preview browser QA displayed quoted commas and quotes in the correct table cells; no 375px overflow.',
+  'hex-color-tools': 'Preview browser QA computed 21:1 for #fff on #000, rejected #12 and showed the invalid-colour message; no 375px overflow.',
+  'meta-tag-generator': 'Preview browser QA escaped quotes, ampersand and angle brackets in generated meta HTML; no 375px overflow.',
+  'robots-txt-generator': 'Preview browser QA added a missing leading slash and kept the sitemap line; no 375px overflow.',
+  'user-agent-parser': 'Preview browser QA parsed Chrome 120 on Windows with the Blink engine; no 375px overflow.',
+  'timestamp-converter': 'Preview browser QA parsed epoch milliseconds, showed ISO 8601 and converted a local date back to epoch; no 375px overflow.',
+  'code-playground': 'Preview browser QA under production CSP ran inline CSS/JS, inline handlers, localStorage, CDN assets and full HTML documents; verified console bridge, rerun, stop and export; no 375px overflow.',
 };
 
 const browserTestLocation: Record<string, string> = {
@@ -56,6 +68,18 @@ const browserTestLocation: Record<string, string> = {
   'http-header-analyzer': 'scripts/qa/tool-qa-cases.ts',
   'meeting-notes-formatter': 'scripts/qa/tool-qa-cases.ts',
   'text-template-generator': 'scripts/qa/tool-qa-cases.ts',
+  'roman-numeral-converter': 'scripts/qa/tool-qa-cases.ts',
+  'number-base-converter': 'scripts/qa/tool-qa-cases.ts',
+  'age-calculator': 'scripts/qa/tool-qa-cases.ts',
+  'date-difference-calculator': 'scripts/qa/tool-qa-cases.ts',
+  'uuid-generator': 'scripts/qa/tool-qa-cases.ts',
+  'csv-viewer': 'scripts/qa/tool-qa-cases.ts',
+  'hex-color-tools': 'scripts/qa/tool-qa-cases.ts',
+  'meta-tag-generator': 'scripts/qa/tool-qa-cases.ts',
+  'robots-txt-generator': 'scripts/qa/tool-qa-cases.ts',
+  'user-agent-parser': 'scripts/qa/tool-qa-cases.ts',
+  'timestamp-converter': 'scripts/qa/tool-qa-cases.ts',
+  'code-playground': 'scripts/qa/tool-qa-cases.ts',
 };
 
 const awaitingBrowserVerification: Record<string, string> = {

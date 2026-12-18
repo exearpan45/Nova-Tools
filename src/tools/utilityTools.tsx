@@ -135,6 +135,7 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
   const [randMax, setRandMax] = useState<number>(100);
   const [randCount, setRandCount] = useState<number>(5);
   const [randResults, setRandResults] = useState<number[]>([14, 42, 77, 89, 93]);
+  const [randError, setRandError] = useState<string>('');
 
   const [choiceItems, setChoiceItems] = useState<string>(
     'Pizza\nSushi\nTacos\nBurger\nSalad\nThai Curry'
@@ -142,13 +143,23 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
   const [pickedChoice, setPickedChoice] = useState<string | null>(null);
 
   const handleGenerateRand = () => {
-    const list: number[] = [];
+    if (!Number.isSafeInteger(randMin) || !Number.isSafeInteger(randMax)) {
+      setRandError('Enter whole numbers for the minimum and maximum.');
+      return;
+    }
+    const count = Math.min(50, Math.max(1, Number.isFinite(randCount) ? Math.trunc(randCount) : 1));
     const min = Math.min(randMin, randMax);
     const max = Math.max(randMin, randMax);
-    for (let i = 0; i < randCount; i++) {
+    if (max - min + 1 > Number.MAX_SAFE_INTEGER) {
+      setRandError('This range is too large. Use a smaller minimum and maximum.');
+      return;
+    }
+    const list: number[] = [];
+    for (let i = 0; i < count; i++) {
       list.push(Math.floor(Math.random() * (max - min + 1)) + min);
     }
     setRandResults(list);
+    setRandError('');
   };
 
   const handlePickChoice = () => {
@@ -178,12 +189,19 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
   // ================= 4. NUMBER BASE CONVERTER =================
   const [decInput, setDecInput] = useState<string>('255');
   const baseOutputs = useMemo(() => {
-    const n = parseInt(decInput, 10);
-    if (isNaN(n)) return { bin: 'Invalid', oct: 'Invalid', hex: 'Invalid' };
+    const raw = decInput.trim();
+    const empty = { error: '', bin: '', oct: '', hex: '' };
+    if (!raw) return { ...empty, error: 'Enter a decimal whole number.' };
+    if (!/^-?\d+$/.test(raw)) return { ...empty, error: 'Use digits 0-9 only. Add a minus sign for negative numbers.' };
+    const n = Number(raw);
+    if (!Number.isSafeInteger(n)) return { ...empty, error: 'This number is too large to convert exactly. Use a value up to 9,007,199,254,740,991.' };
+    const sign = n < 0 ? '-' : '';
+    const abs = Math.abs(n);
     return {
-      bin: n.toString(2),
-      oct: n.toString(8),
-      hex: n.toString(16).toUpperCase()
+      error: '',
+      bin: sign + abs.toString(2),
+      oct: sign + abs.toString(8),
+      hex: sign + abs.toString(16).toUpperCase(),
     };
   }, [decInput]);
 
@@ -318,8 +336,8 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               <label className="text-xs font-semibold text-slate-400 block mb-1">Minimum</label>
               <input
                 type="number"
-                value={randMin}
-                onChange={(e) => setRandMin(Number(e.target.value))}
+                value={Number.isFinite(randMin) ? randMin : ''}
+                onChange={(e) => setRandMin(e.target.value === '' ? Number.NaN : Number(e.target.value))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#16213A] text-slate-900 dark:text-white font-mono"
               />
             </div>
@@ -327,8 +345,8 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               <label className="text-xs font-semibold text-slate-400 block mb-1">Maximum</label>
               <input
                 type="number"
-                value={randMax}
-                onChange={(e) => setRandMax(Number(e.target.value))}
+                value={Number.isFinite(randMax) ? randMax : ''}
+                onChange={(e) => setRandMax(e.target.value === '' ? Number.NaN : Number(e.target.value))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#16213A] text-slate-900 dark:text-white font-mono"
               />
             </div>
@@ -336,8 +354,10 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               <label className="text-xs font-semibold text-slate-400 block mb-1">Count</label>
               <input
                 type="number"
+                min="1"
+                max="50"
                 value={randCount}
-                onChange={(e) => setRandCount(Math.min(50, Math.max(1, Number(e.target.value))))}
+                onChange={(e) => setRandCount(Math.min(50, Math.max(1, Math.trunc(Number(e.target.value) || 1))))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#16213A] text-slate-900 dark:text-white font-mono"
               />
             </div>
@@ -350,6 +370,8 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
             <RefreshCw className="w-4 h-4" />
             <span>Generate Random Numbers</span>
           </button>
+
+          {randError && <p role="alert" className="text-xs font-medium text-rose-500">{randError}</p>}
 
           <div className="flex flex-wrap gap-2 pt-2">
             {randResults.map((n, i) => (
@@ -443,20 +465,33 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-semibold text-slate-400 block">Binary (Base 2)</span>
-              <span className="text-lg font-bold font-mono text-[#00D9FF] break-all">{baseOutputs.bin}</span>
+          {baseOutputs.error ? (
+            <p role="alert" className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-300">{baseOutputs.error}</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {([
+                { label: 'Binary (Base 2)', value: baseOutputs.bin, color: 'text-[#00D9FF]' },
+                { label: 'Octal (Base 8)', value: baseOutputs.oct, color: 'text-[#7657FF]' },
+                { label: 'Hexadecimal (Base 16)', value: baseOutputs.hex, color: 'text-[#FF4FC8]' },
+              ] as const).map((item) => (
+                <div key={item.label} className="p-4 rounded-xl bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-400 block">{item.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(item.value)}
+                      className="p-1 rounded text-slate-400 hover:text-[#00D9FF]"
+                      title={`Copy ${item.label}`}
+                      aria-label={`Copy ${item.label}`}
+                    >
+                      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  <span className={`text-lg font-bold font-mono break-all ${item.color}`}>{item.value}</span>
+                </div>
+              ))}
             </div>
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-semibold text-slate-400 block">Octal (Base 8)</span>
-              <span className="text-lg font-bold font-mono text-[#7657FF] break-all">{baseOutputs.oct}</span>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-semibold text-slate-400 block">Hexadecimal (Base 16)</span>
-              <span className="text-lg font-bold font-mono text-[#FF4FC8] break-all">0x{baseOutputs.hex}</span>
-            </div>
-          </div>
+          )}
         </div>
       )}
     </div>

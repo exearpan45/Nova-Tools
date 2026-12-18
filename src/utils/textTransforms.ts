@@ -98,14 +98,24 @@ const NAMED_ENTITIES: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®', trade: '™', hellip: '…', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“',
 };
 
+/** Decode a numeric HTML entity, keeping the original text when the code is invalid. */
+function decodeNumericEntity(code: number, original: string): string {
+  if (!Number.isInteger(code) || code <= 0 || code > 0x10ffff) return original;
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return original;
+  }
+}
+
 /** Remove HTML tags, decode common entities and tidy quotes and dashes. */
 export function cleanText(text: string): string {
   return text
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<[^>]*>/g, '')
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (match, code: string) => decodeNumericEntity(Number(code), match))
+    .replace(/&#x([0-9a-f]+);/gi, (match, code: string) => decodeNumericEntity(parseInt(code, 16), match))
     .replace(/&([a-z]+);/gi, (match, name: string) => NAMED_ENTITIES[name.toLowerCase()] ?? match)
     .replace(/[\u00a0\u2007\u202f]/g, ' ')
     .replace(/[“”]/g, '"')

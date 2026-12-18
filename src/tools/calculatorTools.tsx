@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { evaluateMathExpression } from '../utils/mathExpression';
+import { calculateAge, calculateBmi, calculateDateDifference, convertRomanInput } from '../utils/toolValidation';
 
 interface CalcProps {
   toolSlug: string;
@@ -116,76 +117,14 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
   const [dob, setDob] = useState<string>('2000-01-15');
   const [asOfDate, setAsOfDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
-  const ageData = useMemo(() => {
-    const birth = new Date(dob);
-    const target = new Date(asOfDate);
-    if (isNaN(birth.getTime()) || isNaN(target.getTime()) || target < birth) {
-      return null;
-    }
-    let years = target.getFullYear() - birth.getFullYear();
-    let months = target.getMonth() - birth.getMonth();
-    let days = target.getDate() - birth.getDate();
-
-    if (days < 0) {
-      months -= 1;
-      const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
-      days += prevMonth.getDate();
-    }
-    if (months < 0) {
-      years -= 1;
-      months += 12;
-    }
-
-    const diffMs = target.getTime() - birth.getTime();
-    const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const totalHours = totalDays * 24;
-    const totalMinutes = totalHours * 60;
-
-    // Next birthday calculation
-    const nextBday = new Date(target.getFullYear(), birth.getMonth(), birth.getDate());
-    if (nextBday < target) {
-      nextBday.setFullYear(target.getFullYear() + 1);
-    }
-    const daysUntilBday = Math.ceil((nextBday.getTime() - target.getTime()) / (1000 * 60 * 60 * 24));
-
-    const dayOfWeek = birth.toLocaleDateString('en-US', { weekday: 'long' });
-
-    return {
-      years, months, days, totalDays, totalHours, totalMinutes, daysUntilBday, dayOfWeek
-    };
-  }, [dob, asOfDate]);
+  const ageData = useMemo(() => calculateAge(dob, asOfDate), [dob, asOfDate]);
 
   // ================= 4. BMI CALCULATOR STATES =================
   const [bmiUnit, setBmiUnit] = useState<'metric' | 'imperial'>('metric');
   const [bmiWeight, setBmiWeight] = useState<number>(70);
   const [bmiHeight, setBmiHeight] = useState<number>(175);
 
-  const bmiCalc = useMemo(() => {
-    let bmi = 0;
-    if (bmiUnit === 'metric') {
-      const hM = bmiHeight / 100;
-      bmi = hM > 0 ? bmiWeight / (hM * hM) : 0;
-    } else {
-      bmi = bmiHeight > 0 ? (bmiWeight / (bmiHeight * bmiHeight)) * 703 : 0;
-    }
-    let cat = 'Normal Weight';
-    let color = 'text-emerald-500';
-    let badgeColor = 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400';
-    if (bmi < 18.5) {
-      cat = 'Underweight';
-      color = 'text-sky-400';
-      badgeColor = 'bg-sky-500/10 border-sky-500/20 text-sky-400';
-    } else if (bmi >= 25 && bmi < 30) {
-      cat = 'Overweight';
-      color = 'text-amber-400';
-      badgeColor = 'bg-amber-500/10 border-amber-500/20 text-amber-400';
-    } else if (bmi >= 30) {
-      cat = 'Obese';
-      color = 'text-rose-400';
-      badgeColor = 'bg-rose-500/10 border-rose-500/20 text-rose-400';
-    }
-    return { bmi: bmi.toFixed(1), category: cat, color, badgeColor };
-  }, [bmiWeight, bmiHeight, bmiUnit]);
+  const bmiCalc = useMemo(() => calculateBmi(bmiWeight, bmiHeight, bmiUnit), [bmiWeight, bmiHeight, bmiUnit]);
 
   // ================= 5. DISCOUNT CALCULATOR =================
   const [originalPrice, setOriginalPrice] = useState<number>(120);
@@ -268,72 +207,11 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
   const [dateStart, setDateStart] = useState<string>('2026-01-01');
   const [dateEnd, setDateEnd] = useState<string>(new Date().toISOString().split('T')[0]);
 
-  const dateDiffCalc = useMemo(() => {
-    const d1 = new Date(dateStart);
-    const d2 = new Date(dateEnd);
-    if (isNaN(d1.getTime()) || isNaN(d2.getTime())) {
-      return null;
-    }
-    const [early, late] = d1 < d2 ? [d1, d2] : [d2, d1];
-    const diffTime = late.getTime() - early.getTime();
-    const totalDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-    const weeks = Math.floor(totalDays / 7);
-    const remainingDays = totalDays % 7;
-
-    // Count business days
-    let businessDays = 0;
-    const cur = new Date(early);
-    while (cur < late) {
-      const day = cur.getDay();
-      if (day !== 0 && day !== 6) businessDays++;
-      cur.setDate(cur.getDate() + 1);
-    }
-
-    return { totalDays, weeks, remainingDays, businessDays, isSame: totalDays === 0 };
-  }, [dateStart, dateEnd]);
+  const dateDiffCalc = useMemo(() => calculateDateDifference(dateStart, dateEnd), [dateStart, dateEnd]);
 
   // ================= 10. ROMAN NUMERAL CONVERTER =================
   const [romanInput, setRomanInput] = useState<string>('2026');
-  const romanOutput = useMemo(() => {
-    const str = romanInput.trim().toUpperCase();
-    if (!str) return '';
-
-    // If numeric, convert to Roman
-    if (/^\d+$/.test(str)) {
-      let num = parseInt(str, 10);
-      if (num <= 0 || num > 3999) return 'Enter a number between 1 and 3999';
-      const map: [number, string][] = [
-        [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
-        [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
-        [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
-      ];
-      let res = '';
-      for (const [val, roman] of map) {
-        while (num >= val) {
-          res += roman;
-          num -= val;
-        }
-      }
-      return res;
-    }
-
-    // Convert Roman to Integer
-    const romanMap: Record<string, number> = {
-      I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000
-    };
-    if (!/^[IVXLCDM]+$/.test(str)) return 'Invalid Roman numeral characters';
-    let total = 0;
-    for (let i = 0; i < str.length; i++) {
-      const cur = romanMap[str[i]] || 0;
-      const next = romanMap[str[i + 1]] || 0;
-      if (cur < next) {
-        total -= cur;
-      } else {
-        total += cur;
-      }
-    }
-    return String(total);
-  }, [romanInput]);
+  const romanResult = useMemo(() => convertRomanInput(romanInput), [romanInput]);
 
   return (
     <div className="space-y-6">
@@ -591,7 +469,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
                   {ageData.days} <span className="text-sm font-sans font-normal text-slate-400">days</span>
                 </div>
                 <div className="text-xs text-slate-400">
-                  Born on a <strong>{ageData.dayOfWeek}</strong> · {ageData.daysUntilBday} days until next birthday!
+                  Born on a <strong>{ageData.dayOfWeek}</strong> · {ageData.daysUntilBirthday} days until next birthday!
                 </div>
               </div>
 
@@ -611,7 +489,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
                 </div>
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 text-center">
                   <span className="text-[11px] text-slate-400 block mb-1">Next Birthday</span>
-                  <span className="text-xl font-bold font-mono text-emerald-400">{ageData.daysUntilBday} days</span>
+                  <span className="text-xl font-bold font-mono text-emerald-400">{ageData.daysUntilBirthday} days</span>
                 </div>
               </div>
             </div>
@@ -670,7 +548,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
               Body Mass Index Score
             </span>
             <span className="text-5xl font-extrabold font-mono text-[#00D9FF]">
-              {bmiCalc.bmi}
+              {bmiCalc.score}
             </span>
             <div className="pt-2">
               <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold border ${bmiCalc.badgeColor}`}>
@@ -1020,18 +898,19 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
             />
           </div>
 
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/10 to-[#00D9FF]/10 border border-[#7657FF]/30 flex items-center justify-between">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/10 to-[#00D9FF]/10 border border-[#7657FF]/30 flex items-center justify-between gap-3">
             <div>
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
                 Converted Output
               </span>
-              <span className="text-3xl font-extrabold font-mono text-[#00D9FF]">
-                {romanOutput}
+              <span className={`text-3xl font-extrabold font-mono ${romanResult.valid ? 'text-[#00D9FF]' : 'text-sm text-rose-500'}`}>
+                {romanResult.text}
               </span>
             </div>
             <button
-              onClick={() => handleCopy(romanOutput)}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#16213A] hover:text-[#00D9FF] text-slate-700 dark:text-slate-300 transition-colors"
+              onClick={() => handleCopy(romanResult.text)}
+              disabled={!romanResult.valid || !romanResult.text}
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#16213A] hover:text-[#00D9FF] text-slate-700 dark:text-slate-300 transition-colors disabled:opacity-40"
               title="Copy Result"
             >
               {copied ? <Check className="w-5 h-5 text-emerald-400" /> : <Copy className="w-5 h-5" />}

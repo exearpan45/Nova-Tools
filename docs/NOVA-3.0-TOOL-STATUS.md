@@ -8,10 +8,10 @@ Registry version: `79614e11d6e6`
 
 | Status | Count |
 | --- | ---: |
-| VERIFIED — BROWSER TESTED | 17 |
+| VERIFIED — BROWSER TESTED | 28 |
 | VERIFIED — AUTOMATED TEST | 162 |
 | NEEDS_TESTING — AWAITING BROWSER TEST | 2 |
-| NEEDS_TESTING — ROUTE VERIFIED | 150 |
+| NEEDS_TESTING — ROUTE VERIFIED | 139 |
 
 ## All tools
 
@@ -19,7 +19,7 @@ Registry version: `79614e11d6e6`
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | Calculator | `calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 2 | Percentage Calculator | `percentage-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 3 | Age Calculator | `age-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 3 | Age Calculator | `age-calculator` | calculators | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 4 | BMI Calculator | `bmi-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 5 | Unit Converter | `unit-converter` | utility | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 6 | Temperature Converter | `temperature-converter` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
@@ -33,8 +33,8 @@ Registry version: `79614e11d6e6`
 | 14 | JSON Formatter | `json-formatter` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 15 | Base64 Tool | `base64` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 16 | Discount Calculator | `discount-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 17 | UUID Generator | `uuid-generator` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 18 | Timestamp Converter | `timestamp-converter` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 17 | UUID Generator | `uuid-generator` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 18 | Timestamp Converter | `timestamp-converter` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 19 | Text Sorter | `text-sorter` | text | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 20 | URL Encoder & Decoder | `url-encoder` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 21 | Image Compressor | `image-compressor` | image | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
@@ -48,7 +48,7 @@ Registry version: `79614e11d6e6`
 | 29 | Scientific Calculator | `scientific-calculator` | student | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 30 | CSS Gradient Generator | `gradient-generator` | design | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 31 | Hash Generator | `hash-generator` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 32 | CSV Viewer | `csv-viewer` | data | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 32 | CSV Viewer | `csv-viewer` | data | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 33 | Readability Checker | `readability-checker` | writing | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 34 | Random Number Generator | `random-number` | utility | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 35 | Uppercase Converter | `uppercase-converter` | text | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
@@ -70,7 +70,7 @@ Registry version: `79614e11d6e6`
 | 51 | HTML Entity Encoder | `html-entity-encoder` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 52 | HTML Entity Decoder | `html-entity-decoder` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 53 | Random String Generator | `random-string-generator` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 54 | User Agent Parser | `user-agent-parser` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 54 | User Agent Parser | `user-agent-parser` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 55 | Image to PDF Converter | `jpg-to-pdf` | pdf | VERIFIED — BROWSER TESTED | scripts/test-browser.ts | MAINTAIN |
 | 56 | PDF Page Rotator | `pdf-page-rotator` | pdf | VERIFIED — BROWSER TESTED | scripts/test-browser.ts | MAINTAIN |
 | 57 | PDF Page Extractor | `pdf-page-extractor` | pdf | NEEDS_TESTING — AWAITING BROWSER TEST | scripts/test-pdf-page-ranges.ts (parser unit tests only) | VERIFY |
@@ -92,9 +92,9 @@ Registry version: `79614e11d6e6`
 | 73 | Fraction Calculator | `fraction-calculator` | student | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 74 | Random Question & Decision Picker | `random-question-picker` | student | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 75 | URL Parser & Inspector | `url-parser` | web | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 76 | HTML Meta Tags Generator | `meta-tag-generator` | web | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 77 | Live Contrast Checker | `hex-color-tools` | web | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 78 | Robots.txt Generator | `robots-txt-generator` | web | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 76 | HTML Meta Tags Generator | `meta-tag-generator` | web | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 77 | Live Contrast Checker | `hex-color-tools` | web | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 78 | Robots.txt Generator | `robots-txt-generator` | web | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 79 | JPG to PNG Converter | `jpg-to-png` | image | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 80 | PNG to JPG Converter | `png-to-jpg` | image | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 81 | WebP to PNG Converter | `webp-to-png` | image | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
@@ -109,7 +109,7 @@ Registry version: `79614e11d6e6`
 | 90 | SVG Viewer & Code Tester | `svg-previewer` | image | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 91 | PDF Compressor | `pdf-compressor` | pdf | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 92 | Random Choice Picker | `random-choice` | utility | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 93 | Number Base Converter | `number-base-converter` | utility | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 93 | Number Base Converter | `number-base-converter` | utility | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 94 | Markdown Editor & Live Previewer | `markdown-editor` | writing | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 95 | Text to URL Slug Converter | `text-to-slug` | text | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 96 | HTML Formatter & Beautifier | `html-formatter` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
@@ -118,9 +118,9 @@ Registry version: `79614e11d6e6`
 | 99 | HTTP Status Code Reference | `http-status-codes` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 100 | Goods & Services Tax (GST) Calculator | `gst-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 101 | Loan EMI Calculator | `emi-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 102 | Date Difference Calculator | `date-difference-calculator` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 103 | Roman Numeral Converter | `roman-numeral-converter` | calculators | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
-| 104 | Live Code Playground | `code-playground` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
+| 102 | Date Difference Calculator | `date-difference-calculator` | calculators | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 103 | Roman Numeral Converter | `roman-numeral-converter` | calculators | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
+| 104 | Live Code Playground | `code-playground` | developer | VERIFIED — BROWSER TESTED | scripts/qa/tool-qa-cases.ts | MAINTAIN |
 | 105 | File Inspector & Hex Viewer | `file-inspector` | developer | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 106 | CSV-to-Chart Generator | `chart-generator` | data | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |
 | 107 | Interactive Periodic Table | `periodic-table` | student | NEEDS_TESTING — ROUTE VERIFIED | Route/render smoke only | AUDIT |

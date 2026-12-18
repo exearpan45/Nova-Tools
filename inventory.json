@@ -33,13 +33,13 @@
     "name": "Age Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/calculatorTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA calculated 26 years, 0 months, 0 days for 2000-01-15 to 2026-01-15; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Calculate your exact age in years, months, and days.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 4,
@@ -229,13 +229,13 @@
     "name": "UUID Generator",
     "category": "Generators",
     "suite": "developer",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA generated five new UUIDs after Re-Generate; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Generate bulk cryptographically secure Version 4 UUIDs (GUIDs) in your browser.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 18,
@@ -243,13 +243,13 @@
     "name": "Timestamp Converter",
     "category": "Converters",
     "suite": "developer",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA parsed epoch milliseconds, showed ISO 8601 and converted a local date back to epoch; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Convert Unix epoch timestamps to human dates and dates back to timestamps with live clock.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 19,
@@ -439,13 +439,13 @@
     "name": "CSV Viewer",
     "category": "Converters",
     "suite": "data",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/dataTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA displayed quoted commas and quotes in the correct table cells; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Preview CSV data in a readable table and inspect rows and columns.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 33,
@@ -747,13 +747,13 @@
     "name": "User Agent Parser",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA parsed Chrome 120 on Windows with the Blink engine; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "View your current browser user-agent string, platform, language, CPU cores, screen size and online state.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 55,
@@ -1055,13 +1055,13 @@
     "name": "HTML Meta Tags Generator",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/webTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA escaped quotes, ampersand and angle brackets in generated meta HTML; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Generate SEO meta tags, OpenGraph social preview cards, and Twitter Cards for web pages.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 77,
@@ -1069,13 +1069,13 @@
     "name": "Live Contrast Checker",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/webTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA computed 21:1 for #fff on #000, rejected #12 and showed the invalid-colour message; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Preview text and background colours live and check WCAG 2.1 AA and AAA contrast ratios.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 78,
@@ -1083,13 +1083,13 @@
     "name": "Robots.txt Generator",
     "category": "Developer Tools",
     "suite": "web",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/webTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA added a missing leading slash and kept the sitemap line; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Generate valid robots.txt files to manage search engine crawler access and sitemap indexing.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 79,
@@ -1293,13 +1293,13 @@
     "name": "Number Base Converter",
     "category": "Converters",
     "suite": "utility",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/utilityTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA converted 255 to 11111111, 377 and FF; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Convert numbers simultaneously across Decimal, Binary, Octal, and Hexadecimal bases.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 94,
@@ -1419,13 +1419,13 @@
     "name": "Date Difference Calculator",
     "category": "Calculators",
     "suite": "calculators",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/calculatorTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA counted 7 total days and 5 business days between 2026-01-01 and 2026-01-08; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Calculate the exact number of days, weeks, months, and business days between two dates.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 103,
@@ -1433,13 +1433,13 @@
     "name": "Roman Numeral Converter",
     "category": "Converters",
     "suite": "calculators",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/calculatorTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA rejected non-standard IIII and converted MMXXVI to 2026; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Convert numbers between standard Arabic integers and classical Roman numerals.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 104,
@@ -1447,13 +1447,13 @@
     "name": "Live Code Playground",
     "category": "Developer Tools",
     "suite": "developer",
-    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "status": "VERIFIED — BROWSER TESTED",
     "implementationFile": "src/tools/developerTools.tsx",
-    "functionalTestLocation": null,
-    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
-    "action": "AUDIT",
+    "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
+    "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA under production CSP ran inline CSS/JS, inline handlers, localStorage, CDN assets and full HTML documents; verified console bridge, rerun, stop and export; no 375px overflow.",
+    "action": "MAINTAIN",
     "actualFunctionality": "Write HTML, CSS, and JavaScript side by side with a sandboxed live preview, captured console logs, and single-file HTML export.",
-    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+    "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
     "id": 105,

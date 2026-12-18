@@ -135,7 +135,7 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
 
   const strengthResult = useMemo(() => analyzePassword(testPassword), [testPassword]);
 
-  const poolSize = (includeUpper ? 26 : 0) + (includeLower ? 26 : 0) + (includeNums ? 10 : 0) + (includeSymbols ? 33 : 0);
+  const poolSize = (includeUpper ? PASSWORD_POOLS.upper.length : 0) + (includeLower ? PASSWORD_POOLS.lower.length : 0) + (includeNums ? PASSWORD_POOLS.numbers.length : 0) + (includeSymbols ? PASSWORD_POOLS.symbols.length : 0);
   const passwordBits = poolSize > 0 ? Math.round(passLength * Math.log2(poolSize)) : 0;
 
   const handleCopy = (text: string) => {

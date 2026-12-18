@@ -9,8 +9,9 @@ Generated: 2026-12-18
 | `npm run lint` | Pass | TypeScript check passed with no errors. |
 | `npm run audit:registry` | Pass | 331 entries; 331 unique IDs; 331 unique slugs; icons, related links, workflows, quick actions and suite handlers checked. |
 | `npm run test:nova3` | Pass | 15 checks across 11 new tools: registry, metadata, handlers, TOML, Open Graph, HTTP headers, meeting notes, text templates, SVG optimizer, sprite layout, responsive widths, PDF comparison, blank-page classification, PDF metadata writing and server rendering. |
+| `npm run test:existing` | Pass | 15 checks for the existing-tool fixes: hex colour parsing, contrast ratio, HTML attribute escaping, robots.txt building, local ISO date parsing, age and date difference, epoch parsing, Roman numeral validation, BMI validation, user-agent parsing, safe HTML entities, real password symbol pool size, and the playground document builder (bridge inclusion, full export without bridge, closing script tag escaping). |
 | `npm run build` | Pass | Runs lint, registry audit, routing, titles, guides, PDF ops, image metadata, text transforms, dev codecs, converters, security, math, theme, everyday smoke, Ask NOVA, Workshop, Lab, NOVA 3.0, feedback, activity, discovery and visuals tests, then registry, sitemap, Vite build, prerender and SEO verify. |
-| `npm run inventory:refresh` | Pass | 331 tools: 17 browser-tested, 162 automated-tested, 2 awaiting browser tests, 150 route-verified with functional audit pending. |
+| `npm run inventory:refresh` | Pass | 331 tools: 29 browser-tested, 162 automated-tested, 2 awaiting browser tests, 138 route-verified with functional audit pending. |
 | `npm run test:search` | Pass | Multi-word, reversed, cross-field, exact, partial and no-match search scoring cases. |
 | `npx tsx scripts/test-tools.ts` | Pass | 12 checks: unique slugs, minimum count, required metadata, related links and core math/format checks. |
 | `npm audit --omit=dev` | Pass | 0 vulnerabilities in production dependencies. |
@@ -20,7 +21,7 @@ Generated: 2026-12-18
 - Registry: 331 tools written to `public/registry/tools.json` (registry `79614e11d6e6`).
 - Sitemap: 394 routes.
 - Prerendered: 68 static page routes and 331 tool routes.
-- SEO verifier: 394 unique titles, 394 unique descriptions, 394 sitemap URLs with matching prerendered pages and canonicals, 402 HTML files verified.
+- SEO verifier: 394 unique titles, 394 unique descriptions, 394 sitemap URLs with matching prerendered pages and canonicals, 403 HTML files verified.
 - New lazy chunk: `nova3Tools-*.js` at 43.07 kB (12.92 kB gzip).
 
 ## Browser QA for the 11 new tools
@@ -43,11 +44,50 @@ Ran in the preview browser against the production build at 1280 × 900 and 375 �
 
 The preview proxy returned 403 for `manifest.json` and 404 for `/api/feedback` and `/api/activity` because static preview has no serverless functions. These are host noise, not tool errors.
 
+## Browser QA for the fixed older tools
+
+Ran in the preview browser against the production build at 1280 × 900 and 375 × 780. All 11 tools passed the main interaction and had no horizontal overflow at 375 px. Headings shown in uppercase by CSS were matched case-insensitively.
+
+| Tool | Browser result |
+| --- | --- |
+| Roman Numeral Converter | Rejected `IIII` with a clear message and converted `MMXXVI` to 2026 |
+| Number Base Converter | Converted 255 to `11111111`, `377` and `FF` |
+| Age Calculator | Calculated 26 years, 0 months, 0 days for 2000-01-15 to 2026-01-15 |
+| Date Difference Calculator | Counted 7 total days and 5 business days |
+| UUID Generator | Clicking Re-Generate produced five new UUIDs |
+| CSV Viewer | Pasted CSV with quoted comma and quotes; table kept 2 cells per row |
+| Live Contrast Checker | Computed 21:1 for `#fff` on `#000` and rejected `#12` |
+| Meta Tags Generator | Escaped quotes, ampersand and angle brackets in generated HTML |
+| Robots.txt Generator | Added the missing leading slash and kept the sitemap line |
+| User Agent Parser | Parsed a Chrome 120 Windows string with the Blink engine |
+| Timestamp Converter | Parsed epoch milliseconds, showed ISO 8601 and converted a local date back |
+
+The QA report now has **36 PASS, 295 PARTIAL, 0 FAIL**. `inventory.json` records 29 browser-tested tools. The remaining 138 route-verified tools still need tool-specific tests.
+
+## Browser QA for the Live Code Playground CSP fix
+
+Tested in the preview browser with the production build served with the exact production CSP headers from `vercel.json`, including `require-trusted-types-for 'script'` and `script-src` without `'unsafe-inline'`. All checks passed with no CSP, Trusted Types or console errors from the app.
+
+| Check | Result |
+| --- | --- |
+| Inline CSS and JS fragments | Styles applied, JS ran and DOM updated |
+| Inline event handler (`onclick`) | Ran in the sandboxed preview and logged to the Console tab |
+| `localStorage` in the opaque sandbox | In-memory fallback returned the stored value |
+| Console and error bridge | Logs, `console.error` and uncaught errors appeared in the Console tab |
+| Complete pasted HTML document | Kept `<html>`/`<body>` classes and attributes, head styles and head scripts |
+| External CDN CSS and JS | Bootstrap CSS applied and `confetti` loaded from jsDelivr |
+| CSS and JS tabs on a full document | Appended to the document and ran |
+| Rerun, Stop and restart | Replaced the preview without duplicate frames; Stop removed it; template ran after restart |
+| Export .HTML download | Full document kept `<html>`/`<body>` attributes and head content, included tab CSS/JS, and omitted the preview bridge |
+| Mobile overflow at 375 px | No horizontal page overflow; preview stayed inside the tool panel |
+
+QA report and inventory now record the playground as browser tested: **36 PASS, 295 PARTIAL, 0 FAIL**, 29 browser-tested tools, 138 route-verified tools.
+
 ## Tests that did not run in this session
 
 | Check | Status | Reason |
 | --- | --- | --- |
-| Full `npm run qa:tools` run | Not run | The local Chromium binary is missing system libraries in this VM. The 11 new tools were run with the preview browser instead. The existing report covers 331 tools: 25 PASS, 306 PARTIAL, 0 FAIL. |
+| Full `npm run qa:tools` run | Not run | The local Chromium binary is missing system libraries in this VM. The 11 new tools and 11 fixed older tools were run with the preview browser instead. The report covers 331 tools: 36 PASS, 295 PARTIAL, 0 FAIL. |
 | Browser tool tests (`npm run test:browser`, `npm run test:kit:browser`) | Not run | Need Chromium and a preview server. |
 | Mobile screenshots and visual review | Not run | Only the 375 px overflow check was measured; no screenshots were reviewed. |
 | Production smoke test (`npm run smoke:live`) | Not run | No deployment was made. |
@@ -55,8 +95,8 @@ The preview proxy returned 403 for `manifest.json` and 404 for `/api/feedback` a
 
 ## Unresolved defects and risks
 
-- 150 tools still need a tool-specific functional test; 2 PDF tools have parser tests but still need a browser file pass.
-- The 11 new tools passed the main browser interaction and 375 px overflow check, but invalid-input, reset, copy and download edge cases are not all scripted yet.
-- The production build warns that `shared-*.js` is larger than 500 kB (590.42 kB, 169.25 kB gzip). It is lazy-loaded, but it is still a large shared chunk.
+- 138 tools still need a tool-specific functional test; 2 PDF tools have parser tests but still need a browser file pass.
+- The browser-tested tools passed the main browser interaction and 375 px overflow check, but invalid-input, reset, copy and download edge cases are not all scripted yet.
+- The production build warns that `shared-*.js` is larger than 500 kB (601.38 kB, 172.43 kB gzip). It is lazy-loaded, but it is still a large shared chunk.
 - The build warns that `src/features/askNova/documents.ts` is both dynamically and statically imported, so the dynamic import does not create a separate chunk.
 - No production deployment or live verification was performed.

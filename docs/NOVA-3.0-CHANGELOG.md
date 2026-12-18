@@ -1,5 +1,38 @@
 # NOVA Tools 3.0 — Changelog
 
+## 2026-12-18 — Live Code Playground CSP fix
+
+### Fixed
+
+- **Live Code Playground:** preview now works on the production CSP. The old preview assigned user HTML with `innerHTML`, which the production Trusted Types policy blocked, and it used a blob URL whose document inherited the strict site CSP. The preview now uses `DOMParser` only, hosts user websites in a sandboxed frame served from `/playground-frame.html` with its own scoped CSP, and sends the generated document through `postMessage` with source checks.
+- Payloads now keep complete pasted HTML documents: `<html>` and `<body>` attributes, head styles/links/scripts, body markup, external CDN CSS and JS, and inline event handlers all work.
+- Inline CSS and JS tabs append to full documents; fragments are wrapped in a complete document with charset and viewport meta tags.
+- The preview console captures `log`, `info`, `warn`, `error`, `debug`, uncaught errors and unhandled promise rejections. `localStorage` and `sessionStorage` fall back to per-run in-memory storage because the sandbox has an opaque origin.
+- The Stop button, rerun without remounting, restart after Stop, template loading and the 8-second no-response timeout were verified.
+- Export .HTML now uses the same document builder without the preview bridge, supports full pasted documents, and escapes closing script tags.
+- `vercel.json` now applies the strict global headers to all paths except `/playground-frame` and `/playground-frame.html`; those two paths get a dedicated CSP that allows user inline/external scripts and styles while keeping `frame-ancestors 'self'`, `object-src 'none'` and `nosniff`.
+- `scripts/verify-seo-build.mjs` now asserts that the global CSP excludes the playground frame host page and that the frame has its own permissive CSP.
+
+### Added
+
+- `src/utils/playground.ts` with the pure playground document builder and bridge script.
+- `public/playground-frame.html` with the inline host script that renders the nested sandboxed preview and forwards console output.
+- Two new checks in `scripts/test-existing-tools.ts` (15 total) for the playground document builder.
+- A browser QA case for `code-playground` in `scripts/qa/tool-qa-cases.ts`.
+
+### Verification
+
+- `npm run lint` — pass.
+- `npm run test:existing` — pass, 15 checks.
+- `npm run build` — pass, 331 tools, 394 sitemap URLs, 403 HTML files, SEO verification pass.
+- Preview browser QA under the exact production CSP headers — passed for inline CSS/JS, inline handlers, localStorage, console/errors, complete HTML documents, Bootstrap CSS and confetti JS from jsDelivr, rerun, Stop, restart, templates, Export .HTML and 375 px mobile overflow.
+- `qa/tool-qa-report.json` now has 36 PASS, 295 PARTIAL, 0 FAIL; `inventory.json` records 29 browser-tested tools and 138 route-verified tools.
+
+### Not done
+
+- No production deployment was performed. The fix is verified locally against emulated Vercel headers; the live site needs the next deployment to pick it up.
+- The sandbox has an opaque origin, so APIs that require a real origin (for example CORS APIs that do not allow `*`) can still fail. That is a browser sandbox limit, not a preview bug.
+
 ## 2026-12-18 — NOVA 3.0 expansion
 
 ### Added
@@ -48,6 +81,42 @@
 - `npm run build` — pass, 331 tool routes, 394 sitemap URLs, 402 HTML files, SEO verification pass.
 - `npm audit --omit=dev` — 0 vulnerabilities.
 - Browser QA for all 11 new tools passed in the preview browser, including a 375 px overflow check. QA cases were added to `scripts/qa/tool-qa-cases.ts` and results to `qa/tool-qa-report.json`.
+
+## 2026-12-18 — Existing tool fixes and upgrades
+
+### Fixed
+
+- **Roman Numeral Converter:** validates standard Roman numerals. Non-standard forms such as `IIII`, `IC` and `VX` now show a clear error with the correct form instead of a wrong number. Output copy is disabled for invalid input.
+- **Age Calculator and Date Difference Calculator:** parse `YYYY-MM-DD` as local midnight and reject impossible dates. Business-day counts no longer shift by a day in time zones behind UTC.
+- **BMI Calculator:** shows an invalid-input message for zero or negative height/weight instead of `0.0 Underweight`.
+- **Number Base Converter:** rejects empty, decimal and unsafe values instead of showing `0xInvalid`; handles negative numbers correctly; adds copy buttons for binary, octal and hex.
+- **UUID Generator:** the Re-Generate button now creates five new UUIDs. It did nothing before.
+- **CSV Viewer:** added a CSV input box and Clear button. The tool had no way to enter CSV data before. It now uses the shared CSV parser, so quoted commas, quotes and line breaks work, and it shows clear errors for bad CSV. All data tools now share that parser and report bad CSV instead of misreading it.
+- **Live Contrast Checker:** accepts 3-digit and 6-digit hex values, rejects invalid colours with a message, and shows `—` instead of a false ratio. The example output in the registry was corrected from 15.68 to 17.85 (`#fff` on `#0f172a`).
+- **Meta Tags Generator:** escapes quotes, `&`, `<` and `>` in generated HTML, shows title and description length counters, and removes a stale tool count from the default description.
+- **QR Generator:** shows a clear error when content is too long instead of silently keeping an old QR code.
+- **Robots.txt Generator:** adds a missing leading `/` to disallow paths, skips blank lines and omits an empty Sitemap line.
+- **Timestamp Converter:** now matches its description. It accepts seconds or milliseconds, validates input, shows Unix seconds/milliseconds, UTC, local time, ISO 8601 and relative time, and converts a local date and time back to epoch values.
+- **User Agent Parser:** parses the user-agent string entered in the box and falls back to this browser when the box is empty. It reports browser, version, operating system, device type and engine.
+- **Random String Generator:** shows an error when no character set is selected instead of silently switching to lowercase.
+- **Text Cleaner:** invalid numeric HTML entities such as `&#99999999;` stay as text instead of crashing.
+- **Random Number Generator:** validates whole-number limits and count instead of producing `NaN`.
+- **Security helpers:** password and passphrase entropy estimates use the real 26-symbol pool instead of 33.
+- **Image tools:** revoke the previous output URL when another image is chosen.
+
+### Added
+
+- `src/utils/toolValidation.ts` with pure helpers for colours, markup, dates, epochs, Roman numerals, BMI and user-agent parsing.
+- `scripts/test-existing-tools.ts` (13 checks), added to `npm run build` as `npm run test:existing`.
+- Browser QA cases for the Roman Numeral Converter, Number Base Converter, Age Calculator, Date Difference Calculator, UUID Generator, CSV Viewer, Live Contrast Checker, Meta Tags Generator, Robots.txt Generator and User Agent Parser, plus an updated Timestamp Converter case.
+
+### Verification
+
+- `npm run lint` — pass.
+- `npm run test:existing` — pass, 13 checks at that stage (now 15).
+- Other automated test scripts (text transforms, converters, security, etc.) — pass.
+- `npm run build` — pass, 331 tools, 394 sitemap URLs, 403 HTML files, SEO verification pass.
+- Preview browser QA at 1280 × 900 and 375 × 780 — all 11 fixed tools passed the main interaction and had no horizontal overflow. Current report totals: 36 PASS, 295 PARTIAL, 0 FAIL; `inventory.json` marks 29 tools as browser-tested.
 
 ### Not done
 

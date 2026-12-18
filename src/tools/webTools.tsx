@@ -5,6 +5,7 @@ import {
   Cpu, Eye, Check, Copy, Download, RefreshCw, Sparkles, ExternalLink
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { buildRobotsTxt, contrastRatio as getContrastRatio, escapeHtmlAttribute, normalizeHexColor } from '../utils/toolValidation';
 
 interface WebProps {
   toolSlug: string;
@@ -19,6 +20,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
   const [qrEcc, setQrEcc] = useState<'L' | 'M' | 'Q' | 'H'>('M');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [qrSvg, setQrSvg] = useState<string>('');
+  const [qrError, setQrError] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
 
   // URL Parser & Cleaner
@@ -28,7 +30,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
 
   // Meta Tags Builder
   const [metaTitle, setMetaTitle] = useState<string>('NOVA TOOLS — Production-Ready Toolbox');
-  const [metaDesc, setMetaDesc] = useState<string>('100+ fast, private browser-based utilities for everyday productivity.');
+  const [metaDesc, setMetaDesc] = useState<string>('Fast, private browser-based utilities for everyday productivity.');
   const [metaUrl, setMetaUrl] = useState<string>('https://nova-tools-dun.vercel.app');
   const [metaImage, setMetaImage] = useState<string>('https://nova-tools-dun.vercel.app/og-image.png');
 
@@ -43,6 +45,13 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
 
   // Generate QR Code (PNG + SVG)
   useEffect(() => {
+    let cancelled = false;
+    const fail = () => {
+      if (cancelled) return;
+      setQrDataUrl('');
+      setQrSvg('');
+      setQrError('This content is too long for a QR code, or the selected colours are not valid. Try shorter text.');
+    };
     if (toolSlug === 'qr-generator' && qrContent) {
       const opts = {
         width: qrSize,
@@ -50,16 +59,19 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
         errorCorrectionLevel: qrEcc,
         color: { dark: qrDarkColor, light: qrLightColor },
       };
+      setQrError('');
       QRCode.toDataURL(qrContent, opts)
-        .then((url) => setQrDataUrl(url))
-        .catch(() => {});
+        .then((url) => { if (!cancelled) { setQrDataUrl(url); setQrError(''); } })
+        .catch(fail);
       QRCode.toString(qrContent, { ...opts, type: 'svg' })
-        .then((svgStr) => setQrSvg(svgStr))
+        .then((svgStr) => { if (!cancelled) setQrSvg(svgStr); })
         .catch(() => {});
     } else if (toolSlug === 'qr-generator' && !qrContent) {
       setQrDataUrl('');
       setQrSvg('');
+      setQrError('');
     }
+    return () => { cancelled = true; };
   }, [qrContent, qrSize, qrDarkColor, qrLightColor, qrEcc, toolSlug]);
 
   // URL Parser logic
@@ -95,57 +107,38 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
     }
   }, [urlInput]);
 
-  // Meta Tag HTML Snippet
+  // Meta Tag HTML Snippet (all values are escaped for attribute and title text use)
+  const esc = escapeHtmlAttribute;
   const metaHtml = `<!-- Primary Meta Tags -->
-<title>${metaTitle}</title>
-<meta name="title" content="${metaTitle}" />
-<meta name="description" content="${metaDesc}" />
+<title>${esc(metaTitle)}</title>
+<meta name="title" content="${esc(metaTitle)}" />
+<meta name="description" content="${esc(metaDesc)}" />
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content="${metaUrl}" />
-<meta property="og:title" content="${metaTitle}" />
-<meta property="og:description" content="${metaDesc}" />
-<meta property="og:image" content="${metaImage}" />
+<meta property="og:url" content="${esc(metaUrl)}" />
+<meta property="og:title" content="${esc(metaTitle)}" />
+<meta property="og:description" content="${esc(metaDesc)}" />
+<meta property="og:image" content="${esc(metaImage)}" />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content="${metaUrl}" />
-<meta property="twitter:title" content="${metaTitle}" />
-<meta property="twitter:description" content="${metaDesc}" />
-<meta property="twitter:image" content="${metaImage}" />`;
+<meta property="twitter:url" content="${esc(metaUrl)}" />
+<meta property="twitter:title" content="${esc(metaTitle)}" />
+<meta property="twitter:description" content="${esc(metaDesc)}" />
+<meta property="twitter:image" content="${esc(metaImage)}" />`;
 
   // Robots.txt generated content
-  const robotsTxt = `User-agent: ${robotAgent}
-${robotDisallow
-  .split('\n')
-  .filter(Boolean)
-  .map((d) => `Disallow: ${d.trim()}`)
-  .join('\n')}
+  const robotsTxt = buildRobotsTxt(robotAgent, robotDisallow, robotSitemap);
 
-Sitemap: ${robotSitemap}`;
-
-  // WCAG Contrast Calculation
-  const contrastRatio = React.useMemo(() => {
-    const getLuminance = (hex: string) => {
-      const rgb = parseInt(hex.slice(1), 16);
-      const r = ((rgb >> 16) & 0xff) / 255;
-      const g = ((rgb >> 8) & 0xff) / 255;
-      const b = (rgb & 0xff) / 255;
-      const a = [r, g, b].map((v) =>
-        v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-      );
-      return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
-    };
-    try {
-      const l1 = getLuminance(fgColor);
-      const l2 = getLuminance(bgColor);
-      const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      return Number(ratio.toFixed(2));
-    } catch {
-      return 1;
-    }
-  }, [fgColor, bgColor]);
+  // WCAG Contrast Calculation (accepts 3-digit and 6-digit hex values)
+  const fgHex = normalizeHexColor(fgColor);
+  const bgHex = normalizeHexColor(bgColor);
+  const contrastRatio = React.useMemo(() => getContrastRatio(fgColor, bgColor), [fgColor, bgColor]);
+  const passAaNormal = contrastRatio !== null && contrastRatio >= 4.5;
+  const passAaLarge = contrastRatio !== null && contrastRatio >= 3.0;
+  const passAaaNormal = contrastRatio !== null && contrastRatio >= 7.0;
+  const passAaaLarge = contrastRatio !== null && contrastRatio >= 4.5;
 
   const handleCopy = (text: string) => {
     copyToClipboard(text);
@@ -251,7 +244,7 @@ Sitemap: ${robotSitemap}`;
           </div>
 
           <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center justify-center space-y-4 shadow-sm min-h-[320px]">
-            {qrDataUrl ? (
+            {qrDataUrl && !qrError ? (
               <>
                 <img
                   src={qrDataUrl}
@@ -287,7 +280,7 @@ Sitemap: ${robotSitemap}`;
                 </div>
               </>
             ) : (
-              <span className="text-xs text-slate-400">Enter text to generate QR code...</span>
+              <span role="status" className="text-xs text-slate-400">{qrError || 'Enter text to generate QR code...'}</span>
             )}
           </div>
         </div>
@@ -386,7 +379,9 @@ Sitemap: ${robotSitemap}`;
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Page Title</label>
+              <label className="text-xs text-slate-400 block mb-1">
+                Page Title <span className={metaTitle.length > 60 ? 'text-amber-500' : ''}>({metaTitle.length}/60)</span>
+              </label>
               <input
                 type="text"
                 value={metaTitle}
@@ -395,7 +390,9 @@ Sitemap: ${robotSitemap}`;
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Description (Max 160 chars recommended)</label>
+              <label className="text-xs text-slate-400 block mb-1">
+                Description <span className={metaDesc.length > 160 ? 'text-amber-500' : ''}>({metaDesc.length}/160 recommended)</span>
+              </label>
               <textarea
                 value={metaDesc}
                 onChange={(e) => setMetaDesc(e.target.value)}
@@ -451,7 +448,7 @@ Sitemap: ${robotSitemap}`;
               <div className="flex gap-2">
                 <input
                   type="color"
-                  value={fgColor}
+                  value={fgHex ?? '#000000'}
                   onChange={(e) => setFgColor(e.target.value)}
                   className="w-10 h-10 rounded cursor-pointer"
                 />
@@ -468,7 +465,7 @@ Sitemap: ${robotSitemap}`;
               <div className="flex gap-2">
                 <input
                   type="color"
-                  value={bgColor}
+                  value={bgHex ?? '#000000'}
                   onChange={(e) => setBgColor(e.target.value)}
                   className="w-10 h-10 rounded cursor-pointer"
                 />
@@ -482,11 +479,17 @@ Sitemap: ${robotSitemap}`;
             </div>
           </div>
 
+          {contrastRatio === null && (
+            <p role="alert" className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-300">
+              Enter a 3-digit or 6-digit hex colour, such as #fff or #1a2b3c.
+            </p>
+          )}
+
           <div
             className="p-8 rounded-2xl border shadow-inner flex flex-col items-center justify-center text-center space-y-2"
-            style={{ backgroundColor: bgColor, color: fgColor, borderColor: 'rgba(255,255,255,0.1)' }}
+            style={fgHex && bgHex ? { backgroundColor: bgHex, color: fgHex, borderColor: 'rgba(255,255,255,0.1)' } : { borderColor: 'rgba(148,163,184,0.3)' }}
           >
-            <h4 className="text-2xl font-bold">Contrast Ratio: {contrastRatio} : 1</h4>
+            <h4 className="text-2xl font-bold">Contrast Ratio: {contrastRatio === null ? '—' : contrastRatio} : 1</h4>
             <p className="text-sm max-w-md">
               The quick brown fox jumps over the lazy dog. Previewing live text rendering under selected colors.
             </p>
@@ -495,39 +498,39 @@ Sitemap: ${robotSitemap}`;
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs font-bold">
             <div
               className={`p-3 rounded-xl border ${
-                contrastRatio >= 4.5
+                passAaNormal
                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'
                   : 'bg-rose-500/10 border-rose-500/20 text-rose-500'
               }`}
             >
-              WCAG AA Normal ({contrastRatio >= 4.5 ? 'PASS' : 'FAIL'})
+              WCAG AA Normal ({passAaNormal ? 'PASS' : 'FAIL'})
             </div>
             <div
               className={`p-3 rounded-xl border ${
-                contrastRatio >= 3.0
+                passAaLarge
                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'
                   : 'bg-rose-500/10 border-rose-500/20 text-rose-500'
               }`}
             >
-              WCAG AA Large ({contrastRatio >= 3.0 ? 'PASS' : 'FAIL'})
+              WCAG AA Large ({passAaLarge ? 'PASS' : 'FAIL'})
             </div>
             <div
               className={`p-3 rounded-xl border ${
-                contrastRatio >= 7.0
+                passAaaNormal
                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'
                   : 'bg-rose-500/10 border-rose-500/20 text-rose-500'
               }`}
             >
-              WCAG AAA Normal ({contrastRatio >= 7.0 ? 'PASS' : 'FAIL'})
+              WCAG AAA Normal ({passAaaNormal ? 'PASS' : 'FAIL'})
             </div>
             <div
               className={`p-3 rounded-xl border ${
-                contrastRatio >= 4.5
+                passAaaLarge
                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'
                   : 'bg-rose-500/10 border-rose-500/20 text-rose-500'
               }`}
             >
-              WCAG AAA Large ({contrastRatio >= 4.5 ? 'PASS' : 'FAIL'})
+              WCAG AAA Large ({passAaaLarge ? 'PASS' : 'FAIL'})
             </div>
           </div>
         </div>

@@ -2413,7 +2413,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   ],
   example: {
     input: "Text: #ffffff, Background: #0f172a",
-    output: "Contrast Ratio: 15.68 : 1 (PASS WCAG AAA Normal & Large)",
+    output: "Contrast Ratio: 17.85 : 1 (PASS WCAG AAA Normal & Large)",
     note: "High-contrast pairing ensures optimal legibility for all users."
   },
   howItWorks: "Computes relative luminance for each color using the standard sRGB gamma-expansion formula.",

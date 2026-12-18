@@ -88,8 +88,18 @@ for (const [source, destination] of [['/whats-new', '/changelog'], ['/privacy', 
     fail(`${source} must permanently redirect to ${destination}.`);
   }
 }
-const globalHeaders = vercelConfig.headers?.find((rule) => rule.source === '/(.*)')?.headers || [];
+const globalHeaderRule = vercelConfig.headers?.find((rule) => rule.source === '/((?!playground-frame).*)');
+if (!globalHeaderRule) fail('Global security headers must exclude the playground frame host page.');
+const globalHeaders = globalHeaderRule?.headers || [];
 const headerValue = (headers, key) => headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+for (const route of ['/playground-frame', '/playground-frame.html']) {
+  const frameRule = vercelConfig.headers?.find((item) => item.source === route);
+  const frameCsp = headerValue(frameRule?.headers || [], 'Content-Security-Policy') || '';
+  if (!frameCsp.includes("'unsafe-inline'") || !frameCsp.includes("'unsafe-eval'") || frameCsp.includes('require-trusted-types-for')) {
+    fail('Playground frame host page is missing its own permissive CSP: ' + route);
+  }
+  if (globalHeaderRule?.source === '/(.*)') fail('Global headers must not also apply the strict CSP to the playground frame.');
+}
 for (const [key, value] of [
   ['X-Content-Type-Options', 'nosniff'],
   ['X-Frame-Options', 'SAMEORIGIN'],

@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Table, ArrowRightLeft, FileSpreadsheet, Filter, CopyCheck,
   Columns, Grid, ArrowUpDown, Copy, Check, Download, Search,
   BarChart3, PieChart, TrendingUp, Sparkles, Sliders
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { parseCsv } from '../utils/converters';
 
 interface DataProps {
   toolSlug: string;
@@ -26,16 +27,27 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
   const [chartTitle, setChartTitle] = useState<string>('Revenue Growth Overview');
   const [chartPalette, setChartPalette] = useState<string>('#7657FF');
 
-  // Parse CSV rows
+  // Parse CSV rows with the shared parser so quoted commas, quotes and newlines work.
   const parsedData = useMemo(() => {
-    const lines = csvInput.trim().split('\n').filter(Boolean);
-    if (lines.length === 0) return { headers: [], rows: [] };
-    const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
-    const rows = lines.slice(1).map((line) =>
-      line.split(',').map((cell) => cell.trim().replace(/^"|"$/g, ''))
-    );
-    return { headers, rows };
+    if (!csvInput.trim()) return { headers: [] as string[], rows: [] as string[][], error: null as string | null };
+    try {
+      const rows = parseCsv(csvInput);
+      if (!rows.length) return { headers: [], rows: [], error: null };
+      const headers = rows[0].map((header) => header.trim());
+      if (headers.some((header) => !header)) {
+        return { headers: [], rows: [], error: 'A header column is empty. Add a name for every column.' };
+      }
+      return { headers, rows: rows.slice(1), error: null };
+    } catch (error) {
+      return { headers: [], rows: [], error: error instanceof Error ? error.message : 'Could not read this CSV data.' };
+    }
   }, [csvInput]);
+
+  useEffect(() => {
+    if (parsedData.headers.length > 0 && !parsedData.headers.includes(selectedColumn)) {
+      setSelectedColumn(parsedData.headers[0]);
+    }
+  }, [parsedData.headers, selectedColumn]);
 
   // Derived output based on tool
   const resultText = useMemo(() => {
@@ -53,17 +65,19 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
     }
 
     if (toolSlug === 'column-extractor') {
-      const colIndex = parsedData.headers.indexOf(selectedColumn);
+      const targetColumn = parsedData.headers.includes(selectedColumn) ? selectedColumn : parsedData.headers[0];
+      const colIndex = parsedData.headers.indexOf(targetColumn);
       if (colIndex === -1) return '';
-      return parsedData.rows.map((r) => r[colIndex] || '').join('\n');
+      return parsedData.rows.map((r) => r[colIndex] ?? '').join('\n');
     }
 
     if (toolSlug === 'text-to-table') {
       const { headers, rows } = parsedData;
       if (headers.length === 0) return '';
-      const headerRow = `| ${headers.join(' | ')} |`;
+      const cell = (value: string) => (value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+      const headerRow = `| ${headers.map(cell).join(' | ')} |`;
       const dividerRow = `| ${headers.map(() => '---').join(' | ')} |`;
-      const bodyRows = rows.map((r) => `| ${r.join(' | ')} |`).join('\n');
+      const bodyRows = rows.map((r) => `| ${r.map(cell).join(' | ')} |`).join('\n');
       return `${headerRow}\n${dividerRow}\n${bodyRows}`;
     }
 
@@ -384,6 +398,30 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
         </div>
       ) : toolSlug === 'csv-viewer' ? (
         <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label htmlFor="csv-viewer-input" className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                CSV Data
+              </label>
+              <button
+                type="button"
+                onClick={() => setCsvInput('')}
+                className="text-xs text-rose-500 hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+            <textarea
+              id="csv-viewer-input"
+              value={csvInput}
+              onChange={(e) => setCsvInput(e.target.value)}
+              placeholder="Paste CSV data with a header row..."
+              className="w-full h-36 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+            />
+          </div>
+          {parsedData.error && (
+            <p role="alert" className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-300">{parsedData.error}</p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40">
             <div className="relative w-full sm:w-72">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -400,6 +438,10 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
             </span>
           </div>
 
+          {parsedData.headers.length === 0 && !parsedData.error && (
+            <p className="p-6 text-center text-xs text-slate-400">Paste CSV data with a header row to see the table.</p>
+          )}
+          {parsedData.headers.length > 0 && (
           <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -426,6 +468,7 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
               </table>
             </div>
           </div>
+          )}
         </div>
       ) : (
         /* Transformer Tools Dual View */
@@ -454,6 +497,9 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
               onChange={(e) => setCsvInput(e.target.value)}
               className="w-full h-80 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             />
+            {parsedData.error && (
+              <p role="alert" className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-300">{parsedData.error}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -461,7 +507,8 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Result</span>
               <button
                 onClick={() => handleCopy(resultText)}
-                className="text-xs flex items-center gap-1.5 text-purple-600 dark:text-purple-400 hover:underline font-medium"
+                disabled={!resultText || Boolean(parsedData.error)}
+                className="text-xs flex items-center gap-1.5 text-purple-600 dark:text-purple-400 hover:underline font-medium disabled:opacity-40"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Copied' : 'Copy'}

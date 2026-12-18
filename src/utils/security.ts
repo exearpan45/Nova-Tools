@@ -130,7 +130,7 @@ export function analyzePassword(password: string): StrengthResult {
   if (/[a-z]/.test(password)) poolSize += 26;
   if (/[A-Z]/.test(password)) poolSize += 26;
   if (/[0-9]/.test(password)) poolSize += 10;
-  if (/[^A-Za-z0-9]/.test(password)) poolSize += 33;
+  if (/[^A-Za-z0-9]/.test(password)) poolSize += PASSWORD_POOLS.symbols.length;
   let entropyBits = poolSize > 0 ? Math.round(password.length * Math.log2(poolSize)) : 0;
   const unique = new Set(password).size;
   if (unique <= 4 && password.length >= 8) {
