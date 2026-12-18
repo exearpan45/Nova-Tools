@@ -5,7 +5,7 @@
 - Registry: 331 tools.
 - Browser QA report: 331 tools tested, 36 PASS, 295 PARTIAL, 0 FAIL.
 - The 11 new NOVA 3.0 tools and 11 fixed older tools passed their scripted browser interaction at 1280 × 900 and had no horizontal overflow at 375 × 780.
-- The Live Code Playground passed under the production CSP headers (emulated locally): inline CSS/JS, inline handlers, localStorage, console/errors, complete HTML documents, external CDN CSS/JS, rerun, Stop, restart, templates, Export .HTML and 375 px mobile overflow.
+- The Live Code Playground passed on the deployed live site under the production CSP: inline CSS/JS, inline handlers, localStorage, console/errors, complete HTML documents, external CDN CSS/JS, rerun, Stop, restart, Export .HTML and 375 px mobile overflow, with zero CSP or console errors.
 - QA cases for the new tools are in `scripts/qa/tool-qa-cases.ts`.
 - The preview proxy returned 403 for `manifest.json` and 404 for `/api/feedback` and `/api/activity`; these are static-preview host noise, not tool errors.
 - Not done: browser interaction cases for the remaining 138 route-verified tools and the 2 PDF tools awaiting a browser file test.

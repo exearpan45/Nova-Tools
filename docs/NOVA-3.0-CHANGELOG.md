@@ -17,21 +17,22 @@
 
 - `src/utils/playground.ts` with the pure playground document builder and bridge script.
 - `public/playground-frame.html` with the inline host script that renders the nested sandboxed preview and forwards console output.
-- Two new checks in `scripts/test-existing-tools.ts` (15 total) for the playground document builder.
+- Three new checks in `scripts/test-existing-tools.ts` (16 total) for the playground document builder and full-document export.
 - A browser QA case for `code-playground` in `scripts/qa/tool-qa-cases.ts`.
 
 ### Verification
 
 - `npm run lint` — pass.
-- `npm run test:existing` — pass, 15 checks.
+- `npm run test:existing` — pass, 16 checks.
 - `npm run build` — pass, 331 tools, 394 sitemap URLs, 403 HTML files, SEO verification pass.
-- Preview browser QA under the exact production CSP headers — passed for inline CSS/JS, inline handlers, localStorage, console/errors, complete HTML documents, Bootstrap CSS and confetti JS from jsDelivr, rerun, Stop, restart, templates, Export .HTML and 375 px mobile overflow.
+- Deployed to Vercel from commits `671317d`, `112e5de`, `80003d8` and `b4615cc` on `main`; Vercel reported deployment success.
+- Live-site QA on `https://nova-tools-dun.vercel.app/tools/code-playground` under the real production CSP (strict app CSP with Trusted Types; scoped CSP on `/playground-frame`) passed with zero CSP or console errors: inline CSS/JS and `onclick` changed the DOM, `localStorage` fallback worked, console logs/errors and uncaught errors were captured, a complete HTML document kept `<html>`/`<body>` attributes and head scripts, Bootstrap CSS and `confetti` loaded from jsDelivr, CSS/JS tabs applied, Export .HTML downloaded the full document without the bridge, rerun/Stop/restart worked, and 375 px had no horizontal overflow.
 - `qa/tool-qa-report.json` now has 36 PASS, 295 PARTIAL, 0 FAIL; `inventory.json` records 29 browser-tested tools and 138 route-verified tools.
 
-### Not done
+### Limits
 
-- No production deployment was performed. The fix is verified locally against emulated Vercel headers; the live site needs the next deployment to pick it up.
 - The sandbox has an opaque origin, so APIs that require a real origin (for example CORS APIs that do not allow `*`) can still fail. That is a browser sandbox limit, not a preview bug.
+- Mobile visual screenshots and the full local `npm run qa:tools` run were not done; the 375 px overflow check and live preview-browser QA passed.
 
 ## 2026-12-18 — NOVA 3.0 expansion
 
@@ -113,7 +114,7 @@
 ### Verification
 
 - `npm run lint` — pass.
-- `npm run test:existing` — pass, 13 checks at that stage (now 15).
+- `npm run test:existing` — pass, 13 checks at that stage (now 16).
 - Other automated test scripts (text transforms, converters, security, etc.) — pass.
 - `npm run build` — pass, 331 tools, 394 sitemap URLs, 403 HTML files, SEO verification pass.
 - Preview browser QA at 1280 × 900 and 375 × 780 — all 11 fixed tools passed the main interaction and had no horizontal overflow. Current report totals: 36 PASS, 295 PARTIAL, 0 FAIL; `inventory.json` marks 29 tools as browser-tested.

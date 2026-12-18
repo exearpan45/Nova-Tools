@@ -36,7 +36,7 @@ export const ChangelogPage: React.FC = () => {
             'CSV Viewer now accepts pasted CSV and reads quoted commas; UUID Re-Generate now creates new values.',
             'Contrast checker validates 3-digit hex, meta tags escape quotes, and the timestamp converter handles seconds, milliseconds and dates back to epoch.',
             'Live Code Playground now runs on the production CSP and Trusted Types policy: full HTML/CSS/JS websites, inline handlers, external CDN assets, console logs, rerun, Stop and full-document Export .HTML all work in the isolated sandbox.',
-            'Added 15 automated checks for existing tools and browser QA cases for 12 more tools, including the Live Code Playground.',
+            'Added 16 automated checks for existing tools and browser QA cases for 12 more tools, including the Live Code Playground.',
           ],
         },
       ],

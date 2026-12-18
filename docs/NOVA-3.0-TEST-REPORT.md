@@ -9,7 +9,7 @@ Generated: 2026-12-18
 | `npm run lint` | Pass | TypeScript check passed with no errors. |
 | `npm run audit:registry` | Pass | 331 entries; 331 unique IDs; 331 unique slugs; icons, related links, workflows, quick actions and suite handlers checked. |
 | `npm run test:nova3` | Pass | 15 checks across 11 new tools: registry, metadata, handlers, TOML, Open Graph, HTTP headers, meeting notes, text templates, SVG optimizer, sprite layout, responsive widths, PDF comparison, blank-page classification, PDF metadata writing and server rendering. |
-| `npm run test:existing` | Pass | 15 checks for the existing-tool fixes: hex colour parsing, contrast ratio, HTML attribute escaping, robots.txt building, local ISO date parsing, age and date difference, epoch parsing, Roman numeral validation, BMI validation, user-agent parsing, safe HTML entities, real password symbol pool size, and the playground document builder (bridge inclusion, full export without bridge, closing script tag escaping). |
+| `npm run test:existing` | Pass | 16 checks for the existing-tool fixes: hex colour parsing, contrast ratio, HTML attribute escaping, robots.txt building, local ISO date parsing, age and date difference, epoch parsing, Roman numeral validation, BMI validation, user-agent parsing, safe HTML entities, real password symbol pool size, and the playground document builder (fragment bridge, full-document preservation with tab CSS/JS, full export without bridge, closing script tag escaping). |
 | `npm run build` | Pass | Runs lint, registry audit, routing, titles, guides, PDF ops, image metadata, text transforms, dev codecs, converters, security, math, theme, everyday smoke, Ask NOVA, Workshop, Lab, NOVA 3.0, feedback, activity, discovery and visuals tests, then registry, sitemap, Vite build, prerender and SEO verify. |
 | `npm run inventory:refresh` | Pass | 331 tools: 29 browser-tested, 162 automated-tested, 2 awaiting browser tests, 138 route-verified with functional audit pending. |
 | `npm run test:search` | Pass | Multi-word, reversed, cross-field, exact, partial and no-match search scoring cases. |
@@ -66,7 +66,7 @@ The QA report now has **36 PASS, 295 PARTIAL, 0 FAIL**. `inventory.json` records
 
 ## Browser QA for the Live Code Playground CSP fix
 
-Tested in the preview browser with the production build served with the exact production CSP headers from `vercel.json`, including `require-trusted-types-for 'script'` and `script-src` without `'unsafe-inline'`. All checks passed with no CSP, Trusted Types or console errors from the app.
+Tested in the preview browser on the deployed live site (`https://nova-tools-dun.vercel.app/tools/code-playground`) under the real production CSP: the app response keeps `require-trusted-types-for 'script'`, the strict `script-src` without `'unsafe-inline'`, and the original Trusted Types allowlist; the `/playground-frame` response has its own scoped CSP. All checks passed with zero CSP, Trusted Types or console errors from the app.
 
 | Check | Result |
 | --- | --- |
@@ -77,7 +77,7 @@ Tested in the preview browser with the production build served with the exact pr
 | Complete pasted HTML document | Kept `<html>`/`<body>` classes and attributes, head styles and head scripts |
 | External CDN CSS and JS | Bootstrap CSS applied and `confetti` loaded from jsDelivr |
 | CSS and JS tabs on a full document | Appended to the document and ran |
-| Rerun, Stop and restart | Replaced the preview without duplicate frames; Stop removed it; template ran after restart |
+| Rerun, Stop and restart | Replaced the preview without duplicate frames; Stop removed it; Run restarted it |
 | Export .HTML download | Full document kept `<html>`/`<body>` attributes and head content, included tab CSS/JS, and omitted the preview bridge |
 | Mobile overflow at 375 px | No horizontal page overflow; preview stayed inside the tool panel |
 
@@ -90,7 +90,7 @@ QA report and inventory now record the playground as browser tested: **36 PASS, 
 | Full `npm run qa:tools` run | Not run | The local Chromium binary is missing system libraries in this VM. The 11 new tools and 11 fixed older tools were run with the preview browser instead. The report covers 331 tools: 36 PASS, 295 PARTIAL, 0 FAIL. |
 | Browser tool tests (`npm run test:browser`, `npm run test:kit:browser`) | Not run | Need Chromium and a preview server. |
 | Mobile screenshots and visual review | Not run | Only the 375 px overflow check was measured; no screenshots were reviewed. |
-| Production smoke test (`npm run smoke:live`) | Not run | No deployment was made. |
+| Production smoke test (`npm run smoke:live`) | Not run | Deployment was verified with the preview browser and curl header checks instead. |
 | `npm run test:tools` | Not available | The package has no script with that name. The underlying `scripts/test-tools.ts` was run directly with `npx tsx` and passed. |
 
 ## Unresolved defects and risks
@@ -99,4 +99,4 @@ QA report and inventory now record the playground as browser tested: **36 PASS, 
 - The browser-tested tools passed the main browser interaction and 375 px overflow check, but invalid-input, reset, copy and download edge cases are not all scripted yet.
 - The production build warns that `shared-*.js` is larger than 500 kB (601.38 kB, 172.43 kB gzip). It is lazy-loaded, but it is still a large shared chunk.
 - The build warns that `src/features/askNova/documents.ts` is both dynamically and statically imported, so the dynamic import does not create a separate chunk.
-- No production deployment or live verification was performed.
+- Deployed to Vercel from commits `671317d`, `112e5de`, `80003d8` and `b4615cc`; live header checks and live preview-browser QA passed.
