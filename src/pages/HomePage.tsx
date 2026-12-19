@@ -57,7 +57,11 @@ export const HomePage: React.FC = () => {
     return ordered;
   }, [tools]);
   const heroPageCount = Math.max(1, Math.ceil(heroCatalogTools.length / 3));
-  const heroPageTools = heroCatalogTools.slice((heroPage % heroPageCount) * 3, (heroPage % heroPageCount) * 3 + 3);
+  const activeHeroPage = heroPage % heroPageCount;
+  const heroPageTools = heroCatalogTools.slice(activeHeroPage * 3, activeHeroPage * 3 + 3);
+  const heroDotCount = Math.min(5, heroPageCount);
+  const heroDotStart = Math.max(0, Math.min(activeHeroPage - Math.floor(heroDotCount / 2), heroPageCount - heroDotCount));
+  const heroDotPages = Array.from({ length: heroDotCount }, (_, offset) => heroDotStart + offset);
 
   useEffect(() => {
     if (heroPaused || heroPageCount <= 1) return;
@@ -171,9 +175,9 @@ export const HomePage: React.FC = () => {
                 })}
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-[9px] font-medium text-slate-500">Page {heroPage + 1} / {heroPageCount} · 3 tools per page</span>
+                <span className="text-[9px] font-medium text-slate-500">Page {activeHeroPage + 1} / {heroPageCount} · 3 tools per page</span>
                 <div className="flex items-center gap-1">
-                  {Array.from({ length: heroPageCount }).slice(0, 8).map((_, dot) => <button key={dot} type="button" aria-label={`Go to catalogue page ${dot + 1}`} onClick={() => { setHeroPaused(true); setHeroPage(dot); }} className={`h-1.5 rounded-full transition-all ${dot === heroPage ? 'w-5 bg-cyan-300' : 'w-1.5 bg-white/25 hover:bg-white/50'}`} />)}
+                  {heroDotPages.map((dotPage) => <button key={dotPage} type="button" aria-label={`Go to catalogue page ${dotPage + 1}`} title={`Page ${dotPage + 1}`} aria-current={dotPage === activeHeroPage ? 'true' : undefined} onClick={() => { setHeroPaused(true); setHeroPage(dotPage); }} className={`h-1.5 rounded-full transition-all ${dotPage === activeHeroPage ? 'w-5 bg-cyan-300' : 'w-1.5 bg-white/25 hover:bg-white/50'}`} />)}
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-1.5">

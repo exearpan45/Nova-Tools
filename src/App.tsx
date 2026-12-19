@@ -2,7 +2,7 @@ import React from 'react';
 import { NovaProvider, useNova } from './context/NovaContext';
 import { ToastProvider } from './context/ToastContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Sidebar } from './components/Sidebar';
+import { Sidebar, MobileSidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
 import { MobileNav } from './components/MobileNav';
 import { Footer } from './components/Footer';
@@ -281,7 +281,8 @@ const AppContent: React.FC = () => {
         <Footer />
       </div>
 
-      {/* Phone Bottom Navigation */}
+      {/* Phone Navigation Drawer + Bottom Dock */}
+      <MobileSidebar />
       <MobileNav />
 
       {/* Optional overlays are downloaded only when the visitor opens them. */}

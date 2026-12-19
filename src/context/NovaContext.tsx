@@ -125,6 +125,8 @@ interface NovaContextType {
   navigate: (path: string) => void;
   sidebarCollapsed: boolean;
   toggleSidebar: () => void;
+  mobileNavOpen: boolean;
+  setMobileNavOpen: (open: boolean) => void;
   exportUserData: () => void;
   importUserData: (jsonString: string) => { success: boolean; message: string };
   triggerSound: (type: 'click' | 'success' | 'delete' | 'chime' | 'beep') => void;
@@ -268,8 +270,8 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [notifications, setNotifications] = useState<NotificationItem[]>([
     {
       id: 'notif-welcome',
-      title: 'NOVA Tools 2.0 Ready',
-      message: 'All 107 tools and ecosystem studios run locally in your browser with zero server uploads.',
+      title: 'NOVA Tools is ready',
+      message: 'Your browser workspace is ready. Local tools process files on this device; tools that use an external service say so on their page.',
       type: 'info',
       timestamp: Date.now(),
       read: true,
@@ -301,6 +303,8 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return next;
     });
   };
+
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -866,6 +870,8 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         navigate,
         sidebarCollapsed,
         toggleSidebar,
+        mobileNavOpen,
+        setMobileNavOpen,
         exportUserData,
         importUserData,
         triggerSound,

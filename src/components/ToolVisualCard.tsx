@@ -13,6 +13,8 @@ interface ToolVisualCardProps {
   rating?: ToolRatingSummary | null;
   reason?: string;
   compact?: boolean;
+  /** Position in the current catalogue result set, 1-based. */
+  position?: number;
 }
 
 export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
@@ -23,6 +25,7 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
   rating,
   reason,
   compact = false,
+  position,
 }) => {
   const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
   const visual = getToolVisual(tool);
@@ -48,6 +51,9 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
         <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px)', backgroundSize: '26px 26px' }} />
         <span className="absolute -right-6 -top-10 h-24 w-24 rounded-full blur-2xl" style={{ backgroundColor: visual.glow }} />
         <span className="absolute bottom-3 right-4 text-[46px] font-black leading-none tracking-tighter text-white/[.08] select-none">{visual.initials}</span>
+        {position !== undefined && (
+          <span className="nova-card-position" aria-hidden="true">#{String(position).padStart(3, '0')}</span>
+        )}
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-[#0B1222]/90 text-white shadow-lg backdrop-blur-md" style={{ color: visual.secondary }}>
             <ToolIcon name={tool.icon} className="h-5 w-5" />
@@ -71,7 +77,7 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
       </div>
 
       <div className={`flex flex-1 flex-col px-4 ${compact ? 'pb-3 pt-3.5' : 'pb-4 pt-4'}`}>
-        <div className="flex items-start justify-between gap-2">
+        <div className="nova-card-title-row flex items-start justify-between gap-2">
           <h3 className="min-w-0 text-sm font-extrabold leading-5 tracking-tight text-slate-900 transition-colors group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">
             <a
               href={`/tools/${tool.slug}`}
@@ -100,7 +106,7 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
             </button>
           )}
         </div>
-        <p className={`mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400 ${compact ? 'line-clamp-2' : 'line-clamp-2 min-h-[40px]'}`}>
+        <p className="nova-card-description mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
           {tool.description}
         </p>
         {reason && (

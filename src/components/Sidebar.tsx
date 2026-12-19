@@ -1,18 +1,25 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Home, LayoutDashboard, Grid, Star, History, GitFork, Settings, ChevronLeft, ChevronRight,
-  Image, FileText, Type, Code2, GraduationCap, Calculator, Globe, Compass,
-  Palette, ShieldCheck, Database, PenTool, Wrench, Sparkles, Layers, QrCode,
-  Timer, BookOpen, Cpu, Clipboard
+  BookOpen, Calculator, ChevronLeft, ChevronRight, Code2, Database, Globe, GraduationCap,
+  Image, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench, X,
+  type LucideIcon,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST } from '../data/suitesData';
-import { ToolSuite } from '../types';
+import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
+import { TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
+import type { ToolSuite } from '../types';
 import { NovaLogo } from './NovaLogo';
+import {
+  SIDEBAR_SECTIONS,
+  type SidebarBadgeKey,
+  type SidebarNavItem,
+  type SidebarNavSection,
+} from '../config/navigation';
 
-const SUITE_ICONS: Record<ToolSuite, React.ElementType> = {
+const SUITE_ICONS: Record<ToolSuite, LucideIcon> = {
   image: Image,
-  pdf: FileText,
+  pdf: BookOpen,
   text: Type,
   developer: Code2,
   student: GraduationCap,
@@ -27,161 +34,374 @@ const SUITE_ICONS: Record<ToolSuite, React.ElementType> = {
   kit: Sparkles,
 };
 
-export const Sidebar: React.FC = () => {
-  const { currentPath, navigate, favorites, recentTools, snippets, sidebarCollapsed, toggleSidebar } = useNova();
+interface ResolvedNavItem extends SidebarNavItem {
+  badge?: number;
+}
 
-  const coreLinks = [
-    { id: 'home', label: 'Home', icon: Home, path: '/' },
-    { id: 'tools', label: 'Explore Tools', icon: Grid, path: '/tools' },
-    { id: 'visual-finder', label: 'Visual Finder', icon: Sparkles, path: '/visual-finder' },
-    { id: 'categories', label: 'Categories', icon: Compass, path: '/categories' },
-    { id: 'workspace', label: 'Workspace', icon: LayoutDashboard, path: '/workspace' },
-    { id: 'workflows', label: 'NOVA Flow', icon: GitFork, path: '/workflows' },
-  ];
+interface ResolvedNavSection extends Omit<SidebarNavSection, 'items'> {
+  items: ResolvedNavItem[];
+}
 
-  const studioLinks = [
-    { id: 'file-studio', label: 'File Studio', icon: Layers, path: '/file-studio' },
-    { id: 'developer-lab', label: 'Developer Lab', icon: Code2, path: '/developer-lab' },
-    { id: 'design-studio', label: 'Design Studio', icon: Palette, path: '/design-studio' },
-    { id: 'qr-studio', label: 'QR Studio', icon: QrCode, path: '/qr-studio' },
-    { id: 'focus', label: 'Focus Studio', icon: Timer, path: '/focus' },
-    { id: 'learning-hub', label: 'Learning Hub', icon: BookOpen, path: '/learning-hub' },
-    { id: 'browser-utilities', label: 'Browser Utils', icon: Cpu, path: '/browser-utilities' },
-    { id: 'clipboard-vault', label: 'Snippets Vault', icon: Clipboard, path: '/clipboard-vault', badge: snippets.length },
-  ];
+function useResolvedSections(): ResolvedNavSection[] {
+  const { favorites, recentTools, snippets } = useNova();
+  return useMemo(() => {
+    const counts: Record<SidebarBadgeKey, number> = {
+      favorites: favorites.length,
+      recent: recentTools.length,
+      snippets: snippets.length,
+    };
+    const sections: ResolvedNavSection[] = [];
+    for (const section of SIDEBAR_SECTIONS) {
+      sections.push({
+        ...section,
+        items: section.items.map((item) => ({
+          ...item,
+          badge: item.badgeKey ? counts[item.badgeKey] : undefined,
+        })),
+      });
+      if (section.id === 'studios') {
+        sections.push({
+          id: 'utilities',
+          label: 'Utilities',
+          items: SUITE_LIST.map((suite) => {
+            const Icon = SUITE_ICONS[suite.id] || Sparkles;
+            return {
+              id: `suite-${suite.id}`,
+              label: suite.name,
+              icon: Icon,
+              path: `/tools?suite=${suite.id}`,
+              accent: suite.accentColor,
+            };
+          }),
+        });
+      }
+    }
+    return sections;
+  }, [favorites.length, recentTools.length, snippets.length]);
+}
 
-  const personalLinks = [
-    { id: 'favorites', label: 'Favorites', icon: Star, path: '/favorites', badge: favorites.length },
-    { id: 'recent', label: 'Recently Used', icon: History, path: '/recent', badge: recentTools.length },
-    { id: 'changelog', label: "What's New", icon: Sparkles, path: '/changelog' },
-    { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
-  ];
+function isSidebarItemActive(item: SidebarNavItem, currentPath: string): boolean {
+  const cleanPath = currentPath.split('#')[0] || '/';
+  const [pathname, rawQuery = ''] = cleanPath.split('?');
+  const params = new URLSearchParams(rawQuery);
 
-  const renderNavBtn = (item: { id: string; label: string; icon: React.ElementType; path: string; badge?: number }) => {
-    const Icon = item.icon;
-    const isActive = currentPath === item.path;
+  if (item.path === '/') return pathname === '/' || pathname === '';
+  if (item.path === '/tools') return pathname === '/tools' && !params.get('suite');
+
+  if (item.path.startsWith('/tools?suite=')) {
+    const suiteId = item.path.slice('/tools?suite='.length);
+    if (pathname === '/tools' && params.get('suite') === suiteId) return true;
+    if (SUITE_ROUTE_BY_ID[suiteId as ToolSuite] === pathname) return true;
+    if (pathname.startsWith('/tools/')) {
+      const activeTool = TOOLS_BY_SLUG.get(pathname.slice('/tools/'.length));
+      return activeTool?.suite === suiteId;
+    }
+    return false;
+  }
+
+  return pathname === item.path || pathname.startsWith(`${item.path}/`);
+}
+
+const LocalProcessingCard: React.FC<{ collapsed?: boolean }> = ({ collapsed = false }) => {
+  const { total, localCount, share } = useMemo(() => {
+    const all = TOOLS_DATA.length;
+    // Match the registry generator: local is the default, and a tool can opt
+    // out with isLocal: false or requiresServer: true.
+    const local = TOOLS_DATA.filter((tool) => tool.isLocal !== false && !tool.requiresServer).length;
+    return { total: all, localCount: local, share: all > 0 ? Math.round((local / all) * 100) : 0 };
+  }, []);
+  const title = share === 100 ? '100% Local Processing' : `${share}% Local Processing`;
+  const description = `${localCount} of ${total} registered tools run fully in your browser. Tools that use an external service say so on their page.`;
+
+  if (collapsed) {
     return (
-      <button
-        key={item.id}
-        type="button"
-        onClick={() => navigate(item.path)}
-        title={sidebarCollapsed ? item.label : undefined}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all group relative ${
-          isActive
-            ? 'bg-gradient-to-r from-cyan-500/15 via-violet-500/15 to-pink-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 dark:border-cyan-400/25 shadow-sm'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-900/60 border border-transparent'
-        }`}
-      >
-        <Icon
-          className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-            isActive ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-600 dark:text-slate-400'
-          }`}
-        />
-        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-        {!sidebarCollapsed && item.badge !== undefined && item.badge > 0 && (
-          <span className="ml-auto px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
-            {item.badge}
-          </span>
-        )}
-      </button>
+      <div className="nova-local-card flex justify-center p-2" title={`${title}. ${description}`}>
+        <span className="nova-local-card-icon" aria-hidden="true"><ShieldCheck className="h-3.5 w-3.5" /></span>
+        <span className="sr-only">{title}. {description}</span>
+      </div>
     );
+  }
+
+  return (
+    <div className="nova-local-card">
+      <div className="nova-local-card-head">
+        <span className="nova-local-card-title">
+          <span className="nova-local-card-icon" aria-hidden="true"><ShieldCheck className="h-3.5 w-3.5" /></span>
+          {title}
+        </span>
+        <span className="nova-local-card-state">
+          <span className="nova-local-card-dot" aria-hidden="true" />
+          Ready
+        </span>
+      </div>
+      <div
+        className="nova-local-card-meter"
+        role="img"
+        aria-label={`${share}% of registered tools run locally in the browser`}
+      >
+        <span style={{ width: `${Math.min(100, Math.max(0, share))}%` }} />
+      </div>
+      <p>{description}</p>
+    </div>
+  );
+};
+
+interface SidebarNavProps {
+  sections: ResolvedNavSection[];
+  collapsed?: boolean;
+  currentPath: string;
+  onNavigate: (path: string) => void;
+  onItemHover?: (label: string, element: HTMLElement) => void;
+  onItemLeave?: () => void;
+}
+
+const SidebarNavList: React.FC<SidebarNavProps> = ({
+  sections,
+  collapsed = false,
+  currentPath,
+  onNavigate,
+  onItemHover,
+  onItemLeave,
+}) => (
+  <div>
+    {sections.map((section, sectionIndex) => (
+      <section key={section.id} aria-label={section.label}>
+        {sectionIndex > 0 && <div className="nova-sidebar-divider" aria-hidden="true" />}
+        {collapsed
+          ? <span className="sr-only">{section.label}</span>
+          : <span className="nova-sidebar-section-title">{section.label}</span>}
+        <div className="space-y-1" role="list">
+          {section.items.map((item) => {
+            const Icon = item.icon;
+            const isActive = isSidebarItemActive(item, currentPath);
+            const badge = item.badge ?? 0;
+            const accessibleLabel = `${item.label}${badge > 0 ? `, ${badge}` : ''}`;
+            return (
+              <div key={item.id} role="listitem">
+                <a
+                  href={item.path}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                    event.preventDefault();
+                    onItemLeave?.();
+                    onNavigate(item.path);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={collapsed ? accessibleLabel : undefined}
+                  data-active={isActive ? 'true' : 'false'}
+                  className="nova-sidebar-link"
+                  onMouseEnter={collapsed && onItemHover ? (event) => onItemHover(accessibleLabel, event.currentTarget) : undefined}
+                  onMouseLeave={collapsed ? onItemLeave : undefined}
+                  onFocus={collapsed && onItemHover ? (event) => onItemHover(accessibleLabel, event.currentTarget) : undefined}
+                  onBlur={collapsed ? onItemLeave : undefined}
+                >
+                  <span
+                    className="nova-sidebar-icon"
+                    style={item.accent ? ({ '--icon-color': item.accent } as React.CSSProperties) : undefined}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  {!collapsed && <span className="nova-sidebar-link-label">{item.label}</span>}
+                  {!collapsed && badge > 0 && <span className="nova-sidebar-badge">{badge > 999 ? '999+' : badge}</span>}
+                  {collapsed && badge > 0 && <span className="nova-sidebar-badge-dot" aria-hidden="true" />}
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+);
+
+interface TooltipState {
+  label: string;
+  top: number;
+  left: number;
+}
+
+export const Sidebar: React.FC = () => {
+  const { currentPath, navigate, sidebarCollapsed, toggleSidebar } = useNova();
+  const sections = useResolvedSections();
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+
+  useEffect(() => {
+    if (!sidebarCollapsed) setTooltip(null);
+  }, [sidebarCollapsed]);
+
+  const showTooltip = (label: string, element: HTMLElement) => {
+    if (!sidebarCollapsed) return;
+    const rect = element.getBoundingClientRect();
+    setTooltip({ label, top: rect.top + rect.height / 2, left: rect.right + 10 });
+  };
+
+  const handleNavigate = (path: string) => {
+    setTooltip(null);
+    navigate(path);
   };
 
   return (
     <aside
-      className={`hidden max-md:hidden md:flex flex-col shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b14] transition-all duration-300 z-30 fixed top-0 left-0 bottom-0 h-screen h-[100dvh] ${
-        sidebarCollapsed ? 'w-20' : 'w-64'
-      }`}
+      className={`nova-sidebar hidden md:flex flex-col shrink-0 fixed top-0 left-0 bottom-0 h-screen h-[100dvh] z-30 border-r transition-all duration-300 ${sidebarCollapsed ? 'w-20 nova-sidebar--collapsed' : 'w-64'}`}
+      aria-label="Primary navigation"
+      data-collapsed={sidebarCollapsed ? 'true' : 'false'}
     >
-      {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 shrink-0">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="flex items-center gap-2 overflow-hidden text-left focus:outline-none"
+      <div className={`nova-sidebar-header flex shrink-0 items-center border-b ${sidebarCollapsed ? 'h-20 flex-col justify-center gap-1.5 px-2' : 'h-16 justify-between gap-2 px-4'}`}>
+        <a
+          href="/"
+          onClick={(event) => { event.preventDefault(); handleNavigate('/'); }}
+          className="nova-sidebar-brand flex items-center"
+          aria-label="NOVA Tools home"
         >
           <NovaLogo size={sidebarCollapsed ? 'sm' : 'md'} showText={!sidebarCollapsed} />
-        </button>
+        </a>
         <button
           type="button"
-          onClick={toggleSidebar}
-          className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          onClick={() => { setTooltip(null); toggleSidebar(); }}
+          className="nova-sidebar-collapse"
           title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!sidebarCollapsed}
         >
-          {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
       </div>
 
-      {/* Navigation Scrollable Body */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin">
-        <div className="space-y-1">{coreLinks.map(renderNavBtn)}</div>
-
-        <div className="space-y-1">
-          {!sidebarCollapsed && (
-            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
-              Studios & Hubs
-            </span>
-          )}
-          {studioLinks.map(renderNavBtn)}
-        </div>
-
-        <div className="space-y-1">
-          {!sidebarCollapsed && (
-            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
-              Library & System
-            </span>
-          )}
-          {personalLinks.map(renderNavBtn)}
-        </div>
-
-        {/* Suites Section */}
-        <div className="space-y-1">
-          {!sidebarCollapsed && (
-            <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
-              12 Tool Suites
-            </span>
-          )}
-          {SUITE_LIST.map((suite) => {
-            const Icon = SUITE_ICONS[suite.id] || Sparkles;
-            const isSuiteActive = currentPath === `/tools?suite=${suite.id}`;
-            return (
-              <button
-                key={suite.id}
-                type="button"
-                onClick={() => navigate(`/tools?suite=${suite.id}`)}
-                title={sidebarCollapsed ? suite.name : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-xl text-xs font-medium transition-all group ${
-                  isSuiteActive
-                    ? 'bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-white font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/50 dark:hover:bg-slate-900/40'
-                }`}
-              >
-                <div
-                  className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
-                  style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                </div>
-                {!sidebarCollapsed && <span className="truncate">{suite.name}</span>}
-              </button>
-            );
-          })}
-        </div>
+      <div
+        className="nova-sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 py-4"
+        onScroll={() => setTooltip(null)}
+      >
+        <SidebarNavList
+          sections={sections}
+          collapsed={sidebarCollapsed}
+          currentPath={currentPath}
+          onNavigate={handleNavigate}
+          onItemHover={showTooltip}
+          onItemLeave={() => setTooltip(null)}
+        />
       </div>
 
-      {/* Footer Info in Sidebar */}
-      {!sidebarCollapsed && (
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 shrink-0">
-          <div className="flex items-center gap-2 mb-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-            <span className="font-medium text-slate-600 dark:text-slate-300">100% Local Processing</span>
-          </div>
-          <p className="text-[10px] leading-tight text-slate-600 dark:text-slate-400">
-            One Space. Infinite Possibilities.
-          </p>
+      <div className="shrink-0 border-t p-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
+        <LocalProcessingCard collapsed={sidebarCollapsed} />
+      </div>
+
+      {sidebarCollapsed && tooltip && (
+        <div
+          className="nova-sidebar-tooltip"
+          role="tooltip"
+          style={{ top: tooltip.top, left: tooltip.left }}
+        >
+          {tooltip.label}
         </div>
       )}
     </aside>
+  );
+};
+
+export const MobileSidebar: React.FC = () => {
+  const { mobileNavOpen, setMobileNavOpen, currentPath, navigate } = useNova();
+  const sections = useResolvedSections();
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [currentPath, setMobileNavOpen]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 40);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileNavOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const container = drawerRef.current;
+      if (!container) return;
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      const previous = previousFocusRef.current;
+      if (previous?.isConnected) window.setTimeout(() => previous.focus(), 0);
+    };
+  }, [mobileNavOpen, setMobileNavOpen]);
+
+  if (!mobileNavOpen) return null;
+
+  const close = () => setMobileNavOpen(false);
+  const handleNavigate = (path: string) => {
+    setMobileNavOpen(false);
+    navigate(path);
+  };
+
+  return (
+    <>
+      <div className="nova-drawer-overlay" aria-hidden="true" onClick={close} />
+      <div
+        ref={drawerRef}
+        id="nova-mobile-navigation"
+        className="nova-drawer md:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="NOVA navigation"
+      >
+        <div className="nova-drawer-header">
+          <a
+            href="/"
+            onClick={(event) => { event.preventDefault(); handleNavigate('/'); }}
+            className="nova-sidebar-brand flex items-center"
+            aria-label="NOVA Tools home"
+          >
+            <NovaLogo size="md" showText />
+          </a>
+          <button
+            ref={closeRef}
+            type="button"
+            className="nova-drawer-close"
+            onClick={close}
+            aria-label="Close navigation menu"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="nova-sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
+          <SidebarNavList
+            sections={sections}
+            currentPath={currentPath}
+            onNavigate={handleNavigate}
+          />
+        </div>
+
+        <div className="shrink-0 border-t p-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
+          <LocalProcessingCard />
+        </div>
+      </div>
+    </>
   );
 };

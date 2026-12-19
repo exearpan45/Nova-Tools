@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ToolDefinition, ToolSuite } from '../types';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import {
+  ToolResultContainer, ToolResultError, ToolResultHeader, ToolResultLoading,
+} from '../components/tool-result/ToolResult';
 import { LAB_TOOL_SLUGS } from '../data/novaLabToolsData';
 import { NOVA3_TOOL_SLUGS } from '../data/nova3ToolsData';
 
@@ -74,19 +77,14 @@ function reportToolLoadFailure(slug: string, suite: string, error: unknown, atte
 }
 
 const ToolLoadingFallback: React.FC<{ slow?: boolean; toolName?: string }> = ({ slow, toolName }) => (
-  <div className="flex flex-col items-center justify-center space-y-3 p-12 text-center" role="status" aria-live="polite">
-    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-500">
-      <RefreshCw className="h-5 w-5 animate-spin" />
-    </div>
-    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-      {toolName ? `Loading ${toolName}...` : 'Loading tool workspace...'}
-    </span>
-    {slow && (
-      <span className="max-w-xs text-[11px] leading-5 text-slate-500 dark:text-slate-400">
-        This is taking longer than usual. On a slow connection the tool code can take a while to arrive.
-      </span>
-    )}
-  </div>
+  <ToolResultContainer status="processing" label={toolName ? `Loading ${toolName}` : 'Loading tool workspace'}>
+    <ToolResultLoading
+      label={toolName ? `Loading ${toolName}...` : 'Loading tool workspace...'}
+      description={slow
+        ? 'This is taking longer than usual. On a slow connection the tool code can take a while to arrive.'
+        : 'The tool code is loading. Your inputs stay on this page.'}
+    />
+  </ToolResultContainer>
 );
 
 interface ToolDispatcherProps {
@@ -162,26 +160,26 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
       {state.status === 'loading' && <ToolLoadingFallback slow={slow} toolName={tool.name} />}
 
       {state.status === 'error' && (
-        <div className="w-full space-y-4 rounded-2xl border border-slate-200/80 bg-neutral-50/50 p-6 text-center dark:border-neutral-800/80 dark:bg-[#18181b]/50">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
-            <AlertTriangle className="h-5 w-5" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              {tool.name} did not start
-            </h2>
-            <p className="mx-auto max-w-md text-xs text-neutral-500 dark:text-neutral-400">{state.message}</p>
-          </div>
-          <button
-            type="button"
-            onClick={retry}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Retry</span>
-          </button>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Retry reloads the page.</p>
-        </div>
+        <ToolResultContainer status="error" label={`${tool.name} did not start`} className="mx-auto w-full max-w-xl">
+          <ToolResultHeader
+            title={`${tool.name} did not start`}
+            description="The tool code did not load. No work was lost because the tool did not start."
+            status="error"
+            statusLabel="Not started"
+            headingLevel={2}
+          />
+          <ToolResultError
+            title="The tool could not start"
+            message={state.message}
+            action={(
+              <button type="button" onClick={retry} className="nova-result-action">
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </button>
+            )}
+          />
+          <p className="m-0 text-[11px] text-slate-500 dark:text-slate-400">Retry reloads the page.</p>
+        </ToolResultContainer>
       )}
 
       {state.status === 'ready' && state.Component && <state.Component toolSlug={slug} />}

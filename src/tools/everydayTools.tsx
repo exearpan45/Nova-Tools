@@ -1,6 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import {
+  ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
+  ToolResultHeader, ToolResultMetadata, ToolResultPreview,
+} from '../components/tool-result/ToolResult';
 import {
   Base64ToImageTool, ChecklistMakerTool, CountdownTimerTool, Crc32Tool, DailyPlannerTool,
   FaviconGeneratorTool, HmacTool, ImageMetadataTool, MorseTool, PdfMetadataTool,
@@ -57,24 +61,17 @@ export const Field: React.FC<{ label: string; hint?: string; children: React.Rea
 );
 
 export const Output: React.FC<{ value: string; label?: string; filename?: string; mime?: string; mono?: boolean }> = ({ value, label = 'Result', filename = 'nova-result.txt', mime, mono = true }) => {
-  const { copied, copy } = useCopy();
   if (!value) return null;
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={LABEL + ' mb-0'}>{label}</span>
-        <div className="flex gap-2">
-          <button type="button" className={BTN2} onClick={() => copy(value)}>
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? 'Copied' : 'Copy'}
-          </button>
-          <button type="button" className={BTN2} onClick={() => downloadText(filename, value, mime)}>
-            <Download className="h-3.5 w-3.5" /> Download
-          </button>
-        </div>
-      </div>
-      <pre data-action="output" className={`max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-white/10 dark:bg-black/40 dark:text-slate-200 ${mono ? 'font-mono' : ''}`}>{value}</pre>
-    </div>
+    <ToolResultContainer status="success" label={label}>
+      <ToolResultHeader title={label} status="success" statusLabel="Ready" headingLevel={4} />
+      <ToolResultActions label={`${label} actions`}>
+        <ToolResultCopyButton value={value} />
+        <ToolResultDownloadButton value={value} filename={filename} mime={mime || 'text/plain;charset=utf-8'} />
+      </ToolResultActions>
+      <ToolResultPreview variant={mono ? 'code' : 'text'} output text={value} label={label} />
+      <ToolResultMetadata items={[{ label: 'Characters', value: value.length.toLocaleString() }]} />
+    </ToolResultContainer>
   );
 };
 

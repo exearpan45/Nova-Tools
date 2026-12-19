@@ -6,6 +6,7 @@ import { initPerformanceMode } from './perf/performanceMode';
 import './index.css';
 import './styles/nova-design-system.css';
 import './styles/performance-adaptive.css';
+import './styles/nova-premium.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

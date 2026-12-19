@@ -15,6 +15,8 @@ export const Navbar: React.FC = () => {
     navigate,
     openMiniApp,
     openMiniApps,
+    mobileNavOpen,
+    setMobileNavOpen,
   } = useNova();
 
   const [miniMenuOpen, setMiniMenuOpen] = useState<boolean>(false);
@@ -147,15 +149,28 @@ export const Navbar: React.FC = () => {
             )}
           </button>
 
-          {/* Menu / Settings Button */}
+          {/* Mobile navigation drawer button */}
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="nova-hover-accent md:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            aria-label="Open navigation menu"
+            aria-controls="nova-mobile-navigation"
+            aria-expanded={mobileNavOpen}
+            title="Open navigation menu"
+          >
+            <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+          </button>
+
+          {/* Desktop Menu / Settings Button */}
           <button
             type="button"
             onClick={() => navigate('/settings')}
-            className="nova-hover-accent w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="nova-hover-accent hidden md:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
             aria-label="Menu & Settings"
             title="Menu & Settings"
           >
-            <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+            <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
           </button>
         </div>
       </div>

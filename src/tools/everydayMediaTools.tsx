@@ -2,6 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { aspectRatio, readImageDpi } from '../utils/imageMeta';
+import {
+  ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
+  ToolResultHeader, ToolResultMetadata, ToolResultPreview,
+} from '../components/tool-result/ToolResult';
 
 const PANEL = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-white/10 dark:bg-[#08080b]';
 const INPUT = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 dark:border-white/10 dark:bg-black/40 dark:text-white';
@@ -21,18 +25,6 @@ const ErrorNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p role="alert" className="rounded-xl border border-rose-300/50 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300">{children}</p>
 );
 
-function useCopied() {
-  const [copied, setCopied] = useState(false);
-  const copy = async (value: string) => {
-    if (!value) return;
-    if (await copyToClipboard(value)) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    }
-  };
-  return { copied, copy };
-}
-
 function saveBlob(filename: string, data: BlobPart, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
   const anchor = document.createElement('a');
@@ -45,19 +37,17 @@ function saveBlob(filename: string, data: BlobPart, type: string) {
 }
 
 const Out: React.FC<{ value: string; label?: string; filename?: string; mono?: boolean }> = ({ value, label = 'Result', filename = 'nova-result.txt', mono = true }) => {
-  const { copied, copy } = useCopied();
   if (!value) return null;
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={LABEL + ' mb-0'}>{label}</span>
-        <div className="flex gap-2">
-          <button type="button" className={BTN2} onClick={() => copy(value)}>{copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? 'Copied' : 'Copy'}</button>
-          <button type="button" className={BTN2} onClick={() => saveBlob(filename, value, 'text/plain;charset=utf-8')}><Download className="h-3.5 w-3.5" /> Download</button>
-        </div>
-      </div>
-      <pre data-action="output" className={`max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-white/10 dark:bg-black/40 dark:text-slate-200 ${mono ? 'font-mono' : ''}`}>{value}</pre>
-    </div>
+    <ToolResultContainer status="success" label={label}>
+      <ToolResultHeader title={label} status="success" statusLabel="Ready" headingLevel={4} />
+      <ToolResultActions label={`${label} actions`}>
+        <ToolResultCopyButton value={value} />
+        <ToolResultDownloadButton value={value} filename={filename} />
+      </ToolResultActions>
+      <ToolResultPreview variant={mono ? 'code' : 'text'} output text={value} label={label} />
+      <ToolResultMetadata items={[{ label: 'Characters', value: value.length.toLocaleString() }]} />
+    </ToolResultContainer>
   );
 };
 
