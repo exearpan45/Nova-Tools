@@ -142,6 +142,10 @@ export const NovaHelpBot: React.FC = () => {
   const [editValue, setEditValue] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!input && inputRef.current) inputRef.current.style.height = 'auto';
+  }, [input]);
   const fileRef = useRef<HTMLInputElement>(null);
   const backupRef = useRef<HTMLInputElement>(null);
   const runToken = useRef(0);
@@ -637,17 +641,22 @@ export const NovaHelpBot: React.FC = () => {
                         element.style.height = Math.min(120, element.scrollHeight) + 'px';
                       }}
                       onKeyDown={(event) => {
-                        if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
+                        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); }
                       }}
                       placeholder={placeholders[mode]}
-                      className="max-h-[120px] min-h-[42px] min-w-0 flex-1 resize-none rounded-xl border border-white/[0.07] bg-[#080d19] px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/15"
+                      className="max-h-[120px] min-h-[42px] min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-white/[0.07] bg-[#080d19] px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/15"
                       aria-label="Message ASTRA"
+                      aria-keyshortcuts="Enter Shift+Enter"
                     />
                     {busy ? (
                       <button type="button" onClick={stop} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white" aria-label="Stop"><Square className="h-3.5 w-3.5" /></button>
                     ) : (
                       <button type="submit" disabled={!input.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-white shadow-[0_5px_18px_rgba(99,102,241,0.25)] transition-transform hover:-translate-y-0.5 disabled:opacity-35 disabled:hover:translate-y-0" aria-label="Send message"><Send className="h-4 w-4" /></button>
                     )}
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
+                    <span className="text-[9px] text-slate-500">Enter to send <span className="text-slate-700">·</span> Shift + Enter for a new line</span>
+                    <span className="shrink-0 text-[9px] text-slate-600">{mode === 'chat' ? 'ASTRA chat' : MODES.find((item) => item.id === mode)?.label}</span>
                   </div>
                 </form>
               </>
