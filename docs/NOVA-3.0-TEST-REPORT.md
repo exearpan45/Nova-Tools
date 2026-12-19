@@ -100,3 +100,34 @@ QA report and inventory now record the playground as browser tested: **36 PASS, 
 - The production build warns that `shared-*.js` is larger than 500 kB (601.38 kB, 172.43 kB gzip). It is lazy-loaded, but it is still a large shared chunk.
 - The build warns that `src/features/askNova/documents.ts` is both dynamically and statically imported, so the dynamic import does not create a separate chunk.
 - Deployed to Vercel from commits `671317d`, `112e5de`, `80003d8` and `b4615cc`; live header checks and live preview-browser QA passed.
+
+## Browser QA for Premium Experience 2.0
+
+Production checks ran in the preview browser against `https://nova-tools-dun.vercel.app/` after Vercel reported deployment success for commit `7f01e26`. The production app returned zero console errors or page errors during these checks; the preview host's manifest 403 and the dev-only `/api/activity` 404 did not occur on production.
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Catalogue | First page shows 16 real registry tools, `Showing 1–16 of 331 tools`, `Page 1 of 21` | Pass |
+| Catalogue | Next arrow moves to page 2 with no duplicate cards | Pass |
+| Catalogue | ArrowRight moves to page 3 | Pass |
+| Catalogue | Page 21 shows the last 11 tools (`321–331`) | Pass |
+| Catalogue | Search for `Word Counter` narrows results and shows a relevant set | Pass |
+| Catalogue | `PDF & Files (22)` chip filters to 22 tools; reset returns to 331 | Pass |
+| Catalogue | No horizontal overflow at 1920×1080, 1366×768, 2400×1200, 1708×960, 1536×864, 1093×768, 1366 px, 820/768/600 px | Pass |
+| Sidebar | Five groups and all 34 destinations, including every legacy utility link | Pass (expanded & tooltip) |
+| Sidebar | Local card shows `100% Local Processing`, `331 of 331`, meter and external-service note | Pass |
+| Sidebar | Collapse to 80 px, labels on links, tooltip `Home`, collapsed summary; expand back to 256 px | Pass |
+| Mobile 390×844 | No horizontal page overflow, desktop sidebar hidden, six dock actions | Pass |
+| Mobile drawer | `role="dialog"`, `aria-modal`, 320 px wide, 34 links, focus on close button, scroll lock | Pass |
+| Mobile drawer | Escape closes, restores focus to menu button and restores page scroll | Pass |
+| Mobile catalogue | 16 cards in one column, chips scroll inside their row (2180 px content in 318 px), arrows stay together, next page works | Pass |
+| Shared result | `/tools/sentence-case-converter`: `Ready`, code preview, character metadata, Copy/Download | Pass |
+| Shared result | Copy writes the real clipboard text, shows `Copied`, then returns to `Copy` | Pass |
+| Shared result | Download produces `nova-sentence-case.txt` | Pass |
+| Shared result | `/tools/rot13-converter`: shared `Out` helper returns `Uryyb ABIN` with Copy/Download | Pass |
+| Regression | Calculator workspace loads with 20 controls and no overflow | Pass |
+| Mobile result | `/tools/sentence-case-converter` at 390 px has no horizontal overflow | Pass |
+
+Screenshots reviewed: `qa/screenshots/premium-before-home-1440.png`, `premium-after-live-home-1440.png`, `premium-after-live-catalogue-1440.png`, `premium-after-sidebar-collapsed-1440.png`, `premium-after-live-home-mobile-390.png`, `premium-after-live-mobile-drawer-390.png`, `premium-after-tool-result-1280.png` and `premium-after-tool-result-mobile-390.png`.
+
+Premium audit outputs: `qa/tool-audit-2.0.json` and `docs/NOVA-3.0-tool-audit.md` record 331 tools across 14 suites, 331 with detected input and output patterns, 0 flagged for review, 0 confirmed QA failures, 36 PASS and 295 PARTIAL. The audit is not a substitute for per-tool functional testing.

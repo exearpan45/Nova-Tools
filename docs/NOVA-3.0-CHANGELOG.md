@@ -1,5 +1,40 @@
 # NOVA Tools 3.0 — Changelog
 
+## 2026-12-19 — Premium Experience 2.0
+
+### Changed
+
+- **Homepage Live Catalogue:** replaced the collection carousel with a registry-driven, paginated catalogue (16 tools per page, 21 pages for 331 tools). Cards show the tool number, name, description, category, icon and open indicator. Added working previous/next arrows, numbered pages, arrow-key navigation, search, category chips with horizontal mobile scrolling, pause/resume rotation and reduced-motion handling.
+- **Global sidebar:** organised navigation into MAIN, PRODUCTIVITY, STUDIOS & HUBS, UTILITIES and ACCOUNT & SUPPORT from one shared registry. Every legacy utility destination is kept (34 links in total), with added Help & Contact and About NOVA entries. Collapse/expand (256 px ↔ 80 px), tooltips, accessible labels and active states were rebuilt.
+- **Sidebar local-processing card:** now reads the live registry and shows `100% Local Processing`, `331 of 331 registered tools run fully in your browser`, a meter and a note about tools that use external services. The collapsed state keeps the summary in its tooltip and screen-reader text.
+- **Mobile navigation:** added an accessible drawer (`role="dialog"`, overlay, focus trap, Escape close, scroll lock, focus restore) opened from the header menu button; the six-action bottom dock remains.
+- **Shared tool result system:** added `ToolResultContainer`, `ToolResultHeader`, `ToolResultStatus`, `ToolResultPreview`, `ToolResultActions`, `ToolResultMetadata`, `ToolResultEmptyState`, `ToolResultError`, `ToolResultLoading` and `ToolResultFeedback`, plus copy/download helpers. Common output helpers and dispatcher loading/error states use the shared components; bespoke tool outputs keep their markup and receive the shared result surface and tokens.
+- **Design tokens:** added `src/styles/nova-premium.css` for result surfaces, catalogue cards, sidebar, drawer and metadata styling without replacing the existing theme.
+- **Hero mini catalogue:** dot indicators now track the active page instead of only the first five pages.
+
+### Added
+
+- `scripts/audit-tool-results.mjs` (`npm run audit:results`) and `qa/tool-audit-2.0.json` / `docs/NOVA-3.0-tool-audit.md`: 331 tools across 14 suites, 331 with a detected input pattern and output pattern, 0 flagged for review.
+- `scripts/test-premium-ui.ts` (`npm run test:premium`): pagination, navigation registry and shared-component export checks.
+- Premium before/after screenshots in `qa/screenshots/`.
+
+### Fixed
+
+- `npm run audit:results` now generates `public/registry/tools.json` first through `preaudit:results`; clean CI and Vercel installs no longer fail on the git-ignored registry file.
+
+### Verification
+
+- `npm run build` passes in a clean CI-style clone on Node 22.24.0 and in the workspace on Node 24.22.1: lint, registry audit, result audit, premium checks and all existing test suites pass; 331 tool routes and 394 sitemap URLs are prerendered and verified.
+- Live production checks on `https://nova-tools-dun.vercel.app/` passed on desktop 1440 px and mobile 390 px: catalogue pagination, last page (11 cards), search, PDF category filter and reset, sidebar 34 links, collapse/expand and tooltip, local card accuracy, mobile drawer modal/focus/Escape, no horizontal overflow and zero app console errors.
+- Live tool result check on `/tools/sentence-case-converter`: shared result rendered with `Ready` status, metadata and Copy/Download; Copy set the real clipboard and showed `Copied`, and Download produced `nova-sentence-case.txt`.
+- Deployed to Vercel from commits `bf9c55d` and `7f01e26` on `main`; Vercel reported deployment success for `7f01e26`.
+
+### Limits
+
+- Existing tool QA remains **36 PASS, 295 PARTIAL, 0 FAIL**. The 295 PARTIAL tools have route/basic-render coverage but still need full per-tool input → output → copy/download browser verification; they are not confirmed bugs.
+- The 331-tool audit is a registry mapping and file-level pattern scan. Shared result components directly cover the common output helpers (62 tools in the audit count); bespoke tools keep their own React result code with the shared styling layer.
+- Full local `npm run qa:tools` / Playwright CLI runs remain unavailable in this VM because Chromium system libraries cannot be installed; browser checks used Freebuff's preview browser.
+
 ## 2026-12-18 — Live Code Playground CSP fix
 
 ### Fixed
