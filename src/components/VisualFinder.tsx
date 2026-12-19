@@ -93,7 +93,7 @@ export const VisualFinder: React.FC<VisualFinderProps> = ({
           }}
           placeholder={placeholder}
           aria-label="NOVA Visual Finder search"
-          className={`min-w-0 flex-1 bg-transparent text-sm outline-none ${hero ? 'text-white placeholder:text-slate-500' : 'placeholder:text-slate-400'}`}
+          className={`!min-w-0 !flex-1 !rounded-none !border-0 !bg-transparent !p-0 !text-sm !shadow-none !outline-none focus:!border-0 focus:!shadow-none ${hero ? 'text-white placeholder:text-slate-500' : 'placeholder:text-slate-400'}`}
         />
         {query ? (
           <button
