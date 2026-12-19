@@ -511,7 +511,7 @@ export const NovaHelpBot: React.FC = () => {
             {chatMode && (
               <>
                 <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 bg-[#090e1c] [scrollbar-width:thin] [scrollbar-color:rgba(148,163,184,.22)_transparent]">
-                  {messages.map((message) => (
+                  {messages.filter((message) => !(messages.length === 1 && message.role === 'assistant')).map((message) => (
                     <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                       <div className={message.role === 'user' ? 'max-w-[90%] rounded-2xl rounded-br-md bg-gradient-to-br from-violet-600 to-indigo-600 px-3.5 py-3 text-sm leading-relaxed text-white shadow-[0_8px_24px_rgba(79,70,229,0.16)] whitespace-pre-wrap' : `max-w-[96%] rounded-2xl rounded-bl-md border px-3.5 py-3 text-sm leading-relaxed ${message.error ? 'border-rose-500/40 bg-rose-950/30' : 'border-violet-300/[0.12] bg-[#111827]/90 shadow-[0_8px_24px_rgba(0,0,0,0.14)]'}`}>
                         {message.role === 'assistant' && <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-bold text-cyan-300"><Sparkles className="w-3 h-3" /> ASTRA</span><span className="text-[9px] text-slate-500">{timeLabel(message.time)}</span></div>}
@@ -578,9 +578,13 @@ export const NovaHelpBot: React.FC = () => {
                 </div>
 
                 {messages.length <= 1 && (
-                  <div className="shrink-0 border-t border-white/[0.04] bg-[#090e1c] px-3 pb-3 pt-2.5">
-                    <div className="mb-2 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,.6)]" /><span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Start with a prompt</span></div>
-                    <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">{starters[mode].slice(0, 4).map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="max-w-[230px] shrink-0 rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.09] to-cyan-400/[0.04] px-3 py-2 text-left text-[10px] leading-relaxed text-slate-200 transition-colors hover:border-cyan-300/40 hover:bg-violet-500/[0.14]">{prompt}</button>)}</div>
+                  <div className="shrink-0 border-t border-white/[0.04] bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.12),transparent_68%),#090e1c] px-3 pb-3 pt-3">
+                    <div className="mb-3 flex items-start gap-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-300/20 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-cyan-200"><Sparkles className="h-4 w-4" /></div>
+                      <div className="min-w-0"><div className="text-sm font-bold tracking-tight text-white">Hello, I’m ASTRA.</div><p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">Your NOVA companion for calculations, documents, code and everyday problem-solving.</p></div>
+                    </div>
+                    <div className="mb-2 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,.6)]" /><span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Pick a place to start</span></div>
+                    <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">{starters[mode].slice(0, 4).map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="max-w-[230px] shrink-0 rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.09] to-cyan-400/[0.04] px-3 py-2 text-left text-[10px] leading-relaxed text-slate-200 transition-colors hover:border-cyan-300/40 hover:bg-violet-500/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">{prompt}</button>)}</div>
                   </div>
                 )}
 
