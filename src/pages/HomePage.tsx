@@ -128,7 +128,7 @@ export const HomePage: React.FC = () => {
           <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.18fr_.82fr]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.18fr)_minmax(340px,.82fr)]">
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-violet-200">
@@ -186,7 +186,7 @@ export const HomePage: React.FC = () => {
 
           </div>
 
-          <div className="relative mx-auto hidden w-full max-w-[450px] lg:block">
+          <div className="relative mx-auto hidden w-full min-w-[340px] max-w-[450px] lg:block">
             <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden="true" />
             <section aria-label="Homepage live tool catalogue" className="relative overflow-hidden rounded-[1.75rem] border border-white/[.14] bg-[#0A1020] shadow-[0_28px_90px_-42px_rgba(0,217,255,.28),0_22px_70px_-42px_rgba(118,87,255,.48)]">
