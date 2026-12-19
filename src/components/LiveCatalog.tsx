@@ -24,6 +24,19 @@ interface LiveCatalogProps {
   rotationEnabled?: boolean;
 }
 
+function useIsCompactViewport(): boolean {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const query = window.matchMedia('(max-width: 767px)');
+    const update = () => setCompact(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return compact;
+}
+
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -52,6 +65,8 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
   rotationEnabled = true,
 }) => {
   const reducedMotion = usePrefersReducedMotion();
+  const isCompactViewport = useIsCompactViewport();
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const [cycle, setCycle] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -91,6 +106,7 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
   const { items: pageTools, totalPages, totalItems, from, to } = pagination;
   const currentPage = pagination.page;
   const pageItems = useMemo(() => getCatalogPageItems(totalPages, currentPage), [totalPages, currentPage]);
+  const visiblePageTools = isCompactViewport && !mobileExpanded ? pageTools.slice(0, 3) : pageTools;
 
   useEffect(() => {
     if (page !== currentPage) setPage(currentPage);
@@ -134,6 +150,10 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
     setPaused(true);
     onOpenTool(pick.slug);
   };
+
+  useEffect(() => {
+    setMobileExpanded(false);
+  }, [currentPage, selectedSuite, query]);
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -202,12 +222,11 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
             </span>
             <h2 className="nova-catalog-title">Every tool. Clearly organised.</h2>
             <p className="nova-catalog-lede">
-              Browse the live NOVA registry, {CATALOG_PAGE_SIZE} tools at a time, or search and filter by category.
-              Every card opens its registered route.
+              {isCompactViewport && !mobileExpanded ? 'A quick preview of useful tools. Expand to browse the full catalogue.' : `Browse the live NOVA registry, ${CATALOG_PAGE_SIZE} tools at a time, or search and filter by category. Every card opens its registered route.`}
             </p>
           </div>
 
-          <div className="nova-catalog-controls" aria-label="Catalogue controls">
+          <div className={`nova-catalog-controls ${isCompactViewport && !mobileExpanded ? "max-[767px]:hidden" : ""}`} aria-label="Catalogue controls">
             <button type="button" onClick={shuffleOne} className="nova-catalog-control">
               <Shuffle className="h-3.5 w-3.5" aria-hidden="true" /> Surprise me
             </button>
@@ -246,7 +265,7 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
         </div>
 
         {/* Search */}
-        <div className="nova-catalog-search">
+        <div className={`nova-catalog-search ${isCompactViewport && !mobileExpanded ? "hidden" : ""}`}>
           <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--nova-brand-purple)' }} aria-hidden="true" />
           <input
             value={query}
@@ -268,7 +287,7 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
         </div>
 
         {/* Category chips: one scrolling row on small screens, wrapped on wide screens. */}
-        <div className="nova-catalog-chips" role="group" aria-label="Filter catalogue by category">
+        <div className={`nova-catalog-chips ${isCompactViewport && !mobileExpanded ? "hidden" : ""}`} role="group" aria-label="Filter catalogue by category">
           <button
             type="button"
             aria-pressed={selectedSuite === 'all'}
@@ -319,7 +338,7 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
 
           {pageTools.length > 0 ? (
             <div key={pageTransitionKey} className="nova-catalog-grid nova-catalog-page-enter" aria-live="off">
-              {pageTools.map((tool, index) => (
+              {visiblePageTools.map((tool, index) => (
                 <ToolVisualCard
                   key={tool.slug}
                   tool={tool}
@@ -349,8 +368,18 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
             </div>
           )}
 
+          {isCompactViewport && (
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <button type="button" onClick={() => setMobileExpanded((value) => !value)} aria-expanded={mobileExpanded} className="nova-catalog-control w-full justify-center">
+                {mobileExpanded ? 'Show compact preview' : `Explore full catalogue · ${totalItems} tools`}
+                <ArrowRight className={`h-3.5 w-3.5 transition-transform ${mobileExpanded ? 'rotate-90' : ''}`} aria-hidden="true" />
+              </button>
+              {!mobileExpanded && totalItems > 3 && <p className="text-center text-xs" style={{ color: 'var(--nova-text-secondary)' }}>Showing 3 featured tools · Expand to search and browse every category</p>}
+            </div>
+          )}
+
           {/* Rotation progress + pagination. Arrow keys move between pages. */}
-          <div className="nova-catalog-progress-track" role="presentation">
+          <div className={`nova-catalog-progress-track ${isCompactViewport && !mobileExpanded ? "hidden" : ""}`} role="presentation">
             <div
               key={`progress-${currentPage}-${cycle}`}
               className="nova-catalog-progress"
@@ -362,7 +391,7 @@ export const LiveCatalog: React.FC<LiveCatalogProps> = ({
             />
           </div>
 
-          <div className="nova-catalog-pagination" onKeyDown={handlePaginationKeyDown}>
+          <div className={`nova-catalog-pagination ${isCompactViewport && !mobileExpanded ? "hidden" : ""}`} onKeyDown={handlePaginationKeyDown}>
             <button
               type="button"
               onClick={() => stepPage(-1)}
