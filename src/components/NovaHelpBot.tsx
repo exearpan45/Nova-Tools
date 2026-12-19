@@ -383,8 +383,8 @@ export const NovaHelpBot: React.FC = () => {
   return (
     <>
       {!open && (
-        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-4 py-3 text-white shadow-[0_8px_30px_rgba(79,70,229,0.4)] hover:-translate-y-0.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500" aria-label="Open Ask NOVA">
-          <MessageCircle className="w-5 h-5" /><span className="text-sm font-bold hidden sm:inline">Ask NOVA</span><span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/20" />
+        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_8px_26px_rgba(79,70,229,0.36)] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open Ask NOVA">
+          <MessageCircle className="h-[18px] w-[18px] sm:h-5 sm:w-5" /><span className="hidden text-sm font-bold sm:inline">Ask NOVA</span><span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-[#111827] sm:static sm:h-2 sm:w-2 sm:ring-white/20" />
         </button>
       )}
 
