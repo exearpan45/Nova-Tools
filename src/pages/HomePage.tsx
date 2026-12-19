@@ -79,10 +79,25 @@ export const HomePage: React.FC = () => {
     .map((slug) => toolsBySlug.get(slug))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
     .slice(0, 6);
-  const spotlightTool = useMemo(
-    () => tools.find((tool) => tool.featured) || tools.find((tool) => tool.popular) || tools[0],
-    [tools],
-  );
+  // Rotate the hero spotlight through real registered featured tools first,
+  // then popular tools. If neither group exists, fall back to the full registry.
+  const spotlightPool = useMemo(() => {
+    const featured = tools.filter((tool) => tool.featured);
+    const popular = tools.filter((tool) => tool.popular && !tool.featured);
+    return featured.length || popular.length ? [...featured, ...popular] : tools;
+  }, [tools]);
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const spotlightTool = spotlightPool.length
+    ? spotlightPool[spotlightIndex % spotlightPool.length]
+    : undefined;
+
+  useEffect(() => {
+    if (spotlightPool.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setSpotlightIndex((index) => (index + 1) % spotlightPool.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [spotlightPool.length]);
   const editorialPicks = useMemo(() => {
     const features = tools.filter((tool) => tool.featured);
     const popular = tools.filter((tool) => tool.popular && !tool.featured);
