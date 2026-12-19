@@ -101,10 +101,10 @@ export const HomePage: React.FC = () => {
   return (
     <div className="nova-home-v2 min-w-0 space-y-12 pb-12 sm:space-y-16 animate-page-enter">
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#070C18] px-5 py-9 text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)] sm:px-8 sm:py-12 lg:px-12">
+      <section className="nova-home-hero relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#070C18] px-5 py-9 text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)] sm:px-8 sm:py-12 lg:px-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full bg-violet-600/30 blur-[105px]" />
-          <div className="absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full bg-cyan-500/20 blur-[110px]" />
+          <div className="animate-ambient-glow absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full bg-violet-600/30 blur-[105px]" />
+          <div className="animate-ambient-glow absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full bg-cyan-500/20 blur-[110px]" />
           <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
         </div>
 
