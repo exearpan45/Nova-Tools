@@ -158,7 +158,7 @@ export const HomePage: React.FC = () => {
               <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:-translate-y-0.5">
                 <LayoutGrid className="h-4 w-4" /> Browse all tools
               </a>
-              <button type="button" onClick={() => setSearchOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
+              <button type="button" onClick={() => setSearchOpen(true)} className="hidden sm:inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
                 <Search className="h-4 w-4" /> Quick search
               </button>
             </div>
