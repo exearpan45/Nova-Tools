@@ -383,17 +383,17 @@ export const NovaHelpBot: React.FC = () => {
   return (
     <>
       {!open && (
-        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_8px_26px_rgba(79,70,229,0.36)] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open ASTRA">
+        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_10px_32px_rgba(79,70,229,0.42)] ring-1 ring-white/15 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open ASTRA">
           <MessageCircle className="h-[18px] w-[18px] sm:h-5 sm:w-5" /><span className="hidden text-sm font-bold sm:inline">ASTRA</span><span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-[#111827] sm:static sm:h-2 sm:w-2 sm:ring-white/20" />
         </button>
       )}
 
       {open && (
-        <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[420px] sm:top-4 sm:bottom-4 sm:right-4 sm:w-[min(500px,calc(100vw-2rem))]">
-          <section className="pointer-events-auto w-full h-[min(74dvh,680px)] min-h-[380px] sm:h-full sm:max-h-[900px] overflow-hidden rounded-3xl border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.65)] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
-            <header className="shrink-0 px-4 pt-3 sm:pt-[max(0.8rem,env(safe-area-inset-top))] pb-2.5 bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 text-white flex items-center justify-between">
+        <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[460px] sm:bottom-6 sm:top-auto sm:right-6 sm:w-[min(460px,calc(100vw-3rem))]">
+          <section className="pointer-events-auto w-full h-[min(76dvh,680px)] min-h-[380px] sm:h-[min(760px,calc(100dvh-7rem))] sm:min-h-[460px] overflow-hidden rounded-[1.65rem] border border-violet-400/25 bg-[#080b16] shadow-[0_28px_90px_rgba(3,5,18,0.78),0_0_34px_rgba(124,58,237,0.12)] ring-1 ring-white/[0.04] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
+            <header className="shrink-0 px-4 pt-3 pb-3 bg-gradient-to-r from-[#24134d] via-[#20205c] to-[#073c4b] border-b border-white/10 text-white flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center"><Bot className="w-4.5 h-4.5" /></div>
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-400/25 to-cyan-300/15 border border-white/20 shadow-inner flex items-center justify-center"><Bot className="w-4.5 h-4.5" /></div>
                 <div className="min-w-0"><div className="font-bold text-sm">ASTRA</div><div className="text-[10px] text-white/80">Your NOVA companion</div></div>
               </div>
               <div className="flex items-center gap-0.5">
@@ -406,7 +406,7 @@ export const NovaHelpBot: React.FC = () => {
             </header>
 
             {historyOpen && chatMode && (
-              <div className="shrink-0 border-b border-slate-800 bg-[#0a172a] p-2">
+              <div className="shrink-0 border-b border-slate-800 bg-[#0d1426] p-2">
                 <div className="mb-1.5 flex items-center gap-1.5 rounded-lg bg-black/30 px-2">
                   <Search className="h-3 w-3 text-slate-500" />
                   <input
@@ -451,7 +451,7 @@ export const NovaHelpBot: React.FC = () => {
             )}
 
             {chatMode && (
-              <div className="shrink-0 flex gap-1 overflow-x-auto border-b border-slate-800 bg-[#080f1e] px-2 py-1.5">
+              <div className="shrink-0 flex gap-1 overflow-x-auto border-b border-slate-800 bg-[#0b1020] px-2 py-1.5">
                 {MODES.map((item) => (
                   <button
                     key={item.id}
@@ -485,7 +485,7 @@ export const NovaHelpBot: React.FC = () => {
                   <button className={tabClass('specs')} onClick={() => setActiveTab('specs')}>▣ Specs</button>
                   <button className={tabClass('faqs')} onClick={() => setActiveTab('faqs')}>ⓘ FAQs</button>
                 </nav>
-                <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 bg-[#07101f]">
+                <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 bg-[#090e1c]">
                   {activeTab === 'guide' && <>
                     <p className="text-sm leading-relaxed text-slate-200">{currentTool.whatItDoes?.[0] || currentTool.description}</p>
                     <h3 className="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">Step-by-step instructions</h3>
@@ -573,7 +573,7 @@ export const NovaHelpBot: React.FC = () => {
                       </div>
                     </div>
                   ))}
-                  {busy && <div className="flex items-center gap-2 px-2 text-[11px] text-slate-400"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />{docBusy ? 'Reading the document…' : 'Working locally…'}</div>}
+                  {busy && <div className="flex items-center gap-2 px-2 text-[11px] text-slate-400"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />{docBusy ? 'Reading the document…' : 'Thinking…'}</div>}
                   {notice && <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-200">{notice}</p>}
                 </div>
 
