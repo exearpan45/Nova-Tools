@@ -6,7 +6,8 @@
   "scripts": {
     "audit:registry": "node scripts/audit-tool-registry.mjs",
     "audit:results": "node scripts/audit-tool-results.mjs",
-    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run audit:results && npm run test:premium && npm run test:routing && npm run test:titles && npm run test:guides && npm run test:pdf-ops && npm run test:image-meta && npm run test:text-transforms && npm run test:dev-codecs && npm run test:converters && npm run test:security && npm run test:existing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:nova3 && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-tool-registry.ts && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
+    "build": "node scripts/generate-favicons.mjs && npm run lint && npm run audit:registry && npm run audit:results && npm run test:premium && npm run test:routing && npm run test:titles && npm run test:guides && npm run test:pdf-ops && npm run test:image-meta && npm run test:text-transforms && npm run test:dev-codecs && npm run test:converters && npm run test:security && npm run test:existing && npm run test:math && npm run test:theme && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:nova3 && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs",
+    "preaudit:results": "tsx generate-tool-registry.ts",
     "clean": "rm -rf dist server.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "generate:sitemap": "tsx generate-sitemap.ts",
