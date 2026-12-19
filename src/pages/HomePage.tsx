@@ -14,6 +14,7 @@ import { CategoryExplorer } from '../components/CategoryExplorer';
 import { LiveCatalog } from '../components/LiveCatalog';
 import type { ToolSuite } from '../types';
 import { CmsContentFeed } from '../components/CmsContentFeed';
+import { ToolIcon } from '../components/ToolIcon';
 
 const studios = [
   { title: 'File Studio', description: 'Convert, inspect and organise documents and files.', path: '/file-studio', tag: 'FILES' },
@@ -78,6 +79,10 @@ export const HomePage: React.FC = () => {
     .map((slug) => toolsBySlug.get(slug))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
     .slice(0, 6);
+  const spotlightTool = useMemo(
+    () => tools.find((tool) => tool.featured) || tools.find((tool) => tool.popular) || tools[0],
+    [tools],
+  );
   const editorialPicks = useMemo(() => {
     const features = tools.filter((tool) => tool.featured);
     const popular = tools.filter((tool) => tool.popular && !tool.featured);
@@ -142,6 +147,36 @@ export const HomePage: React.FC = () => {
                 <Search className="h-4 w-4" /> Quick search
               </button>
             </div>
+
+            {spotlightTool && (
+              <button
+                type="button"
+                onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
+                className="mt-5 flex w-full max-w-xl items-center gap-3 rounded-2xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-3.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                aria-label={`Open featured tool: ${spotlightTool.name}`}
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-200/15 bg-violet-300/10 text-violet-100">
+                  <ToolIcon name={spotlightTool.icon} className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.17em] text-violet-200">
+                    <Star className="h-3 w-3" /> Featured tool
+                  </span>
+                  <span className="mt-1 block truncate text-sm font-bold text-white">{spotlightTool.name}</span>
+                  <span className="mt-0.5 block truncate text-[10px] text-slate-400">{spotlightTool.description}</span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-200" />
+              </button>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[9px] font-semibold uppercase tracking-[.13em] text-slate-400">
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-300" /> Free public tools</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-300" /> No account needed</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3 text-cyan-200" /> Processing varies by tool</span>
+            </div>
+            <p className="mt-2 max-w-xl text-[10px] leading-5 text-slate-400">
+              Many tools process locally in your browser; some use external services. Check a tool’s Privacy details before selecting sensitive files.
+            </p>
           </div>
 
           <div className="relative mx-auto hidden w-full max-w-[470px] lg:block">
