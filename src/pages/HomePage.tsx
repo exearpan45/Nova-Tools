@@ -113,7 +113,7 @@ export const HomePage: React.FC = () => {
           <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.18fr_.82fr]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.18fr_.82fr]">
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-violet-200">
@@ -130,7 +130,7 @@ export const HomePage: React.FC = () => {
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
               Describe the task in your own words. NOVA searches {totalTools} browser tools by purpose, keyword and synonym, then shows a visual card for each result.
             </p>
-            <div className="mt-7">
+            <div className="nova-hero-finder-wrap mt-6">
               <VisualFinder
                 tools={tools}
                 onOpen={(slug) => navigate(`/tools/${slug}`)}
@@ -152,11 +152,11 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
-                className="mt-5 flex w-full max-w-xl items-center gap-3 rounded-2xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-3.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="nova-hero-spotlight mt-4 flex w-full max-w-xl items-center gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 aria-label={`Open featured tool: ${spotlightTool.name}`}
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-200/15 bg-violet-300/10 text-violet-100">
-                  <ToolIcon name={spotlightTool.icon} className="h-5 w-5" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200/15 bg-violet-300/10 text-violet-100">
+                  <ToolIcon name={spotlightTool.icon} className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.17em] text-violet-200">
@@ -169,17 +169,17 @@ export const HomePage: React.FC = () => {
               </button>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[9px] font-semibold uppercase tracking-[.13em] text-slate-400">
+            <div className="nova-hero-trust mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[10px] font-semibold uppercase tracking-[.11em] text-slate-300">
               <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-300" /> Free public tools</span>
               <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-300" /> No account needed</span>
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3 text-cyan-200" /> Processing varies by tool</span>
             </div>
-            <p className="mt-2 max-w-xl text-[10px] leading-5 text-slate-400">
+            <p className="nova-hero-privacy mt-1.5 max-w-xl text-[11px] leading-5 text-slate-300">
               Many tools process locally in your browser; some use external services. Check a tool’s Privacy details before selecting sensitive files.
             </p>
           </div>
 
-          <div className="relative mx-auto hidden w-full max-w-[470px] lg:block">
+          <div className="relative mx-auto hidden w-full max-w-[450px] lg:block">
             <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden="true" />
             <section aria-label="Homepage live tool catalogue" className="relative overflow-hidden rounded-[1.75rem] border border-white/[.14] bg-[#0A1020] shadow-[0_28px_90px_-42px_rgba(0,217,255,.28),0_22px_70px_-42px_rgba(118,87,255,.48)]">
@@ -267,6 +267,12 @@ export const HomePage: React.FC = () => {
           <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-400">Studios</div></div>
         </div>
       </section>
+
+      <div className="nova-hero-section-bridge" aria-hidden="true">
+        <span />
+        <p>EXPLORE WHAT YOU CAN DO</p>
+        <span />
+      </div>
 
       <CmsContentFeed variant="home" />
 
