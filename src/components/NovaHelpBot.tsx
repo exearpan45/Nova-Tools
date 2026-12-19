@@ -451,12 +451,12 @@ export const NovaHelpBot: React.FC = () => {
             )}
 
             {chatMode && (
-              <div className="shrink-0 flex gap-1 overflow-x-auto border-b border-slate-800 bg-[#0b1020] px-2 py-1.5">
+              <div className="shrink-0 flex gap-1.5 overflow-x-auto border-b border-white/[0.06] bg-[#0b1020] px-3 py-2 [scrollbar-width:none]">
                 {MODES.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => { setMode(item.id); setNotice(null); }}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-semibold ${mode === item.id ? 'bg-cyan-400 text-slate-950' : 'border border-slate-700 text-slate-300 hover:bg-white/5'}`}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-semibold ${mode === item.id ? 'bg-gradient-to-r from-violet-500 to-cyan-400 text-white shadow-[0_3px_14px_rgba(124,58,237,0.22)]' : 'border border-white/10 bg-white/[0.025] text-slate-300 transition-colors hover:border-violet-400/30 hover:bg-violet-400/[0.08]'}`}
                     aria-pressed={mode === item.id}
                   >
                     {item.icon}{item.label}
@@ -466,7 +466,7 @@ export const NovaHelpBot: React.FC = () => {
             )}
 
             {doc && chatMode && (
-              <div className="shrink-0 flex items-center gap-2 border-b border-slate-800 bg-[#0a172a] px-3 py-1.5 text-[10px] text-slate-300">
+              <div className="shrink-0 flex items-center gap-2 border-b border-white/[0.06] bg-[#0d1426] px-3 py-2 text-[11px] text-slate-300">
                 <FileText className="h-3 w-3 text-cyan-300" />
                 <span className="min-w-0 flex-1 truncate">{doc.name} · {doc.kind}</span>
                 <button onClick={() => { setDoc(null); setSourceFile(null); }} className="rounded px-1.5 py-0.5 text-slate-400 hover:bg-white/10" aria-label="Remove document">Remove</button>
@@ -510,10 +510,10 @@ export const NovaHelpBot: React.FC = () => {
 
             {chatMode && (
               <>
-                <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 bg-[#07101f]">
+                <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 bg-[#090e1c] [scrollbar-width:thin] [scrollbar-color:rgba(148,163,184,.22)_transparent]">
                   {messages.map((message) => (
                     <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-                      <div className={message.role === 'user' ? 'max-w-[90%] rounded-2xl rounded-br-md bg-indigo-600 px-3.5 py-2.5 text-sm text-white whitespace-pre-wrap' : `max-w-[96%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm ${message.error ? 'border-rose-500/40 bg-rose-950/30' : 'border-slate-700 bg-slate-900/90'}`}>
+                      <div className={message.role === 'user' ? 'max-w-[90%] rounded-2xl rounded-br-md bg-gradient-to-br from-violet-600 to-indigo-600 px-3.5 py-3 text-sm leading-relaxed text-white shadow-[0_8px_24px_rgba(79,70,229,0.16)] whitespace-pre-wrap' : `max-w-[96%] rounded-2xl rounded-bl-md border px-3.5 py-3 text-sm leading-relaxed ${message.error ? 'border-rose-500/40 bg-rose-950/30' : 'border-violet-300/[0.12] bg-[#111827]/90 shadow-[0_8px_24px_rgba(0,0,0,0.14)]'}`}>
                         {message.role === 'assistant' && <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-bold text-cyan-300"><Sparkles className="w-3 h-3" /> ASTRA</span><span className="text-[9px] text-slate-500">{timeLabel(message.time)}</span></div>}
                         {message.role === 'user' ? (
                           editingId === message.id ? (
@@ -578,9 +578,9 @@ export const NovaHelpBot: React.FC = () => {
                 </div>
 
                 {messages.length <= 1 && (
-                  <div className="shrink-0 px-3 pb-2 bg-[#07101f]">
-                    <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Try one</div>
-                    <div className="flex flex-wrap gap-1.5">{starters[mode].map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="rounded-full border border-cyan-500/25 bg-cyan-500/5 px-2.5 py-1.5 text-left text-[10px] text-cyan-200 hover:bg-cyan-500/15">{prompt}</button>)}</div>
+                  <div className="shrink-0 border-t border-white/[0.04] bg-[#090e1c] px-3 pb-3 pt-2.5">
+                    <div className="mb-2 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,.6)]" /><span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Start with a prompt</span></div>
+                    <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">{starters[mode].slice(0, 4).map((prompt) => <button key={prompt} onClick={() => send(prompt)} className="max-w-[230px] shrink-0 rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.09] to-cyan-400/[0.04] px-3 py-2 text-left text-[10px] leading-relaxed text-slate-200 transition-colors hover:border-cyan-300/40 hover:bg-violet-500/[0.14]">{prompt}</button>)}</div>
                   </div>
                 )}
 
@@ -595,10 +595,10 @@ export const NovaHelpBot: React.FC = () => {
                   </div>
                 )}
 
-                <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 border-t border-slate-800 bg-[#0a172a] p-2.5 pb-[max(0.7rem,env(safe-area-inset-bottom))]">
+                <form onSubmit={(event) => { event.preventDefault(); send(); }} className="shrink-0 border-t border-white/[0.07] bg-[#0d1426] p-3 pb-[max(0.8rem,env(safe-area-inset-bottom))]">
                   <div className="flex items-end gap-1.5">
                     <input ref={fileRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.md,.markdown,.csv,.json,.docx,.xlsx" className="hidden" onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ''; }} />
-                    <button type="button" onClick={() => fileRef.current?.click()} disabled={docBusy} className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 text-slate-300 hover:bg-white/5 disabled:opacity-40" aria-label="Upload document" title="Upload PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX"><Paperclip className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => fileRef.current?.click()} disabled={docBusy} className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.025] text-slate-300 transition-colors hover:border-violet-400/30 hover:bg-violet-400/10 disabled:opacity-40" aria-label="Upload document" title="Upload PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX"><Paperclip className="h-4 w-4" /></button>
                     <textarea
                       ref={inputRef}
                       value={input}
@@ -613,13 +613,13 @@ export const NovaHelpBot: React.FC = () => {
                         if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
                       }}
                       placeholder={placeholders[mode]}
-                      className="max-h-[120px] min-h-[38px] min-w-0 flex-1 resize-none rounded-xl bg-slate-900 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-cyan-400/40"
+                      className="max-h-[120px] min-h-[42px] min-w-0 flex-1 resize-none rounded-xl border border-white/[0.07] bg-[#080d19] px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/15"
                       aria-label="Message ASTRA"
                     />
                     {busy ? (
                       <button type="button" onClick={stop} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white" aria-label="Stop"><Square className="h-3.5 w-3.5" /></button>
                     ) : (
-                      <button type="submit" disabled={!input.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="h-4 w-4" /></button>
+                      <button type="submit" disabled={!input.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-white shadow-[0_5px_18px_rgba(99,102,241,0.25)] transition-transform hover:-translate-y-0.5 disabled:opacity-35 disabled:hover:translate-y-0" aria-label="Send message"><Send className="h-4 w-4" /></button>
                     )}
                   </div>
                 </form>
