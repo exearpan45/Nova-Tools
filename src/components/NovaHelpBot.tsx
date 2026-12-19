@@ -406,46 +406,69 @@ export const NovaHelpBot: React.FC = () => {
             </header>
 
             {historyOpen && chatMode && (
-              <div className="shrink-0 border-b border-slate-800 bg-[#0d1426] p-2">
-                <div className="mb-1.5 flex items-center gap-1.5 rounded-lg bg-black/30 px-2">
-                  <Search className="h-3 w-3 text-slate-500" />
+              <div className="shrink-0 border-b border-violet-400/10 bg-[#0d1426] px-3 pb-3 pt-2.5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-violet-300/15 bg-violet-400/10 text-violet-200"><History className="h-3.5 w-3.5" /></div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white">Conversation history</div>
+                      <div className="text-[9px] text-slate-500">{conversations.length} saved · up to 20 conversations</div>
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => setHistoryOpen(false)} className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white" aria-label="Close conversation history"><X className="h-3.5 w-3.5" /></button>
+                </div>
+                <div className="mb-2 flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#080d19] px-2.5 focus-within:border-violet-400/40 focus-within:ring-2 focus-within:ring-violet-400/10">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                   <input
                     value={historyQuery}
                     onChange={(event) => setHistoryQuery(event.target.value)}
-                    placeholder="Search conversations"
+                    placeholder="Search chats or messages…"
                     aria-label="Search conversations"
-                    className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-slate-200 outline-none placeholder:text-slate-500"
+                    className="min-w-0 flex-1 bg-transparent py-2 text-[11px] text-slate-200 outline-none placeholder:text-slate-500"
                   />
+                  {historyQuery && <button type="button" onClick={() => setHistoryQuery('')} className="rounded p-0.5 text-slate-500 hover:text-white" aria-label="Clear search"><X className="h-3 w-3" /></button>}
                 </div>
-                <div className="mb-1.5 flex flex-wrap gap-1.5">
-                  <button type="button" onClick={exportConversations} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><Download className="h-3 w-3" />Export backup</button>
-                  <button type="button" onClick={() => backupRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><Upload className="h-3 w-3" />Import backup</button>
-                  <button type="button" onClick={exportCurrentConversation} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><FileText className="h-3 w-3" />Save chat as .md</button>
+                <div className="mb-2 grid grid-cols-3 gap-1.5">
+                  <button type="button" onClick={exportConversations} className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-violet-400/15 bg-violet-400/[0.06] px-1.5 py-2 text-[9px] font-semibold text-violet-200 transition-colors hover:border-violet-300/30 hover:bg-violet-400/10"><Download className="h-3 w-3 shrink-0" />Backup</button>
+                  <button type="button" onClick={() => backupRef.current?.click()} className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-white/[0.07] bg-white/[0.025] px-1.5 py-2 text-[9px] font-semibold text-slate-300 transition-colors hover:bg-white/[0.07]"><Upload className="h-3 w-3 shrink-0" />Import</button>
+                  <button type="button" onClick={exportCurrentConversation} disabled={!active} className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-white/[0.07] bg-white/[0.025] px-1.5 py-2 text-[9px] font-semibold text-slate-300 transition-colors hover:bg-white/[0.07] disabled:opacity-40"><FileText className="h-3 w-3 shrink-0" />Save .md</button>
                   <input ref={backupRef} type="file" accept=".json,application/json" className="hidden" aria-label="Import ASTRA backup" onChange={(event) => { importBackupFile(event.target.files?.[0]); event.target.value = ''; }} />
                 </div>
-                <div className="max-h-36 space-y-1 overflow-y-auto">
-                {filteredConversations.length === 0 && <p className="px-2 py-3 text-[11px] text-slate-400">No conversation matches this search.</p>}
-                {filteredConversations.map((conversation) => (
-                  <div key={conversation.id} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${conversation.id === active?.id ? 'bg-cyan-500/10' : 'hover:bg-white/5'}`}>
-                    {renaming === conversation.id ? (
-                      <input
-                        autoFocus
-                        value={renameValue}
-                        onChange={(event) => setRenameValue(event.target.value)}
-                        onBlur={() => {
-                          setConversations((current) => current.map((item) => item.id === conversation.id ? { ...item, title: renameValue.trim() || 'Untitled' } : item));
-                          setRenaming(null);
-                        }}
-                        onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur(); }}
-                        className="min-w-0 flex-1 rounded bg-black/40 px-2 py-1 text-xs outline-none"
-                      />
-                    ) : (
-                      <button onClick={() => { setActiveId(conversation.id); setDoc(null); setSourceFile(null); setNotice(null); setHistoryOpen(false); }} className="min-w-0 flex-1 truncate text-left text-xs text-slate-200">{conversation.title}</button>
-                    )}
-                    <button onClick={() => { setRenaming(conversation.id); setRenameValue(conversation.title); }} className="p-1 text-slate-400 hover:text-cyan-300" aria-label="Rename conversation"><Pencil className="h-3 w-3" /></button>
-                    <button onClick={() => removeConversation(conversation.id)} className="p-1 text-slate-400 hover:text-rose-400" aria-label="Delete conversation"><Trash2 className="h-3 w-3" /></button>
-                  </div>
-                ))}
+                <div className="max-h-40 space-y-1 overflow-y-auto pr-0.5 [scrollbar-width:thin] [scrollbar-color:rgba(148,163,184,.2)_transparent]">
+                  {filteredConversations.length === 0 && (
+                    <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3 py-4 text-center">
+                      <Search className="mx-auto mb-1.5 h-4 w-4 text-slate-500" />
+                      <p className="text-[10px] font-semibold text-slate-300">No matching conversations</p>
+                      <p className="mt-0.5 text-[9px] text-slate-500">Try another title or message keyword.</p>
+                    </div>
+                  )}
+                  {filteredConversations.map((conversation) => (
+                    <div key={conversation.id} className={`group flex items-center gap-2 rounded-xl border px-2 py-2 transition-colors ${conversation.id === active?.id ? 'border-cyan-400/20 bg-cyan-400/[0.08]' : 'border-transparent bg-white/[0.015] hover:border-white/[0.07] hover:bg-white/[0.045]'}`}>
+                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${conversation.id === active?.id ? 'bg-cyan-400/10 text-cyan-200' : 'bg-white/[0.04] text-slate-500'}`}><MessageCircle className="h-3.5 w-3.5" /></div>
+                      {renaming === conversation.id ? (
+                        <input
+                          autoFocus
+                          value={renameValue}
+                          onChange={(event) => setRenameValue(event.target.value)}
+                          onBlur={() => {
+                            setConversations((current) => current.map((item) => item.id === conversation.id ? { ...item, title: renameValue.trim() || 'Untitled' } : item));
+                            setRenaming(null);
+                          }}
+                          onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur(); if (event.key === 'Escape') setRenaming(null); }}
+                          className="min-w-0 flex-1 rounded-md border border-violet-400/30 bg-black/30 px-2 py-1.5 text-[11px] text-white outline-none focus:ring-2 focus:ring-violet-400/20"
+                          aria-label="Rename conversation"
+                        />
+                      ) : (
+                        <button onClick={() => { setActiveId(conversation.id); setDoc(null); setSourceFile(null); setNotice(null); setHistoryOpen(false); }} className="min-w-0 flex-1 text-left" aria-current={conversation.id === active?.id ? 'true' : undefined}>
+                          <span className="block truncate text-[11px] font-semibold text-slate-100">{conversation.title || 'Untitled conversation'}</span>
+                          <span className="mt-0.5 block text-[9px] text-slate-500">{conversation.messages.filter((message) => message.role === 'user').length} messages · {new Date(conversation.updated).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+                        </button>
+                      )}
+                      {conversation.id === active?.id && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,.65)]" />}
+                      <button onClick={() => { setRenaming(conversation.id); setRenameValue(conversation.title); }} className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-white/10 hover:text-cyan-300" aria-label="Rename conversation" title="Rename"><Pencil className="h-3 w-3" /></button>
+                      <button onClick={() => removeConversation(conversation.id)} className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-rose-500/10 hover:text-rose-300" aria-label="Delete conversation" title="Delete"><Trash2 className="h-3 w-3" /></button>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
