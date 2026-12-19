@@ -62,8 +62,8 @@ const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? c
 const welcome = (): ChatMessage => ({
   id: newId(),
   role: 'assistant',
-  text: 'Hi, I am **Ask NOVA**. I can do maths and statistics, differentiate and integrate polynomials, solve linear systems, matrices, complex numbers, probability and sequences, read PDF, DOCX, XLSX, CSV, JSON and text files, analyze datasets, export CSV, review code and run multi-step flows with local engines and the live tool registry. I do not invent answers. General knowledge needs a language model, and none is connected.',
-  meta: 'Local assistant',
+  text: 'Hi, I’m **ASTRA**, your NOVA companion. I can help with maths, documents, data, code and everyday tasks. What would you like to work on?',
+  meta: 'ASTRA',
   time: Date.now(),
 });
 
@@ -383,25 +383,25 @@ export const NovaHelpBot: React.FC = () => {
   return (
     <>
       {!open && (
-        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_8px_26px_rgba(79,70,229,0.36)] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open Ask NOVA">
-          <MessageCircle className="h-[18px] w-[18px] sm:h-5 sm:w-5" /><span className="hidden text-sm font-bold sm:inline">Ask NOVA</span><span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-[#111827] sm:static sm:h-2 sm:w-2 sm:ring-white/20" />
+        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_8px_26px_rgba(79,70,229,0.36)] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open ASTRA">
+          <MessageCircle className="h-[18px] w-[18px] sm:h-5 sm:w-5" /><span className="hidden text-sm font-bold sm:inline">ASTRA</span><span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-[#111827] sm:static sm:h-2 sm:w-2 sm:ring-white/20" />
         </button>
       )}
 
       {open && (
         <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[420px] sm:top-4 sm:bottom-4 sm:right-4 sm:w-[min(500px,calc(100vw-2rem))]">
-          <section className="pointer-events-auto w-full h-[min(74dvh,680px)] min-h-[380px] sm:h-full sm:max-h-[900px] overflow-hidden rounded-3xl border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.65)] flex flex-col text-slate-100" aria-label="Ask NOVA assistant" role="dialog" aria-modal="false">
+          <section className="pointer-events-auto w-full h-[min(74dvh,680px)] min-h-[380px] sm:h-full sm:max-h-[900px] overflow-hidden rounded-3xl border border-slate-700/80 bg-[#07101f] shadow-[0_24px_80px_rgba(2,6,23,0.65)] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
             <header className="shrink-0 px-4 pt-3 sm:pt-[max(0.8rem,env(safe-area-inset-top))] pb-2.5 bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 text-white flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center"><Bot className="w-4.5 h-4.5" /></div>
-                <div className="min-w-0"><div className="font-bold text-sm">Ask NOVA</div><div className="text-[10px] text-white/80">{toolCount} tools · local engines · no AI model</div></div>
+                <div className="min-w-0"><div className="font-bold text-sm">ASTRA</div><div className="text-[10px] text-white/80">Your NOVA companion</div></div>
               </div>
               <div className="flex items-center gap-0.5">
                 {chatMode && <button onClick={addConversation} className="p-2 rounded-xl hover:bg-white/15" aria-label="New conversation" title="New conversation"><Plus className="w-4 h-4" /></button>}
                 {chatMode && <button onClick={() => setHistoryOpen((value) => !value)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Conversation history" title="History"><History className="w-4 h-4" /></button>}
                 {chatMode && currentTool && <button onClick={() => setChatMode(false)} className="px-2 py-2 rounded-xl text-[11px] font-semibold hover:bg-white/15">Tool guide</button>}
                 {chatMode && <button onClick={clearActive} className="p-2 rounded-xl hover:bg-white/15" aria-label="Clear conversation" title="Clear"><RotateCcw className="w-4 h-4" /></button>}
-                <button onClick={() => setOpen(false)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close Ask NOVA"><X className="w-5 h-5" /></button>
+                <button onClick={() => setOpen(false)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close ASTRA"><X className="w-5 h-5" /></button>
               </div>
             </header>
 
@@ -421,7 +421,7 @@ export const NovaHelpBot: React.FC = () => {
                   <button type="button" onClick={exportConversations} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><Download className="h-3 w-3" />Export backup</button>
                   <button type="button" onClick={() => backupRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><Upload className="h-3 w-3" />Import backup</button>
                   <button type="button" onClick={exportCurrentConversation} className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-white/5"><FileText className="h-3 w-3" />Save chat as .md</button>
-                  <input ref={backupRef} type="file" accept=".json,application/json" className="hidden" aria-label="Import Ask NOVA backup" onChange={(event) => { importBackupFile(event.target.files?.[0]); event.target.value = ''; }} />
+                  <input ref={backupRef} type="file" accept=".json,application/json" className="hidden" aria-label="Import ASTRA backup" onChange={(event) => { importBackupFile(event.target.files?.[0]); event.target.value = ''; }} />
                 </div>
                 <div className="max-h-36 space-y-1 overflow-y-auto">
                 {filteredConversations.length === 0 && <p className="px-2 py-3 text-[11px] text-slate-400">No conversation matches this search.</p>}
@@ -514,7 +514,7 @@ export const NovaHelpBot: React.FC = () => {
                   {messages.map((message) => (
                     <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                       <div className={message.role === 'user' ? 'max-w-[90%] rounded-2xl rounded-br-md bg-indigo-600 px-3.5 py-2.5 text-sm text-white whitespace-pre-wrap' : `max-w-[96%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm ${message.error ? 'border-rose-500/40 bg-rose-950/30' : 'border-slate-700 bg-slate-900/90'}`}>
-                        {message.role === 'assistant' && <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-bold text-cyan-300"><Sparkles className="w-3 h-3" /> ASK NOVA</span><span className="text-[9px] text-slate-500">{timeLabel(message.time)}</span></div>}
+                        {message.role === 'assistant' && <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-bold text-cyan-300"><Sparkles className="w-3 h-3" /> ASTRA</span><span className="text-[9px] text-slate-500">{timeLabel(message.time)}</span></div>}
                         {message.role === 'user' ? (
                           editingId === message.id ? (
                             <div className="space-y-2">
@@ -562,7 +562,7 @@ export const NovaHelpBot: React.FC = () => {
                         {message.links && message.links.length > 0 && <div className="mt-2.5 flex flex-wrap gap-1.5">{message.links.map((link) => <button key={link.path + link.label} onClick={() => { navigate(link.path); setOpen(false); }} className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-300">{link.label}<ChevronRight className="w-3 h-3" /></button>)}</div>}
                         {message.role === 'assistant' && (
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-700/60 pt-1.5">
-                            <span className="text-[9px] text-slate-500">{message.meta || 'Local assistant'}</span>
+                            <span className="text-[9px] text-slate-500">{message.meta || 'ASTRA'}</span>
                             <div className="flex items-center gap-1">
                               <button onClick={() => copyMessage(message)} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label="Copy response" title="Copy response">{copiedId === message.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}</button>
                               <button onClick={() => downloadAnswer(message)} className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300" aria-label="Download answer as Markdown" title="Download as .md"><Download className="h-3 w-3" /></button>
@@ -614,7 +614,7 @@ export const NovaHelpBot: React.FC = () => {
                       }}
                       placeholder={placeholders[mode]}
                       className="max-h-[120px] min-h-[38px] min-w-0 flex-1 resize-none rounded-xl bg-slate-900 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-cyan-400/40"
-                      aria-label="Ask NOVA message"
+                      aria-label="Message ASTRA"
                     />
                     {busy ? (
                       <button type="button" onClick={stop} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white" aria-label="Stop"><Square className="h-3.5 w-3.5" /></button>
@@ -622,7 +622,6 @@ export const NovaHelpBot: React.FC = () => {
                       <button type="submit" disabled={!input.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:opacity-40" aria-label="Send message"><Send className="h-4 w-4" /></button>
                     )}
                   </div>
-                  <p className="mt-1.5 text-center text-[9px] text-slate-500">Local engines + live tool registry. No cloud AI model is connected.</p>
                 </form>
               </>
             )}
