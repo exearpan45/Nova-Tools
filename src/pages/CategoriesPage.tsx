@@ -41,7 +41,10 @@ export const CategoriesPage: React.FC = () => {
         </div>
       </header>
 
-      <CategoryExplorer tools={tools} onOpenSuite={openSuite} onOpenTool={(slug) => navigate(`/tools/${slug}`)} />
+      <section aria-label="Tool categories">
+        <h2 className="sr-only">Tool categories</h2>
+        <CategoryExplorer tools={tools} onOpenSuite={openSuite} onOpenTool={(slug) => navigate(`/tools/${slug}`)} />
+      </section>
 
       {featured.length > 0 && (
         <section className="space-y-4">

@@ -17,7 +17,7 @@ export const GuidesPage: React.FC = () => {
   }, [query, activeCategory]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
       <header className="rounded-3xl border border-violet-500/15 bg-gradient-to-br from-white via-violet-50/60 to-cyan-50/60 p-6 shadow-lg dark:from-[#10182B] dark:via-[#11142B] dark:to-[#0B1B2A] sm:p-10">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-violet-600 dark:text-violet-300">NOVA TOOLS · LEARNING LIBRARY</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">Guides & tutorials</h1>
@@ -50,6 +50,6 @@ export const GuidesPage: React.FC = () => {
       </section>
 
       {filteredGuides.length === 0 && <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">No guides match that search. Try a broader topic or clear the filter.</p>}
-    </main>
+    </div>
   );
 };

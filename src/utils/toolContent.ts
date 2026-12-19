@@ -1,4 +1,19 @@
 import type { FAQItem, ToolDefinition } from '../types';
+import { GUIDES } from '../data/guidesData';
+import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
+
+const GENERIC_HOW_TO_STEPS = [
+  'Open the tool interface.',
+  'Enter or select the required input.',
+  'Review the result and use the available copy or download action.',
+];
+
+function isGenericHowTo(steps: string[] | undefined): boolean {
+  return Boolean(
+    steps && steps.length === GENERIC_HOW_TO_STEPS.length &&
+    steps.every((step, index) => step === GENERIC_HOW_TO_STEPS[index]),
+  );
+}
 
 /**
  * Build the visible FAQ list for a tool.
@@ -12,11 +27,11 @@ import type { FAQItem, ToolDefinition } from '../types';
 export function getToolFaqs(tool: ToolDefinition): FAQItem[] {
   const result: FAQItem[] = [];
   const seen = new Set<string>();
-  const add = (question: string, answer: string) => {
+  const add = (question: string, answer: string, minimumLength = 0) => {
     const q = question.trim();
     const a = answer.trim();
     const key = q.toLowerCase();
-    if (!q || !a || seen.has(key)) return;
+    if (!q || !a || a.length < minimumLength || seen.has(key)) return;
     seen.add(key);
     result.push({ question: q, answer: a });
   };
@@ -25,28 +40,51 @@ export function getToolFaqs(tool: ToolDefinition): FAQItem[] {
 
   if (result.length >= 5) return result;
 
+  // Generated FAQs must add useful tool-specific detail. Very short notes and
+  // legacy placeholder instructions are skipped rather than repeated across pages.
   const what = (tool.whatItDoes || []).filter(Boolean);
   if (what.length || tool.description) {
-    add(`What does ${tool.name} do?`, what.length ? what.join(' ') : tool.description);
+    add(`What does ${tool.name} do?`, what.length ? what.join(' ') : tool.description, 40);
   }
-  if (result.length < 5 && tool.howToUse?.length) {
-    add(`How do I use the ${tool.name}?`, tool.howToUse.map((step, index) => `${index + 1}. ${step}`).join(' '));
+  if (result.length < 5 && tool.howToUse?.length && !isGenericHowTo(tool.howToUse)) {
+    add(`How do I use the ${tool.name}?`, tool.howToUse.map((step, index) => `${index + 1}. ${step}`).join(' '), 40);
   }
   if (result.length < 5 && tool.example) {
     const note = tool.example.note ? ` ${tool.example.note}` : '';
     add(
       `What is an example of the ${tool.name}?`,
       `Input: ${tool.example.input}. Expected output: ${tool.example.output}.${note}`,
+      40,
     );
   }
   if (result.length < 5 && tool.howItWorks) {
-    add(`How does the ${tool.name} work?`, tool.howItWorks);
+    add(`How does the ${tool.name} work?`, tool.howItWorks, 40);
   }
   if (result.length < 5 && tool.privacyInfo) {
-    add(`Does the ${tool.name} send my data to a server?`, tool.privacyInfo);
+    add(`Does the ${tool.name} send my data to a server?`, tool.privacyInfo, 40);
   }
 
   return result;
+}
+
+/**
+ * Pick up to three genuinely related guides for a tool: guides that link to
+ * the tool itself come first, then guides that link to the tool's suite page.
+ */
+export function getToolRelatedGuides(tool: ToolDefinition, limit = 3): (typeof GUIDES)[number][] {
+  const suitePath = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite)?.path;
+  const toolPath = `/tools/${tool.slug}`;
+  return GUIDES.map((guide, index) => {
+    const paths = guide.relatedLinks.map((link) => link.path);
+    let score = 0;
+    if (paths.includes(toolPath)) score += 10;
+    if (suitePath && paths.includes(suitePath)) score += 5;
+    return { guide, score, index };
+  })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, limit)
+    .map((entry) => entry.guide);
 }
 
 /**

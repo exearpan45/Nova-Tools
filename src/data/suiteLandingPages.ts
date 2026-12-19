@@ -14,8 +14,8 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'image',
     path: '/image-tools',
     name: 'Image Studio',
-    title: 'Free Online Image Tools — Compress, Resize & Convert | NOVA Tools',
-    description: 'Compress, resize, inspect and prepare images with free browser-based image tools. Compare formats, adjust dimensions and export files locally without creating an account.',
+    title: 'Free Image Tools — Compress, Resize & Convert | NOVA Tools',
+    description: 'Compress, resize, inspect and prepare images with free browser-based tools. Compare formats, adjust dimensions and export files locally without an account.',
     faqs: [
       { question: 'Can I resize or compress an image without uploading it?', answer: 'Supported image operations run in your browser. Select a local image, choose the available settings, preview the result and download the exported file.' },
       { question: 'Which image formats can I use?', answer: 'Supported formats depend on the selected tool and browser. Check each tool page for its accepted input and output formats before processing a large batch.' },
@@ -26,7 +26,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'pdf',
     path: '/pdf-tools',
     name: 'PDF & Files',
-    title: 'Free Online PDF Tools — Merge, Split, Rotate & Convert | NOVA Tools',
+    title: 'Free PDF Tools — Merge, Split & Convert | NOVA Tools',
     description: 'Work with PDF files in your browser. Merge documents, extract or reorder pages, rotate pages, convert supported images to PDF and inspect local file details.',
     faqs: [
       { question: 'Can I merge PDF files in a chosen order?', answer: 'Yes. Add the documents in the order you want, review the file list and use the merge tool to create a combined PDF.' },
@@ -38,7 +38,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'text',
     path: '/text-typography-tools',
     name: 'Text & Typography',
-    title: 'Free Online Text Tools — Word Count, Case, Sort & Compare | NOVA Tools',
+    title: 'Text & Typography Tools — Count, Case & Sort | NOVA Tools',
     description: 'Count words and characters, change text case, clean whitespace, sort lines, compare text and make common writing transformations with browser-based utilities.',
     faqs: [
       { question: 'Can I compare two versions of a document?', answer: 'Use the text comparison tool to inspect additions and removals between two text inputs. For important documents, keep the original files as a backup.' },
@@ -50,8 +50,8 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'developer',
     path: '/developer-tools',
     name: 'Developer Tools',
-    title: 'Free Online Developer Tools — JSON, Base64, Regex & Hashes | NOVA Tools',
-    description: 'Format and validate JSON, encode or decode Base64, inspect URLs, test regular expressions, calculate hashes and use practical browser-based web development helpers.',
+    title: 'Free Developer Tools — JSON, Regex & Base64 | NOVA Tools',
+    description: 'Format JSON, encode Base64, inspect URLs, test regex, calculate hashes and use practical browser-based web development helpers.',
     faqs: [
       { question: 'Can I paste production credentials into developer tools?', answer: 'Avoid entering API keys, passwords, access tokens or private customer data into any website. Use non-sensitive sample values when testing.' },
       { question: 'Does the JSON formatter validate syntax?', answer: 'The formatter parses the supplied JSON and reports syntax errors before formatting or minifying valid input.' },
@@ -62,8 +62,8 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'student',
     path: '/student-tools',
     name: 'Student & Academic',
-    title: 'Free Student Tools — Study Calculators, Science & References | NOVA Tools',
-    description: 'Use practical academic utilities for grades, fractions, scientific calculations, periodic-table reference and study-session planning in one browser-based collection.',
+    title: 'Free Student Tools — Study & Science Helpers | NOVA Tools',
+    description: 'Use practical academic tools for grades, fractions, scientific calculations, periodic-table reference and study-session planning in your browser.',
     faqs: [
       { question: 'Are the academic tools suitable for learning?', answer: 'They can help check calculations and explore reference information. Follow your course requirements and show the reasoning when an assignment asks for working.' },
       { question: 'Can I use the periodic table as a study reference?', answer: 'The periodic-table tool provides element information for quick reference. Verify details against your textbook or official course material when accuracy is important.' },
@@ -74,7 +74,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'calculators',
     path: '/calculators',
     name: 'Calculators',
-    title: 'Free Online Calculators — Everyday Maths & Date Calculations | NOVA Tools',
+    title: 'Free Online Calculators — Everyday Maths | NOVA Tools',
     description: 'Calculate percentages, discounts, dates, time intervals, grades and common mathematical values with clear browser-based calculators and worked inputs.',
     faqs: [
       { question: 'Are calculator results rounded?', answer: 'Rounding and displayed precision can differ by calculator. Check the units and decimal places shown with each result before using it elsewhere.' },
@@ -86,7 +86,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'web',
     path: '/web-network-tools',
     name: 'Web & Network',
-    title: 'Free Web & Network Tools — URLs, QR Codes & Web Utilities | NOVA Tools',
+    title: 'Free Web & Network Tools — URLs & QR Codes | NOVA Tools',
     description: 'Inspect and transform URLs, create QR codes, check colour contrast and prepare common website metadata with practical web and network utilities.',
     faqs: [
       { question: 'Can I create a QR code for a website?', answer: 'Choose the URL option in QR Studio, enter the address, review the generated code and download the available image format.' },
@@ -98,7 +98,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'design',
     path: '/design-css-tools',
     name: 'Design & CSS',
-    title: 'Free Design & CSS Tools — Gradients, Shadows & Colour | NOVA Tools',
+    title: 'Free Design & CSS Tools — Gradients & Colour | NOVA Tools',
     description: 'Create CSS gradients, box shadows, colour palettes and reusable visual styles with live previews and copy-ready browser-based design utilities.',
     faqs: [
       { question: 'Can I copy generated CSS into my project?', answer: 'Yes. Review the generated declarations, copy the result and test it in your project because surrounding styles and browser support can affect the final appearance.' },
@@ -110,7 +110,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'security',
     path: '/security-crypto-tools',
     name: 'Security & Crypto',
-    title: 'Free Security Tools — Passwords, Hashes & Text Encryption | NOVA Tools',
+    title: 'Free Security Tools — Passwords, Hashes & Keys | NOVA Tools',
     description: 'Use browser-based security helpers for random password generation, password-strength feedback, checksums and local text encryption demonstrations.',
     faqs: [
       { question: 'Is a hash the same as encryption?', answer: 'No. A cryptographic hash is designed to be one-way, while encryption is designed to be reversible with the correct key or password.' },
@@ -122,8 +122,8 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'data',
     path: '/data-table-tools',
     name: 'Data & Tables',
-    title: 'Free Data & Table Tools — CSV, JSON & Format Conversion | NOVA Tools',
-    description: 'Inspect CSV tables and review rows, columns and values with a browser-based viewer. Related format-conversion utilities are available in the Everyday Utility suite.',
+    title: 'Free Data Tools — CSV, JSON & Table Converters | NOVA Tools',
+    description: 'Inspect CSV tables and review rows, columns and values with a browser-based viewer. Related format conversions are available in Everyday Utility.',
     faqs: [
       { question: 'Can I convert CSV data to JSON?', answer: 'Use the CSV viewer to inspect rows and columns. For CSV-to-JSON conversion, open the data-conversion utilities in the Everyday Utility suite and validate the output before using it in an application.' },
       { question: 'What happens when CSV fields contain commas?', answer: 'A CSV parser should respect quoted fields. If a file uses unusual delimiters or malformed quotes, inspect the output and correct the source before importing it elsewhere.' },
@@ -134,7 +134,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'writing',
     path: '/writing-markdown-tools',
     name: 'Writing & Markdown',
-    title: 'Free Writing Tools — Readability, Markdown & Text Review | NOVA Tools',
+    title: 'Free Writing Tools — Readability & Markdown | NOVA Tools',
     description: 'Review text readability, inspect sentence statistics and prepare Markdown content with lightweight browser-based writing utilities.',
     faqs: [
       { question: 'Does a readability score judge whether writing is good?', answer: 'No. A readability score is a rough indicator based on text features. It cannot judge accuracy, originality, tone or whether the writing suits its audience.' },
@@ -146,7 +146,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'kit',
     path: '/workshop-tools',
     name: 'NOVA Workshop',
-    title: 'NOVA Workshop — Free Converters, Checkers and Calculators | NOVA Tools',
+    title: 'NOVA Workshop — Free Converters & Checkers | NOVA Tools',
     description: 'Use practical browser tools for identifiers, JSON, XML, Base32, Base58, colour, time zones, pricing, pay and security checks.',
     faqs: [
       { question: 'Do Workshop tools send my data to a server?', answer: 'No. Each Workshop tool runs in your browser. File and text inputs are not uploaded by these tools.' },
@@ -158,7 +158,7 @@ export const SUITE_LANDING_PAGES: SuiteLandingPage[] = [
     suite: 'utility',
     path: '/everyday-utility-tools',
     name: 'Everyday Utility',
-    title: 'Free Everyday Utility Tools — Unit, Time & Number Converters | NOVA Tools',
+    title: 'Free Everyday Utility Tools — Converters & More | NOVA Tools',
     description: 'Convert common units, compare time values and generate random numbers with small, straightforward utilities for everyday tasks.',
     faqs: [
       { question: 'Do unit converters show the original and converted values?', answer: 'The converter displays the selected input and corresponding output. Check the unit labels carefully before copying a result.' },

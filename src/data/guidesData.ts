@@ -88,7 +88,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'choose-jpeg-png-webp-avif',
-    title: 'JPEG vs PNG vs WebP vs AVIF: Which Image Format Should You Choose?',
+    title: 'JPEG vs PNG vs WebP vs AVIF: Which Format to Choose?',
     description: 'Compare common image formats by transparency, photographic detail, file size and browser or platform compatibility.',
     category: 'Image Tools',
     readingTime: '5 min read',

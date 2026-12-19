@@ -133,11 +133,17 @@ if (/document\.title\s*=/.test(seoSource)) {
 }
 const titleSource = fs.readFileSync(path.join(root, 'src/utils/documentTitle.ts'), 'utf8');
 if (!titleSource.includes('document.title = title') || !titleSource.includes("const ROUTE_TITLES") ||
-    !titleSource.includes('TOOLS_BY_SLUG')) {
-  fail('The central document title manager is missing or does not resolve routes and tools.');
+    !titleSource.includes('getRouteSeo')) {
+  fail('The central document title manager is missing or does not resolve routes from shared SEO metadata.');
 }
-if (!indexHtml.includes('<title>NOVA Tools</title>')) {
-  fail('The base HTML document title must be NOVA Tools.');
+if (!indexHtml.includes('<title>NOVA Tools: 300+ Free Online Tools for Images, PDFs &amp; More</title>')) {
+  fail('The base HTML document title must use the homepage SEO title.');
+}
+if (!indexHtml.includes('<meta property="og:title" content="NOVA Tools: 300+ Free Online Tools for Images, PDFs &amp; More"')) {
+  fail('Homepage Open Graph title must match the homepage title.');
+}
+if (!indexHtml.includes('<meta name="twitter:title" content="NOVA Tools: 300+ Free Online Tools for Images, PDFs &amp; More"')) {
+  fail('Homepage Twitter title must match the homepage title.');
 }
 
 let manifest;
@@ -188,7 +194,7 @@ for (const url of locs) {
 
 // Verify that the initial HTML contains useful, route-specific content rather than an empty SPA mount.
 const homeHtml = read('index.html');
-if (!homeHtml.includes('<h1>NOVA Tools') || !homeHtml.includes('/tools/calculator')) {
+if (!homeHtml.includes('<h1>Find the tool that fits the job.</h1>') || !homeHtml.includes('/tools/calculator')) {
   fail('Homepage SEO fallback content is missing from the initial HTML.');
 }
 const calculatorHtml = read('tools/calculator/index.html');
@@ -227,15 +233,9 @@ for (const route of suiteRoutes) {
   }
 }
 
-const guideRoutes = [
-  '/guides/convert-images-to-pdf', '/guides/merge-pdf-files-in-order', '/guides/extract-pages-from-pdf',
-  '/guides/compress-images-for-web', '/guides/choose-jpeg-png-webp-avif', '/guides/resize-images-without-distortion',
-  '/guides/create-and-test-website-qr-codes', '/guides/make-a-wifi-qr-code-safely', '/guides/format-and-validate-json',
-  '/guides/convert-csv-to-json', '/guides/base64-is-encoding-not-encryption', '/guides/check-file-integrity-with-sha256',
-  '/guides/create-unique-passwords', '/guides/compare-two-text-versions', '/guides/clean-and-sort-text-lines',
-  '/guides/count-words-and-characters', '/guides/build-css-gradients', '/guides/check-colour-contrast',
-  '/guides/convert-units-and-data-sizes', '/guides/plan-a-balanced-study-session'
-];
+const guideRoutes = locs
+  .filter((url) => url.startsWith(`${BASE_URL}/guides/`))
+  .map((url) => new URL(url).pathname);
 if (!locs.includes(BASE_URL + '/guides')) fail('Guides index is missing from the sitemap.');
 const guidesIndexHtml = read(path.join('guides', 'index.html'));
 if (!guidesIndexHtml.includes('data-prerendered="true"') || (guidesIndexHtml.split('href="/guides/').length - 1) < 20) {
@@ -251,7 +251,7 @@ for (const route of guideRoutes) {
     fail('Guide article is missing prerendered content or related links: ' + route);
   }
 }
-if (guideRoutes.length !== 20) fail('Expected 20 original guide routes.');
+if (guideRoutes.length < 26) fail('Expected at least 26 guide routes in the sitemap.');
 if (!serviceWorker.includes('nova-tools-v3.0-brand-20261210-v7')) fail('Service worker cache version was not refreshed.');
 const dashboardHtml = read('dashboard/index.html');
 if (!/name="robots"\s+content="noindex, follow"/i.test(dashboardHtml)) {
@@ -274,9 +274,17 @@ for (const toolDir of fs.readdirSync(path.join(dist, 'tools'), { withFileTypes: 
   const schemaText = toolHtml.slice(schemaStart + '<script type="application/ld+json">'.length, schemaEnd);
   let schemas;
   try { schemas = JSON.parse(schemaText); } catch { fail(`Tool page /tools/${toolDir.name} has invalid JSON-LD.`); }
-  const schemaTypes = (Array.isArray(schemas) ? schemas : [schemas]).map((schema) => schema['@type']);
+  const schemaList = Array.isArray(schemas) ? schemas : [schemas];
+  const schemaTypes = schemaList.map((schema) => schema['@type']);
   if (!schemaTypes.includes('WebApplication') || !schemaTypes.includes('BreadcrumbList')) fail(`Tool page /tools/${toolDir.name} is missing WebApplication or BreadcrumbList schema.`);
   if (!schemaTypes.includes('FAQPage')) fail(`Tool page /tools/${toolDir.name} is missing FAQPage schema.`);
+  const breadcrumb = schemaList.find((schema) => schema['@type'] === 'BreadcrumbList');
+  if (!Array.isArray(breadcrumb?.itemListElement) || breadcrumb.itemListElement.length !== 4) {
+    fail(`Tool page /tools/${toolDir.name} breadcrumb must match the visible Home > Tools > Suite > Tool trail.`);
+  }
+  if (schemaList.some((schema) => schema.aggregateRating || schema.review)) {
+    fail(`Tool page /tools/${toolDir.name} must not contain invented rating or review markup.`);
+  }
   if (!/name="robots"\s+content="index, follow"/i.test(toolHtml)) fail(`Tool page /tools/${toolDir.name} must be indexable.`);
   if ((toolHtml.split('href="/tools/').length - 1) < 4) fail(`Tool page /tools/${toolDir.name} needs at least four related tool links.`);
 }

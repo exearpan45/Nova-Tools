@@ -11,9 +11,9 @@ import { ToolDispatcher } from '../tools/ToolDispatcher';
 import { copyToClipboard } from '../utils/clipboard';
 import { ToolRating } from '../components/ToolRating';
 import { trackToolOpen } from '../utils/analytics';
-import { getToolFaqs, getToolRelatedTools } from '../utils/toolContent';
+import { getToolFaqs, getToolRelatedGuides, getToolRelatedTools } from '../utils/toolContent';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
-import { updatePageSeo } from '../utils/seo';
+import { getToolBreadcrumb } from '../utils/toolBreadcrumb';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
@@ -29,16 +29,6 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
   useEffect(() => {
     addRecent(tool.slug);
     trackToolOpen(tool.slug, tool.suite);
-    try {
-      updatePageSeo({
-        title: tool.seoTitle || `${tool.name} | NOVA Tools`,
-        description: tool.seoDescription || tool.description,
-        canonicalPath: `/tools/${tool.slug}`,
-        tool,
-      });
-    } catch {
-      // Metadata refresh must never prevent a tool from rendering.
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [tool.slug]);
 
@@ -47,18 +37,20 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
 
   if (!isAvailable(tool.slug)) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h1 className="text-2xl font-black text-slate-900 dark:text-white">This tool is temporarily unavailable</h1>
           <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">The NOVA Tools owner has temporarily disabled or hidden this tool. Please explore the available tools instead.</p>
           <button type="button" onClick={() => navigate('/tools')} className="mt-6 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white">Browse available tools</button>
         </div>
-      </main>
+      </div>
     );
   }
 
   const suiteRoute = SUITE_ROUTE_BY_ID[tool.suite] || `/tools?suite=${suite.id}`;
+  const toolBreadcrumb = getToolBreadcrumb(tool);
   const relatedTools = getToolRelatedTools(tool, visibleTools, 6);
+  const relatedGuides = getToolRelatedGuides(tool, 3);
   const toolFaqs = getToolFaqs(tool);
 
   const handleShare = async () => {
@@ -93,12 +85,12 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
           </a>
           <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
           <a
-            href={suiteRoute}
-            onClick={(event) => { event.preventDefault(); navigate(suiteRoute); }}
+            href={toolBreadcrumb.path}
+            onClick={(event) => { event.preventDefault(); navigate(toolBreadcrumb.path); }}
             className="font-medium hover:underline"
             style={{ color: suite.accentColor }}
           >
-            {suite.name}
+            {toolBreadcrumb.name}
           </a>
           <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
           <span aria-current="page" className="text-slate-700 dark:text-slate-300 font-semibold">{tool.name}</span>
@@ -169,6 +161,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
 
       {/* Main Tool Interface */}
       <section className="nova-tool-workbench" aria-label={`${tool.name} workspace`}>
+        <h2 className="sr-only">Interactive {tool.name} workspace</h2>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/60 pb-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-violet-600 dark:text-violet-300">NOVA WORKSPACE</p>
@@ -263,13 +256,36 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
         )}
       </article>
 
+      {/* Related Guides */}
+      {relatedGuides.length > 0 && (
+        <section className="space-y-3 sm:space-y-4 pt-4 sm:pt-6" aria-labelledby="tool-related-guides-heading">
+          <h2 id="tool-related-guides-heading" className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            Related guides
+          </h2>
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4">
+            {relatedGuides.map((guide) => (
+              <li key={guide.slug}>
+                <a
+                  href={'/guides/' + guide.slug}
+                  onClick={(event) => { event.preventDefault(); navigate('/guides/' + guide.slug); }}
+                  className="block h-full rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-3 sm:p-4 hover:border-violet-400/60 transition-all group"
+                >
+                  <span className="block text-xs font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-cyan-200 transition-colors">{guide.title}</span>
+                  <span className="mt-1 block text-[11px] leading-5 text-slate-500 dark:text-slate-400">{guide.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Related Suite Tools */}
       {relatedTools.length > 0 && (
         <div className="space-y-3 sm:space-y-4 pt-4 sm:pt-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
               Related Tools in {suite.name}
-            </h3>
+            </h2>
             <a
               href={suiteRoute}
               onClick={(event) => { event.preventDefault(); navigate(suiteRoute); }}
@@ -283,7 +299,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
             {relatedTools.map((rt) => (
               <li key={rt.slug}>
                 <a href={'/tools/' + rt.slug} onClick={(event) => { event.preventDefault(); navigate('/tools/' + rt.slug); }} className="block h-full p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-cyan-500/40 transition-all group">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 transition-colors line-clamp-1">{rt.name}</h4>
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 transition-colors line-clamp-1">{rt.name}</h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">{rt.description}</p>
                 </a>
               </li>

@@ -64,7 +64,7 @@ export const Output: React.FC<{ value: string; label?: string; filename?: string
   if (!value) return null;
   return (
     <ToolResultContainer status="success" label={label}>
-      <ToolResultHeader title={label} status="success" statusLabel="Ready" headingLevel={4} />
+      <ToolResultHeader title={label} status="success" statusLabel="Ready" headingLevel={3} />
       <ToolResultActions label={`${label} actions`}>
         <ToolResultCopyButton value={value} />
         <ToolResultDownloadButton value={value} filename={filename} mime={mime || 'text/plain;charset=utf-8'} />

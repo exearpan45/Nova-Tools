@@ -30,7 +30,7 @@ export const VisualFinderPage: React.FC = () => {
             <WandSparkles className="h-3.5 w-3.5" /> NOVA Visual Finder
           </span>
           <h1 className="mt-5 text-4xl font-extrabold leading-[1.02] tracking-[-.05em] sm:text-6xl">
-            Say what you need.
+            Say what you need.{' '}
             <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">We find the tool.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">

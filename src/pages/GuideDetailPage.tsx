@@ -6,10 +6,10 @@ interface GuideDetailPageProps {
 }
 
 export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ guide }) => (
-  <main className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
+  <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
     <article className="space-y-7">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500 dark:text-slate-400">
-        <a href="/" className="underline">Home</a> / <a href="/guides" className="underline">Guides</a> / {guide.category}
+        <a href="/" className="underline">Home</a> / <a href="/guides" className="underline">Guides</a> / {guide.title}
       </nav>
       <header className="rounded-3xl border border-violet-500/15 bg-gradient-to-br from-white via-violet-50/60 to-cyan-50/60 p-6 shadow-lg dark:from-[#10182B] dark:via-[#11142B] dark:to-[#0B1B2A] sm:p-9">
         <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">
@@ -38,5 +38,5 @@ export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ guide }) => (
       </section>
       <p className="text-sm text-slate-500 dark:text-slate-400"><a href="/guides" className="font-semibold text-violet-600 underline dark:text-violet-300">Browse all guides</a> · <a href="/tools" className="font-semibold text-violet-600 underline dark:text-violet-300">Explore all tools</a></p>
     </article>
-  </main>
+  </div>
 );

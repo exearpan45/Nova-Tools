@@ -6,8 +6,12 @@ import { SUITES_DATA } from '../src/data/suitesData';
 import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
 import { GUIDES } from '../src/data/guidesData';
 import { DEFAULT_WORKFLOWS } from '../src/data/workflowsData';
-import { titleForPath } from '../src/utils/documentTitle';
-import { getToolFaqs, getToolRelatedTools } from '../src/utils/toolContent';
+import { getToolFaqs, getToolRelatedGuides, getToolRelatedTools } from '../src/utils/toolContent';
+import { STATIC_PAGE_SEO_BY_PATH, STATIC_PAGES_SEO } from '../src/data/staticPageSeo';
+import { CATEGORY_LANDING_BY_PATH, CATEGORY_LANDING_PAGES } from '../src/data/categoryLandingPages';
+import { HOMEPAGE_FAQS } from '../src/data/homepageFaqs';
+import { buildRouteSchemas } from '../src/utils/seoStructuredData';
+import { getToolBreadcrumb } from '../src/utils/toolBreadcrumb';
 import type { ToolSuite } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,18 +20,13 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist');
 const BASE_URL = 'https://nova-tools-dun.vercel.app';
 
-const CATEGORY_HUB_PATHS: Record<string, string> = {
-  'Calculators': '/calculators', 'Converters': '/converters', 'Generators': '/generators',
-  'Text Tools': '/text-tools', 'Developer Tools': '/developer-tools'
-};
-
 type StaticPage = { path: string; title: string; description: string; category?: string; suite?: ToolSuite; guideSlug?: string };
 
 const STATIC_PAGES: StaticPage[] = [
   {
     path: '/dashboard',
     title: 'Command Dashboard — NOVA Tools',
-    description: 'Personalized utility dashboard with pinned favorites, recent operations, and quick launchpad for 100+ browser-based tools.'
+    description: 'Personalized utility dashboard with pinned favorites, recent operations, and quick launchpad for browser-based tools.'
   },
   {
     path: '/workspace',
@@ -40,34 +39,22 @@ const STATIC_PAGES: StaticPage[] = [
     description: 'Save, categorize, edit, search, and export reusable code snippets, links, and templates directly in browser storage.'
   },
   {
-    path: '/calculators',
-    title: 'Free Online Calculators | NOVA Tools',
-    description: 'Free online calculators for percentages, dates, discounts, grades, scientific maths and everyday calculations.',
-    suite: 'calculators'
-  },
-  {
     path: '/converters',
-    title: 'Free Online Converters | NOVA Tools',
-    description: 'Free online unit, temperature, time, data and text converters with quick browser-based results.',
+    title: CATEGORY_LANDING_BY_PATH['/converters'].seoTitle,
+    description: CATEGORY_LANDING_BY_PATH['/converters'].description,
     category: 'Converters'
   },
   {
     path: '/generators',
-    title: 'Free Online Generators | NOVA Tools',
-    description: 'Free online generators for QR codes, passwords, UUIDs, random values, gradients and useful content.',
+    title: CATEGORY_LANDING_BY_PATH['/generators'].seoTitle,
+    description: CATEGORY_LANDING_BY_PATH['/generators'].description,
     category: 'Generators'
   },
   {
     path: '/text-tools',
-    title: 'Free Online Text Tools | NOVA Tools',
-    description: 'Free online text utilities to count, clean, compare, sort, transform and format text.',
+    title: CATEGORY_LANDING_BY_PATH['/text-tools'].seoTitle,
+    description: CATEGORY_LANDING_BY_PATH['/text-tools'].description,
     category: 'Text Tools'
-  },
-  {
-    path: '/developer-tools',
-    title: 'Free Online Developer Tools | NOVA Tools',
-    description: 'Free online developer utilities for JSON, Base64, URLs, JWTs, regex, hashes and web development.',
-    suite: 'developer'
   },
   {
     path: '/categories',
@@ -106,8 +93,8 @@ const STATIC_PAGES: StaticPage[] = [
   },
   {
     path: '/guides',
-    title: 'Guides & Tutorials | NOVA Tools',
-    description: 'Practical walkthroughs for PDFs, images, text, data, QR codes and everyday web tasks.'
+    title: STATIC_PAGE_SEO_BY_PATH['/guides'].title,
+    description: STATIC_PAGE_SEO_BY_PATH['/guides'].description
   },
   {
     path: '/browser-utilities',
@@ -122,7 +109,7 @@ const STATIC_PAGES: StaticPage[] = [
   {
     path: '/changelog',
     title: "What's New & Changelog — NOVA Tools",
-    description: 'Read the latest updates, release notes, and newly launched features in NOVA Tools 2.0.'
+    description: 'Read the latest updates, release notes, and newly launched features in NOVA Tools.'
   },
   {
     path: '/settings',
@@ -146,8 +133,8 @@ const STATIC_PAGES: StaticPage[] = [
   },
   {
     path: '/tools',
-    title: 'All Tools — NOVA Tools',
-    description: 'Explore free browser-based calculators, converters, PDF and image utilities, text tools, developer helpers, and everyday productivity tools.'
+    title: STATIC_PAGE_SEO_BY_PATH['/tools'].title,
+    description: STATIC_PAGE_SEO_BY_PATH['/tools'].description
   },
   {
     path: '/about',
@@ -157,7 +144,7 @@ const STATIC_PAGES: StaticPage[] = [
   {
     path: '/creator',
     title: 'Meet the Creator — NOVA Tools',
-    description: 'Meet Arpan Goswami, the creator and developer of NOVA Tools. Read about his interest in web development, software, artificial intelligence and practical digital products.'
+    description: 'Meet Arpan Goswami, the creator and developer of NOVA Tools. Read about his work in web development, software, AI and practical digital products.'
   },
   {
     path: '/contact',
@@ -185,7 +172,6 @@ const STATIC_PAGES: StaticPage[] = [
     description: 'Read important limitations for NOVA Tools calculators, converters, file utilities, technical outputs, and general-purpose information.'
   },
   ...SUITE_LANDING_PAGES
-    .filter((page) => page.path !== '/calculators' && page.path !== '/developer-tools')
     .map((page) => ({ path: page.path, title: page.title, description: page.description, suite: page.suite })),
   ...GUIDES.map((guide) => ({
     path: '/guides/' + guide.slug,
@@ -197,16 +183,12 @@ const STATIC_PAGES: StaticPage[] = [
 
 function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite, guideSlug?: string): string {
   let html = template;
+  const pathname = new URL(canonicalUrl).pathname.replace(/\/+$/, '') || '/';
 
-  // The tab title is the short route name (one route = one title). The richer
-  // SEO phrasing stays in og:title, the description, canonical and JSON-LD.
-  let tabTitle = 'NOVA Tools';
-  try {
-    tabTitle = titleForPath(new URL(canonicalUrl).pathname);
-  } catch {
-    tabTitle = 'NOVA Tools';
-  }
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${tabTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`);
+  // The prerendered document title is the full search-ready title. The client
+  // title manager reads the same shared metadata, so it stays unchanged after
+  // hydration.
+  html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
 
   // Replace meta description with a fully escaped attribute value so raw
   // angle brackets or ampersands cannot break crawler parsing.
@@ -215,37 +197,36 @@ function injectSeoMetadata(template: string, title: string, description: string,
     `<meta name="description" content="${escapeHtml(description)}" />`
   );
 
-  // Replace canonical
   html = html.replace(
     /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/i,
     `<link rel="canonical" href="${canonicalUrl}" />`
   );
 
-  // Replace OG URL
   html = html.replace(
     /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:url" content="${canonicalUrl}" />`
   );
 
-  // Replace OG Title
+  html = html.replace(
+    /<meta\s+property="og:type"\s+content=".*?"\s*\/?>/i,
+    `<meta property="og:type" content="${tool || guideSlug ? 'article' : 'website'}" />`
+  );
+
   html = html.replace(
     /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:title" content="${escapeHtml(title)}" />`
   );
 
-  // Replace OG Description
   html = html.replace(
     /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:description" content="${escapeHtml(description)}" />`
   );
 
-  // Replace Twitter Title
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/i,
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`
   );
 
-  // Replace Twitter Description
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/i,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`
@@ -257,137 +238,16 @@ function injectSeoMetadata(template: string, title: string, description: string,
     `<meta name="twitter:url" content="${canonicalUrl}" />`
   );
 
-  if (tool) {
-    const category = tool.category || 'Tools';
-    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite);
-    const categoryPath = suitePage?.path || CATEGORY_HUB_PATHS[category] || '/categories';
-    const breadcrumbName = suitePage?.name || category;
-    const schemas: Record<string, unknown>[] = [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: tool.name + ' - NOVA Tools',
-        alternateName: tool.name + ' Online',
-        url: canonicalUrl,
-        description: tool.seoDescription || tool.description,
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'All',
-        browserRequirements: 'Requires a modern browser with JavaScript enabled.',
-        isAccessibleForFree: true,
-        author: { '@type': 'Person', name: 'Arpan Goswami' },
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        keywords: tool.keywords || [],
-        featureList: tool.whatItDoes || []
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
-          { '@type': 'ListItem', position: 2, name: breadcrumbName, item: BASE_URL + categoryPath },
-          { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl }
-        ]
-      }
-    ];
-
-    const toolFaqs = getToolFaqs(tool);
-    if (toolFaqs.length) {
-      schemas.push({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: toolFaqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: { '@type': 'Answer', text: faq.answer }
-        }))
-      });
-    }
-
-    const routeJsonLd = JSON.stringify(schemas).replace(/</g, '\\u003c');
+  // Replace the first JSON-LD block (the route schema) while keeping the
+  // site-wide Organization and WebSite blocks from the base template. The
+  // client uses the same builder, so hydration does not alter structured data.
+  const schemas = buildRouteSchemas({ path: pathname, title, description, canonicalUrl, tool, suite, guideSlug });
+  if (schemas.length > 0) {
+    const routeJsonLd = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas).replace(/</g, '\\u003c');
     html = html.replace(
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       `<script type="application/ld+json">${routeJsonLd}</script>`
     );
-  } else if (suite) {
-    const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
-    const suiteTools = TOOLS_DATA.filter((tool) => tool.suite === suite);
-    const suiteName = suitePage?.name || SUITES_DATA[suite].name;
-    const schemas: Record<string, unknown>[] = [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: suiteName,
-        url: canonicalUrl,
-        description,
-        mainEntity: {
-          '@type': 'ItemList',
-          itemListElement: suiteTools.map((tool, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: tool.name,
-            url: BASE_URL + '/tools/' + tool.slug
-          }))
-        }
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
-          { '@type': 'ListItem', position: 2, name: 'Categories', item: BASE_URL + '/categories' },
-          { '@type': 'ListItem', position: 3, name: suiteName, item: canonicalUrl }
-        ]
-      }
-    ];
-    if (suitePage?.faqs.length) {
-      schemas.push({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: suitePage.faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: { '@type': 'Answer', text: faq.answer }
-        }))
-      });
-    }
-    const routeJsonLd = JSON.stringify(schemas).replace(/</g, '\\u003c');
-    html = html.replace(
-      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script type="application/ld+json">${routeJsonLd}</script>`
-    );
-  } else if (guideSlug) {
-    const guide = GUIDES.find((item) => item.slug === guideSlug);
-    if (guide) {
-      const wordCount = guide.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets || [])]).join(' ').split(' ').filter(Boolean).length;
-      const schemas: Record<string, unknown>[] = [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: guide.title,
-          description: guide.description,
-          articleSection: guide.category,
-          wordCount,
-          mainEntityOfPage: canonicalUrl,
-          author: { '@type': 'Organization', name: 'NOVA Tools' },
-          publisher: { '@type': 'Organization', name: 'NOVA Tools', url: BASE_URL }
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL + '/' },
-            { '@type': 'ListItem', position: 2, name: 'Guides', item: BASE_URL + '/guides' },
-            { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl }
-          ]
-        }
-      ];
-      const routeJsonLd = JSON.stringify(schemas).replace(/</g, String.fromCharCode(92) + 'u003c');
-      const jsonLdStart = html.indexOf('<script type="application/ld+json">');
-      if (jsonLdStart >= 0) {
-        const jsonLdEnd = html.indexOf('</script>', jsonLdStart) + '</script>'.length;
-        html = html.slice(0, jsonLdStart) + '<script type="application/ld+json">' + routeJsonLd + '</script>' + html.slice(jsonLdEnd);
-      }
-    }
   }
 
   return html;
@@ -400,9 +260,9 @@ function escapeHtml(value: unknown): string {
   })[character] || character);
 }
 
-const NOINDEX_ROUTES = new Set([
-  '/dashboard', '/workspace', '/clipboard-vault', '/settings', '/favorites', '/recent'
-]);
+const NOINDEX_ROUTES = new Set(
+  STATIC_PAGES_SEO.filter((page) => page.noindex).map((page) => page.path)
+);
 
 function withSeoFallback(template: string, content: string): string {
   return template.replace('<div id="root"></div>', '<div id="root" data-prerendered="true" aria-busy="true">' + content + '</div>');
@@ -434,14 +294,6 @@ function renderHomeSeoFallback(): string {
     { label: 'NOVA Flow', path: '/workflows', description: 'Connect supported tools into repeatable workflows.' },
     { label: 'Browser Utilities', path: '/browser-utilities', description: 'Explore helpful browser and device utilities.' }
   ];
-  const faqItems = [
-    ['What is NOVA Tools?', 'A collection of browser-based utilities, studios, tool categories and workflows for everyday tasks.'],
-    ['Are NOVA tools free to use?', 'The public tools are available to use without a paid subscription. Some personal workspace features may ask you to sign in.'],
-    ['Are my files uploaded when I use a tool?', 'Processing depends on the individual tool. Many utilities work locally in your browser; check each tool’s Privacy information.'],
-    ['How do I find a particular tool?', 'Use the homepage search or open the complete Tools directory to search by name, task or keyword.'],
-    ['Can I use NOVA on a phone?', 'NOVA pages are designed to adapt to mobile and desktop screens.'],
-    ['What is NOVA Flow?', 'NOVA Flow connects supported tools into step-by-step workflows.']
-  ];
   const list = (items: typeof TOOLS_DATA) => items.map((tool) =>
     '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
   ).join('');
@@ -460,13 +312,13 @@ function renderHomeSeoFallback(): string {
   const workflowsHtml = DEFAULT_WORKFLOWS.slice(0, 4).map((workflow) =>
     '<li><strong>' + escapeHtml(workflow.title) + '</strong> — ' + escapeHtml(workflow.description) + '</li>'
   ).join('');
-  const faqHtml = faqItems.map(([question, answer]) =>
-    '<details><summary>' + escapeHtml(question) + '</summary><p>' + escapeHtml(answer) + '</p></details>'
+  const faqHtml = HOMEPAGE_FAQS.map((faq) =>
+    '<details><summary>' + escapeHtml(faq.question) + '</summary><p>' + escapeHtml(faq.answer) + '</p></details>'
   ).join('');
 
   return '<div class="min-h-screen w-full"><div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">' +
     '<header aria-hidden="true" style="height:64px"></header><main class="space-y-10 pb-8">' +
-    '<section><p>NOVA TOOLS · YOUR DIGITAL WORKSPACE</p><h1>NOVA Tools — Your tools. Reimagined.</h1>' +
+    '<section><p>NOVA TOOLS · YOUR DIGITAL WORKSPACE</p><h1>Find the tool that fits the job.</h1>' +
     '<p>Compress, convert, calculate, create and organise with a growing collection of free tools, focused studios and useful workflows in one place.</p>' +
     '<p><a href="/tools">Explore all ' + TOOLS_DATA.length + ' tools</a> · <a href="/workflows">Explore NOVA Flow</a></p>' +
     '<h2>What would you like to do?</h2><p>Search tools by name, task or keyword from the interactive homepage search.</p>' +
@@ -474,8 +326,6 @@ function renderHomeSeoFallback(): string {
     '<section><h2>Engineered for speed, privacy and simplicity</h2><ul><li>Fast by design — open a utility and get straight to the task.</li><li>Privacy-aware — many tools process data in your browser; check each tool’s privacy details.</li><li>Responsive layouts for desktop, tablet and phone.</li><li>Free to explore tools, studios and guided workflows.</li></ul></section>' +
     '<section><h2>Featured tools by category</h2>' + categoryHtml + '</section>' +
     '<section><h2>Explore all ' + TOOLS_DATA.length + ' tools</h2><p>Search the live tool registry by name, task or keyword and filter by suite.</p><ul>' + list(quickTools) + '</ul><details><summary>Browse the complete tool directory</summary><ul>' + allTools + '</ul></details></section>' +
-    '<section><h2>Quick launcher for everyday tools</h2><ul>' + list(quickTools) + '</ul></section>' +
-    '<section><h2>Browse tools by category</h2>' + categoryHtml + '</section>' +
     '<section><h2>Explore the NOVA ecosystem</h2><ul>' + studioHtml + '</ul></section>' +
     '<section><h2>Learn how digital utilities work</h2><ul>' + guidesHtml + '</ul><p><a href="/guides">Browse all guides</a></p></section>' +
     '<section><h2>NOVA Flow workflows</h2><ul>' + workflowsHtml + '</ul><p><a href="/workflows">Explore NOVA Flow</a></p></section>' +
@@ -515,7 +365,26 @@ const STATIC_SEO_CONTENT: Record<string, {
       { title: 'Choose a dedicated tool page', body: 'A tool page provides a direct route to its interactive workspace. Where available, it also includes an explanation of what the tool does, instructions, an example, technical notes, privacy information, and frequently asked questions.' },
       { title: 'Use search when you know the task', body: 'If you already know what you want to do, open the full tools directory or use the site search to locate a matching utility by name or keyword.' }
     ],
-    links: [{ label: 'All tools', path: '/tools' }, { label: 'Calculators', path: '/calculators' }, { label: 'Converters', path: '/converters' }, { label: 'Text tools', path: '/text-tools' }, { label: 'Developer tools', path: '/developer-tools' }]
+    links: [
+      { label: 'All tools', path: '/tools' },
+      { label: 'Image Tools', path: '/image-tools' },
+      { label: 'PDF & Files', path: '/pdf-tools' },
+      { label: 'Developer Tools', path: '/developer-tools' },
+      { label: 'Student & Academic', path: '/student-tools' },
+      { label: 'Calculators', path: '/calculators' },
+      { label: 'Web & Network', path: '/web-network-tools' },
+      { label: 'Design & CSS', path: '/design-css-tools' },
+      { label: 'Security & Crypto', path: '/security-crypto-tools' },
+      { label: 'Data & Tables', path: '/data-table-tools' },
+      { label: 'Writing & Markdown', path: '/writing-markdown-tools' },
+      { label: 'NOVA Workshop', path: '/workshop-tools' },
+      { label: 'Everyday Utility', path: '/everyday-utility-tools' },
+      { label: 'Text & Typography', path: '/text-typography-tools' },
+      { label: 'All Converters', path: '/converters' },
+      { label: 'All Generators', path: '/generators' },
+      { label: 'All Text Tools', path: '/text-tools' },
+      { label: 'Guides & tutorials', path: '/guides' },
+    ]
   },
   '/visual-finder': {
     intro: 'NOVA Visual Finder is a local search tool that turns a plain-language description of a task into a short list of matching NOVA Tools utilities. It searches the registered tool catalogue by purpose, keyword, synonym and common spelling, so you can describe the job instead of guessing a tool name.',
@@ -672,6 +541,29 @@ const STATIC_SEO_CONTENT: Record<string, {
 };
 
 function renderStaticSeoFallback(title: string, description: string, category?: string, pagePath?: string, suite?: ToolSuite, guideSlug?: string): string {
+  const categoryLanding = pagePath ? CATEGORY_LANDING_BY_PATH[pagePath] : undefined;
+  if (categoryLanding) {
+    const tools = TOOLS_DATA.filter((tool) => tool.category === categoryLanding.category);
+    const overview = categoryLanding.overview.map((item) =>
+      '<section><h3>' + escapeHtml(item.heading) + '</h3><p>' + escapeHtml(item.body) + '</p></section>'
+    ).join('');
+    const toolLinks = tools.map((tool) =>
+      '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
+    ).join('');
+    const related = categoryLanding.relatedLinks.map((link) =>
+      '<li><a href="' + escapeHtml(link.path) + '">' + escapeHtml(link.label) + '</a></li>'
+    ).join('');
+    const faqHtml = categoryLanding.faqs.map((faq) =>
+      '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
+    ).join('');
+    return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">All categories</a> / ' + escapeHtml(categoryLanding.name) + '</nav>' +
+      '<h1>' + escapeHtml(categoryLanding.name) + '</h1><p>' + escapeHtml(description) + '</p>' +
+      '<section><h2>About this collection</h2>' + overview + '</section>' +
+      '<h2>Explore ' + escapeHtml(categoryLanding.name) + ' tools</h2><ul>' + toolLinks + '</ul>' +
+      '<section><h2>Related collections</h2><ul>' + related + '</ul></section>' +
+      '<section><h2>Frequently asked questions</h2>' + faqHtml + '</section>' +
+      '</article></main>';
+  }
   if (suite) {
     const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === suite);
     const suiteName = suitePage?.name || SUITES_DATA[suite].name;
@@ -680,7 +572,7 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
       '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a> — ' + escapeHtml(tool.description) + '</li>'
     ).join('');
     const faqHtml = (suitePage?.faqs || []).map((faq) =>
-      '<section><h2>' + escapeHtml(faq.question) + '</h2><p>' + escapeHtml(faq.answer) + '</p></section>'
+      '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
     ).join('');
     return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">All categories</a> / ' + escapeHtml(suiteName) + '</nav>' +
       '<h1>' + escapeHtml(suiteName) + '</h1><p>' + escapeHtml(description) + '</p>' +
@@ -696,7 +588,8 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
     const links = (curatedPage.links || []).map((link) =>
       '<li><a href="' + escapeHtml(link.path) + '">' + escapeHtml(link.label) + '</a></li>'
     ).join('');
-    return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
+    const curatedHeading = pagePath ? STATIC_PAGE_SEO_BY_PATH[pagePath]?.heading : undefined;
+    return '<main><article><h1>' + escapeHtml(curatedHeading || title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
       '<p>' + escapeHtml(curatedPage.intro) + '</p>' + sections +
       (links ? '<section><h2>Related pages and tools</h2><ul>' + links + '</ul></section>' : '') +
       '</article></main>';
@@ -721,7 +614,7 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
       const related = guide.relatedLinks.map((link) =>
         '<li><a href="' + escapeHtml(link.path) + '">' + escapeHtml(link.label) + '</a></li>'
       ).join('');
-      return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides">Guides</a> / ' + escapeHtml(guide.category) + '</nav>' +
+      return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides">Guides</a> / ' + escapeHtml(guide.title) + '</nav>' +
         '<h1>' + escapeHtml(guide.title) + '</h1><p>' + escapeHtml(guide.description) + '</p>' +
         '<p>' + escapeHtml(guide.category) + ' · ' + escapeHtml(guide.readingTime) + '</p>' +
         sections + '<section><h2>Related NOVA Tools</h2><ul>' + related + '</ul></section></article></main>';
@@ -747,10 +640,11 @@ function renderStaticSeoFallback(title: string, description: string, category?: 
   }
   const allTools = TOOLS_DATA.map((tool) => '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>').join('');
   if (pagePath === '/tools') {
-    return '<main><article><h1>All Free Online Tools</h1><p>' + escapeHtml(description) + '</p><h2>Browse all ' + TOOLS_DATA.length + ' tools</h2><ul>' + allTools + '</ul></article></main>';
+    return '<main><article><h1>All tools</h1><p>' + escapeHtml(description) + '</p><h2>Browse all ' + TOOLS_DATA.length + ' tools</h2><ul>' + allTools + '</ul></article></main>';
   }
   const popular = TOOLS_DATA.filter((tool) => tool.popular).slice(0, 8);
-  return '<main><article><h1>' + escapeHtml(title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
+  const fallbackHeading = pagePath ? STATIC_PAGE_SEO_BY_PATH[pagePath]?.heading : undefined;
+  return '<main><article><h1>' + escapeHtml(fallbackHeading || title.replace(/ — NOVA Tools$/, '').replace(/ - NOVA Tools$/, '')) + '</h1>' +
     '<p>' + escapeHtml(description) + '</p><h2>Explore NOVA Tools</h2><ul>' +
     popular.map((tool) => '<li><a href="/tools/' + escapeHtml(tool.slug) + '">' + escapeHtml(tool.name) + '</a></li>').join('') +
     '</ul><p><a href="/tools">View all tools</a></p></article></main>';
@@ -766,20 +660,21 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const faqs = faqItems.map((faq) =>
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
   ).join('');
-  const category = tool.category || 'Tools';
-  const suitePage = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite);
-  const categoryPath = suitePage?.path || CATEGORY_HUB_PATHS[category] || '/categories';
-  const breadcrumbName = suitePage?.name || category;
+  const toolBreadcrumb = getToolBreadcrumb(tool);
   const uniqueRelated = getToolRelatedTools(tool, TOOLS_DATA, 6);
   const related = uniqueRelated.map((candidate) => '<li><a href="/tools/' + escapeHtml(candidate.slug) + '">' + escapeHtml(candidate.name) + '</a> — ' + escapeHtml(candidate.description) + '</li>').join('');
-  const features = '<ul><li>Works in a modern web browser</li><li>No account required to open the tool</li><li>Free to use for everyday tasks</li></ul>';
+  const relatedGuides = getToolRelatedGuides(tool, 3);
+  const guidesHtml = relatedGuides.length
+    ? '<section><h2>Related guides</h2><ul>' + relatedGuides.map((guide) => '<li><a href="/guides/' + escapeHtml(guide.slug) + '">' + escapeHtml(guide.title) + '</a> — ' + escapeHtml(guide.description) + '</li>').join('') + '</ul></section>'
+    : '';
   const privacy = tool.privacyInfo ? '<section><h2>Privacy and data</h2><p>' + escapeHtml(tool.privacyInfo) + '</p><p>Read the <a href="/privacy-policy">Privacy Policy</a> for site-wide analytics, advertising and browser storage details.</p></section>' : '';
-  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">Tools</a> / <a href="' + categoryPath + '">' + escapeHtml(breadcrumbName) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
+  return '<main><article><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">Tools</a> / <a href="' + toolBreadcrumb.path + '">' + escapeHtml(toolBreadcrumb.name) + '</a> / ' + escapeHtml(tool.name) + '</nav>' +
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
     '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
     (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
-    '<section><h2>Key features</h2>' + features + '</section>' + example + howItWorks + privacy + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
-    (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul><p><a href="' + categoryPath + '">Explore all ' + escapeHtml(breadcrumbName) + ' tools</a> · <a href="/tools">Browse all NOVA Tools</a></p></section>' : '') +
+    example + howItWorks + privacy + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
+    guidesHtml +
+    (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul><p><a href="' + toolBreadcrumb.path + '">Explore all ' + escapeHtml(toolBreadcrumb.name) + ' tools</a> · <a href="/tools">Browse all NOVA Tools</a></p></section>' : '') +
   '</article></main>';
 }
 

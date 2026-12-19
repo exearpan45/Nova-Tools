@@ -213,21 +213,25 @@ export const ToolsPage: React.FC = () => {
             const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
             const favorite = isFavorite(tool.slug);
             return (
-              <div key={tool.slug} role="link" tabIndex={0} onClick={() => navigate(`/tools/${tool.slug}`)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigate(`/tools/${tool.slug}`); } }} className="group flex cursor-pointer items-center justify-between gap-4 p-4 transition hover:bg-slate-50 dark:hover:bg-slate-800/50" style={{ borderLeft: `3px solid ${suite.accentColor}` }}>
-                <div className="flex min-w-0 items-center gap-3">
+              <div key={tool.slug} className="group flex items-center justify-between gap-4 p-4 transition hover:bg-slate-50 dark:hover:bg-slate-800/50" style={{ borderLeft: `3px solid ${suite.accentColor}` }}>
+                <a
+                  href={`/tools/${tool.slug}`}
+                  onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); navigate(`/tools/${tool.slug}`); }}
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}><ToolIcon name={tool.icon} className="h-4 w-4" /></span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-bold text-slate-900 group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">{tool.name}</span>
                       <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase" style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}>{suite.name}</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-[11px] text-slate-400">{searchQuery ? reasonBySlug.get(tool.slug) : tool.description}</p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <button type="button" aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`} onClick={(event) => { event.stopPropagation(); toggleFavorite(tool.slug); }} className="rounded p-1 text-slate-400 hover:text-amber-500"><Star className={`h-4 w-4 ${favorite ? 'fill-amber-500 text-amber-500' : ''}`} /></button>
-                  <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-violet-500" />
-                </div>
+                    </span>
+                    <span className="mt-0.5 block truncate text-[11px] text-slate-400">{searchQuery ? reasonBySlug.get(tool.slug) : tool.description}</span>
+                  </span>
+                </a>
+                <span className="flex shrink-0 items-center gap-3">
+                  <button type="button" aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`} onClick={() => toggleFavorite(tool.slug)} className="rounded p-1 text-slate-400 hover:text-amber-500"><Star className={`h-4 w-4 ${favorite ? 'fill-amber-500 text-amber-500' : ''}`} /></button>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-violet-500" />
+                </span>
               </div>
             );
           })}

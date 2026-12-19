@@ -11,10 +11,12 @@ interface CategoryHubPageProps {
   suite?: ToolSuite;
   title: string;
   description: string;
+  overview?: { heading: string; body: string }[];
   faqs?: FAQItem[];
+  relatedLinks?: { label: string; path: string }[];
 }
 
-export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suite, title, description, faqs = [] }) => {
+export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suite, title, description, overview = [], faqs = [], relatedLinks = [] }) => {
   const { tools: visibleTools } = usePublicToolCatalog();
   const { navigate, isFavorite, toggleFavorite } = useNova();
   const suiteInfo = suite ? SUITES_DATA[suite] : undefined;
@@ -25,6 +27,9 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
 
   return (
     <div className="mx-auto w-full max-w-6xl animate-page-enter space-y-7 px-1 py-4 sm:px-6 sm:py-8">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+        <a href="/" className="underline">Home</a> / <a href="/categories" className="underline">All categories</a> / {title}
+      </nav>
       <header className="relative overflow-hidden rounded-3xl border border-violet-500/15 bg-gradient-to-br from-white via-violet-50/60 to-cyan-50/60 p-6 shadow-lg dark:from-[#10182B] dark:via-[#11142B] dark:to-[#0B1B2A] sm:p-9">
         <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full blur-3xl" style={{ backgroundColor: `${suiteInfo?.accentColor || '#8b5cf6'}22` }} />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -47,6 +52,20 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
         </div>
       </header>
 
+      {overview.length > 0 && (
+        <section aria-labelledby="category-about-heading" className="space-y-4 rounded-2xl border border-slate-200 bg-white/80 p-5 dark:border-slate-800 dark:bg-slate-900/40 sm:p-6">
+          <h2 id="category-about-heading" className="text-xl font-bold text-slate-900 dark:text-white">About this collection</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {overview.map((item) => (
+              <div key={item.heading} className="space-y-1.5">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{item.heading}</h3>
+                <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="category-tools-heading" className="space-y-4">
         <h2 id="category-tools-heading" className="text-xl font-bold text-slate-900 dark:text-white">Explore {categoryName} tools</h2>
         {tools.length > 0 ? (
@@ -68,6 +87,25 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
         )}
       </section>
 
+      {relatedLinks.length > 0 && (
+        <section aria-labelledby="category-related-heading" className="space-y-3">
+          <h2 id="category-related-heading" className="text-xl font-bold text-slate-900 dark:text-white">Related collections</h2>
+          <ul className="flex flex-wrap gap-2">
+            {relatedLinks.map((link) => (
+              <li key={link.path}>
+                <a
+                  href={link.path}
+                  onClick={(event) => { event.preventDefault(); navigate(link.path); }}
+                  className="inline-flex rounded-full border border-violet-300/70 bg-white px-3 py-2 text-sm font-semibold text-violet-700 transition hover:border-violet-500 dark:border-violet-800 dark:bg-slate-900 dark:text-violet-300"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {faqs.length > 0 && (
         <section aria-labelledby="category-faq-heading" className="space-y-3">
           <h2 id="category-faq-heading" className="text-xl font-bold text-slate-900 dark:text-white">Frequently asked questions</h2>
@@ -82,9 +120,6 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
         </section>
       )}
 
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-        <a href="/" className="underline">Home</a> / <a href="/categories" className="underline">All categories</a> / {categoryName}
-      </nav>
     </div>
   );
 };

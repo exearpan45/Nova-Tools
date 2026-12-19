@@ -8,6 +8,7 @@ import type { ToolDefinition } from '../types';
  */
 export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
   'uppercase-converter': {
+    seoTitle: 'Uppercase Converter — Change Text to ALL CAPS | NOVA Tools',
     description: 'Convert every letter in pasted text to uppercase while keeping line breaks, numbers and punctuation.',
     seoDescription: 'Convert text to UPPERCASE in your browser while keeping line breaks, punctuation and numbers intact. Free, private and instant.',
     whatItDoes: [
@@ -21,6 +22,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['lowercase-converter', 'title-case-converter', 'case-converter'],
   },
   'lowercase-converter': {
+    seoTitle: 'Lowercase Converter — Change Text to lowercase | NOVA Tools',
     description: 'Convert pasted text to lowercase while preserving line breaks, numbers and punctuation.',
     seoDescription: 'Convert text to lowercase in your browser without uploading it. Keep punctuation and line breaks while changing every letter.',
     whatItDoes: [
@@ -34,6 +36,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['uppercase-converter', 'title-case-converter', 'case-converter'],
   },
   'title-case-converter': {
+    seoTitle: 'Title Case Converter — Capitalise Headings Online | NOVA Tools',
     description: 'Convert text to title case by capitalising the first letter of each word and lowercasing the rest.',
     seoDescription: 'Turn text into Title Case for headings and titles. Capitalises each word and handles short quoted forms in your browser.',
     whatItDoes: [
@@ -47,6 +50,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['uppercase-converter', 'lowercase-converter', 'sentence-case-converter'],
   },
   'remove-duplicate-lines': {
+    seoTitle: 'Remove Duplicate Lines — Deduplicate Lists | NOVA Tools',
     description: 'Remove repeated lines from a list while keeping the first occurrence in its original position.',
     seoDescription: 'Remove duplicate lines from lists in your browser. Choose case-insensitive matching, trimming and empty-line removal options.',
     whatItDoes: [
@@ -60,6 +64,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['text-sorter', 'remove-extra-spaces', 'text-cleaner'],
   },
   'remove-extra-spaces': {
+    seoTitle: 'Remove Extra Spaces — Clean & Trim Text | NOVA Tools',
     description: 'Collapse repeated spaces and tabs, trim line endings and reduce long blank gaps in pasted text.',
     seoDescription: 'Clean pasted text by collapsing extra spaces and tabs, trimming each line and reducing runs of blank lines in your browser.',
     whatItDoes: [
@@ -73,6 +78,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['text-cleaner', 'remove-duplicate-lines', 'find-and-replace'],
   },
   'text-reverser': {
+    seoTitle: 'Text Reverser — Reverse Letters & Words Online | NOVA Tools',
     description: 'Reverse the order of characters in text while keeping emoji and accented letters intact.',
     seoDescription: 'Reverse text character by character in your browser. Unicode-aware handling keeps emoji and accented letters intact.',
     whatItDoes: [
@@ -86,6 +92,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['text-cleaner', 'case-converter', 'word-counter'],
   },
   'text-cleaner': {
+    seoTitle: 'Text Cleaner — Remove HTML & Normalise Text | NOVA Tools',
     description: 'Clean pasted text by stripping HTML tags, decoding common entities and normalising quotes and dashes.',
     seoDescription: 'Strip HTML tags, decode entities and normalise curly quotes and dashes in pasted text. Runs locally in your browser.',
     whatItDoes: [
@@ -99,6 +106,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['remove-extra-spaces', 'html-entity-decoder', 'find-and-replace'],
   },
   'find-and-replace': {
+    seoTitle: 'Find and Replace Text — Literal or Regex | NOVA Tools',
     description: 'Find literal text or a regular expression in your input and replace every match with new text.',
     seoDescription: 'Replace text with literal or regular-expression matching, optional case-insensitive search, and live preview in your browser.',
     whatItDoes: [
@@ -112,6 +120,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['regex-tester', 'remove-extra-spaces', 'text-cleaner'],
   },
   'json-validator': {
+    seoTitle: 'JSON Validator — Check JSON Syntax & Structure | NOVA Tools',
     description: 'Check whether JSON text is valid and report its top-level type and content summary.',
     seoDescription: 'Validate JSON in your browser. See whether the syntax is valid along with the top-level type and a concise content summary.',
     whatItDoes: [
@@ -125,6 +134,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['json-formatter', 'json-minifier', 'json-to-csv'],
   },
   'json-minifier': {
+    seoTitle: 'JSON Minifier — Compress JSON to One Line | NOVA Tools',
     description: 'Remove unnecessary whitespace from valid JSON to produce a compact single-line output.',
     seoDescription: 'Minify valid JSON by stripping indentation and extra whitespace in your browser. Invalid JSON returns a clear syntax error.',
     whatItDoes: [
@@ -138,6 +148,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['json-validator', 'json-formatter', 'json-to-csv'],
   },
   'json-to-csv': {
+    seoTitle: 'JSON to CSV Converter — Export Arrays to CSV | NOVA Tools',
     description: 'Convert a JSON array of objects into CSV rows with a header row built from the object keys.',
     seoDescription: 'Convert JSON arrays of objects into CSV for spreadsheets. Column names come from keys; nested values are serialised safely.',
     whatItDoes: [
@@ -151,6 +162,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['csv-to-json', 'json-validator', 'data-converter'],
   },
   'csv-to-json': {
+    seoTitle: 'CSV to JSON Converter — Header-Based Array Output | NOVA Tools',
     description: 'Convert CSV rows with a header into a JSON array of objects, turning numeric cells into numbers.',
     seoDescription: 'Convert CSV into a JSON array of objects in your browser. The first row is used as field names and numeric cells become numbers.',
     whatItDoes: [
@@ -164,6 +176,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['json-to-csv', 'csv-viewer', 'json-validator'],
   },
   'base64-encoder': {
+    seoTitle: 'Base64 Encoder — Encode Text to Base64 Online | NOVA Tools',
     description: 'Encode UTF-8 text as Base64 or URL-safe Base64 directly in your browser.',
     seoDescription: 'Encode UTF-8 text to standard or URL-safe Base64 in your browser without uploading the input. Copy or download the encoded result.',
     whatItDoes: [
@@ -177,6 +190,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['base64-decoder', 'base64', 'url-encoder'],
   },
   'base64-decoder': {
+    seoTitle: 'Base64 Decoder — Decode Base64 to UTF-8 Text | NOVA Tools',
     description: 'Decode standard or URL-safe Base64 back into readable UTF-8 text and report invalid input.',
     seoDescription: 'Decode Base64 or URL-safe Base64 text into readable UTF-8 in your browser. Whitespace and missing padding are accepted safely.',
     whatItDoes: [
@@ -190,6 +204,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['base64-encoder', 'base64', 'url-decoder'],
   },
   'url-decoder': {
+    seoTitle: 'URL Decoder — Decode Percent-Encoded URLs | NOVA Tools',
     description: 'Decode percent-encoded URL text and report broken % escapes with their position.',
     seoDescription: 'Decode percent-encoded URLs or components in your browser. Optional plus-to-space handling and clear errors for broken % escapes.',
     whatItDoes: [
@@ -203,6 +218,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['url-parser', 'url-encoder', 'base64-decoder'],
   },
   'jwt-decoder': {
+    seoTitle: 'JWT Decoder — Inspect Token Header & Payload | NOVA Tools',
     description: 'Inspect a JSON Web Token header, payload and time claims without verifying its signature.',
     seoDescription: 'Decode a JWT header and payload in your browser and read exp and iat time claims. This inspector does not verify the signature.',
     whatItDoes: [
@@ -216,6 +232,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['base64-decoder', 'base64-encoder', 'hash-generator'],
   },
   'html-entity-encoder': {
+    seoTitle: 'HTML Entity Encoder — Escape Special Characters | NOVA Tools',
     description: 'Escape HTML-sensitive characters into entities so text displays safely inside markup.',
     seoDescription: 'Encode &, <, >, double quotes and apostrophes as HTML entities for safe text display in your browser.',
     whatItDoes: [
@@ -229,6 +246,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['html-entity-decoder', 'html-formatter', 'text-cleaner'],
   },
   'html-entity-decoder': {
+    seoTitle: 'HTML Entity Decoder — Convert Entities to Text | NOVA Tools',
     description: 'Decode HTML character entities such as &amp; and &lt; into readable plain text in your browser.',
     seoDescription: 'Decode named and numeric HTML entities into readable text in your browser. See the result instantly without uploading your input.',
     whatItDoes: [
@@ -242,6 +260,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['html-entity-encoder', 'text-cleaner', 'html-formatter'],
   },
   'random-string-generator': {
+    seoTitle: 'Random String Generator — Secure Character Sets | NOVA Tools',
     description: 'Generate random strings from selected character sets using browser cryptographic randomness.',
     seoDescription: 'Generate random strings from 8 to 128 characters with upper, lower, number and symbol sets using crypto.getRandomValues in your browser.',
     whatItDoes: [
@@ -255,6 +274,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['random-password', 'uuid-generator', 'password-strength-checker'],
   },
   'user-agent-parser': {
+    seoTitle: 'User Agent Parser — View Browser & Device Info | NOVA Tools',
     description: 'View your current browser user-agent string, platform, language, CPU cores, screen size and online state.',
     seoDescription: 'Inspect your current browser environment: user agent, platform, language, hardwareConcurrency, screen resolution, colour depth and online status.',
     whatItDoes: [
@@ -268,6 +288,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['http-status-codes', 'url-parser', 'hash-generator'],
   },
   'regex-tester': {
+    seoTitle: 'Regex Tester — Test Regular Expressions Online | NOVA Tools',
+    seoDescription: 'Test regular expressions against sample text in your browser. See each match position, captured groups and optional replacement text.',
+    howToUse: ['Enter the regular-expression pattern and any flags you need (g, i, m, s, u).', 'Paste or type sample text into the test area.', 'Review the highlighted matches, positions and captured groups, then add a replacement string to preview the result.'],
+    relatedSlugs: ['find-and-replace', 'text-cleaner', 'json-validator'],
     whatItDoes: [
       'Tests a regular-expression pattern against sample text and highlights every match.',
       'Shows each match position and captured group, and previews replacement text when you supply a replacement.',
@@ -277,6 +301,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'The pattern and sample text stay in your browser; nothing is sent to a server.',
   },
   'cgpa-calculator': {
+    seoTitle: 'CGPA Calculator — Credit-Weighted GPA (0–10) | NOVA Tools',
+    seoDescription: 'Calculate a credit-weighted CGPA on a 0–10 scale from your course credits and grades. Runs locally in your browser with a worked formula.',
+    howToUse: ['Add one row for each course and enter its credit value.', 'Enter the grade points on the 0–10 scale used by your institution.', 'Read the credit-weighted CGPA shown out of 10.0; adjust or remove rows as needed.'],
+    relatedSlugs: ['gpa-calculator', 'percentage-calculator', 'scientific-calculator'],
     whatItDoes: [
       'Calculates a credit-weighted grade point average on a 0–10 scale from the courses you enter.',
       'Add or remove course rows, enter credits and grade points, and read the estimated GPA out of 10.0.',
@@ -286,6 +314,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'Course rows are stored only in page memory and are lost when you reload. Nothing is uploaded or saved to an account.',
   },
   'scientific-calculator': {
+    seoTitle: 'Scientific Calculator — Trig, Logs & Powers | NOVA Tools',
+    seoDescription: 'Evaluate powers, roots, logarithms, trigonometry, factorials and constants in DEG or RAD mode with memory keys and history.',
+    howToUse: ['Type an expression such as sqrt(144) + 2^3 using the keypad or your physical keyboard.', 'Switch between DEG and RAD if you are working with angles.', 'Press = to calculate; use memory keys and Ans when you need to carry a value into the next expression.'],
+    relatedSlugs: ['calculator', 'fraction-calculator', 'cgpa-calculator'],
     whatItDoes: [
       'Evaluates scientific expressions with powers, roots, logarithms, trigonometry, factorials and constants.',
       'Supports DEG and RAD angle modes, memory keys, a 12-entry history and physical-keyboard input.',
@@ -295,6 +327,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'Calculations run entirely in your browser. No expressions or history entries are sent to a server.',
   },
   'gradient-generator': {
+    seoTitle: 'CSS Gradient Generator — Linear & Radial CSS | NOVA Tools',
+    seoDescription: 'Create CSS linear or radial gradients from three colours and copy the ready-to-use background CSS with a live preview.',
+    howToUse: ['Choose a linear or radial gradient.', 'Set the angle and pick the three colours.', 'Preview the result, then copy the generated CSS background declaration.'],
+    relatedSlugs: ['box-shadow-generator', 'border-radius-generator', 'glassmorphism-generator'],
     whatItDoes: [
       'Builds CSS linear or radial gradients from three colours and an angle, with a live preview.',
       'Copies ready-to-paste background CSS for buttons, banners, cards and hero sections.',
@@ -304,6 +340,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'The colours and CSS are generated locally in your browser; no design data is uploaded.',
   },
   'hash-generator': {
+    seoTitle: 'Hash Generator — SHA-256, SHA-512 & SHA-1 | NOVA Tools',
+    seoDescription: 'Generate SHA-256, SHA-384, SHA-512 and SHA-1 hex hashes from text in your browser using Web Crypto. Copy all digests at once.',
+    howToUse: ['Type or paste the text you want to hash.', 'Read the SHA-256, SHA-384, SHA-512 and SHA-1 hex digests.', 'Copy an individual hash, or copy all four at once; toggle uppercase hex if needed.'],
+    relatedSlugs: ['file-hash-checker', 'checksum-generator', 'base64-encoder'],
     whatItDoes: [
       'Computes SHA-256, SHA-384, SHA-512 and SHA-1 hexadecimal digests of typed text using Web Crypto.',
       'Lets you switch to uppercase hex and copy all four hashes at once. Empty text shows a prompt instead of hashes.',
@@ -313,6 +353,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'Hashing is local and one-way. Your text is not transmitted or stored, but treat a hash of a short secret as sensitive because short inputs can be guessed.',
   },
   'csv-viewer': {
+    seoTitle: 'CSV Viewer — Preview Delimited Data as a Table | NOVA Tools',
+    seoDescription: 'Preview pasted CSV data as a searchable table in your browser. The first row becomes the header and each line becomes a row.',
+    howToUse: ['Paste comma-separated text with a header row into the input box.', 'Browse the resulting table and use the search field to filter rows.', 'Keep in mind that fields containing commas are not combined; use a CSV parser for quoted fields.'],
+    relatedSlugs: ['csv-to-json', 'json-to-csv', 'data-converter'],
     whatItDoes: [
       'Displays pasted CSV text as a table with a searchable list of rows.',
       'The viewer is intentionally simple: it splits rows on new lines and columns on commas, so quoted fields that contain commas are not combined into a single cell.',
@@ -322,6 +366,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'CSV text is parsed in your browser and is not uploaded or saved.',
   },
   'readability-checker': {
+    seoTitle: 'Readability Checker — Flesch Reading Ease Score | NOVA Tools',
+    seoDescription: 'Score text with Flesch Reading Ease and an estimated US grade level, with word and sentence counts, all in your browser.',
+    howToUse: ['Paste the text you want to review into the input area.', 'Read the Flesch Reading Ease score, difficulty label and estimated grade level.', 'Use the word and sentence counts to revise long or hard-to-read passages.'],
+    relatedSlugs: ['word-counter', 'character-counter', 'text-cleaner'],
     whatItDoes: [
       'Scores pasted text with the Flesch Reading Ease formula and estimates a US school grade level.',
       'Shows a plain-language difficulty label and updates while you edit, alongside word and sentence counts.',
@@ -331,6 +379,10 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'The text is analysed locally in your browser and is not sent to a server.',
   },
   'random-number': {
+    seoTitle: 'Random Number Generator — Pick a Range | NOVA Tools',
+    seoDescription: 'Generate up to 50 random whole numbers between a minimum and maximum value, inclusive. Each draw is independent and runs locally.',
+    howToUse: ['Enter the minimum and maximum values for the range.', 'Set how many numbers you want, up to 50.', 'Generate the numbers and copy the result; each draw is independent, so repeats are possible.'],
+    relatedSlugs: ['random-choice', 'random-string-generator', 'password-generator'],
     whatItDoes: [
       'Generates up to 50 whole numbers between a minimum and maximum value, inclusive.',
       'If you enter the minimum and maximum in reverse order, the tool swaps them before generating.',

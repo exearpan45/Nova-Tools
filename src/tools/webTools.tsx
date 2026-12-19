@@ -489,7 +489,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             className="p-8 rounded-2xl border shadow-inner flex flex-col items-center justify-center text-center space-y-2"
             style={fgHex && bgHex ? { backgroundColor: bgHex, color: fgHex, borderColor: 'rgba(255,255,255,0.1)' } : { borderColor: 'rgba(148,163,184,0.3)' }}
           >
-            <h4 className="text-2xl font-bold">Contrast Ratio: {contrastRatio === null ? '—' : contrastRatio} : 1</h4>
+            <h3 className="text-2xl font-bold">Contrast Ratio: {contrastRatio === null ? '—' : contrastRatio} : 1</h3>
             <p className="text-sm max-w-md">
               The quick brown fox jumps over the lazy dog. Previewing live text rendering under selected colors.
             </p>

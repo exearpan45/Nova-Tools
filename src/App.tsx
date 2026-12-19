@@ -46,6 +46,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { ConsentBanner } from './components/ConsentBanner';
 import { CategoryHubPage } from './pages/CategoryHubPage';
 import { SUITE_LANDING_PAGES } from './data/suiteLandingPages';
+import { CATEGORY_LANDING_PAGES } from './data/categoryLandingPages';
 import { GUIDES } from './data/guidesData';
 import { GuidesPage } from './pages/GuidesPage';
 import { GuideDetailPage } from './pages/GuideDetailPage';
@@ -54,6 +55,7 @@ import { GuideDetailPage } from './pages/GuideDetailPage';
 import { TOOLS_BY_SLUG } from './data/toolsData';
 import { normalizeRoutePath } from './utils/routing';
 import { applyDocumentTitle } from './utils/documentTitle';
+import { getRouteSeo } from './utils/seoMetadata';
 import { installNOVAActivityMonitoring } from './utils/activityReporter';
 
 const RouteLoadingFallback: React.FC = () => (
@@ -126,10 +128,26 @@ const AppContent: React.FC = () => {
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
 
-  // One owner for the browser tab title. It never changes the SEO title in the
-  // prerendered HTML, meta description, canonical URL or structured data.
+  // Keep the tab title and the rest of the head metadata in sync on client
+  // navigation, using the same route metadata as the prerendered HTML.
   React.useEffect(() => {
     applyDocumentTitle(normalizedPath);
+    const routeSeo = getRouteSeo(normalizedPath);
+    if (!routeSeo) return undefined;
+    let cancelled = false;
+    // The schema/meta helper is loaded after paint so it stays out of the
+    // initial bundle; the prerendered head is already correct before then.
+    import('./utils/seo')
+      .then(({ updatePageSeo }) => {
+        if (cancelled) return;
+        try {
+          updatePageSeo(routeSeo);
+        } catch {
+          // Metadata refresh must never prevent the page from rendering.
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
   }, [normalizedPath]);
   const activeTool = normalizedPath.startsWith('/tools/')
     ? TOOLS_BY_SLUG.get(normalizedPath.slice('/tools/'.length))
@@ -182,6 +200,20 @@ const AppContent: React.FC = () => {
       );
     }
 
+    const categoryLandingPage = CATEGORY_LANDING_PAGES.find((page) => page.path === normalizedPath);
+    if (categoryLandingPage) {
+      return (
+        <CategoryHubPage
+          category={categoryLandingPage.category}
+          title={categoryLandingPage.name}
+          description={categoryLandingPage.description}
+          overview={categoryLandingPage.overview}
+          faqs={categoryLandingPage.faqs}
+          relatedLinks={categoryLandingPage.relatedLinks}
+        />
+      );
+    }
+
     // 2. Main & Studio routes
     switch (normalizedPath) {
       case '/':
@@ -215,16 +247,6 @@ const AppContent: React.FC = () => {
         return <ToolsPage />;
       case '/visual-finder':
         return <VisualFinderPage />;
-      case '/calculators':
-        return <CategoryHubPage category="Calculators" title="Free Online Calculators" description="Free online calculators for percentages, dates, BMI, discounts, grades, scientific maths and everyday calculations." />;
-      case '/converters':
-        return <CategoryHubPage category="Converters" title="Free Online Converters" description="Free online unit, temperature, time, data and text converters with quick browser-based results." />;
-      case '/generators':
-        return <CategoryHubPage category="Generators" title="Free Online Generators" description="Free online generators for QR codes, passwords, UUIDs, random values, gradients and useful content." />;
-      case '/text-tools':
-        return <CategoryHubPage category="Text Tools" title="Free Online Text Tools" description="Free online text utilities to count, clean, compare, sort, transform and format text." />;
-      case '/developer-tools':
-        return <CategoryHubPage category="Developer Tools" title="Free Online Developer Tools" description="Free online developer utilities for JSON, Base64, URLs, JWTs, regex, hashes and web development." />;
       case '/workflows':
         return <WorkflowsPage />;
       case '/favorites':

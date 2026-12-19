@@ -386,7 +386,8 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
       </header>
 
       {/* PRIMARY TOOL INTERFACE */}
-      <main id={`tool-interface-${tool.slug}`} className="nova-tool-interface space-y-4">
+      <div id={`tool-interface-${tool.slug}`} className="nova-tool-interface space-y-4">
+        <h2 className="sr-only">Interactive {tool.name} workspace</h2>
         <div className="nova-tool-workbench print-clean rounded-2xl" style={{ borderColor: accentColor + "45", boxShadow: "0 0 0 1px " + accentColor + "12, 0 18px 50px -36px " + accentColor + "55" }}>
           <div key={tool.slug} className="animate-tool-enter">
             {children}
@@ -453,7 +454,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Ad Placement Slot */}
       <AdSlot id="tool-bottom-ad" />

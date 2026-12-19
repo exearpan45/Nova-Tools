@@ -482,7 +482,7 @@ export const WorkflowsPage: React.FC = () => {
                     {isRunning && <RefreshCw className="w-3.5 h-3.5 text-cyan-500 animate-spin" />}
                     {isError && <AlertCircle className="w-3.5 h-3.5 text-rose-500" />}
                   </div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">{st.name}</h4>
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">{st.name}</h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">{st.description}</p>
                   {log && <div className="mt-2 text-[10px] font-mono text-cyan-600 dark:text-cyan-400 truncate">{log.message}</div>}
                 </div>
@@ -635,6 +635,7 @@ export const WorkflowsPage: React.FC = () => {
       )}
 
       {/* Workflow Cards Grid */}
+      <h2 className="sr-only">Workflow templates</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {safeWorkflows.map((wf) => {
           const suite = SUITES_DATA[wf.category] || SUITES_DATA.utility;

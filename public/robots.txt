@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# JSON API endpoints are not indexable pages.
+Disallow: /api/
+
 Sitemap: https://nova-tools-dun.vercel.app/sitemap.xml

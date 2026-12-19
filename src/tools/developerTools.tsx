@@ -1274,7 +1274,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                   </span>
                   <span className="text-[10px] font-mono text-slate-400 group-hover:text-emerald-500">Copy</span>
                 </div>
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white">{item.name}</h4>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white">{item.name}</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
               </div>
             ))}

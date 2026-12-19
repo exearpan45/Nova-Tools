@@ -248,7 +248,7 @@ transition: all 0.2s ease;`;
                 border: `1px solid rgba(255, 255, 255, ${(glassBorderOpacity / 100).toFixed(2)})`,
               }}
             >
-              <h4 className="font-bold text-base mb-1">Glass Card Preview</h4>
+              <h3 className="font-bold text-base mb-1">Glass Card Preview</h3>
               <p className="text-xs text-white/80">
                 Smooth frosted glass surface over dynamic background colors.
               </p>

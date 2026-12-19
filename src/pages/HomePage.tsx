@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
+import { HOMEPAGE_FAQS } from '../data/homepageFaqs';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDES } from '../data/guidesData';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
@@ -33,15 +34,6 @@ const quickActions = [
   { slug: 'word-counter' },
   { slug: 'qr-generator' },
   { slug: 'unit-converter' },
-];
-
-const homepageFaqs = [
-  { question: 'What is NOVA Tools?', answer: 'NOVA Tools is a collection of browser-based utilities, studios, tool categories and workflows for everyday tasks such as working with files, images, text, code and calculations.' },
-  { question: 'Are NOVA tools free to use?', answer: 'The public tools are available without a paid subscription. No account is needed for the public tools, and workspace data stays in this browser.' },
-  { question: 'Are my files uploaded when I use a tool?', answer: 'Processing depends on the individual tool. Many utilities work locally in your browser, while some features may use external services. Check the Privacy information on a tool page before selecting sensitive files.' },
-  { question: 'How do I find a particular tool?', answer: 'Use the Visual Finder on this page or open the complete Tools directory. You can search by tool name, task, keyword or a plain description of the job.' },
-  { question: 'Does the Visual Finder use paid AI?', answer: 'No. It is a local search engine that reads the registered tool names, descriptions, keywords and synonyms. It cannot invent tools or routes.' },
-  { question: 'Can I use NOVA on a phone?', answer: 'Yes. NOVA pages are designed to adapt to mobile and desktop screens. Some detailed editing tasks may be more comfortable on a larger display.' },
 ];
 
 export const HomePage: React.FC = () => {
@@ -119,7 +111,7 @@ export const HomePage: React.FC = () => {
               </span>
             </div>
             <h1 className="mt-7 max-w-2xl text-[2.7rem] font-extrabold leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-[4.2rem]">
-              Find the tool
+              Find the tool{' '}
               <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">that fits the job.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
@@ -372,7 +364,7 @@ export const HomePage: React.FC = () => {
           <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">Frequently asked questions</h2>
         </div>
         <div className="space-y-2">
-          {homepageFaqs.map((faq) => (
+          {HOMEPAGE_FAQS.map((faq) => (
             <details key={faq.question} className="group rounded-xl border border-slate-200/80 bg-white/75 px-4 py-3 dark:border-white/10 dark:bg-slate-900/55">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-slate-800 marker:hidden dark:text-slate-100">
                 {faq.question}<ChevronDown className="h-4 w-4 shrink-0 text-violet-500 transition group-open:rotate-180" />

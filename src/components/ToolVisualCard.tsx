@@ -35,17 +35,8 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
 
   return (
     <article
-      role="link"
-      tabIndex={0}
-      aria-label={`${tool.name} tool`}
       onClick={() => onOpen(tool.slug)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onOpen(tool.slug);
-        }
-      }}
-      className={`nova-visual-card group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:border-violet-400/60 hover:shadow-[0_18px_50px_-24px_rgba(118,87,255,.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-white/10 dark:bg-[#0C1425] ${compact ? '' : 'sm:min-h-[212px]'}`}
+      className={`nova-visual-card group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:border-violet-400/60 hover:shadow-[0_18px_50px_-24px_rgba(118,87,255,.55)] dark:border-white/10 dark:bg-[#0C1425] ${compact ? '' : 'sm:min-h-[212px]'}`}
     >
       <div className="relative h-[86px] overflow-hidden" style={visualSurfaceStyle(tool)} aria-hidden="true">
         <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px)', backgroundSize: '26px 26px' }} />
@@ -82,6 +73,7 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
             <a
               href={`/tools/${tool.slug}`}
               onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
                 event.preventDefault();
                 event.stopPropagation();
                 onOpen(tool.slug);
