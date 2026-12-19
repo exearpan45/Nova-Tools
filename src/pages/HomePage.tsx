@@ -15,6 +15,7 @@ import { CategoryExplorer } from '../components/CategoryExplorer';
 import { LiveCatalog } from '../components/LiveCatalog';
 import type { ToolSuite } from '../types';
 import { CmsContentFeed } from '../components/CmsContentFeed';
+import { ToolIcon } from '../components/ToolIcon';
 
 const studios = [
   { title: 'File Studio', description: 'Convert, inspect and organise documents and files.', path: '/file-studio', tag: 'FILES' },
@@ -70,6 +71,25 @@ export const HomePage: React.FC = () => {
     .map((slug) => toolsBySlug.get(slug))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
     .slice(0, 6);
+  // Rotate the hero spotlight through real registered featured tools first,
+  // then popular tools. If neither group exists, fall back to the full registry.
+  const spotlightPool = useMemo(() => {
+    const featured = tools.filter((tool) => tool.featured);
+    const popular = tools.filter((tool) => tool.popular && !tool.featured);
+    return featured.length || popular.length ? [...featured, ...popular] : tools;
+  }, [tools]);
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const spotlightTool = spotlightPool.length
+    ? spotlightPool[spotlightIndex % spotlightPool.length]
+    : undefined;
+
+  useEffect(() => {
+    if (spotlightPool.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setSpotlightIndex((index) => (index + 1) % spotlightPool.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [spotlightPool.length]);
   const editorialPicks = useMemo(() => {
     const features = tools.filter((tool) => tool.featured);
     const popular = tools.filter((tool) => tool.popular && !tool.featured);
@@ -93,14 +113,14 @@ export const HomePage: React.FC = () => {
   return (
     <div className="nova-home-v2 min-w-0 space-y-12 pb-12 sm:space-y-16 animate-page-enter">
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#070C18] px-5 py-9 text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)] sm:px-8 sm:py-12 lg:px-12">
+      <section className="nova-home-hero relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#070C18] px-5 py-9 text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)] sm:px-8 sm:py-12 lg:px-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full bg-violet-600/30 blur-[105px]" />
-          <div className="absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full bg-cyan-500/20 blur-[110px]" />
+          <div className="animate-ambient-glow absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full bg-violet-600/30 blur-[105px]" />
+          <div className="animate-ambient-glow absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full bg-cyan-500/20 blur-[110px]" />
           <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.18fr)_minmax(340px,.82fr)]">
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-violet-200">
@@ -117,7 +137,7 @@ export const HomePage: React.FC = () => {
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
               Describe the task in your own words. NOVA searches {totalTools} browser tools by purpose, keyword and synonym, then shows a visual card for each result.
             </p>
-            <div className="mt-7">
+            <div className="nova-hero-finder-wrap mt-6">
               <VisualFinder
                 tools={tools}
                 onOpen={(slug) => navigate(`/tools/${slug}`)}
@@ -130,55 +150,113 @@ export const HomePage: React.FC = () => {
               <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:-translate-y-0.5">
                 <LayoutGrid className="h-4 w-4" /> Browse all tools
               </a>
-              <button type="button" onClick={() => setSearchOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
+              <button type="button" onClick={() => setSearchOpen(true)} className="hidden sm:inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
                 <Search className="h-4 w-4" /> Quick search
               </button>
             </div>
+
+            {spotlightTool && (
+              <button
+                type="button"
+                onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
+                className="nova-hero-spotlight mt-4 hidden w-full max-w-xl items-center sm:flex gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                aria-label={`Open featured tool: ${spotlightTool.name}`}
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200/15 bg-violet-300/10 text-violet-100">
+                  <ToolIcon name={spotlightTool.icon} className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.17em] text-violet-200">
+                    <Star className="h-3 w-3" /> Featured tool
+                  </span>
+                  <span className="mt-1 block truncate text-sm font-bold text-white">{spotlightTool.name}</span>
+                  <span className="mt-0.5 block truncate text-[10px] text-slate-400">{spotlightTool.description}</span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-200" />
+              </button>
+            )}
+
           </div>
 
-          <div className="relative mx-auto hidden w-full max-w-[520px] lg:block">
-            <div className="absolute inset-x-6 top-4 h-[calc(100%-2rem)] rotate-[-5deg] rounded-3xl border border-white/10 bg-gradient-to-br from-violet-500/20 via-transparent to-cyan-400/10" aria-hidden="true" />
-            <div className="relative rotate-[2deg] rounded-3xl border border-white/10 bg-[#0B1222]/80 p-5 shadow-2xl backdrop-blur-xl">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-bold uppercase tracking-[.2em] text-cyan-200/70">Live catalogue</span>
-                  <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-200">Live</span>
+          <div className="relative mx-auto hidden w-full min-w-[340px] max-w-[450px] lg:block">
+            <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden="true" />
+            <section aria-label="Homepage live tool catalogue" className="relative overflow-hidden rounded-[1.75rem] border border-white/[.14] bg-[#0A1020] shadow-[0_28px_90px_-42px_rgba(0,217,255,.28),0_22px_70px_-42px_rgba(118,87,255,.48)]">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,rgba(118,87,255,.16),transparent_42%),linear-gradient(145deg,rgba(255,255,255,.035),transparent_45%)]" aria-hidden="true" />
+              <div className="relative border-b border-white/[.09] px-4 pb-3.5 pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-200/15 bg-cyan-300/[.08] text-cyan-200">
+                      <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-cyan-100/75">NOVA · Live catalogue</p>
+                      <p className="mt-1 text-xs font-medium text-slate-400">A live window into the tool library</p>
+                    </div>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[.08] px-3 py-1.5 text-[10px] font-bold text-emerald-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" />
+                    LIVE
+                  </span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <button type="button" aria-label="Previous catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page - 1 + heroPageCount) % heroPageCount); }} className="rounded-lg border border-white/10 bg-white/[.05] p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                  <button type="button" aria-label="Next catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page + 1) % heroPageCount); }} className="rounded-lg border border-white/10 bg-white/[.05] p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"><ChevronRight className="h-3.5 w-3.5" /></button>
+                <div className="mt-4 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-semibold text-slate-400">Discover your next useful tool</p>
+                    <p className="mt-1 text-xl font-extrabold tracking-[-.04em] text-white">Explore the collection<span className="text-cyan-300">.</span></p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button type="button" aria-label="Previous homepage catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page - 1 + heroPageCount) % heroPageCount); }} disabled={heroPageCount <= 1} className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[.045] text-slate-300 transition hover:border-cyan-200/30 hover:bg-cyan-200/[.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button type="button" aria-label="Next homepage catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page + 1) % heroPageCount); }} disabled={heroPageCount <= 1} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[.045] text-slate-300 transition hover:border-cyan-200/30 hover:bg-cyan-200/[.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div key={heroPage} className="nova-hero-catalog-page mt-4 space-y-2" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
+
+              <div key={heroPage} className="relative space-y-2 px-3.5 py-3.5" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
                 {heroPageTools.map((tool, index) => {
                   const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
                   return (
-                    <button key={tool.slug} type="button" onClick={() => navigate(`/tools/${tool.slug}`)} className="flex w-full items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.03] p-3 text-left transition hover:border-white/20 hover:bg-white/[.06]">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl text-xs font-black" style={{ backgroundColor: `${suite.accentColor}22`, color: suite.accentColor }}>
-                        {String(index + 1).padStart(2, '0')}
+                    <button key={tool.slug} type="button" onClick={() => navigate(`/tools/${tool.slug}`)} className="group flex min-h-[74px] w-full items-center gap-3 rounded-xl border border-white/[.085] bg-[#111A2D]/90 px-3 py-2.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,.035)] transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200/35 hover:bg-[#16233A] hover:shadow-[0_12px_30px_-22px_rgba(0,217,255,.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[.85rem] border text-sm font-black tracking-tight shadow-inner" style={{ backgroundColor: `${suite.accentColor}18`, borderColor: `${suite.accentColor}42`, color: suite.accentColor }}>
+                        {String(activeHeroPage * 3 + index + 1).padStart(2, '0')}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-bold text-white">{tool.name}</span>
-                        <span className="mt-0.5 block truncate text-[10px] text-slate-400">{tool.description}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="block min-w-0 truncate text-[13px] font-extrabold leading-5 tracking-[-.015em] text-slate-50 transition-colors group-hover:text-cyan-100">{tool.name}</span>
+                          {tool.featured && <span className="hidden shrink-0 rounded-full border border-violet-300/20 bg-violet-300/[.08] px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-[.12em] text-violet-200 xl:inline-flex">Featured</span>}
+                        </span>
+                        <span className="mt-1 block overflow-hidden text-ellipsis text-[10px] leading-[1.5] text-slate-400 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">{tool.description}</span>
+                        <span className="mt-1.5 inline-flex max-w-full items-center rounded-full border border-white/[.08] bg-white/[.035] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">{suite.name}</span>
                       </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-cyan-200" />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition group-hover:bg-cyan-300/10 group-hover:text-cyan-200">
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-3 flex items-center justify-between">
-                <span className="text-[9px] font-medium text-slate-500">Page {activeHeroPage + 1} / {heroPageCount} · 3 tools per page</span>
-                <div className="flex items-center gap-1">
-                  {heroDotPages.map((dotPage) => <button key={dotPage} type="button" aria-label={`Go to catalogue page ${dotPage + 1}`} title={`Page ${dotPage + 1}`} aria-current={dotPage === activeHeroPage ? 'true' : undefined} onClick={() => { setHeroPaused(true); setHeroPage(dotPage); }} className={`h-1.5 rounded-full transition-all ${dotPage === activeHeroPage ? 'w-5 bg-cyan-300' : 'w-1.5 bg-white/25 hover:bg-white/50'}`} />)}
+
+              <div className="relative border-t border-white/[.09] bg-[#080E1B]/75 px-4 py-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-semibold text-slate-300">Page {activeHeroPage + 1} of {heroPageCount}</p>
+                    <p className="mt-1 text-[9px] text-slate-500">Showing {heroPageTools.length} of {totalTools} registered tools</p>
+                  </div>
+                  <div className="flex items-center gap-1.5" aria-label="Choose catalogue page">
+                    {heroDotPages.map((dotPage) => <button key={dotPage} type="button" aria-label={`Go to homepage catalogue page ${dotPage + 1}`} title={`Page ${dotPage + 1}`} aria-current={dotPage === activeHeroPage ? 'page' : undefined} onClick={() => { setHeroPaused(true); setHeroPage(dotPage); }} className={`h-2 rounded-full transition-all duration-200 ${dotPage === activeHeroPage ? 'w-7 bg-gradient-to-r from-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(0,217,255,.25)]' : 'w-2 bg-white/20 hover:bg-white/45'}`} />)}
+                  </div>
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {SUITE_LIST.slice(0, 5).map((suite) => (
+                    <span key={suite.id} className="rounded-full border border-white/[.09] bg-white/[.025] px-2.5 py-1 text-[9px] font-medium text-slate-400">{suite.name}</span>
+                  ))}
+                  {SUITE_LIST.length > 5 && <span className="rounded-full border border-white/[.09] bg-white/[.025] px-2.5 py-1 text-[9px] font-medium text-slate-500">+{SUITE_LIST.length - 5} more</span>}
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {SUITE_LIST.slice(0, 5).map((suite) => (
-                  <span key={suite.id} className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-300">{suite.name}</span>
-                ))}
-                <span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-300">+{Math.max(0, SUITE_LIST.length - 5)}</span>
-              </div>
-            </div>
+            </section>
           </div>
         </div>
 
@@ -188,6 +266,12 @@ export const HomePage: React.FC = () => {
           <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-400">Studios</div></div>
         </div>
       </section>
+
+      <div className="nova-hero-section-bridge" aria-hidden="true">
+        <span />
+        <p>EXPLORE WHAT YOU CAN DO</p>
+        <span />
+      </div>
 
       <CmsContentFeed variant="home" />
 

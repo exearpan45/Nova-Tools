@@ -93,7 +93,7 @@ export const VisualFinder: React.FC<VisualFinderProps> = ({
           }}
           placeholder={placeholder}
           aria-label="NOVA Visual Finder search"
-          className={`min-w-0 flex-1 bg-transparent text-sm outline-none ${hero ? 'text-white placeholder:text-slate-500' : 'placeholder:text-slate-400'}`}
+          className={`!min-w-0 !flex-1 !rounded-none !border-0 !bg-transparent !p-0 !text-sm !shadow-none !outline-none focus:!border-0 focus:!shadow-none ${hero ? 'text-white placeholder:text-slate-500' : 'placeholder:text-slate-400'}`}
         />
         {query ? (
           <button
@@ -112,21 +112,24 @@ export const VisualFinder: React.FC<VisualFinderProps> = ({
       </div>
 
       {!query && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className={`mt-3 ${hero ? "hidden sm:block" : ""}`}>
+          {hero && <p className="mb-2 px-1 text-[9px] font-bold uppercase tracking-[.18em] text-cyan-200/65">Try a task</p>}
+          <div className="flex flex-wrap gap-2" aria-label="Popular tasks to try">
           {prompts.slice(0, hero ? 4 : 6).map((prompt) => (
             <button
               key={prompt}
               type="button"
               onClick={() => { setQuery(prompt); inputRef.current?.focus(); }}
-              className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
+              className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold transition duration-200 hover:-translate-y-0.5 ${
                 hero
-                  ? 'border-white/10 text-slate-300 hover:border-cyan-200/40 hover:text-white'
+                  ? 'border-cyan-200/15 bg-white/[.035] text-slate-300 hover:border-cyan-200/45 hover:bg-cyan-200/[.07] hover:text-white'
                   : 'border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600 dark:border-white/10 dark:text-slate-400 dark:hover:text-cyan-200'
               }`}
             >
               {prompt}
             </button>
           ))}
+          </div>
         </div>
       )}
 
