@@ -167,7 +167,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
-                className="nova-hero-spotlight mt-4 flex w-full max-w-xl items-center gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="nova-hero-spotlight mt-4 hidden w-full max-w-xl items-center sm:flex gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 aria-label={`Open featured tool: ${spotlightTool.name}`}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200/15 bg-violet-300/10 text-violet-100">
