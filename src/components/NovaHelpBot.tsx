@@ -389,8 +389,8 @@ export const NovaHelpBot: React.FC = () => {
       )}
 
       {open && (
-        <div className="pointer-events-none fixed z-[110] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 w-[calc(100vw-1.5rem)] max-w-[460px] sm:bottom-6 sm:top-auto sm:right-6 sm:w-[min(460px,calc(100vw-3rem))]">
-          <section className="pointer-events-auto flex w-full h-[min(76dvh,680px)] min-h-[min(380px,calc(100dvh-7rem))] sm:h-[min(760px,calc(100dvh-7rem))] sm:min-h-[min(460px,calc(100dvh-7rem))] overflow-hidden rounded-[1.65rem] border border-violet-400/25 bg-[#080b16] shadow-[0_28px_90px_rgba(3,5,18,0.78),0_0_34px_rgba(124,58,237,0.12)] ring-1 ring-white/[0.04] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
+        <div className="pointer-events-none fixed z-[110] inset-x-2 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] mx-auto w-[calc(100vw-1rem)] max-w-[460px] sm:inset-x-auto sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6 sm:mx-0 sm:w-[min(460px,calc(100vw-3rem))]">
+          <section className="pointer-events-auto flex w-full h-[min(76dvh,calc(100dvh-7rem-env(safe-area-inset-bottom,0px)),680px)] min-h-[min(300px,calc(100dvh-7rem-env(safe-area-inset-bottom,0px)))] sm:h-[min(760px,calc(100dvh-3rem-env(safe-area-inset-bottom,0px)))] sm:min-h-[min(360px,calc(100dvh-3rem-env(safe-area-inset-bottom,0px)))] overflow-hidden rounded-[1.65rem] border border-violet-400/25 bg-[#080b16] shadow-[0_28px_90px_rgba(3,5,18,0.78),0_0_34px_rgba(124,58,237,0.12)] ring-1 ring-white/[0.04] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
             <header className="shrink-0 px-4 pt-3 pb-3 bg-gradient-to-r from-[#24134d] via-[#20205c] to-[#073c4b] border-b border-white/10 text-white flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-400/25 to-cyan-300/15 border border-white/20 shadow-inner flex items-center justify-center"><Bot className="w-4.5 h-4.5" /></div>
