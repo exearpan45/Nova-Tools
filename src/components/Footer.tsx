@@ -87,14 +87,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <p className="max-w-xs text-xs leading-5 text-slate-600 dark:text-slate-400">
               Practical browser tools for files, images, text, developers and everyday work.
             </p>
-            <p className="max-w-xs text-[11px] leading-4 text-slate-500 dark:text-slate-500">
-              Many tools run in your browser. Pages that use an external service say so.
-            </p>
           </div>
 
           {renderColumn('Explore', EXPLORE)}
           {renderColumn('Company', COMPANY)}
-          {renderColumn('Legal', LEGAL, true)}
+          {renderColumn('Legal', LEGAL)}
         </div>
 
         <div className="mt-3 flex flex-col gap-2 border-t border-slate-200/80 pt-3 text-[11px] text-slate-500 dark:border-white/[.07] dark:text-slate-500 sm:mt-4 sm:pt-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:pr-44">
