@@ -112,7 +112,7 @@ export const VisualFinder: React.FC<VisualFinderProps> = ({
       </div>
 
       {!query && (
-        <div className="mt-3">
+        <div className={`mt-3 ${hero ? "hidden sm:block" : ""}`}>
           {hero && <p className="mb-2 px-1 text-[9px] font-bold uppercase tracking-[.18em] text-cyan-200/65">Try a task</p>}
           <div className="flex flex-wrap gap-2" aria-label="Popular tasks to try">
           {prompts.slice(0, hero ? 4 : 6).map((prompt) => (
