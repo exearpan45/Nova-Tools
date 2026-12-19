@@ -184,14 +184,6 @@ export const HomePage: React.FC = () => {
               </button>
             )}
 
-            <div className="nova-hero-trust mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[10px] font-semibold uppercase tracking-[.11em] text-slate-300">
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-300" /> Free public tools</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-300" /> No account needed</span>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3 text-cyan-200" /> Processing varies by tool</span>
-            </div>
-            <p className="nova-hero-privacy mt-1.5 max-w-xl text-[11px] leading-5 text-slate-300">
-              Many tools process locally in your browser; some use external services. Check a tool’s Privacy details before selecting sensitive files.
-            </p>
           </div>
 
           <div className="relative mx-auto hidden w-full max-w-[450px] lg:block">
