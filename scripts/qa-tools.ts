@@ -6,9 +6,9 @@
  *   a real interaction whose output is checked.
  *
  * Status rules:
- *   PASS     – route, render, console and a scripted interaction all pass.
- *   PARTIAL  – route, render and console pass, but no interaction case exists.
- *   FAIL     – route, render, console or the interaction fails.
+ *   PASS     – route, render, interactive controls, console, mobile layout and any scripted interaction pass.
+ *   PARTIAL  – automatic checks pass, but no scripted interaction case exists.
+ *   FAIL     – any required automatic check or an available scripted interaction fails.
  *   NOT TESTED – the tool was filtered out of this run (never saved as PASS).
  *
  * Usage:
@@ -181,7 +181,7 @@ async function checkTool(
     }
 
     result.checks.console = consoleErrors.length === 0;
-    const passed = result.checks.route && result.checks.render && result.checks.console && (result.checks.interaction ?? true);
+    const passed = result.checks.route && result.checks.render && result.checks.interactive && result.checks.console && result.checks.mobile && (result.checks.interaction ?? true);
     result.status = passed ? (result.checks.interaction === undefined ? 'PARTIAL' : 'PASS') : 'FAIL';
   } catch (error) {
     result.detail = error instanceof Error ? error.message.slice(0, 200) : 'Unknown failure';
