@@ -206,7 +206,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Encode text to Base64 or decode Base64 strings to readable text.",
+    "actualFunctionality": "Encode UTF-8 text to Base64 or decode Base64 back to readable text directly in your browser.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -1284,7 +1284,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Make decisions effortlessly by picking a random option from your custom list.",
+    "actualFunctionality": "Make a quick random pick from a custom list of options in your browser.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -1368,7 +1368,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Format complex SQL queries with capitalized keywords and structured clause indentation.",
+    "actualFunctionality": "Format SQL queries in your browser by capitalising common keywords and splitting main clauses onto new lines.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -1382,7 +1382,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Searchable interactive guide for HTTP response codes across 2xx, 3xx, 4xx, and 5xx ranges.",
+    "actualFunctionality": "Search a quick reference of common HTTP response status codes and filter them by class.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
@@ -1452,7 +1452,7 @@
     "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
     "lastValidationResult": "Latest CI Chromium browser workflow passed: Preview browser QA under production CSP ran inline CSS/JS, inline handlers, localStorage, CDN assets and full HTML documents; verified console bridge, rerun, stop and export; no 375px overflow.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Write HTML, CSS, and JavaScript side by side with a sandboxed live preview, captured console logs, and single-file HTML export.",
+    "actualFunctionality": "Write HTML, CSS and JavaScript in tabbed editors, run a sandboxed preview, inspect console logs and export a single HTML file.",
     "detectedBugs": "No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit."
   },
   {
@@ -2194,7 +2194,7 @@
     "functionalTestLocation": null,
     "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
     "action": "AUDIT",
-    "actualFunctionality": "Keep a simple checklist with progress, saved in this browser.",
+    "actualFunctionality": "Make a simple checklist in your browser with a progress bar, saved on this device.",
     "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
   },
   {
