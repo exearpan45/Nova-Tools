@@ -68,7 +68,7 @@ for (const entry of indexableTitles) {
     console.error(`FAIL duplicate title "${entry.title}" on ${entry.path} and ${existing}`);
   }
   seenTitles.set(entry.title, entry.path);
-  if (entry.title.length > 80) {
+  if (entry.title.length > 65) {
     failures += 1;
     console.error(`FAIL overly long title (${entry.title.length} chars) on ${entry.path}: ${entry.title}`);
   }

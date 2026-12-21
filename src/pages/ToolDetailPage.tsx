@@ -231,6 +231,24 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
           </section>
         )}
 
+        {tool.useCases && tool.useCases.length > 0 && (
+          <section className="space-y-3">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Common use cases</h3>
+            <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {tool.useCases.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {tool.limitations && tool.limitations.length > 0 && (
+          <section className="space-y-3 rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4 dark:border-amber-900/50 dark:bg-amber-950/15 sm:p-5">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Limitations to know</h3>
+            <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {tool.limitations.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          </section>
+        )}
+
         {tool.privacyInfo && (
           <section className="rounded-2xl border border-cyan-200/80 dark:border-cyan-900/60 bg-cyan-50/60 dark:bg-cyan-950/15 p-4 sm:p-5 space-y-2">
             <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />Data and privacy notes</h3>

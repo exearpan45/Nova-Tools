@@ -56,6 +56,9 @@ export interface ToolDefinition {
   privacyInfo?: string;
   faqs?: FAQItem[];
   relatedSlugs?: string[];
+  guideSlugs?: string[];
+  useCases?: string[];
+  limitations?: string[];
   status?: 'active' | 'disabled' | 'archived';
   visible?: boolean;
 }

@@ -143,12 +143,12 @@ const STATIC_PAGES: StaticPage[] = [
   },
   {
     path: '/creator',
-    title: 'Meet the Creator — NOVA Tools',
+    title: 'Meet the Creator of NOVA Tools — Arpan Goswami',
     description: 'Meet Arpan Goswami, the creator and developer of NOVA Tools. Read about his work in web development, software, AI and practical digital products.'
   },
   {
     path: '/contact',
-    title: 'Contact — NOVA Tools',
+    title: 'Contact NOVA Tools — Bugs, Feedback & Enquiries',
     description: 'Use the NOVA Tools contact form to report a bug, suggest a feature, share feedback, or send a general enquiry directly to the site maintainer.'
   },
   {
@@ -656,6 +656,12 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
   const example = tool.example ? '<section><h2>Example</h2><p><strong>Input:</strong> ' + escapeHtml(tool.example.input) +
     '</p><p><strong>Expected output:</strong> ' + escapeHtml(tool.example.output) + '</p>' + (tool.example.note ? '<p>' + escapeHtml(tool.example.note) + '</p>' : '') + '</section>' : '';
   const howItWorks = tool.howItWorks ? '<section><h2>How it works</h2><p>' + escapeHtml(tool.howItWorks) + '</p></section>' : '';
+  const useCases = tool.useCases?.length
+    ? '<section><h2>Common use cases</h2><ul>' + tool.useCases.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul></section>'
+    : '';
+  const limitations = tool.limitations?.length
+    ? '<section><h2>Limitations to know</h2><ul>' + tool.limitations.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul></section>'
+    : '';
   const faqItems = getToolFaqs(tool);
   const faqs = faqItems.map((faq) =>
     '<section><h3>' + escapeHtml(faq.question) + '</h3><p>' + escapeHtml(faq.answer) + '</p></section>'
@@ -672,7 +678,7 @@ function renderToolSeoFallback(tool: (typeof TOOLS_DATA)[number]): string {
     '<h1>' + escapeHtml(tool.name) + '</h1><p>' + escapeHtml(tool.description) + '</p>' +
     '<section><h2>What this tool does</h2>' + (paragraphs || '<p>' + escapeHtml(tool.description) + '</p>') + '</section>' +
     (steps ? '<section><h2>How to use the ' + escapeHtml(tool.name) + '</h2><ol>' + steps + '</ol></section>' : '') +
-    example + howItWorks + privacy + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
+    example + howItWorks + useCases + limitations + privacy + (faqs ? '<section><h2>Frequently asked questions</h2>' + faqs + '</section>' : '') +
     guidesHtml +
     (related ? '<section><h2>Related tools</h2><ul>' + related + '</ul><p><a href="' + toolBreadcrumb.path + '">Explore all ' + escapeHtml(toolBreadcrumb.name) + ' tools</a> · <a href="/tools">Browse all NOVA Tools</a></p></section>' : '') +
   '</article></main>';

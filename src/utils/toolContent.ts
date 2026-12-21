@@ -68,13 +68,24 @@ export function getToolFaqs(tool: ToolDefinition): FAQItem[] {
 }
 
 /**
- * Pick up to three genuinely related guides for a tool: guides that link to
- * the tool itself come first, then guides that link to the tool's suite page.
+ * Pick up to three genuinely related guides for a tool: explicit guideSlugs
+ * come first, then guides that link to the tool itself, then guides that link
+ * to the tool's suite page.
  */
 export function getToolRelatedGuides(tool: ToolDefinition, limit = 3): (typeof GUIDES)[number][] {
   const suitePath = SUITE_LANDING_PAGES.find((page) => page.suite === tool.suite)?.path;
   const toolPath = `/tools/${tool.slug}`;
-  return GUIDES.map((guide, index) => {
+  const bySlug = new Map(GUIDES.map((guide) => [guide.slug, guide]));
+  const ordered: (typeof GUIDES)[number][] = [];
+  const seen = new Set<string>();
+  const push = (guide: (typeof GUIDES)[number] | undefined) => {
+    if (!guide || seen.has(guide.slug) || ordered.length >= limit) return;
+    seen.add(guide.slug);
+    ordered.push(guide);
+  };
+
+  for (const slug of tool.guideSlugs || []) push(bySlug.get(slug));
+  const scored = GUIDES.map((guide, index) => {
     const paths = guide.relatedLinks.map((link) => link.path);
     let score = 0;
     if (paths.includes(toolPath)) score += 10;
@@ -82,9 +93,9 @@ export function getToolRelatedGuides(tool: ToolDefinition, limit = 3): (typeof G
     return { guide, score, index };
   })
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.index - b.index)
-    .slice(0, limit)
-    .map((entry) => entry.guide);
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  for (const entry of scored) push(entry.guide);
+  return ordered;
 }
 
 /**

@@ -136,7 +136,7 @@ for (const file of allHtml) {
   if (!/<meta\s+name="viewport"/i.test(html)) fail(`Missing viewport meta on ${routePath}`);
   if (!/<meta\s+charset=/i.test(html)) fail(`Missing charset on ${routePath}`);
   if (!title) fail(`Missing title on ${routePath}`);
-  if (title.length > 80) fail(`Overly long title (${title.length} chars) on ${routePath}: ${title}`);
+  if (title.length > 65) fail(`Overly long title (${title.length} chars) on ${routePath}: ${title}`);
   if (/- Free Online Tool$/i.test(title)) fail(`Generic legacy title on ${routePath}: ${title}`);
   if (description.length < 50 || description.length > 160) fail(`Description length ${description.length} outside 50-160 on ${routePath}`);
   if (canonical !== expectedUrl) fail(`Canonical mismatch on ${routePath}: ${canonical || 'missing'} != ${expectedUrl}`);
@@ -144,6 +144,9 @@ for (const file of allHtml) {
   if (h1List.length !== 1) fail(`Expected exactly one H1 on ${routePath}, found ${h1List.length}: ${h1List.join(' | ')}`);
   if (objects.some((item) => item.aggregateRating || item.review)) fail(`Invented rating/review structured data on ${routePath}`);
   if (!/<main\b/i.test(content)) fail(`Missing main landmark in prerendered HTML on ${routePath}`);
+  for (const image of content.matchAll(/<img\b[^>]*>/gi)) {
+    if (!/\balt\s*=/i.test(image[0])) fail(`Image without alt attribute on ${routePath}: ${image[0].slice(0, 100)}`);
+  }
 
   const ogTitle = metaContent(html, 'property', 'og:title');
   const ogDescription = metaContent(html, 'property', 'og:description');
@@ -221,6 +224,7 @@ for (const file of allHtml) {
       }
       const article = routeObjects.find((item) => item['@type'] === 'Article');
       if (!article || decode(article.headline || '') !== h1List[0]) fail(`Guide Article headline must match the H1 on ${routePath}`);
+      if (!/href="\/tools\//.test(content)) fail(`Guide has no contextual tool link on ${routePath}`);
     } else {
       const expectedType = routePath === '/tools' || routePath === '/categories' || routePath === '/guides'
         ? 'CollectionPage'

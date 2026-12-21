@@ -142,14 +142,14 @@ export const STATIC_PAGES_SEO: StaticPageSeo[] = [
   },
   {
     path: '/creator',
-    title: 'Meet the Creator — NOVA Tools',
+    title: 'Meet the Creator of NOVA Tools — Arpan Goswami',
     description: 'Meet Arpan Goswami, the creator and developer of NOVA Tools. Read about his work in web development, software, AI and practical digital products.',
     kind: 'about',
     heading: 'Meet the Creator',
   },
   {
     path: '/contact',
-    title: 'Contact — NOVA Tools',
+    title: 'Contact NOVA Tools — Bugs, Feedback & Enquiries',
     description: 'Use the NOVA Tools contact form to report a bug, suggest a feature, share feedback, or send a general enquiry directly to the site maintainer.',
     kind: 'contact',
     heading: 'Contact NOVA Tools',

@@ -3,7 +3,7 @@ import { EVERYDAY_TOOLS } from './everydayToolsData';
 import { NOVA_KIT_TOOLS } from './novaKitToolsData';
 import { NOVA_LAB_TOOLS } from './novaLabToolsData';
 import { NOVA3_TOOLS } from './nova3ToolsData';
-import { TOOL_CONTENT_OVERRIDES } from './toolContentOverrides';
+import { TOOL_CONTENT_OVERRIDES, TOOL_GUIDE_SLUGS } from './toolContentOverrides';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   // Calculators
@@ -3852,9 +3852,10 @@ export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYD
     };
     return {
       ...merged,
+      guideSlugs: merged.guideSlugs || TOOL_GUIDE_SLUGS[tool.slug],
       // Every tool needs a specific, unique social/search title and a real
       // description. Older records keep their authored copy.
-      seoTitle: merged.seoTitle?.trim() || `${merged.name} — Free Online ${merged.category || 'Tool'} | NOVA Tools`,
+      seoTitle: merged.seoTitle?.trim() || `${merged.name} — Free ${merged.category || 'Tool'} | NOVA Tools`,
       seoDescription: merged.seoDescription?.trim() || merged.description,
     };
   });

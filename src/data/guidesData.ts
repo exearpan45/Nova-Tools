@@ -63,7 +63,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'extract-pages-from-pdf',
     title: 'How to Extract Specific Pages from a PDF',
-    description: 'Understand page ranges, single-page selections and the checks to make before sharing an extracted PDF.',
+    description: 'Understand page ranges, single-page selections and the checks to make before sharing an extracted PDF or removing pages from a copy.',
     category: 'PDF Tools',
     readingTime: '3 min read',
     sections: [
@@ -89,7 +89,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'choose-jpeg-png-webp-avif',
     title: 'JPEG vs PNG vs WebP vs AVIF: Which Format to Choose?',
-    description: 'Compare common image formats by transparency, photographic detail, file size and browser or platform compatibility.',
+    description: 'Compare JPEG, PNG, WebP and AVIF by transparency, photographic detail, file size and browser or platform compatibility before exporting an image.',
     category: 'Image Tools',
     readingTime: '5 min read',
     sections: [
@@ -101,8 +101,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'resize-images-without-distortion',
-    title: 'How to Resize an Image Without Stretching or Distorting It',
-    description: 'Use aspect ratios, proportional dimensions and careful previews to resize an image while preserving its original shape.',
+    title: 'Resize an Image Without Stretching or Distortion',
+    description: 'Use aspect ratios, proportional dimensions and careful previews to resize an image for the web or a document while preserving its original shape and detail.',
     category: 'Image Tools',
     readingTime: '4 min read',
     sections: [
@@ -115,7 +115,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'create-and-test-website-qr-codes',
     title: 'How to Create and Test a QR Code for a Website',
-    description: 'Create a QR code for a web address, choose readable styling and verify the destination before printing or sharing it.',
+    description: 'Create a QR code for a web address, choose readable contrast and test the destination on a phone before printing or sharing the code.',
     category: 'Productivity',
     readingTime: '3 min read',
     sections: [
@@ -128,7 +128,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'make-a-wifi-qr-code-safely',
     title: 'How to Make a Wi-Fi QR Code and Share It Carefully',
-    description: 'Create a QR code for a wireless network, check the network details and understand when it is appropriate to share it.',
+    description: 'Create a QR code for a wireless network, confirm the network name and security type, and understand when it is appropriate to share access.',
     category: 'Productivity',
     readingTime: '3 min read',
     sections: [
@@ -154,7 +154,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'convert-csv-to-json',
     title: 'How to Convert CSV Data to JSON',
-    description: 'Prepare a CSV file, understand headers and quoted values, then convert rows into JSON objects and verify the output.',
+    description: 'Prepare a CSV file, understand headers and quoted values, then convert rows into JSON objects and check the exported data before using it.',
     category: 'Developer Tools',
     readingTime: '4 min read',
     sections: [
@@ -166,8 +166,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'base64-is-encoding-not-encryption',
-    title: 'Base64 Is Encoding, Not Encryption: What It Actually Does',
-    description: 'Understand what Base64 changes, where it is useful and why encoded text should not be treated as secret or protected data.',
+    title: 'Base64 Is Encoding, Not Encryption: How It Works',
+    description: 'Understand what Base64 changes, where it is useful, and why encoded text is not secret. Also see how it differs from encryption and compression.',
     category: 'Developer Tools',
     readingTime: '3 min read',
     sections: [
@@ -175,7 +175,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Where it is commonly used', paragraphs: ['You may encounter Base64 in data URLs, email attachments, API payloads and debugging output. Some systems use a URL-safe variant that replaces characters that have special meaning in URLs.', 'The encoded form is usually larger than the original binary data. It is a transport representation, not a compression method.'] },
       { heading: 'Protect sensitive information properly', paragraphs: ['Never treat a Base64 string as a password, encrypted file or secure token simply because it looks unreadable. If information must remain confidential, use an established encryption design and keep the keys protected.', 'When debugging, use sample values rather than live credentials. Decode only data you are authorised to inspect.'] }
     ],
-    relatedLinks: [{ label: 'Base64 tools', path: '/tools/base64' }, { label: 'Developer tools', path: '/developer-tools' }]
+    relatedLinks: [{ label: 'Base64 encoder and decoder', path: '/tools/base64' }, { label: 'Base64 decoder', path: '/tools/base64-decoder' }, { label: 'Base64 encoder', path: '/tools/base64-encoder' }, { label: 'Developer tools', path: '/developer-tools' }]
   },
   {
     slug: 'check-file-integrity-with-sha256',
@@ -205,8 +205,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'compare-two-text-versions',
-    title: 'How to Compare Two Text Versions and Review the Differences',
-    description: 'Use a text diff workflow to find additions, removals and changed lines when reviewing drafts, configuration files or code.',
+    title: 'Compare Two Text Versions and Review the Differences',
+    description: 'Use a text diff workflow to find additions, removals and changed lines when reviewing drafts, configuration files, code or edited documents.',
     category: 'Text Tools',
     readingTime: '3 min read',
     sections: [
@@ -245,15 +245,15 @@ export const GUIDES: Guide[] = [
   {
     slug: 'build-css-gradients',
     title: 'How to Build a CSS Gradient That Fits Your Interface',
-    description: 'Learn how colour stops, direction and contrast work together when creating a reusable CSS gradient background.',
+    description: 'Learn how colour stops, direction and contrast work together when creating a reusable CSS gradient background for a website or app interface.',
     category: 'Developer Tools',
     readingTime: '4 min read',
     sections: [
       { heading: 'Choose a purpose and direction', paragraphs: ['Decide whether the gradient is a subtle surface, a decorative accent or a strong visual feature. A gentle direction and a small number of related colours can work well behind interface content.', 'Linear gradients move along an angle or direction, while radial gradients spread from a chosen point. Choose the type that supports the layout instead of adding colour without a clear purpose.'] },
       { heading: 'Adjust colour stops', paragraphs: ['Colour stops define where each colour appears along the gradient. Start with two stops, then add another only if it improves the transition. Large jumps between unrelated colours can make a page harder to read.', 'Preview the gradient behind the actual text and controls. A background that looks attractive by itself may reduce contrast once interface content is placed on top.'] },
-      { heading: 'Copy and test the CSS', paragraphs: ['Use the generator to create the CSS declaration, copy it into your stylesheet and test it at different screen widths. Add a solid fallback colour where appropriate.', 'Check text contrast, focus indicators and the visual hierarchy after applying the gradient. Decorative backgrounds should not make important controls or information harder to find.'] }
+      { heading: 'Copy and test the CSS', paragraphs: ['Use the generator to create the CSS declaration, copy it into your stylesheet and test it at different screen widths. Add a solid fallback colour where appropriate.', 'Check text contrast, focus indicators and the visual hierarchy after applying the gradient. Decorative backgrounds should not make important controls or information harder to find.'], code: 'background: #7657FF; /* fallback */\nbackground: linear-gradient(135deg, #7657FF 0%, #00D9FF 100%);' }
     ],
-    relatedLinks: [{ label: 'Gradient generator', path: '/tools/gradient-generator' }, { label: 'Design Studio', path: '/design-studio' }, { label: 'Design & CSS tools', path: '/design-css-tools' }]
+    relatedLinks: [{ label: 'CSS gradient generator', path: '/tools/gradient-generator' }, { label: 'WCAG contrast checker', path: '/tools/wcag-contrast-checker' }, { label: 'Design Studio', path: '/design-studio' }, { label: 'Design & CSS tools', path: '/design-css-tools' }]
   },
   {
     slug: 'check-colour-contrast',
@@ -266,7 +266,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Check the right content', paragraphs: ['Review body text, headings, labels, buttons, icons that communicate meaning and visible focus indicators. Larger text can have different minimum contrast requirements from ordinary text, so use the guidance shown by the checker.', 'A numeric ratio is a useful test, but it does not replace checking font size, weight, spacing, line length and the surrounding layout.'] },
       { heading: 'Design beyond the ratio', paragraphs: ['Do not communicate status using colour alone. Pair colour with text, icons or another clear visual cue, and make keyboard focus easy to see.', 'Test the finished page in light and dark themes and at the screen sizes your visitors use. Accessible design is a set of decisions across the interface, not a single score.'] }
     ],
-    relatedLinks: [{ label: 'Design Studio', path: '/design-studio' }, { label: 'Design & CSS tools', path: '/design-css-tools' }, { label: 'All tools', path: '/tools' }]
+    relatedLinks: [{ label: 'WCAG contrast checker', path: '/tools/wcag-contrast-checker' }, { label: 'Live contrast checker', path: '/tools/hex-color-tools' }, { label: 'CSS gradient generator', path: '/tools/gradient-generator' }, { label: 'Design & CSS tools', path: '/design-css-tools' }]
   },
   {
     slug: 'convert-units-and-data-sizes',
@@ -284,7 +284,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'plan-a-balanced-study-session',
     title: 'How to Plan a Balanced Study Session with a Timer',
-    description: 'Break a study task into manageable steps, use a timer flexibly and leave room for review and breaks.',
+    description: 'Break a study task into manageable steps, use a focus timer flexibly, and leave room for review, breaks and rest so the session stays productive.',
     category: 'Productivity',
     readingTime: '4 min read',
     sections: [
@@ -297,7 +297,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'getting-started-with-nova-tools',
     title: 'Getting Started with NOVA Tools',
-    description: 'Find a tool, run it, save it for later and understand how NOVA Tools stores your preferences on this device.',
+    description: 'Find a tool, run it, save favourites for later and understand how NOVA Tools stores preferences, recent items and workspace data on this device.',
     category: 'Getting Started',
     readingTime: '4 min read',
     sections: [
@@ -306,12 +306,12 @@ export const GUIDES: Guide[] = [
       { heading: 'Keep the tools you use', paragraphs: ['Use the favourite control on a tool page or card to add it to Favorites. Recently opened tools appear under Recently Used. Both lists are stored in this browser only.', 'Install the site from your browser menu if you want a home-screen icon and faster repeat visits. The app shell is cached, but individual tool results are never cached.'] },
       { heading: 'Choose a performance budget', paragraphs: ['Settings offers LOW, BALANCED and FULL visual modes. LOW reduces effects and background work for older phones and low-memory laptops. The app chooses LOW automatically on devices that report limited memory or reduced motion.', 'Changing the mode does not change tool results. It only changes visual and background behaviour.'] }
     ],
-    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Categories', path: '/categories' }, { label: 'Guides', path: '/guides' }]
+    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Calculator', path: '/tools/calculator' }, { label: 'JSON formatter', path: '/tools/json-formatter' }, { label: 'Categories', path: '/categories' }, { label: 'Guides', path: '/guides' }]
   },
   {
     slug: 'create-a-daily-dashboard-routine',
-    title: 'Build a Daily Routine with the Dashboard and Quick Actions',
-    description: 'Use dashboard widgets, favourites and recent tools to reach your everyday tasks in fewer steps.',
+    title: 'Daily Routine with the Dashboard and Quick Actions',
+    description: 'Use dashboard widgets, favourites, recent tools and floating mini apps to reach your everyday tasks in fewer steps, with data kept in this browser.',
     category: 'Productivity',
     readingTime: '3 min read',
     sections: [
@@ -324,7 +324,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'organise-notes-and-tasks-in-workspace',
     title: 'Organise Notes, Tasks and Snippets in NOVA Workspace',
-    description: 'A practical setup for the workspace note, task list, snippet vault and collections, including how to export your data.',
+    description: 'A practical setup for the workspace note, task list, snippet vault and collections, including how to export your local data before clearing it.',
     category: 'NOVA Workspace',
     readingTime: '5 min read',
     sections: [
@@ -333,12 +333,12 @@ export const GUIDES: Guide[] = [
       { heading: 'Group related items in collections', paragraphs: ['Collections group tools and links for one project. Create a collection, then add the tools you use for that project so you can open the group instead of searching each time.', 'Rename a collection when the project changes. Remove finished collections so the list stays short.'] },
       { heading: 'Export before you clear anything', paragraphs: ['Workspace data lives in this browser. Use the export control in the vault to download a JSON copy before clearing site data, changing browser or resetting a device.', 'The import control restores that JSON file. Review the preview before confirming an import, because it can add entries that already exist.'] }
     ],
-    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Guides', path: '/guides' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
+    relatedLinks: [{ label: 'Checklist maker', path: '/tools/checklist-maker' }, { label: 'Daily task planner', path: '/tools/daily-task-planner' }, { label: 'All tools', path: '/tools' }, { label: 'Privacy Policy', path: '/privacy-policy' }]
   },
   {
     slug: 'chain-tools-with-nova-flow',
     title: 'Chain Tools Together with NOVA Flow',
-    description: 'Build a repeatable multi-step workflow, run it, and read the step log when something needs attention.',
+    description: 'Build a repeatable multi-step workflow, run it with a small test input and read the step log when something needs attention or a step fails.',
     category: 'NOVA Flow',
     readingTime: '4 min read',
     sections: [
@@ -361,12 +361,12 @@ export const GUIDES: Guide[] = [
       { heading: 'Read a document or check code', paragraphs: ['Attach a supported text or image file to ask about its contents, or paste code to request a review. Reading happens in this browser tab. Large files are limited by available browser memory.', 'Treat every answer as a draft. Check numbers, quotations and code changes yourself before you use them in important work.'] },
       { heading: 'Know the limits', paragraphs: ['Ask NOVA is a local assistant, not a hosted language model. It does not answer open-ended general-knowledge questions, and it will say so instead of inventing a reply. Replies can be incomplete when a file is unusual or a request is ambiguous.', 'Conversations are stored in this browser. Clear them from the assistant panel when you no longer need them.'] }
     ],
-    relatedLinks: [{ label: 'All tools', path: '/tools' }, { label: 'Guides', path: '/guides' }, { label: 'Disclaimer', path: '/disclaimer' }]
+    relatedLinks: [{ label: 'Visual Finder', path: '/visual-finder' }, { label: 'JSON formatter', path: '/tools/json-formatter' }, { label: 'All tools', path: '/tools' }, { label: 'Guides', path: '/guides' }]
   },
   {
     slug: 'manage-local-data-and-performance',
     title: 'Manage Local Data and Choose a Performance Mode',
-    description: 'Understand what NOVA stores in the browser, how to remove it, and how the LOW, BALANCED and FULL modes differ.',
+    description: 'Understand what NOVA stores in the browser, how to remove one category at a time, and how the LOW, BALANCED and FULL performance modes differ.',
     category: 'Productivity',
     readingTime: '3 min read',
     sections: [
@@ -374,7 +374,72 @@ export const GUIDES: Guide[] = [
       { heading: 'Clear one area at a time', paragraphs: ['Open Settings and use the data controls to clear a single category, such as recent tools or Ask NOVA conversations. Each control states what it removes before you confirm.', 'Clearing site data from the browser removes everything, including saved workflows. Export anything you need first.'] },
       { heading: 'Pick a visual mode', paragraphs: ['LOW reduces animation, blur and background work. BALANCED is the everyday default. FULL keeps all visual effects. The setting is remembered on this device.', 'The mode is a visual budget only. It does not change calculations, conversions or file output.'] }
     ],
-    relatedLinks: [{ label: 'Privacy Policy', path: '/privacy-policy' }, { label: 'Cookie Policy', path: '/cookie-policy' }, { label: 'Terms of Service', path: '/terms' }]
+    relatedLinks: [{ label: 'Checklist maker', path: '/tools/checklist-maker' }, { label: 'Browser utilities', path: '/browser-utilities' }, { label: 'Privacy Policy', path: '/privacy-policy' }, { label: 'Cookie Policy', path: '/cookie-policy' }]
+  },
+  {
+    slug: 'pick-a-random-choice-fairly',
+    title: 'How to Pick a Random Choice from a List Fairly',
+    description: 'Prepare a clean list of options, pick one at random in your browser and understand the limits of simple random pickers for casual decisions.',
+    category: 'Productivity',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'Write each option on its own line', paragraphs: ['Start with a short list of options that are genuinely comparable, such as four meals, three tasks or a set of names. Remove duplicates unless you intentionally want the same option to have a larger chance.', 'The Random Choice Picker trims each line and ignores blank lines. If the same text appears twice, it counts as two separate choices and doubles that option’s odds.'] },
+      { heading: 'Make the draw', paragraphs: ['Open the Random Choice Picker, paste the list and press Pick a Random Item. Every non-empty line has equal odds on each press, and the chosen option appears below the button.', 'Press the button again for a fresh draw. Only the latest result is shown, and the list stays in the current tab only, so copy anything you need before reloading or closing the page.'] },
+      { heading: 'Know when a simple picker is not enough', paragraphs: ['The picker uses Math.random() in your browser. That is fine for a casual meal, game or chore decision, but it is not designed for security tokens, lotteries or audited draws.', 'If you need weighted odds, reproducible results or cryptographic randomness, use a purpose-built tool or a documented random source instead.'] }
+    ],
+    relatedLinks: [{ label: 'Random Choice Picker', path: '/tools/random-choice' }, { label: 'Random number generator', path: '/tools/random-number' }, { label: 'Random question picker', path: '/tools/random-question-picker' }, { label: 'Everyday utility tools', path: '/everyday-utility-tools' }]
+  },
+  {
+    slug: 'format-sql-queries',
+    title: 'How to Format and Read SQL Queries',
+    description: 'Tidy a long SQL statement with consistent keyword case and clause breaks, then check strings, comments and dialect details before running it in your database.',
+    category: 'Developer Tools',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'Start with a copy of the query', paragraphs: ['Keep the original query in your database client or editor before formatting. The formatter rewrites text, so a saved copy lets you compare the result and recover anything unexpected.', 'Remove or replace live credentials, connection strings and sensitive values before pasting a query into any online tool. Small sample queries are safer for testing the layout.'] },
+      { heading: 'Let the formatter break the clauses', paragraphs: ['Paste the query into the SQL Formatter. It uppercases common keywords such as SELECT, FROM, WHERE, JOIN, GROUP BY and ORDER BY, then moves main clauses onto separate lines.', 'Read the result from top to bottom. Moving SELECT, FROM, WHERE and ORDER BY onto their own lines makes it easier to spot a missing join condition, an unexpected filter or a sort that should not be there.'] },
+      { heading: 'Review the output before running it', paragraphs: ['The formatter uses regular expressions rather than a full SQL parser. It can uppercase the same word inside a quoted string or comment, and it does not validate syntax or understand every database dialect.', 'Check quoted strings, comments, column names and subquery indentation by hand. If the query contains keyword-like words in text values, edit those lines back before copying the result into your database client.'] }
+    ],
+    relatedLinks: [{ label: 'SQL formatter', path: '/tools/sql-formatter' }, { label: 'CSV to SQL insert', path: '/tools/csv-to-sql' }, { label: 'JSON formatter', path: '/tools/json-formatter' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  {
+    slug: 'understand-http-status-codes',
+    title: 'HTTP Status Codes Explained: 2xx to 5xx',
+    description: 'Learn how HTTP status code classes work, what common codes such as 200, 301, 401, 403, 404, 429 and 500 mean, and how to look them up quickly.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Read the first digit first', paragraphs: ['An HTTP status code tells you how a server responded to a request. The first digit groups the response: 2xx means success, 3xx means redirection, 4xx points to a client-side problem and 5xx points to a server-side failure.', 'The first digit narrows the cause quickly. A 404 during a browser test suggests a wrong or moved address, while a 502 or 503 points to a gateway or upstream service that did not answer correctly.'] },
+      { heading: 'Recognise the common codes', paragraphs: ['200 OK is the usual successful response. 301 Moved Permanently and 302 Found redirect a request, while 304 Not Modified tells the browser to use a cached copy. 400 Bad Request and 422 Unprocessable Entity indicate invalid input in different forms.', '401 Unauthorized means authentication is missing or failed; 403 Forbidden means the server understood the request but will not allow it. 404 Not Found means the resource is missing, and 429 Too Many Requests signals rate limiting. On the server side, 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable and 504 Gateway Timeout are the most common failures.'] },
+      { heading: 'Look up a code and check the context', paragraphs: ['Use the HTTP Status Code Reference to search by number or word, filter by class and copy a code with its title. Click a card to copy values such as 429 Too Many Requests into notes, tests or documentation.', 'The reference lists 18 common codes with short plain-English summaries. For a complete list or formal definitions, check the IANA HTTP Status Code Registry and the relevant RFC. A status code alone never proves why a request failed: read the response body or server logs as well.'] }
+    ],
+    relatedLinks: [{ label: 'HTTP status code reference', path: '/tools/http-status-codes' }, { label: 'HTTP header analyzer', path: '/tools/http-header-analyzer' }, { label: 'URL parser', path: '/tools/url-parser' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  {
+    slug: 'test-html-css-javascript-in-browser',
+    title: 'Test HTML, CSS and JS in a Browser Playground',
+    description: 'Use a sandboxed browser playground to try markup, styles and scripts, inspect console output and export a self-contained demo file.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Start from a small page', paragraphs: ['Open the Live Code Playground and switch between the HTML, CSS and JS tabs. For a quick test, keep the page small: one element, a short style rule and a few lines of script are enough to check an idea.', 'You can also load a starter template such as the Counter App, Neon Cyberpunk Card or 2D Particle Canvas and edit it. Templates replace the current editor content, so copy anything you want to keep first.'] },
+      { heading: 'Run the preview and read the console', paragraphs: ['Select Run Preview to assemble the three tabs into one page and load it in the preview pane. Use Stop when you want to end a running preview, and select Run Preview again after making changes.', 'Open the Console tab to see messages logged by console.log, warnings and runtime errors from the preview. The console keeps the most recent 50 entries. If the preview does not report readiness within about eight seconds, it stops with a timeout message.'] },
+      { heading: 'Export and understand the limits', paragraphs: ['Select Export .HTML to download a single self-contained file containing your markup, a style block and a script block. Open the downloaded file in a browser to confirm it behaves the same way outside the playground.', 'The preview runs in a sandboxed iframe without same-origin access, so your code cannot read NOVA Tools cookies or storage. There is no server runtime, build step or package manager; code that needs a backend, a local file or a bundler must be tested in a proper development environment.', 'No code is uploaded by the playground. Avoid pasting live API keys or private data into the editors, and review any exported file before sharing it.'] }
+    ],
+    relatedLinks: [{ label: 'Live Code Playground', path: '/tools/code-playground' }, { label: 'HTML formatter', path: '/tools/html-formatter' }, { label: 'CSS formatter', path: '/tools/css-formatter' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  {
+    slug: 'make-a-checklist-you-will-use',
+    title: 'How to Make a Checklist That You Will Actually Use',
+    description: 'Turn a repeated task into a short, practical checklist, tick items off in your browser and understand where the list is stored and when it is cleared.',
+    category: 'Productivity',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'Keep the list short and specific', paragraphs: ['Write each item as a clear action that can be marked done, such as “pack passport” or “send signed PDF”. Short, specific items are easier to check than vague headings.', 'Group steps in the order you will do them and remove anything that never changes. A checklist with a handful of real steps is more useful than a long list that gets ignored.'] },
+      { heading: 'Add, tick and reuse the list', paragraphs: ['Open the Checklist Maker, type an item into the field and press Add or Enter. Tick the checkbox when the item is done; the count and progress bar update immediately.', 'Use the bin button to remove a single item or Clear checklist to start a new job. Completed items stay visible with a strike-through until you delete them or clear the list.'] },
+      { heading: 'Know where the checklist is saved', paragraphs: ['The list is stored in this browser on this device, so it returns when you reopen the page in the same browser. It is not uploaded, linked to an account or synced to another device.', 'The tool keeps one checklist at a time. If you clear this site’s browser data or press Clear checklist, the saved items are removed and cannot be restored. Keep important lists in a separate document as well.'] }
+    ],
+    relatedLinks: [{ label: 'Checklist maker', path: '/tools/checklist-maker' }, { label: 'Daily task planner', path: '/tools/daily-task-planner' }, { label: 'All text tools', path: '/text-tools' }, { label: 'Everyday utility tools', path: '/everyday-utility-tools' }]
   },
 
 ];

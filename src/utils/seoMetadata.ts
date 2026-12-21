@@ -84,7 +84,7 @@ export function getRouteSeo(path: string): RouteSeo | null {
     return {
       kind: 'tool',
       path: normalized,
-      title: tool.seoTitle?.trim() || `${tool.name} — Free Online ${tool.category || 'Tool'} | ${SITE_NAME}`,
+      title: tool.seoTitle?.trim() || `${tool.name} — Free ${tool.category || 'Tool'} | ${SITE_NAME}`,
       description: tool.seoDescription?.trim() || tool.description,
       canonicalPath: normalized,
       noindex: false,
