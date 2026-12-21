@@ -1406,3 +1406,73 @@ html[data-perf="low"] .nova-drawer-overlay {
 html[data-perf="low"] .nova-catalog-panel::after {
   display: none;
 }
+
+
+/* Cross-device catalogue layout hardening.
+   The animated page wrapper and equal fractional auto-rows can create
+   transient paint/height mismatches in mobile Chromium during scroll. */
+.nova-catalog-grid {
+  grid-auto-rows: auto !important;
+  align-items: stretch;
+  align-content: start;
+}
+.nova-catalog-grid > .nova-visual-card {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 0;
+  align-self: stretch;
+}
+.nova-tools-directory .grid > .nova-visual-card {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+.nova-visual-card {
+  min-width: 0;
+  max-width: 100%;
+  transform: none;
+}
+.nova-visual-card .nova-card-title-row,
+.nova-visual-card .nova-card-title-row h3,
+.nova-visual-card .nova-card-description {
+  min-width: 0;
+}
+@media (hover: none), (max-width: 767px) {
+  .nova-catalog-page-enter {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto !important;
+  }
+  .nova-catalog-grid {
+    grid-auto-rows: auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.75rem;
+  }
+  .nova-catalog-grid > .nova-visual-card {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .nova-visual-card,
+  .nova-visual-card:hover {
+    transform: none !important;
+    transition: border-color 160ms ease, box-shadow 160ms ease !important;
+  }
+  .nova-tools-directory .grid {
+    grid-auto-rows: auto !important;
+    align-items: stretch;
+  }
+  .nova-tools-directory .grid > .nova-visual-card {
+    height: auto !important;
+  }
+}
+@media (min-width: 560px) and (max-width: 767px) {
+  .nova-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1179px) {
+  .nova-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
