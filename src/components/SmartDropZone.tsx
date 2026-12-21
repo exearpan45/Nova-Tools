@@ -50,9 +50,9 @@ export const SmartDropZone: React.FC = () => {
         }
       }
 
-      if (!selectedInput) {
-        selectedInput = inputs.find((input) => !input.accept.trim());
-        if (selectedInput) acceptedFiles = droppedFiles;
+      if (!selectedInput && inputs.length === 1 && !inputs[0].accept.trim()) {
+        selectedInput = inputs[0];
+        acceptedFiles = droppedFiles;
       }
 
       if (selectedInput && acceptedFiles.length > 0) {
