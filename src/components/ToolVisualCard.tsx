@@ -36,20 +36,20 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
   return (
     <article
       onClick={() => onOpen(tool.slug)}
-      className={`nova-visual-card group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition duration-300 hover:-translate-y-1 hover:border-violet-400/60 hover:shadow-[0_18px_50px_-24px_rgba(118,87,255,.55)] dark:border-white/10 dark:bg-[#0C1425] ${compact ? '' : 'sm:min-h-[212px]'}`}
+      className={`nova-visual-card ${compact ? 'nova-visual-card--compact' : 'nova-visual-card--full'} group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition duration-300 hover:border-violet-400/60 dark:border-white/10 dark:bg-[#0C1425] ${compact ? '' : 'sm:min-h-[212px]'}`}
     >
       <div className="relative h-[86px] overflow-hidden" style={visualSurfaceStyle(tool)} aria-hidden="true">
         <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px)', backgroundSize: '26px 26px' }} />
-        <span className="absolute -right-6 -top-10 h-24 w-24 rounded-full blur-2xl" style={{ backgroundColor: visual.glow }} />
+        <span className="pointer-events-none absolute -right-6 -top-10 h-24 w-24 rounded-full" style={{ background: `radial-gradient(circle, ${visual.glow} 0%, transparent 70%)` }} />
         <span className="absolute bottom-3 right-4 text-[46px] font-black leading-none tracking-tighter text-white/[.08] select-none">{visual.initials}</span>
         {position !== undefined && (
           <span className="nova-card-position" aria-hidden="true">#{String(position).padStart(3, '0')}</span>
         )}
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-[#0B1222]/90 text-white shadow-lg backdrop-blur-md" style={{ color: visual.secondary }}>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-[#0B1222] text-white shadow-lg" style={{ color: visual.secondary }}>
             <ToolIcon name={tool.icon} className="h-5 w-5" />
           </span>
-          <span className="rounded-full border border-white/15 bg-black/35 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.14em] text-white/80 backdrop-blur-sm">
+          <span className="rounded-full border border-white/15 bg-[#0B1222]/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.14em] text-white/80">
             {suite.name}
           </span>
         </div>
@@ -62,7 +62,7 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
             width={320}
             height={160}
             onError={() => setImageFailed(true)}
-            className="absolute right-0 top-0 h-full w-[46%] object-cover opacity-70 mix-blend-luminosity"
+            className="pointer-events-none absolute right-0 top-0 h-full w-[46%] object-cover opacity-60"
           />
         )}
       </div>

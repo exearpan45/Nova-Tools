@@ -96,7 +96,7 @@ export const ToolsPage: React.FC = () => {
   return (
     <div className="nova-tools-directory min-w-0 animate-page-enter space-y-5 sm:space-y-7">
       <header className="relative overflow-hidden rounded-3xl border border-violet-500/15 bg-gradient-to-br from-white via-violet-50/60 to-cyan-50/60 p-5 shadow-lg shadow-violet-950/5 dark:from-[#10182B] dark:via-[#11142B] dark:to-[#0B1B2A] sm:p-7">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.13) 0%, transparent 70%)' }} />
         <div className="relative flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-600 dark:text-violet-300">Visual tool directory</p>
@@ -195,7 +195,7 @@ export const ToolsPage: React.FC = () => {
           <button type="button" onClick={() => navigate('/visual-finder')} className="mt-2 block w-full text-xs font-semibold text-violet-600 dark:text-violet-300">Ask the Visual Finder instead</button>
         </div>
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid auto-rows-fr grid-cols-1 gap-3 min-[520px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {filteredTools.map((tool) => (
             <ToolVisualCard
               key={tool.slug}

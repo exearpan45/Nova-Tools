@@ -80,7 +80,6 @@ main :where(button:not(:disabled),a) { touch-action: manipulation; }
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--nova-accent, #7657ff) 18%, transparent), transparent 70%);
-  filter: blur(8px);
 }
 .nova-tool-workbench :where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea) {
   border-radius: .85rem;

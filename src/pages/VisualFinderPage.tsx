@@ -20,8 +20,8 @@ export const VisualFinderPage: React.FC = () => {
     <div className="animate-page-enter space-y-8 pb-10">
       <section className="relative isolate overflow-hidden rounded-[2rem] border border-violet-500/20 bg-[#070C18] px-5 py-10 text-white shadow-[0_30px_100px_-40px_rgba(118,87,255,.7)] sm:px-10 sm:py-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -right-24 -top-28 h-[26rem] w-[26rem] rounded-full bg-violet-600/30 blur-[110px]" />
-          <div className="absolute -bottom-40 left-[18%] h-[24rem] w-[24rem] rounded-full bg-cyan-500/20 blur-[110px]" />
+          <div className="absolute -right-24 -top-28 h-[26rem] w-[26rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(124,58,237,.30) 0%, transparent 68%)' }} />
+          <div className="absolute -bottom-40 left-[18%] h-[24rem] w-[24rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(6,182,212,.20) 0%, transparent 68%)' }} />
           <div className="absolute inset-0 opacity-[.09]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.2) 1px, transparent 1px)', backgroundSize: '44px 44px', maskImage: 'linear-gradient(to bottom, black, transparent 90%)' }} />
         </div>
 

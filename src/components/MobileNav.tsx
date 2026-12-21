@@ -17,7 +17,7 @@ export const MobileNav: React.FC = () => {
   return (
     <nav
       className="nova-mobile-dock md:hidden fixed inset-x-0 bottom-0 z-40 px-3 pt-2 select-none"
-      style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 8px)' }}
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)' }}
       aria-label="Mobile navigation"
     >
       <div className="nova-mobile-dock-surface mx-auto flex w-full max-w-xl items-center justify-around gap-1 rounded-[1.45rem] border px-1.5 py-1.5">

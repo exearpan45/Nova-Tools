@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen, Calculator, ChevronLeft, ChevronRight, Code2, Database, Globe, GraduationCap,
-  Image, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench, X,
+  Image, MessageCircle, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench, X,
   type LucideIcon,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
@@ -399,6 +399,16 @@ export const MobileSidebar: React.FC = () => {
         </div>
 
         <div className="shrink-0 border-t p-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              window.setTimeout(() => window.dispatchEvent(new Event('nova:open-astra')), 80);
+            }}
+            className="nova-accent-button mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold shadow-sm"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> Ask ASTRA
+          </button>
           <LocalProcessingCard />
         </div>
       </div>

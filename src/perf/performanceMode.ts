@@ -16,6 +16,8 @@ export interface PerformanceSignals {
   saveData: boolean;
   connectionType?: string;
   reducedMotion: boolean;
+  viewportWidth?: number;
+  coarsePointer?: boolean;
 }
 
 interface NavigatorWithHints extends Navigator {
@@ -38,12 +40,18 @@ export function readPerformanceSignals(): PerformanceSignals {
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false;
+  const coarsePointer =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(pointer: coarse)').matches
+      : false;
   return {
     memoryGB: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : undefined,
     cores: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : undefined,
     saveData: nav.connection?.saveData === true,
     connectionType: nav.connection?.effectiveType,
     reducedMotion,
+    viewportWidth: typeof window !== 'undefined' ? window.innerWidth : undefined,
+    coarsePointer,
   };
 }
 
@@ -58,7 +66,12 @@ export function choosePerformanceMode(signals: PerformanceSignals): PerformanceM
   if (signals.connectionType && /(^|-)2g$/.test(signals.connectionType)) return 'low';
 
   const { memoryGB: memory, cores } = signals;
+  const smallViewport = typeof signals.viewportWidth === 'number' && signals.viewportWidth <= 767;
 
+  // Phones use the lightweight mobile rendering path even when the browser
+  // hides memory/CPU hints (iOS Safari does not expose deviceMemory).
+  if (signals.coarsePointer && smallViewport) return 'low';
+  if (smallViewport && typeof memory === 'number' && memory <= 4) return 'low';
   if (typeof memory === 'number' && memory <= 2) return 'low';
   if (typeof memory === 'number' && memory <= 4 && (cores === undefined || cores <= 4)) return 'low';
   if (typeof memory === 'number' && memory >= 8 && cores !== undefined && cores >= 8) return 'full';

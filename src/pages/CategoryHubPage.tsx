@@ -31,7 +31,7 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
         <a href="/" className="underline">Home</a> / <a href="/categories" className="underline">All categories</a> / {title}
       </nav>
       <header className="relative overflow-hidden rounded-3xl border border-violet-500/15 bg-gradient-to-br from-white via-violet-50/60 to-cyan-50/60 p-6 shadow-lg dark:from-[#10182B] dark:via-[#11142B] dark:to-[#0B1B2A] sm:p-9">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full blur-3xl" style={{ backgroundColor: `${suiteInfo?.accentColor || '#8b5cf6'}22` }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full" style={{ background: `radial-gradient(circle, ${suiteInfo?.accentColor || '#8b5cf6'}33 0%, transparent 70%)` }} />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[.18em] text-violet-600 dark:text-violet-300">NOVA TOOLS · {suiteInfo ? 'TOOL SUITE' : 'CATEGORY'}</p>
@@ -69,7 +69,7 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
       <section aria-labelledby="category-tools-heading" className="space-y-4">
         <h2 id="category-tools-heading" className="text-xl font-bold text-slate-900 dark:text-white">Explore {categoryName} tools</h2>
         {tools.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {tools.map((tool) => (
               <ToolVisualCard
                 key={tool.slug}

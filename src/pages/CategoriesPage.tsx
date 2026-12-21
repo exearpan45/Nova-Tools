@@ -24,7 +24,7 @@ export const CategoriesPage: React.FC = () => {
   return (
     <div className="animate-page-enter space-y-8 pb-8">
       <header className="relative overflow-hidden rounded-3xl border border-violet-500/15 bg-gradient-to-br from-white via-violet-50/60 to-cyan-50/60 p-5 shadow-lg dark:from-[#10182B] dark:via-[#11142B] dark:to-[#0B1B2A] sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.18) 0%, transparent 70%)' }} />
         <div className="relative max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-violet-700 dark:text-violet-200">
             <Sparkles className="h-3 w-3" /> Visual category explorer
@@ -57,7 +57,7 @@ export const CategoriesPage: React.FC = () => {
               All tools <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((tool) => (
               <ToolVisualCard
                 key={tool.slug}

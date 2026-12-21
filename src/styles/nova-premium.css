@@ -388,6 +388,7 @@ html.amoled {
 .nova-catalog-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
   gap: 0.85rem;
   margin-top: 0.85rem;
 }
@@ -549,11 +550,20 @@ html.amoled .nova-visual-card {
   background: #08080b !important;
 }
 
-.nova-visual-card:hover,
 .nova-visual-card:focus-within {
-  transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--nova-brand-purple) 48%, transparent) !important;
-  box-shadow: 0 18px 36px -25px rgba(68, 56, 190, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nova-visual-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--nova-brand-purple) 48%, transparent) !important;
+    box-shadow: 0 18px 36px -25px rgba(68, 56, 190, 0.55);
+  }
+  .nova-suite-visual-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -25px rgba(68, 56, 190, 0.45);
+  }
 }
 
 .nova-visual-card .nova-card-title-row {
@@ -566,16 +576,26 @@ html.amoled .nova-visual-card {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  min-height: 2.6em;
   line-height: 1.3;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
 }
 
 .nova-visual-card .nova-card-description {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  min-height: 2.5rem;
+  min-height: 4.35em;
   line-height: 1.45;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+}
+
+.nova-visual-card--compact .nova-card-description {
+  -webkit-line-clamp: 2;
+  min-height: 2.9em;
 }
 
 .nova-card-position {

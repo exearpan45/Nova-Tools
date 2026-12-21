@@ -186,6 +186,17 @@ export const NovaHelpBot: React.FC = () => {
     setActiveTab('guide');
   }, [currentTool?.slug]);
 
+  // The mobile drawer opens ASTRA through this event so the floating launcher
+  // stays off small screens and never covers tool cards.
+  useEffect(() => {
+    const openAssistant = () => {
+      setOpen(true);
+      setChatMode(!currentTool);
+    };
+    window.addEventListener('nova:open-astra', openAssistant);
+    return () => window.removeEventListener('nova:open-astra', openAssistant);
+  }, [currentTool]);
+
   const updateActive = (updater: (conversation: Conversation) => Conversation) => {
     setConversations((current) => current.map((conversation) => (conversation.id === (active?.id || '')) ? { ...updater(conversation), updated: Date.now() } : conversation));
   };
@@ -387,13 +398,13 @@ export const NovaHelpBot: React.FC = () => {
   return (
     <>
       {!open && (
-        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_10px_32px_rgba(79,70,229,0.42)] ring-1 ring-white/15 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open ASTRA">
+        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group hidden sm:flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_10px_32px_rgba(79,70,229,0.42)] ring-1 ring-white/15 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open ASTRA">
           <MessageCircle className="h-[18px] w-[18px] sm:h-5 sm:w-5" /><span className="hidden text-sm font-bold sm:inline">ASTRA</span><span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-[#111827] sm:static sm:h-2 sm:w-2 sm:ring-white/20" />
         </button>
       )}
 
       {open && (
-        <div className="pointer-events-none fixed z-[110] inset-x-2 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] mx-auto w-[calc(100vw-1rem)] max-w-[460px] sm:inset-x-auto sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6 sm:mx-0 sm:w-[min(460px,calc(100vw-3rem))]">
+        <div className="pointer-events-none fixed z-[110] inset-x-2 bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] mx-auto w-[calc(100vw-1rem)] max-w-[460px] sm:inset-x-auto sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6 sm:mx-0 sm:w-[min(460px,calc(100vw-3rem))]">
           <section className="pointer-events-auto flex w-full h-[min(76dvh,calc(100dvh-7rem-env(safe-area-inset-bottom,0px)),680px)] min-h-[min(300px,calc(100dvh-7rem-env(safe-area-inset-bottom,0px)))] sm:h-[min(760px,calc(100dvh-3rem-env(safe-area-inset-bottom,0px)))] sm:min-h-[min(360px,calc(100dvh-3rem-env(safe-area-inset-bottom,0px)))] overflow-hidden rounded-[1.65rem] border border-violet-400/25 bg-[#080b16] shadow-[0_28px_90px_rgba(3,5,18,0.78),0_0_34px_rgba(124,58,237,0.12)] ring-1 ring-white/[0.04] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
             <header className="shrink-0 px-4 pt-3 pb-3 bg-gradient-to-r from-[#24134d] via-[#20205c] to-[#073c4b] border-b border-white/10 text-white flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">

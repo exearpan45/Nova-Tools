@@ -295,7 +295,6 @@ const AppContent: React.FC = () => {
 
         <main
           className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 md:py-10"
-          style={{ paddingBottom: 'calc(76px + env(safe-area-inset-bottom, 0px))' }}
         >
           <React.Suspense fallback={<RouteLoadingFallback />}>{renderCurrentView()}</React.Suspense>
         </main>

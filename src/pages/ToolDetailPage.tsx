@@ -116,7 +116,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
       </div>
 
       {/* Hero Header for Tool */}
-      <div className="tool-print-header relative isolate overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6"><div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full bg-violet-500/10 blur-3xl" />
+      <div className="tool-print-header relative isolate overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6"><div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.13) 0%, transparent 70%)' }} />
         <div className="space-y-1.5 sm:space-y-2">
           <div className="flex items-center gap-2">
             <span

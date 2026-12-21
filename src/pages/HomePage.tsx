@@ -65,9 +65,10 @@ export const HomePage: React.FC = () => {
 
   const toolsBySlug = useMemo(() => new Map(tools.map((tool) => [tool.slug, tool])), [tools]);
   const recent = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter(Boolean);
-  // Recently used tools come first, then the fixed quick actions. Duplicates
-  // are removed so the row never shows the same tool twice.
-  const quickLaunch = [...new Set([...recentTools.slice(0, 3).map((item) => item.slug), ...quickActions.map(({ slug }) => slug)])]
+  // Quick start never repeats a tool that is already shown in Recently used.
+  const recentSlugSet = new Set(recentTools.slice(0, 4).map((item) => item.slug));
+  const quickLaunch = [...quickActions.map(({ slug }) => slug), ...tools.map((tool) => tool.slug)]
+    .filter((slug, index, list) => list.indexOf(slug) === index && !recentSlugSet.has(slug))
     .map((slug) => toolsBySlug.get(slug))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
     .slice(0, 6);
@@ -115,8 +116,8 @@ export const HomePage: React.FC = () => {
       {/* HERO */}
       <section className="nova-home-hero relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#070C18] px-5 py-9 text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)] sm:px-8 sm:py-12 lg:px-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="animate-ambient-glow absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full bg-violet-600/30 blur-[105px]" />
-          <div className="animate-ambient-glow absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full bg-cyan-500/20 blur-[110px]" />
+          <div className="animate-ambient-glow absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(124,58,237,.28) 0%, transparent 68%)' }} />
+          <div className="animate-ambient-glow absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(6,182,212,.18) 0%, transparent 68%)' }} />
           <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
         </div>
 
@@ -179,8 +180,8 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="relative mx-auto hidden w-full min-w-[340px] max-w-[450px] lg:block">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full bg-violet-500/15 blur-3xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.18) 0%, transparent 70%)' }} aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full" style={{ background: 'radial-gradient(circle, rgba(34,211,238,.13) 0%, transparent 70%)' }} aria-hidden="true" />
             <section aria-label="Homepage live tool catalogue" className="relative overflow-hidden rounded-[1.75rem] border border-white/[.14] bg-[#0A1020] shadow-[0_28px_90px_-42px_rgba(0,217,255,.28),0_22px_70px_-42px_rgba(118,87,255,.48)]">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,rgba(118,87,255,.16),transparent_42%),linear-gradient(145deg,rgba(255,255,255,.035),transparent_45%)]" aria-hidden="true" />
               <div className="relative border-b border-white/[.09] px-4 pb-3.5 pt-4">
@@ -290,7 +291,7 @@ export const HomePage: React.FC = () => {
             )}
           </div>
           {recent.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
               {recent.map((tool) => tool && (
                 <ToolVisualCard key={tool.slug} tool={tool} compact onOpen={(slug) => navigate(`/tools/${slug}`)} />
               ))}
@@ -342,7 +343,7 @@ export const HomePage: React.FC = () => {
             </div>
             <button type="button" onClick={() => setTrendingRefresh((value) => value + 1)} className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/5 px-3 py-1.5 text-[10px] font-bold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-300"><Sparkles className="h-3 w-3" /> Refresh picks</button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {freshPicks.map((tool) => (
               <ToolVisualCard key={tool.slug} tool={tool} compact favorite={isFavorite(tool.slug)} onToggleFavorite={toggleFavorite} onOpen={(slug) => navigate(`/tools/${slug}`)} />
             ))}
@@ -362,7 +363,7 @@ export const HomePage: React.FC = () => {
               More tools <ArrowRight className="h-3.5 w-3.5" />
             </a>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid auto-rows-fr gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {quickLaunch.map((tool) => (
               <ToolVisualCard key={tool.slug} tool={tool} compact onOpen={(slug) => navigate(`/tools/${slug}`)} />
             ))}
@@ -461,7 +462,7 @@ export const HomePage: React.FC = () => {
 
       {/* CTA */}
       <section className="relative overflow-hidden rounded-[2rem] border border-violet-500/20 bg-gradient-to-br from-[#10182B] via-[#121C35] to-[#102B3B] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.22) 0%, transparent 70%)' }} />
         <div className="relative mx-auto max-w-2xl">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><WandSparkles className="h-7 w-7" /></span>
           <h2 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-4xl">Describe it. Find it. Use it.</h2>

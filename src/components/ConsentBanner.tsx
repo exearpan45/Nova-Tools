@@ -40,7 +40,7 @@ export const ConsentBanner: React.FC = () => {
       role="dialog"
       aria-label="Cookie and analytics choice"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-[95] px-3 sm:bottom-5 sm:px-5"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] z-[95] px-3 sm:bottom-5 sm:px-5"
     >
       <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-slate-200 bg-white/97 p-3.5 shadow-xl backdrop-blur-sm dark:border-white/10 dark:bg-[#0b1020]/97 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
         <div className="flex min-w-0 flex-1 items-start gap-3">

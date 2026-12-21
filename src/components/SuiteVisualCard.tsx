@@ -16,10 +16,10 @@ export const SuiteVisualCard: React.FC<SuiteVisualCardProps> = ({ suite, count, 
   const suitePath = SUITE_ROUTE_BY_ID[suite.id] || `/tools?suite=${suite.id}`;
   return (
   <article
-    className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 transition duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl dark:border-white/10 dark:bg-[#0C1425] sm:p-5"
+    className="nova-suite-visual-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 transition duration-300 hover:border-violet-300 dark:border-white/10 dark:bg-[#0C1425] sm:p-5"
     style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,.06)` }}
   >
-    <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-14 h-36 w-36 rounded-full opacity-20 blur-3xl transition group-hover:opacity-35" style={{ backgroundColor: suite.accentColor }} />
+    <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-14 h-36 w-36 rounded-full opacity-40 transition group-hover:opacity-60" style={{ background: `radial-gradient(circle, ${suite.accentColor} 0%, transparent 70%)` }} />
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px]" style={{ background: `linear-gradient(90deg, transparent, ${suite.accentColor}, transparent)` }} />
 
     <div className="relative flex items-start justify-between gap-3">

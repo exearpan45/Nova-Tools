@@ -158,7 +158,8 @@
 .dark .nova-suite-workspace [class*="rounded"][class*="border"]{border-color:rgba(148,163,184,.17)}
 .nova-suite-card{border-color:rgba(148,163,184,.25);background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,248,255,.9));box-shadow:0 14px 36px -32px rgba(15,23,42,.45)}
 .dark .nova-suite-card{border-color:rgba(148,163,184,.18);background:linear-gradient(145deg,rgba(19,28,49,.96),rgba(13,21,38,.92))}
-.nova-suite-card:hover,.nova-suite-card.is-active{border-color:var(--suite-accent);box-shadow:0 16px 36px -28px var(--suite-accent);transform:translateY(-2px)}
+.nova-suite-card:hover,.nova-suite-card.is-active{border-color:var(--suite-accent);box-shadow:0 16px 36px -28px var(--suite-accent)}
+@media (hover:hover) and (pointer:fine){.nova-suite-card:hover{transform:translateY(-2px)}}
 .nova-suite-card.is-active{background:linear-gradient(145deg,color-mix(in srgb,var(--suite-accent) 9%,white),rgba(255,255,255,.95))}
 .dark .nova-suite-card.is-active{background:linear-gradient(145deg,color-mix(in srgb,var(--suite-accent) 15%,#111827),rgba(13,21,38,.96))}
 .nova-tools-directory .grid>div.cursor-pointer{border-radius:1.2rem!important;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(247,249,255,.92));box-shadow:0 14px 36px -32px rgba(15,23,42,.5)}

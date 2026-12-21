@@ -29,8 +29,7 @@ html[data-perf="balanced"] .nova-home-hero > div[aria-hidden="true"] {
   animation-duration: 18s;
 }
 html[data-perf="balanced"] .nova-glass,
-html[data-perf="balanced"] .nova-workflow-banner,
-html[data-perf="balanced"] .nova-mobile-dock-surface {
+html[data-perf="balanced"] .nova-workflow-banner {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -68,14 +67,17 @@ html[data-perf="low"] aside {
   box-shadow: none !important;
 }
 html[data-perf="low"] [class*="backdrop-blur"],
-html[data-perf="low"] [class*="blur-"],
 html[data-perf="low"] .nova-glow-primary,
 html[data-perf="low"] .nova-glow-cyan,
 html[data-perf="low"] .nova-glow-accent,
 html[data-perf="low"] .nova-mobile-dock-active-glow {
   filter: none !important;
   -webkit-filter: none !important;
-  opacity: 1 !important;
+}
+html[data-perf="low"] .animate-ambient-glow,
+html[data-perf="low"] [aria-hidden="true"][class*="blur-"],
+html[data-perf="low"] [class*="pointer-events-none"][class*="blur-"] {
+  display: none !important;
 }
 html[data-perf="low"] .nova-home-hero > div[aria-hidden="true"],
 html[data-perf="low"] .nova-home-hero > h1 span,
@@ -114,5 +116,141 @@ html[data-perf="low"] button:active {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE LITE MODE (max-width: 767px)
+   A flat paint path for phones. It keeps the AMOLED palette, layout and all
+   controls, and removes effects that cause compositor noise, overlap and
+   slow scrolling: backdrop blur, blend modes, large blur filters, animated
+   gradients, fixed full-viewport overlays and hover transforms.
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* Clearance for the fixed bottom dock (dock height ~84px + safe area). */
+  #root main {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #root footer {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Fixed chrome uses opaque surfaces: no backdrop blur over scrolling cards. */
+  #root header,
+  #root .nova-glass,
+  #root .nova-mobile-dock-surface,
+  #root .nova-tool-workbench,
+  #root .nova-catalog-search,
+  #root .nova-catalog-chips {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  #root header {
+    background-color: rgba(8, 13, 28, .98) !important;
+  }
+  html.amoled #root header,
+  html.dark #root header {
+    background-color: rgba(0, 0, 0, .97) !important;
+  }
+  html.light #root header {
+    background-color: rgba(255, 255, 255, .98) !important;
+  }
+
+  /* No fixed full-viewport gradient overlay. */
+  body::before,
+  .nova-catalog-panel::after {
+    display: none !important;
+  }
+  html.dark body,
+  html.light body,
+  html.amoled body {
+    background-attachment: scroll !important;
+  }
+
+  /* Any remaining blurred decorative blob is removed on phones. */
+  [aria-hidden="true"][class*="blur-"],
+  [class*="pointer-events-none"][class*="blur-"] {
+    display: none !important;
+  }
+
+  /* No animated or GPU-composited card layers on phones. */
+  .nova-visual-card,
+  .nova-suite-visual-card,
+  .nova-home-hero,
+  .nova-home-hero > h1 span,
+  .nova-home-hero > div[aria-hidden="true"],
+  .animate-ambient-glow,
+  .animate-page-enter,
+  .animate-tool-enter,
+  .nova-hero-catalog-page,
+  .nova-catalog-enter,
+  .nova-catalog-page-enter,
+  main .grid > div[class*="rounded-2xl"][class*="border"],
+  main .grid > button[class*="rounded-2xl"][class*="border"] {
+    animation: none !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    will-change: auto !important;
+  }
+  .nova-visual-card,
+  .nova-suite-visual-card {
+    transition: border-color 140ms ease !important;
+    box-shadow: none !important;
+  }
+  .nova-visual-card:hover,
+  .nova-suite-visual-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  main .grid > div[class*="rounded-2xl"][class*="border"] h3,
+  main .grid > div[class*="rounded-2xl"][class*="border"] {
+    text-shadow: none !important;
+  }
+
+  /* Readable card text with stable line boxes and no clipped partial lines. */
+  .nova-visual-card .nova-card-title-row {
+    min-height: 2.5rem;
+  }
+  .nova-visual-card .nova-card-description {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-wrap: wrap;
+  }
+  .nova-visual-card--full .nova-card-description {
+    -webkit-line-clamp: 3;
+    min-height: 4.5em;
+  }
+  .nova-visual-card--compact .nova-card-description {
+    -webkit-line-clamp: 2;
+    min-height: 3em;
+  }
+
+  /* The mobile dock keeps a solid AMOLED-safe surface. */
+  .nova-mobile-dock-surface {
+    background: rgba(11, 15, 29, .98) !important;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, .35) !important;
+  }
+  html.amoled .nova-mobile-dock-surface,
+  html.dark .nova-mobile-dock-surface {
+    background: #07080d !important;
+  }
+  html.light .nova-mobile-dock-surface {
+    background: rgba(250, 250, 255, .99) !important;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, .10) !important;
+  }
+
+  /* Hide the workbench glow layer; the solid surface stays unchanged. */
+  .nova-tool-workbench::before {
+    display: none !important;
+  }
+}
+
+/* Touch devices must never keep a hover lift after a tap. */
+@media (hover: none) {
+  [class*="hover:-translate-y"] {
+    transform: none !important;
   }
 }
