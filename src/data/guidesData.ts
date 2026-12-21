@@ -42,7 +42,7 @@ export const GUIDES: Guide[] = [
     readingTime: '4 min read',
     sections: [
       { heading: 'Prepare the source images', paragraphs: ['Collect the images you want to include and give them clear filenames before selecting them. If the pages belong in a particular order, sort them first so it is easier to review the sequence in the converter.', 'Check that each file opens normally and uses a supported image format. Very large photographs can use substantial browser memory, so start with a small sample if you are unsure how your device will handle the batch.'] },
-      { heading: 'Choose page order and layout', paragraphs: ['Open the Image to PDF tool, select the images and review the preview or file list. Move any page that is out of order before converting. Choose the available page sizing and orientation options to suit the document rather than stretching an image to fill the page.', 'If the source images have different proportions, a fit or contain layout usually preserves the full image. A fill or crop layout may remove parts near the edges, so inspect the preview before exporting.'] },
+      { heading: 'Choose page order and layout', paragraphs: ['Open the Image to PDF tool, select the images and review the preview or file list. Move any page that is out of order before converting. The Image to PDF tool places each image on its own page at the image’s pixel size, so there are no page size, margin or orientation controls to set here. Resize or add margins to the images first if you need a fixed page size.', 'If the source images have different proportions, each page keeps its own image dimensions. Check the preview before exporting, and use the move up and move down buttons to fix an image that is in the wrong position.'] },
       { heading: 'Export and verify the PDF', paragraphs: ['Create the PDF, download it and open the result in a PDF reader. Check the first and last pages, page count, orientation and text readability. Keep the original images until you have confirmed that the exported document is correct.', 'Supported conversion happens in the browser, but the website still makes ordinary network requests to load its pages and assets. Avoid selecting sensitive files on a shared or public device.'] }
     ],
     relatedLinks: [{ label: 'Image to PDF', path: '/tools/jpg-to-pdf' }, { label: 'Image tools', path: '/image-tools' }, { label: 'PDF tools', path: '/pdf-tools' }]
@@ -58,7 +58,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Add and arrange the PDFs', paragraphs: ['Open the PDF merger, add the source files and inspect the displayed order. Use the move controls to arrange the list before starting the merge. Do not assume that a file picker always preserves the order in which files were clicked.', 'If the PDFs use different page sizes or orientations, the merged document may contain a mixture. That is usually acceptable, but check the result if the document will be printed or submitted.'] },
       { heading: 'Check the merged document', paragraphs: ['Download the merged PDF and verify the page count, first page, last page and a few pages from the middle. Confirm that bookmarks, form fields or other special PDF features still behave as expected in your reader.', 'Keep the original documents until the merged copy has been checked. Browser-based processing avoids a separate file-upload step for supported operations, but it does not replace a backup.'] }
     ],
-    relatedLinks: [{ label: 'PDF merger', path: '/tools/pdf-splitter' }, { label: 'PDF page extractor', path: '/tools/pdf-page-extractor' }, { label: 'PDF tools', path: '/pdf-tools' }]
+    relatedLinks: [{ label: 'PDF merger', path: '/tools/pdf-merger' }, { label: 'PDF splitter', path: '/tools/pdf-splitter' }, { label: 'PDF page extractor', path: '/tools/pdf-page-extractor' }, { label: 'PDF tools', path: '/pdf-tools' }]
   },
   {
     slug: 'extract-pages-from-pdf',
@@ -201,7 +201,7 @@ export const GUIDES: Guide[] = [
       { heading: 'Generate and store credentials carefully', paragraphs: ['A password generator can create random combinations using selected character sets. For important accounts, a reputable password manager with a built-in generator is a practical way to create and store unique credentials.', 'Do not send passwords in ordinary messages, screenshots or shared documents. Keep recovery codes in a secure place and use multi-factor authentication when a service offers it.'] },
       { heading: 'Protect the account as a whole', paragraphs: ['A strong password is one part of account security. Keep recovery email access protected, review active sessions and be cautious of unexpected sign-in links.', 'Never share a password with another person or enter it into a page you reached from an unsolicited message. If you think a password has been exposed, change it on the official service and review other accounts that may have reused it.'] }
     ],
-    relatedLinks: [{ label: 'Password generator', path: '/tools/password-generator' }, { label: 'Password strength checker', path: '/tools/password-generator' }, { label: 'Security tools', path: '/security-crypto-tools' }]
+    relatedLinks: [{ label: 'Password generator', path: '/tools/password-generator' }, { label: 'Password strength checker', path: '/tools/password-strength-checker' }, { label: 'Security tools', path: '/security-crypto-tools' }]
   },
   {
     slug: 'compare-two-text-versions',
@@ -441,7 +441,175 @@ export const GUIDES: Guide[] = [
     ],
     relatedLinks: [{ label: 'Checklist maker', path: '/tools/checklist-maker' }, { label: 'Daily task planner', path: '/tools/daily-task-planner' }, { label: 'All text tools', path: '/text-tools' }, { label: 'Everyday utility tools', path: '/everyday-utility-tools' }]
   },
-
+  {
+    slug: 'change-text-case-and-clean-spacing',
+    title: 'How to Change Text Case and Clean Spacing',
+    description: 'Pick the right case tool for headings, labels and code identifiers, then clean pasted spacing and duplicate lines without damaging the text.',
+    category: 'Text Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Choose the case that fits the job', paragraphs: ['Use the Uppercase Converter for short labels, coupon codes or headings that should shout, and the Lowercase Converter for tags, emails or keywords that need a consistent form. Both change letters only; numbers, punctuation, spacing and line breaks stay where they are.', 'The Title Case Converter capitalises every Latin-script word, including short words such as of and the, so it does not follow AP or Chicago rules. For identifiers, the Case Converter has six presets, including camelCase, snake_case and kebab-case. It does not include Sentence case or CONSTANT_CASE, and each preset overwrites the input box with no undo.'] },
+      { heading: 'Tidy spacing and pasted markup', paragraphs: ['Remove Extra Spaces collapses runs of spaces and tabs inside each line to one space, trims both ends of every line and reduces three or more line breaks to one blank line. It will also collapse double spaces you wanted to keep in code or ASCII art, so check the result in those cases.', 'Text Cleaner strips HTML tags, script and style blocks, decodes numeric entities and a short list of common named entities, turns non-breaking spaces into normal spaces and normalises curly quotes and dashes. It is a pattern-based cleaner, not an HTML parser or sanitiser: unknown named entities stay as written, so do not treat its output as safe HTML.'] },
+      { heading: 'Deduplicate and review before counting', paragraphs: ['Remove Duplicate Lines compares whole lines and keeps the first occurrence in its original position. Turn on Ignore case or Trim lines when spacing or case differences should count as the same entry, and use drop-empty if blank lines are noise rather than data.', 'Keep a copy of the original list. None of these text tools uploads or saves your input, so a reload loses the result. Review the cleaned list before using it for a mail merge, import or count.'] }
+    ],
+    relatedLinks: [{ label: 'Case converter', path: '/tools/case-converter' }, { label: 'Title case converter', path: '/tools/title-case-converter' }, { label: 'Remove extra spaces', path: '/tools/remove-extra-spaces' }, { label: 'Text cleaner', path: '/tools/text-cleaner' }, { label: 'All text tools', path: '/text-tools' }]
+  },
+  {
+    slug: 'use-regular-expressions-safely',
+    title: 'How to Use Regular Expressions Safely',
+    description: 'Test JavaScript regular expressions with the right flags, understand capture groups and replacement patterns, and avoid patterns that freeze the page.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Start with a small, realistic sample', paragraphs: ['Paste a short piece of real text that includes both matches and near-misses. A pattern that only finds what you expect on a clean sample may fail on punctuation, extra spaces or accented letters in the real data.', 'When a simple substring search is enough, use literal mode in Find and Replace instead of a regular expression. Literal case-sensitive mode replaces exact text without giving dollar signs special meaning.'] },
+      { heading: 'Know the flags and the built-in limits', paragraphs: ['Regex Tester runs JavaScript regular expressions and offers five flags: g for all matches, i for case-insensitive matching, m for multiline anchors, s so dot matches newlines, and u for Unicode mode. Without g you only see the first match.', 'Even with g, the tester stops after 500 matches. It has no timeout or protection against catastrophic backtracking, so a nested quantifier on a long string can freeze the tab. Simplify the pattern or test it on a shorter sample first. The page does not upload your text.'] },
+      { heading: 'Check replacements and capture groups', paragraphs: ['The tester shows each match position and any captured groups, which makes it easier to confirm that a group wraps what you intended. Keep groups small and explicit, and test edge cases such as an empty string or a missing separator.', 'In regex mode, and in case-insensitive literal mode, replacement text follows JavaScript rules: a dollar sign followed by an ampersand inserts the whole match, and a dollar sign followed by a number inserts a capture group. Write two dollar signs for a literal dollar. Preview the replacement before using the same pattern in production code.'] }
+    ],
+    relatedLinks: [{ label: 'Regex tester', path: '/tools/regex-tester' }, { label: 'Find and replace', path: '/tools/find-and-replace' }, { label: 'Developer tools', path: '/developer-tools' }, { label: 'Guides', path: '/guides' }]
+  },
+  {
+    slug: 'encode-urls-and-html-entities',
+    title: 'Encode URLs and HTML Entities Correctly',
+    description: 'Understand when to percent-encode a URL component, when to keep URL structure, and how HTML entity encoding and decoding differ.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Encode a URL component, not the whole URL by accident', paragraphs: ['Use URL Encoder with “Keep URL structure” off to encode a single query value, path segment or filename. It calls encodeURIComponent, so separators such as /, ?, & and # are escaped and cannot break out of their part of the URL.', 'Turn “Keep URL structure” on only for a complete URL. That mode uses encodeURI and leaves :, /, ? and # intact, which means an ampersand or hash inside one query value is not escaped. Check which mode you need before copying the output.'] },
+      { heading: 'Escape HTML text for display', paragraphs: ['HTML Entity Encoder replaces five characters: &, <, >, double quote and apostrophe. Use it when a tag, attribute or code sample should appear as literal text on a page. It does not encode accented letters or emoji, and running it twice turns an existing &amp; into &amp;amp;.', 'Escaping five characters helps text display literally, but it is not a complete HTML sanitiser. For user-generated rich text, use a dedicated sanitising library. For plain text, keep the escaped output in a text context rather than injecting it as markup.'] },
+      { heading: 'Decode carefully and check the result', paragraphs: ['URL Decoder reverses percent escapes and reports the character position of a broken % sequence. The “Treat + as a space” option suits form-encoded query strings only; in a normal URL a plus may be a literal plus. The decoder returns one string, not a query table; use URL Parser to split parameters.', 'HTML Entity Decoder uses the browser parser to turn entities into text. Because it reads the input as HTML, literal tags are treated as markup and dropped from the returned text; only escaped angle brackets survive as text. Treat decoded output as plain text, not sanitised HTML.'] }
+    ],
+    relatedLinks: [{ label: 'URL encoder', path: '/tools/url-encoder' }, { label: 'URL decoder', path: '/tools/url-decoder' }, { label: 'HTML entity encoder', path: '/tools/html-entity-encoder' }, { label: 'HTML entity decoder', path: '/tools/html-entity-decoder' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  {
+    slug: 'calculate-percentages-ages-and-discounts',
+    title: 'Calculate Percentages, Ages and Discounts',
+    description: 'Use percentage, age and discount calculators for everyday sums and learn the assumptions each one makes before relying on the result.',
+    category: 'Productivity',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Pick the percentage formula you need', paragraphs: ['The Percentage Calculator has four modes. “What is X% of Y?” multiplies by X and divides by 100. “X is what % of Y?” divides X by Y and multiplies by 100, and shows N/A when Y is zero.', '“% Increase / Decrease” treats X as the starting value and Y as the new value, so X cannot be zero. “% Difference” divides the gap by the average of the absolute values of X and Y, which avoids choosing a starting point. Only the first mode skips two-decimal rounding.'] },
+      { heading: 'Apply discounts and tax in the right order', paragraphs: ['The Discount Calculator subtracts a percentage discount from the original price. It then charges the entered sales tax on the discounted price, not on the original price, and shows total savings, tax and final price in dollars.', 'It handles one percentage discount at a time. There is no fixed “$ off” field, no stacked discounts and no quick preset buttons. If two discounts apply, run the second calculation on the final price from the first, and check whether your local tax rules differ.'] },
+      { heading: 'Work out ages and dates carefully', paragraphs: ['The Age Calculator accepts a birth date and any as-of date on or after it, then shows years, months and days plus total days, hours, minutes and the weekday of birth. The as-of date defaults to today in your browser’s local timezone.', 'For a 29 February birthday, the next-birthday count rolls to 1 March in non-leap years. The tool shows days until the next birthday only, not a months-and-days countdown. It does not account for the timezone of birth, so treat it as a calendar-date calculation.'] }
+    ],
+    relatedLinks: [{ label: 'Percentage calculator', path: '/tools/percentage-calculator' }, { label: 'Discount calculator', path: '/tools/discount-calculator' }, { label: 'Age calculator', path: '/tools/age-calculator' }, { label: 'Everyday utility tools', path: '/everyday-utility-tools' }]
+  },
+  {
+    slug: 'how-bmi-is-calculated',
+    title: 'How Is BMI Calculated?',
+    description: 'Learn the BMI formula for metric and imperial units, what the adult categories mean and what BMI cannot tell you about health.',
+    category: 'Productivity',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'The BMI formula', paragraphs: ['Body Mass Index divides weight in kilograms by height in metres squared. For example, 70 kg at 1.75 m gives 70 ÷ 3.0625, or about 22.9. In imperial units the formula is weight in pounds divided by height in inches squared, multiplied by 703.', 'The BMI Calculator shows one decimal place and assigns an adult category. Below 18.5 is shown as underweight, 18.5 to 24.9 as normal, 25 to 29.9 as overweight and 30 or above as obese. These cut-offs are fixed in the tool for adults.'] },
+      { heading: 'Use the right units', paragraphs: ['Choose Metric and enter kilograms and centimetres, or choose Imperial and enter pounds and total inches. The imperial mode has no separate feet and inches fields: convert 5 ft 9 in to 69 inches before typing it in.', 'The page shows only the BMI score and category. It does not provide a healthy-weight range, a chart or child and teen percentiles. The note under the result explains that BMI is a rough screening measure, not a diagnosis.'] },
+      { heading: 'Treat BMI as one screening number', paragraphs: ['BMI does not measure body fat directly and does not distinguish muscle from fat. Athletes, pregnant people, older adults and people with some health conditions may get a number that does not reflect their health, so clinicians use other measurements as well.', 'The calculator is for general information, not medical advice. For anyone under 18, or for any concern about weight or health, speak to a qualified health professional who can use age- and sex-specific assessment.'] }
+    ],
+    relatedLinks: [{ label: 'BMI calculator', path: '/tools/bmi-calculator' }, { label: 'Percentage calculator', path: '/tools/percentage-calculator' }, { label: 'Everyday utility tools', path: '/everyday-utility-tools' }]
+  },
+  {
+    slug: 'split-rotate-and-remove-pdf-pages',
+    title: 'Split, Rotate and Remove PDF Pages',
+    description: 'A safe workflow for extracting, splitting, rotating and deleting pages from a PDF using one-based ranges and checking the output before sharing.',
+    category: 'PDF Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Write page ranges in one-based numbers', paragraphs: ['All four page tools use the document’s file page numbers, starting at 1. Enter single pages or inclusive ranges separated by commas, such as 1, 3, 5-8. A range includes both ends, so 5-8 selects pages 5, 6, 7 and 8.', 'The tools validate the whole selection before writing a new file. An out-of-range page, a reversed range or a duplicate page stops the operation with a message instead of silently skipping it. Printed page labels can differ from file page numbers when there is a cover or Roman-numbered front matter.'] },
+      { heading: 'Choose the right page operation', paragraphs: ['PDF Page Extractor copies selected pages into one new PDF in ascending order. PDF Splitter does the same or, when “Separate PDF for each page” is selected, creates one PDF per selected page with its own download button.', 'PDF Page Rotator adds 90, 180 or 270 degrees clockwise to the selected pages without rasterising them. PDF Page Deleter removes the selected pages and requires at least one page to remain. None of these tools reorders pages or edits their contents.'] },
+      { heading: 'Verify the output and protect private pages', paragraphs: ['Open the downloaded PDF and check the page count, order and orientation. Confirm that the pages you meant to keep are present and that nothing unintended was removed. Password-protected or damaged PDFs may fail to open; remove the protection in a proper PDF editor first.', 'Each operation writes a new file in your browser and leaves the source unchanged. Deleting pages from a copy does not erase them from the original, so store or dispose of the original with that in mind.'] }
+    ],
+    relatedLinks: [{ label: 'PDF page extractor', path: '/tools/pdf-page-extractor' }, { label: 'PDF splitter', path: '/tools/pdf-splitter' }, { label: 'PDF page rotator', path: '/tools/pdf-page-rotator' }, { label: 'PDF page deleter', path: '/tools/pdf-page-deleter' }, { label: 'PDF tools', path: '/pdf-tools' }]
+  },
+  {
+    slug: 'reduce-pdf-file-size',
+    title: 'How to Reduce PDF File Size',
+    description: 'Compare preserved-text and rasterized PDF compression, set a realistic target size and know when returning the original file is the right result.',
+    category: 'PDF Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Start with preserved-text mode', paragraphs: ['With “Rasterize pages” off, PDF Compressor reloads the PDF and resaves it with object streams while keeping text, links and vector graphics intact. This safe mode only removes some structural overhead, so savings are often modest and sometimes zero.', 'Because the tool will not hand back a larger file, it compares the result with the original. If the resaved PDF is not smaller, it keeps your original and says so in the status line. That is a valid outcome, not an error.'] },
+      { heading: 'Use rasterization for scanned or photo-heavy files', paragraphs: ['With “Rasterize pages” on, each page is rendered to an image and rebuilt as a PDF using several quality and resolution steps until the target size is met or the smallest attempt is found. This can shrink scans and photo PDFs much more than preserved-text mode.', 'Rasterized output has no selectable or searchable text, so do not use it for documents that need copy, search or accessibility. The mode is capped at 80 pages per file, and the lowest quality steps can look soft or blurry.'] },
+      { heading: 'Check the size and readability before sharing', paragraphs: ['Read the status message: it reports the original and output sizes, whether the target was reached, and whether pages were rasterized. If the target was not reached, you still get the smallest result found, which may be enough for an upload limit.', 'Open the compressed PDF and inspect a few text-heavy and image-heavy pages. Compression does not remove passwords or fix a damaged file, and a scanned PDF still has no text layer without OCR. Keep the original until the copy is verified.'] }
+    ],
+    relatedLinks: [{ label: 'PDF compressor', path: '/tools/pdf-compressor' }, { label: 'PDF splitter', path: '/tools/pdf-splitter' }, { label: 'PDF tools', path: '/pdf-tools' }, { label: 'Image compressor', path: '/tools/image-compressor' }]
+  },
+  {
+    slug: 'check-files-before-sharing',
+    title: 'Check Files Before Sharing Them',
+    description: 'Inspect a file’s size, reported type, checksums and header bytes before sending it, and understand what each local check can prove.',
+    category: 'Productivity',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Read the metadata first', paragraphs: ['File Size Inspector shows the exact byte count, a readable size using 1024-based units, the browser-reported MIME type and the last-modified date. File Type Inspector shows similar metadata; it does not inspect magic bytes, so a renamed file or an empty MIME type can be misleading.', 'File Inspector goes further and shows a hex and ASCII dump of the first 4,096 bytes, 16 bytes per row and 16 rows per page. Use it to check a file signature alongside the reported type. All of these tools read the file on your device without uploading it.'] },
+      { heading: 'Verify integrity with SHA-256', paragraphs: ['File Hash Checker computes SHA-256 and SHA-1 fingerprints for a selected file, while File Inspector computes SHA-256, SHA-384 and SHA-1. Compare the digest character by character with a checksum published by a source you trust; a checksum from the same download page does not independently prove authenticity.', 'SHA-1 is kept for legacy comparisons only. A matching hash means the bytes match the expected value, not that the file is safe or free of malware. Keep security software up to date and scan unknown files.'] },
+      { heading: 'Before you share a file', paragraphs: ['Check the size against the email or upload limit, confirm the extension and reported type match what you expect, and record a checksum if the recipient needs to verify the transfer. Remove hidden personal data with the right editor when that matters.', 'Local processing means the file is not uploaded to NOVA, but the page still loads ordinary website assets and the file stays on any shared device you use. Check the content on screen before sending, and keep an untouched backup.'] }
+    ],
+    relatedLinks: [{ label: 'File size inspector', path: '/tools/file-size-checker' }, { label: 'File type inspector', path: '/tools/file-type-detector' }, { label: 'File hash checker', path: '/tools/file-hash-checker' }, { label: 'File inspector', path: '/tools/file-inspector' }, { label: 'File Studio', path: '/file-studio' }]
+  },
+  {
+    slug: 'generate-uuids-and-timestamps',
+    title: 'Generate UUIDs and Convert Unix Timestamps',
+    description: 'Use random UUID v4 identifiers and convert Unix timestamps in seconds or milliseconds without confusing local time, UTC and identifier safety.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Know what a UUID v4 gives you', paragraphs: ['UUID Generator calls crypto.randomUUID() in your browser and returns canonical lowercase, hyphenated UUID v4 values in the 8-4-4-4-12 pattern. You can ask for 1 to 50 per batch; a new batch replaces the old output, and there are no uppercase, no-hyphen or file-export options.', 'A UUID is a random identifier, not a secret. Do not use one as an authentication token, password reset code or access key. Copy the values you need before regenerating the batch.'] },
+      { heading: 'Convert timestamps in both directions', paragraphs: ['Timestamp Converter accepts a whole number and shows Unix seconds, milliseconds, UTC, local time, ISO 8601 and a relative label. Values with an absolute value of 1e12 or more are treated as milliseconds, so a 13-digit millisecond value is read correctly and a 10-digit value is read as seconds.', 'For the reverse direction, pick a local date and time and the tool shows epoch seconds and milliseconds. The picker uses your browser’s local timezone, while the result cards include UTC so you can compare. Current Epoch Time fills a fresh value; there is no live ticking clock or pause control.'] },
+      { heading: 'Avoid common time and identifier mistakes', paragraphs: ['Store timestamps with their unit recorded, or standardise on seconds or milliseconds across a project. A value in the wrong unit can land decades or millennia away, and a free-form date string is not valid input in the timestamp box.', 'When reading an exp or iat claim from a JWT, use the JWT Decoder to inspect it, but remember that the decoder does not verify the signature. Treat decoded claims as unverified until your server checks the token.'] }
+    ],
+    relatedLinks: [{ label: 'UUID generator', path: '/tools/uuid-generator' }, { label: 'Timestamp converter', path: '/tools/timestamp-converter' }, { label: 'JWT decoder', path: '/tools/jwt-decoder' }, { label: 'Developer tools', path: '/developer-tools' }]
+  },
+  {
+    slug: 'write-meta-tags-and-robots-txt',
+    title: 'Write Meta Tags and robots.txt',
+    description: 'Generate basic title, description and social meta tags, write a clear robots.txt and understand what these tags and crawl rules cannot do.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Write a title and description for people first', paragraphs: ['Give each page a clear, specific title and a description that says what the page offers. The Meta Tag Generator shows counters and warns above 60 title characters and 160 description characters, but length is only a guide: search engines may rewrite or shorten snippets.', 'Avoid repeating the same title and description across pages and do not stuff keywords. Values are HTML-escaped in the output so quotes do not break the tags.'] },
+      { heading: 'Know what the meta generator includes', paragraphs: ['The output contains a title element, a meta title, a meta description, Open Graph tags for type, URL, title, description and image, and Twitter Card tags using summary_large_image. You can copy the whole block and paste it into your page head.', 'Despite the field label, the Canonical URL value only fills og:url and twitter:url. No link rel canonical tag is generated. The tool also does not create JSON-LD, robots directives, favicons or a live search and social preview; validate URLs and add those tags separately.'] },
+      { heading: 'Use robots.txt as a crawl hint', paragraphs: ['Robots.txt Generator builds one User-agent group with one Disallow line per path and an optional Sitemap URL. Paths are normalised to start with a slash. If the Disallow list is empty, it emits a bare “Disallow:” line, which allows crawling rather than blocking everything.', 'The generator has no Allow rules, multiple user-agent groups or crawl-delay directive; edit the copied file by hand if you need them. Robots.txt is not access control and is not a noindex directive. Use a noindex tag or response header to keep a page out of search results, and never rely on robots.txt to hide private data.'] }
+    ],
+    relatedLinks: [{ label: 'Meta tag generator', path: '/tools/meta-tag-generator' }, { label: 'robots.txt generator', path: '/tools/robots-txt-generator' }, { label: 'HTTP header analyzer', path: '/tools/http-header-analyzer' }, { label: 'Web and network tools', path: '/web-network-tools' }]
+  },
+  {
+    slug: 'use-study-tools-for-grades-and-revision',
+    title: 'Use Study Tools for Grades and Revision',
+    description: 'Plan revision with focus tools, estimate a credit-weighted CGPA and use the scientific calculator and periodic table for quick study checks.',
+    category: 'Productivity',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Plan the study session before you start', paragraphs: ['Write down a small number of specific tasks and work through them one at a time. A focus timer such as the Pomodoro timer can structure short work blocks, and a checklist keeps the next step visible without a long plan.', 'Alternate subjects and include short breaks rather than studying one topic for hours. The guide on planning a balanced study session covers a simple weekly rhythm that fits alongside these tools.'] },
+      { heading: 'Estimate your CGPA carefully', paragraphs: ['CGPA Calculator uses a 0–10 grade-point scale and weights each course by its credits. Multiply each grade point by its credits, add the results and divide by the total credits. The course rows live in page memory only, so copy the result before reloading.', 'It does not convert 4.0-scale or letter grades and does not apply your institution’s rules for retakes, dropped courses, honours weights or rounding. Use it to explore how a grade changes your average, then check the official transcript or your student handbook.'] },
+      { heading: 'Use calculators and references as quick checks', paragraphs: ['The Scientific Calculator handles powers, roots, logarithms, trigonometry, factorials and constants, with DEG or RAD selection and a short history of the latest 12 entries. It uses floating-point arithmetic, so small rounding differences from a textbook answer are normal, and history is lost on reload.', 'The Periodic Table lists 118 elements with search by name, symbol or atomic number, category filters and a detail card for mass, electron configuration, group and period, phase, electronegativity and discovery year. Treat the values as general reference data and use the data sheet your course specifies for precise calculations.'] }
+    ],
+    relatedLinks: [{ label: 'CGPA calculator', path: '/tools/cgpa-calculator' }, { label: 'Scientific calculator', path: '/tools/scientific-calculator' }, { label: 'Periodic table', path: '/tools/periodic-table' }, { label: 'Study session guide', path: '/guides/plan-a-balanced-study-session' }, { label: 'Student tools', path: '/student-tools' }]
+  },
+  {
+    slug: 'edit-markdown-and-check-readability',
+    title: 'Edit Markdown and Check Readability',
+    description: 'Use a lightweight Markdown preview for simple notes and check readability with Flesch Reading Ease before sharing a draft.',
+    category: 'Text Tools',
+    readingTime: '3 min read',
+    sections: [
+      { heading: 'Write simple Markdown the editor understands', paragraphs: ['The Markdown Editor handles a small, common subset of Markdown: #, ## and ### headings, > blockquotes, **bold**, *italic*, inline code with backticks, unordered list items starting with “- ” and paragraphs separated by blank lines. The top heading renders as a large second-level heading in the preview.', 'Tables, images, links, fenced code blocks, numbered lists and nested lists are not parsed and stay as plain text. The bold, italic, blockquote and code buttons append a short sample snippet to the end of the document rather than wrapping the selected text.'] },
+      { heading: 'Preview, sanitise and copy the HTML', paragraphs: ['The preview updates as you type and is sanitised with DOMPurify before display. Copy HTML copies the rendered markup of the preview, not your Markdown source, so keep the source separately if you need to edit again.', 'The editor does not save your document: reloading or closing the page loses it. Copy the Markdown or the HTML before leaving, and use a full Markdown editor if you need tables, links, images or saved files.'] },
+      { heading: 'Check readability before publishing', paragraphs: ['Readability Checker calculates Flesch Reading Ease from word count, sentence count and estimated syllables, then shows a rough US grade band. Its syllable estimate is based on vowel groups, not a dictionary, so individual scores can be a few points off.', 'The formula is designed for English prose. Scores for code, lists, tables or other languages are not meaningful, and a high score does not prove the content is accurate or well organised. Use it to compare a draft with a revision and to spot long sentences worth shortening.'] }
+    ],
+    relatedLinks: [{ label: 'Markdown editor', path: '/tools/markdown-editor' }, { label: 'Readability checker', path: '/tools/readability-checker' }, { label: 'Word counter', path: '/tools/word-counter' }, { label: 'Writing tools', path: '/writing-markdown-tools' }]
+  },
+  {
+    slug: 'turn-csv-data-into-a-chart',
+    title: 'Turn CSV Data into a Chart',
+    description: 'Shape a two-column CSV file, pick a sensible chart type and export a clean SVG or PNG without uploading your data.',
+    category: 'Developer Tools',
+    readingTime: '4 min read',
+    sections: [
+      { heading: 'Prepare two columns: label and value', paragraphs: ['Chart Generator reads CSV with a header row and uses the first column for labels and the second for numeric values. Extra columns are ignored and rows with an empty label are skipped. Wrap labels that contain commas or quotes in double quotes so the CSV parser keeps them in one cell.', 'Values are parsed with parseFloat and clamped at 0, so negative numbers and non-numeric cells are shown as zero. Donut charts drop zero-value slices. Clean the data before charting if those values matter, and use CSV Viewer to spot malformed rows.'] },
+      { heading: 'Choose the chart type that fits the question', paragraphs: ['Use a bar chart to compare categories, a line or area chart for values in a clear sequence such as months, and a donut chart for parts of a whole. The tool plots a single series, so it cannot show two lines or grouped bars side by side.', 'You can set the title and pick from five preset colours for bar, line and area charts. Donut slices use generated colours and ignore the palette. There are no axis labels or legends beyond the donut chips, so keep labels short and put units in the title or surrounding text.'] },
+      { heading: 'Export and check the figure', paragraphs: ['SVG export is vector markup that stays sharp when scaled. PNG export is a 920 × 520 image with a white background, which is convenient for slides and documents that do not accept SVG. Neither export includes your CSV data beyond the labels and values drawn on the chart.', 'Open the downloaded file and check that labels do not overlap, the title is accurate and the scale tells the right story. The chart title and colour are not saved, so set them again if you reload the page.'] }
+    ],
+    relatedLinks: [{ label: 'Chart generator', path: '/tools/chart-generator' }, { label: 'CSV viewer', path: '/tools/csv-viewer' }, { label: 'CSV to JSON', path: '/tools/csv-to-json' }, { label: 'Data table tools', path: '/data-table-tools' }]
+  },
 ];
 
 export const GUIDE_PATHS = GUIDES.map((guide) => '/guides/' + guide.slug);

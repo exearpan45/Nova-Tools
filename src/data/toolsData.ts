@@ -3,7 +3,7 @@ import { EVERYDAY_TOOLS } from './everydayToolsData';
 import { NOVA_KIT_TOOLS } from './novaKitToolsData';
 import { NOVA_LAB_TOOLS } from './novaLabToolsData';
 import { NOVA3_TOOLS } from './nova3ToolsData';
-import { TOOL_CONTENT_OVERRIDES, TOOL_GUIDE_SLUGS } from './toolContentOverrides';
+import { TOOL_CONTENT_OVERRIDES, TOOL_GUIDE_SLUGS, PRIORITY_B_ENHANCEMENTS } from './toolContentOverrides';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   // Calculators
@@ -3848,6 +3848,7 @@ export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYD
     const merged = {
       ...tool,
       ...(TOOL_CONTENT_OVERRIDES[tool.slug] || {}),
+      ...(PRIORITY_B_ENHANCEMENTS[tool.slug] || {}),
       ...(ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED.overrides[tool.id] || {}),
     };
     return {
