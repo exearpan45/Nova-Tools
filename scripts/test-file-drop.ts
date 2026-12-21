@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import { deepEqual } from 'node:assert/strict';
 import { filterFilesForAccept } from '../src/utils/fileDrop';
 
 const files = [
@@ -8,7 +8,7 @@ const files = [
   { name: 'unknown.bin', type: '' },
 ];
 
-assert.deepEqual(
+deepEqual(
   filterFilesForAccept(files, 'image/*'),
   [files[0]],
   'wildcard MIME types should match',
