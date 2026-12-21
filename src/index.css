@@ -918,3 +918,30 @@ html.light .nova-hero-privacy { color: #475569 !important; }
 @media (prefers-reduced-motion: reduce) {
   .nova-hero-section-bridge span { transition: none !important; }
 }
+
+
+/* Cross-device card rendering stability.
+   Avoid forced 3D card layers: mobile Chromium/WebView GPUs can retain stale
+   card text/tiles while a long catalogue is scrolled. */
+.nova-live-catalog .nova-visual-card,
+.nova-tools-directory .nova-visual-card {
+  -webkit-backface-visibility: visible !important;
+  backface-visibility: visible !important;
+  isolation: isolate;
+}
+.nova-tools-directory.animate-page-enter,
+.nova-home-v2.animate-page-enter {
+  transform: none !important;
+  will-change: auto !important;
+}
+@media (max-width: 767px), (hover: none) {
+  .nova-tools-directory.animate-page-enter,
+  .nova-home-v2.animate-page-enter {
+    animation: none !important;
+  }
+  .nova-live-catalog .nova-visual-card,
+  .nova-tools-directory .nova-visual-card {
+    transform: none !important;
+    transition-property: border-color, box-shadow !important;
+  }
+}
