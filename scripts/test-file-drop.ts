@@ -13,22 +13,22 @@ deepEqual(
   [files[0]],
   'wildcard MIME types should match',
 );
-assert.deepEqual(
+deepEqual(
   filterFilesForAccept(files, '.pdf,application/pdf'),
   [files[1]],
   'extensions should be case-insensitive and MIME alternatives should work',
 );
-assert.deepEqual(
+deepEqual(
   filterFilesForAccept(files, 'text/csv'),
   [files[2]],
   'exact MIME types should match',
 );
-assert.deepEqual(
+deepEqual(
   filterFilesForAccept(files, ''),
   files,
   'an empty accept attribute should allow every file',
 );
-assert.deepEqual(
+deepEqual(
   filterFilesForAccept(files, 'image/png,.csv'),
   [files[0], files[2]],
   'multiple accept rules should be treated as alternatives',
