@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Upload, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { filterFilesForAccept } from '../utils/fileDrop';
 
 export const SmartDropZone: React.FC = () => {
-  const { navigate, smartDropFile, setSmartDropFile } = useNova();
+  const { navigate, currentPath, smartDropFile, setSmartDropFile } = useNova();
+  const pendingFileRef = useRef<File | null>(null);
   const [isDragActive, setIsDragActive] = useState<boolean>(false);
 
   useEffect(() => {
@@ -31,42 +32,9 @@ export const SmartDropZone: React.FC = () => {
 
       event.preventDefault();
 
-      const inputs = Array.from(
-        document.querySelectorAll<HTMLInputElement>('main input[type="file"]:not(:disabled)'),
-      );
-
-      // Prefer an explicit accept match. Fall back to an input without an
-      // accept attribute, which is the common pattern for custom file pickers.
-      let selectedInput: HTMLInputElement | undefined;
-      let acceptedFiles: File[] = [];
-
-      for (const input of inputs) {
-        if (!input.accept.trim()) continue;
-        const matches = filterFilesForAccept(droppedFiles, input.accept);
-        if (matches.length > 0) {
-          selectedInput = input;
-          acceptedFiles = matches;
-          break;
-        }
-      }
-
-      if (!selectedInput && inputs.length === 1 && !inputs[0].accept.trim()) {
-        selectedInput = inputs[0];
-        acceptedFiles = droppedFiles;
-      }
-
-      if (selectedInput && acceptedFiles.length > 0) {
-        try {
-          const transfer = new DataTransfer();
-          const filesToAssign = selectedInput.multiple ? acceptedFiles : acceptedFiles.slice(0, 1);
-          filesToAssign.forEach((file) => transfer.items.add(file));
-          selectedInput.files = transfer.files;
-          selectedInput.dispatchEvent(new Event('change', { bubbles: true }));
-          setSmartDropFile(null);
-          return;
-        } catch (error) {
-          console.error('[NOVA] Could not route dropped files to the active tool.', error);
-        }
+      if (dispatchFilesToActiveTool(droppedFiles)) {
+        setSmartDropFile(null);
+        return;
       }
 
       // On non-tool pages, keep the existing file-to-tool suggestion experience.
@@ -83,6 +51,32 @@ export const SmartDropZone: React.FC = () => {
       window.removeEventListener('drop', handleDrop);
     };
   }, [setSmartDropFile]);
+
+  // A file dropped on the global landing overlay is kept while the selected
+  // tool's lazy-loaded module mounts, then delivered to its native file input.
+  useEffect(() => {
+    const file = pendingFileRef.current;
+    const routePath = currentPath.split(/[?#]/, 1)[0];
+    if (!file || !routePath.startsWith('/tools/')) return;
+
+    let attempts = 0;
+    const interval = window.setInterval(() => {
+      if (dispatchFilesToActiveTool([file])) {
+        pendingFileRef.current = null;
+        window.clearInterval(interval);
+        return;
+      }
+
+      attempts += 1;
+      if (attempts >= 50) {
+        pendingFileRef.current = null;
+        setSmartDropFile(file);
+        window.clearInterval(interval);
+      }
+    }, 100);
+
+    return () => window.clearInterval(interval);
+  }, [currentPath, setSmartDropFile]);
 
   const suggestions = React.useMemo(() => {
     if (!smartDropFile) return [];
@@ -135,6 +129,7 @@ export const SmartDropZone: React.FC = () => {
   }, [smartDropFile]);
 
   const openToolWithFile = (slug: string) => {
+    pendingFileRef.current = smartDropFile;
     setSmartDropFile(null);
     navigate(`/tools/${slug}`);
   };
