@@ -3,6 +3,44 @@ import { Upload, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { filterFilesForAccept } from '../utils/fileDrop';
 
+function dispatchFilesToActiveTool(files: File[]): boolean {
+  const inputs = Array.from(
+    document.querySelectorAll<HTMLInputElement>('main input[type="file"]:not(:disabled)'),
+  );
+
+  let selectedInput: HTMLInputElement | undefined;
+  let acceptedFiles: File[] = [];
+
+  for (const input of inputs) {
+    if (!input.accept.trim()) continue;
+    const matches = filterFilesForAccept(files, input.accept);
+    if (matches.length > 0) {
+      selectedInput = input;
+      acceptedFiles = matches;
+      break;
+    }
+  }
+
+  if (!selectedInput && inputs.length === 1 && !inputs[0].accept.trim()) {
+    selectedInput = inputs[0];
+    acceptedFiles = files;
+  }
+
+  if (!selectedInput || acceptedFiles.length === 0) return false;
+
+  try {
+    const transfer = new DataTransfer();
+    const filesToAssign = selectedInput.multiple ? acceptedFiles : acceptedFiles.slice(0, 1);
+    filesToAssign.forEach((file) => transfer.items.add(file));
+    selectedInput.files = transfer.files;
+    selectedInput.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  } catch (error) {
+    console.error('[NOVA] Could not route dropped files to the active tool.', error);
+    return false;
+  }
+}
+
 export const SmartDropZone: React.FC = () => {
   const { navigate, currentPath, smartDropFile, setSmartDropFile } = useNova();
   const pendingFileRef = useRef<File | null>(null);
