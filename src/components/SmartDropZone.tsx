@@ -1,31 +1,76 @@
 import React, { useState, useEffect } from 'react';
-import { Upload, X, ArrowRight, Image, FileText, Code2, Sparkles } from 'lucide-react';
+import { Upload, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
+import { filterFilesForAccept } from '../utils/fileDrop';
 
 export const SmartDropZone: React.FC = () => {
   const { navigate, smartDropFile, setSmartDropFile } = useNova();
   const [isDragActive, setIsDragActive] = useState<boolean>(false);
 
   useEffect(() => {
-    const handleDragOver = (e: DragEvent) => {
-      e.preventDefault();
+    const handleDragOver = (event: DragEvent) => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
+      event.preventDefault();
       setIsDragActive(true);
     };
 
-    const handleDragLeave = (e: DragEvent) => {
-      e.preventDefault();
-      if (e.relatedTarget === null) {
-        setIsDragActive(false);
-      }
+    const handleDragLeave = (event: DragEvent) => {
+      if (event.relatedTarget === null) setIsDragActive(false);
     };
 
-    const handleDrop = (e: DragEvent) => {
-      e.preventDefault();
+    const handleDrop = (event: DragEvent) => {
       setIsDragActive(false);
-      const file = e.dataTransfer?.files?.[0];
-      if (file) {
-        setSmartDropFile(file);
+      const droppedFiles = Array.from(event.dataTransfer?.files ?? []);
+      if (droppedFiles.length === 0) return;
+
+      // Let a drop directly on a native file input follow the browser's normal
+      // file-input path. Intercept drops elsewhere so the active tool can use
+      // its existing React onChange handler.
+      const target = event.target;
+      if (target instanceof Element && target.closest('input[type="file"]')) return;
+
+      event.preventDefault();
+
+      const inputs = Array.from(
+        document.querySelectorAll<HTMLInputElement>('main input[type="file"]:not(:disabled)'),
+      );
+
+      // Prefer an explicit accept match. Fall back to an input without an
+      // accept attribute, which is the common pattern for custom file pickers.
+      let selectedInput: HTMLInputElement | undefined;
+      let acceptedFiles: File[] = [];
+
+      for (const input of inputs) {
+        if (!input.accept.trim()) continue;
+        const matches = filterFilesForAccept(droppedFiles, input.accept);
+        if (matches.length > 0) {
+          selectedInput = input;
+          acceptedFiles = matches;
+          break;
+        }
       }
+
+      if (!selectedInput) {
+        selectedInput = inputs.find((input) => !input.accept.trim());
+        if (selectedInput) acceptedFiles = droppedFiles;
+      }
+
+      if (selectedInput && acceptedFiles.length > 0) {
+        try {
+          const transfer = new DataTransfer();
+          const filesToAssign = selectedInput.multiple ? acceptedFiles : acceptedFiles.slice(0, 1);
+          filesToAssign.forEach((file) => transfer.items.add(file));
+          selectedInput.files = transfer.files;
+          selectedInput.dispatchEvent(new Event('change', { bubbles: true }));
+          setSmartDropFile(null);
+          return;
+        } catch (error) {
+          console.error('[NOVA] Could not route dropped files to the active tool.', error);
+        }
+      }
+
+      // On non-tool pages, keep the existing file-to-tool suggestion experience.
+      setSmartDropFile(droppedFiles[0]);
     };
 
     window.addEventListener('dragover', handleDragOver);
@@ -39,7 +84,6 @@ export const SmartDropZone: React.FC = () => {
     };
   }, [setSmartDropFile]);
 
-  // Determine suggested tools based on file extension & MIME type
   const suggestions = React.useMemo(() => {
     if (!smartDropFile) return [];
     const name = smartDropFile.name.toLowerCase();
@@ -83,7 +127,6 @@ export const SmartDropZone: React.FC = () => {
       ];
     }
 
-    // Default fallback tools for any file
     return [
       { name: 'File Hash & Checksum', slug: 'file-hash-checker', desc: 'Calculate SHA-256 / SHA-1 checksum' },
       { name: 'File Size & Speed Checker', slug: 'file-size-checker', desc: 'Calculate byte size and transfer speeds' },
@@ -98,63 +141,56 @@ export const SmartDropZone: React.FC = () => {
 
   return (
     <>
-      {/* Full-screen Drag Overlay */}
       {isDragActive && (
-        <div className="fixed inset-0 z-50 bg-cyan-950/80 backdrop-blur-md flex flex-col items-center justify-center p-6 border-4 border-dashed border-cyan-400 pointer-events-none animate-pulse">
-          <div className="w-20 h-20 rounded-3xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center mb-4">
-            <Upload className="w-10 h-10 animate-bounce" />
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center border-4 border-dashed border-cyan-400 bg-cyan-950/80 p-6 text-center backdrop-blur-md pointer-events-none animate-pulse">
+          <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-cyan-500/20 text-cyan-400">
+            <Upload className="h-10 w-10 animate-bounce" />
           </div>
-          <h2 className="text-2xl font-black text-white mb-2">Drop File into NOVA TOOLS</h2>
-          <p className="text-sm text-cyan-200">
-            Instant client-side detection & tool suggestions
-          </p>
+          <h2 className="mb-2 text-2xl font-black text-white">Drop files into NOVA Tools</h2>
+          <p className="text-sm text-cyan-200">Files are routed to the active tool when it supports uploads.</p>
         </div>
       )}
 
-      {/* Suggested Actions Modal when file dropped */}
       {smartDropFile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden p-6 space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md">
+          <div className="w-full max-w-lg space-y-6 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">
-                  <Sparkles className="w-5 h-5" />
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 font-bold text-cyan-600 dark:text-cyan-400">
+                  <Sparkles className="h-5 w-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white truncate max-w-[280px]">
-                    {smartDropFile.name}
-                  </h3>
-                  <span className="text-xs text-slate-400 font-mono">
+                <div className="min-w-0">
+                  <h3 className="max-w-[280px] truncate text-base font-bold text-slate-900 dark:text-white">{smartDropFile.name}</h3>
+                  <span className="text-xs font-mono text-slate-400">
                     {(smartDropFile.size / 1024).toFixed(1)} KB · {smartDropFile.type || 'Custom file'}
                   </span>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setSmartDropFile(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label="Close file suggestions"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                Suggested Actions for this File
-              </span>
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-400">Suggested actions for this file</span>
               <div className="space-y-1.5">
-                {suggestions.map((s) => (
+                {suggestions.map((suggestion) => (
                   <button
-                    key={s.slug}
-                    onClick={() => openToolWithFile(s.slug)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 bg-slate-50/60 dark:bg-slate-900/60 hover:bg-cyan-500/5 transition-all text-left group"
+                    key={suggestion.slug}
+                    type="button"
+                    onClick={() => openToolWithFile(suggestion.slug)}
+                    className="group flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-left transition-all hover:border-cyan-500/60 hover:bg-cyan-500/5 dark:border-slate-800 dark:bg-slate-900/60"
                   >
-                    <div>
-                      <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 transition-colors block">
-                        {s.name}
-                      </span>
-                      <span className="text-[11px] text-slate-400">{s.desc}</span>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-1 transition-all" />
+                    <span>
+                      <span className="block text-xs font-bold text-slate-900 transition-colors group-hover:text-cyan-500 dark:text-white">{suggestion.name}</span>
+                      <span className="text-[11px] text-slate-400">{suggestion.desc}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-slate-400 transition-all group-hover:translate-x-1 group-hover:text-cyan-500" />
                   </button>
                 ))}
               </div>
