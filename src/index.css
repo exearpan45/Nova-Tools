@@ -789,9 +789,10 @@ html[data-perf="low"] {
   .nova-hero-catalog-page { animation: none !important; }
 }
 
-/* NOVA global smooth scrolling: viewport, route content and nested scroll areas. */
+/* Keep native scrolling in control. Smooth scrolling is reserved for
+   explicit in-page navigation actions, never applied to every scroll container. */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: var(--nova-scroll-offset, 5rem);
   scrollbar-gutter: stable;
 }
@@ -802,19 +803,11 @@ body,
 .overflow-auto,
 .overflow-y-auto,
 .overflow-x-auto {
-  scroll-behavior: smooth;
   overscroll-behavior: auto;
   -webkit-overflow-scrolling: touch;
 }
 @media (prefers-reduced-motion: reduce) {
-  html,
-  body,
-  #root,
-  #root main,
-  [data-scroll-container],
-  .overflow-auto,
-  .overflow-y-auto,
-  .overflow-x-auto {
+  html {
     scroll-behavior: auto !important;
   }
 }
