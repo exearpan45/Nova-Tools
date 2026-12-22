@@ -32,11 +32,30 @@ flushSync(() => {
 rootElement.removeAttribute('data-prerendered');
 rootElement.removeAttribute('aria-busy');
 
-// Keep the footer hidden during the first committed layout. The root can change
-// height as the interactive shell replaces the crawler snapshot; revealing the
-// footer after two frames prevents that transition from registering as CLS.
-requestAnimationFrame(() => {
+// Keep the footer hidden until the lazy route content has rendered. Showing it
+// while the route fallback is visible would push it down when the real page
+// replaces the fallback, which registers as a large layout shift.
+const revealFooter = () => {
   requestAnimationFrame(() => {
-    rootElement.setAttribute('data-layout-ready', 'true');
+    requestAnimationFrame(() => {
+      if (rootElement.hasAttribute('data-layout-ready')) return;
+      if (rootElement.querySelector('[data-route-loading="true"]')) return;
+      rootElement.setAttribute('data-layout-ready', 'true');
+    });
   });
+};
+
+const routeObserver = new MutationObserver(() => {
+  if (rootElement.hasAttribute('data-layout-ready')) {
+    routeObserver.disconnect();
+    return;
+  }
+  revealFooter();
 });
+routeObserver.observe(rootElement, { childList: true, subtree: true });
+revealFooter();
+// Safety net: never leave the footer hidden if a route chunk stalls.
+window.setTimeout(() => {
+  rootElement.setAttribute('data-layout-ready', 'true');
+  routeObserver.disconnect();
+}, 4000);

@@ -96,7 +96,7 @@ function prefetchRouteForLink(anchor: HTMLAnchorElement): void {
 }
 
 const RouteLoadingFallback: React.FC = () => (
-  <div className="flex min-h-[42vh] items-center justify-center" role="status" aria-live="polite">
+  <div className="flex min-h-[42vh] items-center justify-center" role="status" aria-live="polite" data-route-loading="true">
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200/70 bg-white/80 px-6 py-7 text-center shadow-sm dark:border-slate-800/80 dark:bg-slate-900/60">
       <span className="h-9 w-9 animate-spin rounded-full border-2 border-violet-500/20 border-t-violet-500" aria-hidden="true" />
       <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Opening NOVA workspace…</span>
