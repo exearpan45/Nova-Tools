@@ -318,7 +318,10 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (path !== currentPath) {
       window.history.pushState(null, '', path);
       setCurrentPath(path);
-      window.scrollTo({ top: 0, behavior: settings.animations ? 'smooth' : 'auto' });
+      // Route changes should reset immediately. A smooth scroll-to-top can
+      // keep running after the user starts scrolling the newly opened tool,
+      // making the page appear to fight or reverse their wheel/touch input.
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
