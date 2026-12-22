@@ -82,8 +82,10 @@ async function run() {
 
   // Security response headers are configured at the Vercel edge.
   const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const edgeHeaderRule = vercelConfig.headers.find((entry: { source: string }) => entry.source === '/((?!playground-frame).*)');
+  assert.ok(edgeHeaderRule?.headers, 'Expected the general Vercel security-header rule.');
   const edgeHeaders = new Map<string, string>(
-    vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
+    edgeHeaderRule.headers.map(
       (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value] as [string, string]
     )
   );
@@ -195,11 +197,12 @@ async function run() {
   assert.ok(mobileDescriptionSize >= 16, 'Homepage hero description should remain comfortably readable on mobile.');
   await page.setViewportSize({ width: 1365, height: 900 });
 
-  // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
-  const heroSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
-  await heroSearch.fill('image compressor');
-  await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
-  await heroSearch.fill('');
+  // Visual Finder is a dedicated route; verify its real recommendation option, then test the homepage catalogue separately.
+  await page.goto(`${baseUrl}/visual-finder`, { waitUntil: 'domcontentloaded' });
+  const finderSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
+  await finderSearch.fill('image compressor');
+  await page.getByRole('option', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
 
   const catalogue = page.getByRole('textbox', { name: 'Search all NOVA tools' });
   await catalogue.fill('word counter');
