@@ -7,7 +7,7 @@ import {
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST } from '../data/suitesData';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
-import { TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG, TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import type { ToolSuite } from '../types';
 import { NovaLogo } from './NovaLogo';
 import {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T06:24:26.950Z",
+  "generatedAt": "2026-12-22T07:34:37.233Z",
   "upgrade": "NOVA Tools — Premium Experience 2.0",
   "source": "public/registry/tools.json",
   "method": {
@@ -7401,8 +7401,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7439,8 +7439,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7477,8 +7477,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7515,8 +7515,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7553,8 +7553,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7591,8 +7591,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7629,8 +7629,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7667,8 +7667,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7705,8 +7705,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7743,8 +7743,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7781,8 +7781,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7819,8 +7819,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7857,8 +7857,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7895,8 +7895,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7933,8 +7933,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -7971,8 +7971,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8009,8 +8009,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8047,8 +8047,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8085,8 +8085,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8123,8 +8123,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8161,8 +8161,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8199,8 +8199,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8237,8 +8237,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8275,8 +8275,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8313,8 +8313,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8351,8 +8351,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8389,8 +8389,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8427,8 +8427,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8465,8 +8465,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8503,8 +8503,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8541,8 +8541,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8579,8 +8579,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8617,8 +8617,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8655,8 +8655,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8693,8 +8693,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8731,8 +8731,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8769,8 +8769,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8807,8 +8807,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8845,8 +8845,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8883,8 +8883,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8921,8 +8921,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8959,8 +8959,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -8997,8 +8997,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9035,8 +9035,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9073,8 +9073,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9111,8 +9111,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9149,8 +9149,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9187,8 +9187,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9225,8 +9225,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9263,8 +9263,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9301,8 +9301,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9339,8 +9339,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9377,8 +9377,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9415,8 +9415,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9453,8 +9453,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9491,8 +9491,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9529,8 +9529,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9567,8 +9567,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9605,8 +9605,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9643,8 +9643,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9681,8 +9681,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9719,8 +9719,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9757,8 +9757,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9795,8 +9795,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9833,8 +9833,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9871,8 +9871,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9909,8 +9909,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9947,8 +9947,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -9985,8 +9985,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10023,8 +10023,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10061,8 +10061,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10099,8 +10099,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10137,8 +10137,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10175,8 +10175,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10213,8 +10213,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10251,8 +10251,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10289,8 +10289,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10327,8 +10327,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10365,8 +10365,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10403,8 +10403,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10441,8 +10441,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10479,8 +10479,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10517,8 +10517,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10555,8 +10555,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10593,8 +10593,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10631,8 +10631,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10669,8 +10669,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10707,8 +10707,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10745,8 +10745,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10783,8 +10783,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10821,8 +10821,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10859,8 +10859,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10897,8 +10897,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10935,8 +10935,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -10973,8 +10973,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11011,8 +11011,8 @@
       "implementationFile": "src/tools/novaLabTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "file-picker",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11049,9 +11049,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11089,9 +11089,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11129,9 +11129,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11169,9 +11169,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11209,9 +11209,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11249,9 +11249,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11289,9 +11289,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11329,9 +11329,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11369,9 +11369,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11409,9 +11409,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],
@@ -11449,9 +11449,9 @@
       "implementationFile": "src/tools/nova3Tools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
+        "drag-and-drop",
         "input-marker",
         "guided-runner"
       ],

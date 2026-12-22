@@ -5,7 +5,7 @@ import {
   Calculator, Image, Code2, Globe, Cpu, Palette
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
-import { TOOLS_DATA, TOOLS_BY_SLUG } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA, TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG } from '../data/toolCatalog.generated';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 
 export const DashboardPage: React.FC = () => {

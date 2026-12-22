@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertCircle, RotateCcw, Home } from 'lucide-react';
 import { reportNOVAClientIssue } from '../utils/activityReporter';
+import { describeErrorForUser } from '../utils/errorExperience';
 
 interface Props {
   children: ReactNode;
@@ -47,9 +48,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
+      const friendly = describeErrorForUser(this.state.error);
+      const showDevDetails = Boolean(import.meta.env?.DEV && this.state.componentStack);
+
       if (this.props.inline) {
         return (
-          <div className="w-full p-6 rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-[#18181b]/50 text-center space-y-4">
+          <div role="alert" className="w-full p-6 rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-[#18181b]/50 text-center space-y-4">
             <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <AlertCircle className="w-5 h-5" />
             </div>
@@ -57,12 +61,11 @@ export class ErrorBoundary extends Component<Props, State> {
               <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 {this.props.toolName ? `${this.props.toolName} encountered an error` : 'This tool encountered an error'}
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto">
-                {this.state.error?.message || 'An unexpected render error occurred.'}
-              </p>
-              {this.state.componentStack && (
+              <p className="mx-auto max-w-md text-xs font-semibold text-neutral-700 dark:text-neutral-300">{friendly.title}</p>
+              <p className="mx-auto max-w-md text-xs text-neutral-500 dark:text-neutral-400">{friendly.message}</p>
+              {showDevDetails && (
                 <details className="mx-auto max-w-2xl text-left">
-                  <summary className="cursor-pointer text-[11px] text-neutral-500">Technical details</summary>
+                  <summary className="cursor-pointer text-[11px] text-neutral-500">Technical details (development only)</summary>
                   <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-neutral-100 p-3 text-[10px] text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">{this.state.componentStack}</pre>
                 </details>
               )}
@@ -90,8 +93,9 @@ export class ErrorBoundary extends Component<Props, State> {
               <h1 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
                 Something went wrong.
               </h1>
+              <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{friendly.title}</p>
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                An unexpected issue occurred while rendering this view. Your saved preferences remain intact.
+                {friendly.message} Your saved preferences remain intact.
               </p>
             </div>
 

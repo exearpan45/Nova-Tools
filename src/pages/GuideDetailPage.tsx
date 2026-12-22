@@ -1,11 +1,22 @@
 import React from 'react';
-import type { Guide } from '../data/guidesData';
+import { GUIDES } from '../data/guidesData';
 
 interface GuideDetailPageProps {
-  guide: Guide;
+  slug: string;
 }
 
-export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ guide }) => (
+export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ slug }) => {
+  const guide = GUIDES.find((item) => item.slug === slug);
+  if (!guide) {
+    return (
+      <div className="mx-auto w-full max-w-4xl space-y-4 px-4 py-12 text-center">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Guide not found</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-300">This guide is not available. Browse the guide library for other walkthroughs.</p>
+        <a href="/guides" className="inline-flex font-semibold text-violet-600 underline dark:text-violet-300">Browse all guides</a>
+      </div>
+    );
+  }
+  return (
   <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
     <article className="space-y-7">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500 dark:text-slate-400">
@@ -39,4 +50,5 @@ export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ guide }) => (
       <p className="text-sm text-slate-500 dark:text-slate-400"><a href="/guides" className="font-semibold text-violet-600 underline dark:text-violet-300">Browse all guides</a> · <a href="/tools" className="font-semibold text-violet-600 underline dark:text-violet-300">Explore all tools</a></p>
     </article>
   </div>
-);
+  );
+};

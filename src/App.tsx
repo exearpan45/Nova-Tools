@@ -38,25 +38,62 @@ const WorkflowsPage = React.lazy(() => import('./pages/WorkflowsPage').then((mod
 const FavoritesPage = React.lazy(() => import('./pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
 const RecentPage = React.lazy(() => import('./pages/RecentPage').then((module) => ({ default: module.RecentPage })));
 const SettingsPage = React.lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
-import {
-  AboutPage, ContactPage, PrivacyPage, TermsPage, DisclaimerPage, CookiePolicyPage
-} from './pages/StaticPages';
-import { CreatorPage } from './pages/CreatorPage';
+const AboutPage = React.lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.AboutPage })));
+const ContactPage = React.lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.ContactPage })));
+const PrivacyPage = React.lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.PrivacyPage })));
+const TermsPage = React.lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.TermsPage })));
+const DisclaimerPage = React.lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.DisclaimerPage })));
+const CookiePolicyPage = React.lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.CookiePolicyPage })));
+const CreatorPage = React.lazy(() => import('./pages/CreatorPage').then((module) => ({ default: module.CreatorPage })));
+const CategoryHubPage = React.lazy(() => import('./pages/CategoryHubPage').then((module) => ({ default: module.CategoryHubPage })));
+const GuidesPage = React.lazy(() => import('./pages/GuidesPage').then((module) => ({ default: module.GuidesPage })));
+const GuideDetailPage = React.lazy(() => import('./pages/GuideDetailPage').then((module) => ({ default: module.GuideDetailPage })));
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ConsentBanner } from './components/ConsentBanner';
-import { CategoryHubPage } from './pages/CategoryHubPage';
 import { SUITE_LANDING_PAGES } from './data/suiteLandingPages';
 import { CATEGORY_LANDING_PAGES } from './data/categoryLandingPages';
-import { GUIDES } from './data/guidesData';
-import { GuidesPage } from './pages/GuidesPage';
-import { GuideDetailPage } from './pages/GuideDetailPage';
 
 // Data
-import { TOOLS_BY_SLUG } from './data/toolsData';
+import { TOOL_CATALOG_BY_SLUG } from './data/toolCatalog.generated';
+import { GUIDE_CATALOG_BY_SLUG } from './data/guideCatalog.generated';
+import { loadToolDetail } from './data/toolDetails.generated';
 import { normalizeRoutePath } from './utils/routing';
 import { applyDocumentTitle } from './utils/documentTitle';
 import { getRouteSeo } from './utils/seoMetadata';
 import { installNOVAActivityMonitoring } from './utils/activityReporter';
+
+const prefetchedRoutes = new Set<string>();
+function canPrefetch(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (connection?.saveData) return false;
+  return !/2g/.test(connection?.effectiveType || '');
+}
+
+function prefetchRouteForLink(anchor: HTMLAnchorElement): void {
+  if (!canPrefetch()) return;
+  const rawHref = anchor.getAttribute('href') || '';
+  if (!rawHref.startsWith('/tools') && !rawHref.startsWith('/guides')) return;
+  const pathname = rawHref.split(/[?#]/, 1)[0];
+  const cacheKey = pathname;
+  if (prefetchedRoutes.has(cacheKey)) return;
+  prefetchedRoutes.add(cacheKey);
+
+  void import('./pages/ToolDetailPage').catch(() => undefined);
+  if (pathname === '/tools') {
+    void import('./pages/ToolsPage').catch(() => undefined);
+    return;
+  }
+  if (pathname.startsWith('/tools/')) {
+    const slug = pathname.slice('/tools/'.length);
+    const tool = TOOL_CATALOG_BY_SLUG.get(slug);
+    if (!tool) return;
+    void import('./tools/ToolDispatcher').then(({ prefetchToolSuite }) => prefetchToolSuite(tool)).catch(() => undefined);
+    void loadToolDetail(tool.slug, tool.suite).catch(() => undefined);
+    return;
+  }
+  void import('./pages/GuideDetailPage').catch(() => undefined);
+}
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="flex min-h-[42vh] items-center justify-center" role="status" aria-live="polite">
@@ -105,7 +142,7 @@ const AppContent: React.FC = () => {
 
   React.useEffect(() => {
     let active = true;
-    fetch('/site-config.json?ts=' + Date.now(), { cache: 'no-store' })
+    fetch('/site-config.json', { cache: 'no-cache' })
       .then((response) => response.ok ? response.json() : null)
       .then((config) => { if (active && config && typeof config === 'object') setSiteConfig((current) => ({
         ...current, ...config,
@@ -128,6 +165,23 @@ const AppContent: React.FC = () => {
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
 
+  // Prefetch likely tool/guide destinations when a visitor points at or taps a link.
+  React.useEffect(() => {
+    const onIntent = (event: Event) => {
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.('a[href^="/tools"], a[href^="/guides"]') as HTMLAnchorElement | null;
+      if (anchor) prefetchRouteForLink(anchor);
+    };
+    document.addEventListener('pointerover', onIntent, { passive: true });
+    document.addEventListener('focusin', onIntent);
+    document.addEventListener('touchstart', onIntent, { passive: true });
+    return () => {
+      document.removeEventListener('pointerover', onIntent);
+      document.removeEventListener('focusin', onIntent);
+      document.removeEventListener('touchstart', onIntent);
+    };
+  }, []);
+
   // Keep the tab title and the rest of the head metadata in sync on client
   // navigation, using the same route metadata as the prerendered HTML.
   React.useEffect(() => {
@@ -137,20 +191,25 @@ const AppContent: React.FC = () => {
     let cancelled = false;
     // The schema/meta helper is loaded after paint so it stays out of the
     // initial bundle; the prerendered head is already correct before then.
-    import('./utils/seo')
-      .then(({ updatePageSeo }) => {
+    void (async () => {
+      let resolved = routeSeo;
+      if (routeSeo.kind === 'tool' && routeSeo.tool) {
+        const detail = await loadToolDetail(routeSeo.tool.slug, routeSeo.tool.suite).catch(() => undefined);
         if (cancelled) return;
-        try {
-          updatePageSeo(routeSeo);
-        } catch {
-          // Metadata refresh must never prevent the page from rendering.
-        }
-      })
-      .catch(() => undefined);
+        if (detail) resolved = { ...routeSeo, tool: { ...routeSeo.tool, ...detail } };
+      }
+      const { updatePageSeo } = await import('./utils/seo');
+      if (cancelled) return;
+      try {
+        updatePageSeo(resolved);
+      } catch {
+        // Metadata refresh must never prevent the page from rendering.
+      }
+    })().catch(() => undefined);
     return () => { cancelled = true; };
   }, [normalizedPath]);
   const activeTool = normalizedPath.startsWith('/tools/')
-    ? TOOLS_BY_SLUG.get(normalizedPath.slice('/tools/'.length))
+    ? TOOL_CATALOG_BY_SLUG.get(normalizedPath.slice('/tools/'.length))
     : undefined;
 
   // Router resolver
@@ -171,9 +230,9 @@ const AppContent: React.FC = () => {
     // 1. Tool detail page: /tools/:slug
     if (normalizedPath.startsWith('/tools/')) {
       const slug = normalizedPath.slice('/tools/'.length);
-      const tool = TOOLS_BY_SLUG.get(slug);
+      const tool = TOOL_CATALOG_BY_SLUG.get(slug);
       if (tool) {
-        return <ToolDetailPage tool={tool} />;
+        return <ToolDetailPage key={tool.slug} tool={tool} />;
       }
       return <ToolsPage />;
     }
@@ -183,8 +242,7 @@ const AppContent: React.FC = () => {
     }
     if (normalizedPath.startsWith('/guides/')) {
       const guideSlug = normalizedPath.slice('/guides/'.length);
-      const guide = GUIDES.find((item) => item.slug === guideSlug);
-      return guide ? <GuideDetailPage guide={guide} /> : <GuidesPage />;
+      return GUIDE_CATALOG_BY_SLUG.has(guideSlug) ? <GuideDetailPage slug={guideSlug} /> : <GuidesPage />;
     }
 
     // Dedicated, crawlable landing pages for each curated tool suite.

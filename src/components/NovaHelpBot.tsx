@@ -4,11 +4,11 @@ import {
   FileText, Calculator, Code2, Workflow, Paperclip, Square, History, Trash2, Pencil, Search, Download, Upload,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG, TOOL_CATALOG_BY_SLUG } from '../data/toolCatalog.generated';
+import { loadToolDetail, type ToolDetail } from '../data/toolDetails.generated';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { copyToClipboard } from '../utils/clipboard';
 import { runNovaAssistant, type AskMode, type DocContext } from '../features/askNova/assistant';
-import { extractDocument, extractPdfPages, matchPdfPageSpec } from '../features/askNova/documents';
 import { RichText } from '../features/askNova/RichText';
 import {
   conversationToMarkdown, conversationsToBackup, mergeConversations, parseConversationsBackup,
@@ -117,12 +117,12 @@ const starters: Record<AskMode, string[]> = {
 export const NovaHelpBot: React.FC = () => {
   const { navigate, currentPath } = useNova();
   const toolPath = currentPath.split(/[?#]/, 1)[0];
-  const currentTool = toolPath.startsWith('/tools/') ? TOOLS_DATA.find((tool) => tool.slug === toolPath.slice('/tools/'.length)) : undefined;
+  const currentToolBase = toolPath.startsWith('/tools/') ? TOOL_CATALOG_BY_SLUG.get(toolPath.slice('/tools/'.length)) : undefined;
   const suiteArea = SUITE_LANDING_PAGES.find((page) => page.path === toolPath);
-  const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (suiteArea ? { title: suiteArea.name, description: suiteArea.description, suite: suiteArea.suite } : undefined) : undefined;
 
   const [open, setOpen] = useState(false);
-  const [chatMode, setChatMode] = useState(!currentTool);
+  const [toolDetail, setToolDetail] = useState<ToolDetail>({});
+  const [chatMode, setChatMode] = useState(!currentToolBase);
   const [activeTab, setActiveTab] = useState<'guide' | 'specs' | 'faqs'>('guide');
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -149,7 +149,18 @@ export const NovaHelpBot: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
   const backupRef = useRef<HTMLInputElement>(null);
   const runToken = useRef(0);
-  const toolCount = useMemo(() => TOOLS_DATA.length, []);
+  const toolCount = useMemo(() => TOOL_CATALOG.length, []);
+  const currentTool = currentToolBase ? { ...currentToolBase, ...toolDetail } : undefined;
+  const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (suiteArea ? { title: suiteArea.name, description: suiteArea.description, suite: suiteArea.suite } : undefined) : undefined;
+
+  useEffect(() => {
+    if (!open || !currentToolBase) return undefined;
+    let cancelled = false;
+    loadToolDetail(currentToolBase.slug, currentToolBase.suite).then((detail) => {
+      if (!cancelled) setToolDetail(detail || {});
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [open, currentToolBase?.slug, currentToolBase?.suite]);
 
   const active = conversations.find((conversation) => conversation.id === activeId) || conversations[0];
   const messages = active?.messages || [welcome()];
@@ -271,6 +282,7 @@ export const NovaHelpBot: React.FC = () => {
       const wantsPageExtract = /\b(?:extract|save|export|split)\b.*\bpages?\b|\bpages?\b.*\b(?:extract|save|export|split)\b/i.test(question);
       if (wantsPageExtract) {
         if (!sourceFile || !sourceFile.name.toLowerCase().endsWith('.pdf')) throw new Error('Upload a PDF first. I can create a separate PDF directly here.');
+        const { extractPdfPages, matchPdfPageSpec } = await import('../features/askNova/documents');
         const pageSpec = matchPdfPageSpec(question);
         if (!pageSpec) throw new Error('Tell me the page number or range, for example: “Extract page 3” or “Extract pages 2-4”.');
         const extracted = await extractPdfPages(sourceFile, pageSpec);
@@ -330,6 +342,7 @@ export const NovaHelpBot: React.FC = () => {
     setBusy(true);
     setNotice(null);
     try {
+      const { extractDocument } = await import('../features/askNova/documents');
       const { doc: parsed, error } = await extractDocument(file);
       if (error || !parsed) {
         setNotice(error || 'The file could not be read.');

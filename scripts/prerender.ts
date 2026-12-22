@@ -181,59 +181,77 @@ const STATIC_PAGES: StaticPage[] = [
   }))
 ];
 
-function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite, guideSlug?: string): string {
+/**
+ * Replace once without letting dollar patterns in the replacement text
+ * ($&, $', $`, $$, $1 and similar) act as String.replace substitutions.
+ * Page copy and JSON-LD are data, not replacement templates.
+ */
+function replaceOnce(source: string, pattern: string | RegExp, replacement: string): string {
+  return source.replace(pattern, () => replacement);
+}
+
+export function injectSeoMetadata(template: string, title: string, description: string, canonicalUrl: string, tool?: (typeof TOOLS_DATA)[number], suite?: ToolSuite, guideSlug?: string): string {
   let html = template;
   const pathname = new URL(canonicalUrl).pathname.replace(/\/+$/, '') || '/';
 
   // The prerendered document title is the full search-ready title. The client
   // title manager reads the same shared metadata, so it stays unchanged after
   // hydration.
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = replaceOnce(html, /<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
 
   // Replace meta description with a fully escaped attribute value so raw
   // angle brackets or ampersands cannot break crawler parsing.
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+name="description"\s+content=".*?"\s*\/?>/i,
     `<meta name="description" content="${escapeHtml(description)}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/i,
     `<link rel="canonical" href="${canonicalUrl}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:url" content="${canonicalUrl}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+property="og:type"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:type" content="${tool || guideSlug ? 'article' : 'website'}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:title" content="${escapeHtml(title)}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i,
     `<meta property="og:description" content="${escapeHtml(description)}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/i,
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`
   );
 
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/i,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`
   );
 
   // Keep each prerendered page's Twitter URL aligned with its canonical.
-  html = html.replace(
+  html = replaceOnce(
+    html,
     /<meta\s+name="twitter:url"\s+content=".*?"\s*\/?>/i,
     `<meta name="twitter:url" content="${canonicalUrl}" />`
   );
@@ -244,7 +262,8 @@ function injectSeoMetadata(template: string, title: string, description: string,
   const schemas = buildRouteSchemas({ path: pathname, title, description, canonicalUrl, tool, suite, guideSlug });
   if (schemas.length > 0) {
     const routeJsonLd = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas).replace(/</g, '\\u003c');
-    html = html.replace(
+    html = replaceOnce(
+      html,
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       `<script type="application/ld+json">${routeJsonLd}</script>`
     );
@@ -264,8 +283,8 @@ const NOINDEX_ROUTES = new Set(
   STATIC_PAGES_SEO.filter((page) => page.noindex).map((page) => page.path)
 );
 
-function withSeoFallback(template: string, content: string): string {
-  return template.replace('<div id="root"></div>', '<div id="root" data-prerendered="true" aria-busy="true">' + content + '</div>');
+export function withSeoFallback(template: string, content: string): string {
+  return replaceOnce(template, '<div id="root"></div>', '<div id="root" data-prerendered="true" aria-busy="true">' + content + '</div>');
 }
 
 function withNoindex(template: string): string {
@@ -753,4 +772,6 @@ export function prerenderRoutes(): void {
   console.log(`✓ Prerendered ${TOOLS_DATA.length} tool routes with unique SEO metadata`);
 }
 
-prerenderRoutes();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  prerenderRoutes();
+}

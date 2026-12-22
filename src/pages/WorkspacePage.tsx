@@ -8,7 +8,7 @@ import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
 import { copyToClipboard } from '../utils/clipboard';
 import { evaluateSafeMath } from '../utils/safeMath';
-import { TOOLS_BY_SLUG, TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG, TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { ClipboardSnippet, WorkspaceWidgetConfig } from '../types';
 
 interface TaskItem {

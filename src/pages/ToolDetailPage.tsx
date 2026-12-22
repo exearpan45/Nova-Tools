@@ -14,23 +14,54 @@ import { trackToolOpen } from '../utils/analytics';
 import { getToolFaqs, getToolRelatedGuides, getToolRelatedTools } from '../utils/toolContent';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
 import { getToolBreadcrumb } from '../utils/toolBreadcrumb';
+import { loadToolDetail, type ToolDetail } from '../data/toolDetails.generated';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
 }
 
-export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
+export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogTool }) => {
   const { navigate, isFavorite, toggleFavorite, addRecent } = useNova();
   const { tools: visibleTools, isAvailable } = usePublicToolCatalog();
   const [copiedShare, setCopiedShare] = React.useState<boolean>(false);
   const [shareFailed, setShareFailed] = React.useState<boolean>(false);
+  const [details, setDetails] = React.useState<ToolDetail>({});
+  const [detailStatus, setDetailStatus] = React.useState<'loading' | 'ready' | 'error'>('loading');
+
+  // The catalog entry gives the page its title, route and tool code. Full guide
+  // copy arrives in the tool's suite chunk so it never loads on other pages.
+  useEffect(() => {
+    let cancelled = false;
+    setDetails({});
+    setDetailStatus('loading');
+    loadToolDetail(catalogTool.slug, catalogTool.suite).then(
+      (detail) => {
+        if (cancelled) return;
+        setDetails(detail || {});
+        setDetailStatus('ready');
+      },
+      (error) => {
+        if (cancelled) return;
+        console.error('[NOVA] tool detail load failed', { slug: catalogTool.slug, suite: catalogTool.suite, error });
+        setDetailStatus('error');
+      },
+    );
+    return () => { cancelled = true; };
+  }, [catalogTool.slug, catalogTool.suite]);
+
+  const tool: ToolDefinition = React.useMemo(
+    () => ({ ...catalogTool, ...details }),
+    [catalogTool, details],
+  );
 
   // Record this tool in recently used & fire non-blocking analytics event
   useEffect(() => {
-    addRecent(tool.slug);
-    trackToolOpen(tool.slug, tool.suite);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [tool.slug]);
+    addRecent(catalogTool.slug);
+    trackToolOpen(catalogTool.slug, catalogTool.suite);
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [catalogTool.slug, catalogTool.suite, addRecent]);
 
   const suite = SUITES_DATA[tool.suite];
   const isFav = isFavorite(tool.slug);
@@ -169,7 +200,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
           </div>
           <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Runs in your browser</span>
         </div>
-        <ToolDispatcher tool={tool} />
+        <ErrorBoundary key={catalogTool.slug} inline toolName={tool.name}>
+          <ToolDispatcher tool={tool} />
+        </ErrorBoundary>
       </section>
 
       {/* Search-friendly, practical guide for this specific tool */}
@@ -181,6 +214,17 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool }) => {
           </h2>
           <p className="text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-300">{tool.description}</p>
         </header>
+
+        {detailStatus === 'loading' && (
+          <p role="status" className="rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+            Loading the guide for {tool.name}…
+          </p>
+        )}
+        {detailStatus === 'error' && (
+          <p role="status" className="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-200">
+            The extra guide details could not load. The tool above still works; reload the page to try again.
+          </p>
+        )}
 
         {tool.whatItDoes && tool.whatItDoes.length > 0 && (
           <section className="space-y-3">

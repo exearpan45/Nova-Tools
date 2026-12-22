@@ -4,7 +4,7 @@ import {
   Search, CaseSensitive, GitCompare, Sparkles, FileText, Download
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
-import { cleanText, dedupeLines, replaceText, reverseText, slugify, sortLines, titleCase } from '../utils/textTransforms';
+import { analyzeText, camelCase, cleanText, constantCase, dedupeLines, pascalCase, replaceText, reverseText, sentenceCase, slugify, sortLines, titleCase } from '../utils/textTransforms';
 
 interface TextProps {
   toolSlug: string;
@@ -85,31 +85,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
   const [loremType, setLoremType] = useState<'paragraphs' | 'sentences' | 'words'>('paragraphs');
 
   // Text Stats
-  const stats = useMemo(() => {
-    const text = inputText;
-    const trimmed = text.trim();
-    const words = trimmed ? trimmed.split(/\s+/).length : 0;
-    const characters = text.length;
-    const charactersNoSpaces = text.replace(/\s/g, '').length;
-    const lines = text ? text.split(/\r\n|\r|\n/).length : 0;
-    const nonEmptyLines = text ? text.split(/\r\n|\r|\n/).filter((l) => l.trim().length > 0).length : 0;
-    const sentences = trimmed ? (trimmed.match(/[^.!?]+[.!?]+/g) || [trimmed]).length : 0;
-    const paragraphs = trimmed ? trimmed.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length : 0;
-    const readingTimeMinutes = Math.ceil(words / 200);
-    const speakingTimeMinutes = Math.ceil(words / 130);
-
-    return {
-      words,
-      characters,
-      charactersNoSpaces,
-      lines,
-      nonEmptyLines,
-      sentences,
-      paragraphs,
-      readingTimeMinutes,
-      speakingTimeMinutes,
-    };
-  }, [inputText]);
+  const stats = useMemo(() => analyzeText(inputText), [inputText]);
 
   const diffResult = useMemo(
     () => toolSlug === 'text-diff' ? createLineDiff(inputText, secondaryText) : null,
@@ -218,7 +194,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
   return (
     <div className="space-y-6">
       {/* Real-time Text Statistics Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
         <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-[11px] font-medium text-slate-400 block mb-1">Words</span>
           <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
@@ -250,9 +226,21 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
           </span>
         </div>
         <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span className="text-[11px] font-medium text-slate-400 block mb-1">Paragraphs</span>
+          <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
+            {stats.paragraphs.toLocaleString()}
+          </span>
+        </div>
+        <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-[11px] font-medium text-slate-400 block mb-1">Read Time</span>
           <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
             ~{stats.readingTimeMinutes}m
+          </span>
+        </div>
+        <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span className="text-[11px] font-medium text-slate-400 block mb-1">Speaking</span>
+          <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
+            ~{stats.speakingTimeMinutes}m
           </span>
         </div>
       </div>
@@ -513,45 +501,16 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             {[
               { label: 'UPPERCASE', fn: () => setInputText(inputText.toUpperCase()) },
               { label: 'lowercase', fn: () => setInputText(inputText.toLowerCase()) },
-              {
-                label: 'Title Case',
-                fn: () =>
-                  setInputText(
-                    inputText.replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.substr(1).toLowerCase())
-                  ),
-              },
-              {
-                label: 'camelCase',
-                fn: () =>
-                  setInputText(
-                    inputText
-                      .toLowerCase()
-                      .replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase())
-                  ),
-              },
-              {
-                label: 'snake_case',
-                fn: () =>
-                  setInputText(
-                    inputText
-                      .toLowerCase()
-                      .replace(/\s+/g, '_')
-                      .replace(/[^a-zA-Z0-9_]/g, '')
-                  ),
-              },
-              {
-                label: 'kebab-case',
-                fn: () =>
-                  setInputText(
-                    inputText
-                      .toLowerCase()
-                      .replace(/\s+/g, '-')
-                      .replace(/[^a-zA-Z0-9-]/g, '')
-                  ),
-              },
-            ].map((preset, i) => (
+              { label: 'Sentence case', fn: () => setInputText(sentenceCase(inputText)) },
+              { label: 'Title Case', fn: () => setInputText(titleCase(inputText)) },
+              { label: 'camelCase', fn: () => setInputText(camelCase(inputText)) },
+              { label: 'PascalCase', fn: () => setInputText(pascalCase(inputText)) },
+              { label: 'snake_case', fn: () => setInputText(inputText.toLowerCase().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '')) },
+              { label: 'kebab-case', fn: () => setInputText(inputText.toLowerCase().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '')) },
+              { label: 'CONSTANT_CASE', fn: () => setInputText(constantCase(inputText)) },
+            ].map((preset) => (
               <button
-                key={i}
+                key={preset.label}
                 onClick={preset.fn}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-500 hover:text-white transition-colors"
               >

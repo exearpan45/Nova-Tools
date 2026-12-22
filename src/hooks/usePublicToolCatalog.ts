@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 
 export interface PublicToolOverride {
   slug: string;

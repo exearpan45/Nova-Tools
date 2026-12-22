@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { FileDropzone } from '../components/FileDropzone';
 import { copyToClipboard } from '../utils/clipboard';
 import { aspectRatio, readImageDpi } from '../utils/imageMeta';
 import {
@@ -151,9 +152,7 @@ export const FaviconGeneratorTool: React.FC = () => {
   };
   return (
     <Panel>
-      <Field label="Square source image" hint="A square PNG or SVG logo works best. Every icon is generated in your browser.">
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className={INPUT} onChange={(e) => onFile(e.target.files?.[0])} />
-      </Field>
+      <FileDropzone label="Square source image" hint="A square PNG or SVG logo works best. Every icon is generated in your browser." accept="image/png,image/jpeg,image/webp,image/svg+xml" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
       {error && <ErrorNote>{error}</ErrorNote>}
       {source && <img src={source} alt="Source preview" className="h-24 w-24 rounded-xl border border-slate-200 object-contain dark:border-white/10" />}
       {!!icons.length && (
@@ -301,9 +300,7 @@ export const ImageMetadataTool: React.FC = () => {
 
   return (
     <Panel>
-      <Field label="Image file" hint="PNG, JPEG, WebP, GIF, BMP or AVIF. The file stays on your device.">
-        <input type="file" accept="image/*" className={INPUT} onChange={(e) => onFile(e.target.files?.[0])} />
-      </Field>
+      <FileDropzone label="Image file" hint="PNG, JPEG, WebP, GIF, BMP or AVIF. The file stays on your device." accept="image/*" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
       {error && <ErrorNote>{error}</ErrorNote>}
       {info && (
         <div className="space-y-3">
@@ -357,7 +354,7 @@ export const PdfPageCountTool: React.FC = () => {
   };
   return (
     <Panel>
-      <Field label="PDF file"><input type="file" accept="application/pdf,.pdf" className={INPUT} onChange={(e) => onFile(e.target.files?.[0])} /></Field>
+      <FileDropzone label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
       {busy && <p className="text-xs text-slate-500">Reading PDF pages…</p>}
       {error && <ErrorNote>{error}</ErrorNote>}
       {result && (
@@ -398,7 +395,7 @@ export const PdfMetadataTool: React.FC = () => {
   };
   return (
     <Panel>
-      <Field label="PDF file"><input type="file" accept="application/pdf,.pdf" className={INPUT} onChange={(e) => onFile(e.target.files?.[0])} /></Field>
+      <FileDropzone label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
       {error && <ErrorNote>{error}</ErrorNote>}
       {!!rows.length && (
         <dl className="divide-y divide-slate-100 text-xs dark:divide-white/5">
@@ -451,7 +448,7 @@ export const PdfWatermarkTool: React.FC = () => {
   };
   return (
     <Panel>
-      <Field label="PDF file"><input type="file" accept="application/pdf,.pdf" className={INPUT} onChange={(e) => setFile(e.target.files?.[0] || null)} /></Field>
+      <FileDropzone label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => setFile(file || null)} />
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Watermark text"><input className={INPUT} value={text} onChange={(e) => setText(e.target.value)} /></Field>
         <Field label="Font size"><input type="number" min={8} max={160} className={INPUT} value={size} onChange={(e) => setSize(Math.min(160, Math.max(8, Number(e.target.value) || 42)))} /></Field>

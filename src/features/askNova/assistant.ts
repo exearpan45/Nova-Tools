@@ -1,4 +1,5 @@
-import { TOOLS_DATA } from '../../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../../data/toolCatalog.generated';
+import { loadToolDetail } from '../../data/toolDetails.generated';
 import type { ToolDefinition } from '../../types';
 import { searchTools } from '../../discovery/toolSearch';
 import { evaluateExpression, evaluateExpressionWithSteps, formatCurrencyINR, formatNumber, mathExpressionFromText } from './math';
@@ -1240,8 +1241,9 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
   const matches = rankedTools(raw, 3);
   if (matches.length) {
     const top = matches[0];
-    const options = (top.whatItDoes || []).slice(0, 3);
-    const steps = (top.howToUse || []).slice(0, 3);
+    const detail = await loadToolDetail(top.slug, top.suite).catch(() => undefined);
+    const options = (detail?.whatItDoes || top.whatItDoes || []).slice(0, 3);
+    const steps = (detail?.howToUse || top.howToUse || []).slice(0, 3);
     const alternatives = matches.slice(1).map((tool) => tool.name);
     const lines = [
       `Best match: **${top.name}** — ${top.description}`,

@@ -4,6 +4,7 @@ import {
   ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
   ToolResultHeader, ToolResultMetadata, ToolResultPreview,
 } from '../components/tool-result/ToolResult';
+import { FileDropzone } from '../components/FileDropzone';
 import { KitRunner, type KitSpec } from './novaKitTools';
 import {
   analyzeHttpHeaders,
@@ -138,8 +139,7 @@ const PdfMetadataEditorTool: React.FC = () => {
   return (
     <div className={PANEL}>
       <div>
-        <label className={LABEL} htmlFor="pdf-meta-file">PDF file</label>
-        <input id="pdf-meta-file" type="file" accept="application/pdf,.pdf" className={INPUT} data-action="input" onChange={(event) => pick(event.target.files?.[0])} />
+        <FileDropzone inputId="pdf-meta-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The file stays on your device. Nothing is uploaded.'}</p>
       </div>
       {current && <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-white/10 dark:bg-black/40 dark:text-slate-300">{current}</pre>}
@@ -223,13 +223,11 @@ const PdfPageComparisonTool: React.FC = () => {
     <div className={PANEL}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className={LABEL} htmlFor="pdf-compare-first">First PDF</label>
-          <input id="pdf-compare-first" type="file" accept="application/pdf,.pdf" className={INPUT} data-action="input" onChange={(event) => pick('first', event.target.files?.[0])} />
+          <FileDropzone inputId="pdf-compare-first" label="First PDF" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick('first', next)} />
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{first ? `${first.name} · ${formatBytes(first.size)}` : 'Choose a PDF.'}</p>
         </div>
         <div>
-          <label className={LABEL} htmlFor="pdf-compare-second">Second PDF</label>
-          <input id="pdf-compare-second" type="file" accept="application/pdf,.pdf" className={INPUT} data-action="input" onChange={(event) => pick('second', event.target.files?.[0])} />
+          <FileDropzone inputId="pdf-compare-second" label="Second PDF" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick('second', next)} />
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{second ? `${second.name} · ${formatBytes(second.size)}` : 'Choose a PDF.'}</p>
         </div>
       </div>
@@ -313,8 +311,7 @@ const PdfBlankPageDetectorTool: React.FC = () => {
   return (
     <div className={PANEL}>
       <div>
-        <label className={LABEL} htmlFor="pdf-blank-file">PDF file</label>
-        <input id="pdf-blank-file" type="file" accept="application/pdf,.pdf" className={INPUT} data-action="input" onChange={(event) => pick(event.target.files?.[0])} />
+        <FileDropzone inputId="pdf-blank-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The file stays on your device. Nothing is uploaded.'}</p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -342,7 +339,7 @@ const SpriteSheetGeneratorTool: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useObjectUrl();
   const [downloadName, setDownloadName] = useState('sprite-sheet.png');
 
-  const pick = (list: FileList | null) => {
+  const pick = (list: FileList | File[] | null) => {
     setError(''); setResult(''); setPreviewUrl('');
     const next = Array.from(list || []);
     if (next.length > 100) { setError('Choose 100 images or fewer.'); setFiles([]); return; }
@@ -406,8 +403,7 @@ const SpriteSheetGeneratorTool: React.FC = () => {
   return (
     <div className={PANEL}>
       <div>
-        <label className={LABEL} htmlFor="sprite-files">Images (PNG, JPEG, WebP or GIF)</label>
-        <input id="sprite-files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" className={INPUT} data-action="input" onChange={(event) => pick(event.target.files)} />
+        <FileDropzone inputId="sprite-files" label="Images (PNG, JPEG, WebP or GIF)" accept="image/png,image/jpeg,image/webp,image/gif" multiple maxSizeBytes={20 * 1024 * 1024} compact onFiles={(list) => pick(list)} />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{files.length ? `${files.length} image${files.length === 1 ? '' : 's'} selected.` : 'Up to 100 images, 20 MB each. Files stay on your device.'}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -510,8 +506,7 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
   return (
     <div className={PANEL}>
       <div>
-        <label className={LABEL} htmlFor="responsive-file">Source image</label>
-        <input id="responsive-file" type="file" accept="image/png,image/jpeg,image/webp" className={INPUT} data-action="input" onChange={(event) => pick(event.target.files?.[0])} />
+        <FileDropzone inputId="responsive-file" label="Source image" accept="image/png,image/jpeg,image/webp" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The image stays on your device. Nothing is uploaded.'}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">

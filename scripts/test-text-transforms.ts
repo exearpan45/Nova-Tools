@@ -2,7 +2,7 @@
  * Text transform checks: title case, reverse, slug, dedupe, sort, replace, clean.
  * Run: npx tsx scripts/test-text-transforms.ts
  */
-import { cleanText, dedupeLines, replaceText, reverseText, slugify, sortLines, titleCase } from '../src/utils/textTransforms';
+import { analyzeText, camelCase, cleanText, constantCase, dedupeLines, pascalCase, replaceText, reverseText, sentenceCase, slugify, sortLines, titleCase } from '../src/utils/textTransforms';
 
 let failures = 0;
 const check = (label: string, run: () => void) => {
@@ -80,6 +80,30 @@ check('clean text strips tags, scripts and decodes entities', () => {
 
 check('clean text normalises smart quotes and dashes', () => {
   equal(cleanText('“Hi” — it’s fine'), '"Hi" - it\'s fine');
+});
+
+check('sentence case fixes capitals after sentences and line breaks', () => {
+  equal(sentenceCase('the QUICK fox. it jumps!\nnext line'), 'The quick fox. It jumps!\nNext line');
+});
+
+check('camel, pascal and constant case split words and existing camel humps', () => {
+  equal(camelCase('User Profile_name'), 'userProfileName');
+  equal(pascalCase('user profile_name'), 'UserProfileName');
+  equal(constantCase('api base URL'), 'API_BASE_URL');
+  equal(camelCase(''), '');
+});
+
+check('text statistics count words, paragraphs, lines and speaking time', () => {
+  const stats = analyzeText('alpha beta gamma. delta epsilon!\n\nsecond paragraph here');
+  equal(stats.words, 8);
+  equal(stats.paragraphs, 2);
+  equal(stats.lines, 3);
+  equal(stats.nonEmptyLines, 2);
+  equal(stats.sentences, 2);
+  equal(stats.readingTimeMinutes, 1);
+  equal(stats.speakingTimeMinutes, 1);
+  equal(analyzeText('').characters, 0);
+  equal(analyzeText('').words, 0);
 });
 
 if (failures > 0) {

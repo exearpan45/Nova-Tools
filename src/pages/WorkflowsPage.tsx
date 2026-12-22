@@ -7,7 +7,7 @@ import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
 import { WorkflowDefinition, ToolSuite } from '../types';
 import { SUITES_DATA } from '../data/suitesData';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { copyToClipboard } from '../utils/clipboard';
 import { trackWorkflowExecuted } from '../utils/analytics';
 

@@ -1,7 +1,7 @@
 import type { ToolDefinition, ToolSuite } from '../types';
-import { TOOLS_BY_SLUG } from '../data/toolsData';
+import { TOOL_CATALOG_BY_SLUG } from '../data/toolCatalog.generated';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
-import { GUIDES } from '../data/guidesData';
+import { GUIDE_CATALOG_BY_SLUG } from '../data/guideCatalog.generated';
 import { CATEGORY_LANDING_BY_PATH } from '../data/categoryLandingPages';
 import { STATIC_PAGE_SEO_BY_PATH, LEGACY_STATIC_TITLES } from '../data/staticPageSeo';
 import { HOME_TITLE, HOME_DESCRIPTION, SITE_NAME, SITE_URL } from './seoConstants';
@@ -79,7 +79,7 @@ export function getRouteSeo(path: string): RouteSeo | null {
 
   if (normalized.startsWith('/tools/')) {
     const slug = normalized.slice('/tools/'.length);
-    const tool = TOOLS_BY_SLUG.get(slug);
+    const tool = TOOL_CATALOG_BY_SLUG.get(slug);
     if (!tool) return null;
     return {
       kind: 'tool',
@@ -94,7 +94,7 @@ export function getRouteSeo(path: string): RouteSeo | null {
 
   if (normalized.startsWith('/guides/')) {
     const slug = normalized.slice('/guides/'.length);
-    const guide = GUIDES.find((item) => item.slug === slug);
+    const guide = GUIDE_CATALOG_BY_SLUG.get(slug);
     if (!guide) return null;
     return {
       kind: 'guide',

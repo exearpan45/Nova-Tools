@@ -7,7 +7,7 @@ import { useNova } from '../context/NovaContext';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { HOMEPAGE_FAQS } from '../data/homepageFaqs';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
-import { GUIDES } from '../data/guidesData';
+import { GUIDE_CATALOG as GUIDES } from '../data/guideCatalog.generated';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { VisualFinder } from '../components/VisualFinder';
 import { ToolVisualCard } from '../components/ToolVisualCard';

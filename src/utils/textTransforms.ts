@@ -10,6 +10,75 @@ export function titleCase(text: string): string {
     .replace(/(^|[\s(\[])'([A-Za-z]{1,3})'/g, (_, before: string, word: string) => `${before}'${word.toLowerCase()}'`);
 }
 
+/** Lowercase text, then capitalise the first letter of each sentence or line. */
+export function sentenceCase(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/(^|[.!?]\s+|\n\s*)([a-z\u00C0-\u024F])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
+}
+
+/** Split text into words for programming-style case formats. */
+function caseWords(text: string): string[] {
+  return text
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean);
+}
+
+/** Turn text into camelCase. */
+export function camelCase(text: string): string {
+  return caseWords(text)
+    .map((word, index) => index === 0
+      ? word.toLowerCase()
+      : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join('');
+}
+
+/** Turn text into PascalCase. */
+export function pascalCase(text: string): string {
+  return caseWords(text)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join('');
+}
+
+/** Turn text into CONSTANT_CASE. */
+export function constantCase(text: string): string {
+  return caseWords(text).map((word) => word.toUpperCase()).join('_');
+}
+
+export interface TextStats {
+  words: number;
+  characters: number;
+  charactersNoSpaces: number;
+  lines: number;
+  nonEmptyLines: number;
+  sentences: number;
+  paragraphs: number;
+  readingTimeMinutes: number;
+  speakingTimeMinutes: number;
+}
+
+/** Live statistics used by the text tools and Ask NOVA. */
+export function analyzeText(text: string): TextStats {
+  const trimmed = text.trim();
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  const lines = text ? text.split(/\r\n|\r|\n/) : [];
+  const sentences = trimmed ? (trimmed.match(/[^.!?]+[.!?]+/g) || [trimmed]).length : 0;
+  const paragraphs = trimmed ? trimmed.split(/\n\s*\n/).filter((part) => part.trim().length > 0).length : 0;
+  return {
+    words,
+    characters: text.length,
+    charactersNoSpaces: text.replace(/\s/g, '').length,
+    lines: lines.length,
+    nonEmptyLines: lines.filter((line) => line.trim().length > 0).length,
+    sentences,
+    paragraphs,
+    readingTimeMinutes: Math.ceil(words / 200),
+    speakingTimeMinutes: Math.ceil(words / 130),
+  };
+}
+
 /** Reverse by code point so emoji and accented letters stay intact. */
 export function reverseText(text: string): string {
   return Array.from(text).reverse().join('');

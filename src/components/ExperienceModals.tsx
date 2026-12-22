@@ -4,7 +4,7 @@ import {
   Search, Layers, ShieldCheck, CheckCircle2, AlertCircle, Info
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { SUITE_LIST } from '../data/suitesData';
 
 export const ExperienceModals: React.FC = () => {

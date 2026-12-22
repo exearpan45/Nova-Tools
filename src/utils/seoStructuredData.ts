@@ -1,10 +1,10 @@
 import type { ToolDefinition, ToolSuite } from '../types';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
+import { GUIDE_CATALOG as GUIDES } from '../data/guideCatalog.generated';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
-import { GUIDES } from '../data/guidesData';
 import { CATEGORY_LANDING_BY_PATH } from '../data/categoryLandingPages';
 import { STATIC_PAGE_SEO_BY_PATH } from '../data/staticPageSeo';
-import { getToolFaqs } from './toolContent';
+import { getToolFaqs } from './toolFaqs';
 import { getToolBreadcrumb } from './toolBreadcrumb';
 import { HOME_DESCRIPTION, SITE_NAME, SITE_URL } from './seoConstants';
 

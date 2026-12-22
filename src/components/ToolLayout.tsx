@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import '../styles/nova-tool-redesign.css';
 import { ToolDefinition } from '../types';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { SUITES_DATA } from '../data/suitesData';
 import { AdSlot } from './AdSlot';
 import { ToolIcon } from './ToolIcon';
@@ -112,12 +112,23 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
       }
     };
 
-    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    // Coalesce scroll updates into one paint frame so low-end devices stay smooth.
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateScrollProgress();
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', updateScrollProgress, { passive: true });
     updateScrollProgress();
 
     return () => {
-      window.removeEventListener('scroll', updateScrollProgress);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', updateScrollProgress);
     };
   }, []);

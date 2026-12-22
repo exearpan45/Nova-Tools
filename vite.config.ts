@@ -45,6 +45,14 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // Keep React in its own long-cache chunk without pulling lazy
+              // libraries such as DOMPurify or QR helpers into the entry page.
+              name: 'react-vendor',
+              test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              minSize: 1,
+              priority: 30,
+            },
+            {
               // Keep pdf-lib and its parser dependencies together. Splitting
               // these CommonJS/ESM interop modules into the generic vendor
               // chunk can break browser-side PDFDocument.load at runtime.
@@ -52,19 +60,6 @@ export default defineConfig({
               test: /node_modules[\\/](?:pdf-lib|pako|@pdf-lib)[\\/]/,
               minSize: 1,
               priority: 20,
-            },
-            {
-              name: 'vendor',
-              test: /node_modules[\\/]/,
-              minSize: 20000,
-              maxSize: 240000,
-              priority: 10,
-            },
-            {
-              name: 'shared',
-              minShareCount: 2,
-              minSize: 12000,
-              priority: 5,
             },
           ],
         },

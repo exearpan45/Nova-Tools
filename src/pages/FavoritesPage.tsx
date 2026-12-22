@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Star, Search, Trash2, ArrowRight, Sparkles, Download, Upload } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { SUITES_DATA } from '../data/suitesData';
 
 export const FavoritesPage: React.FC = () => {

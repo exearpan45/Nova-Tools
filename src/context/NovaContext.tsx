@@ -12,7 +12,7 @@ import {
   MiniAppId,
 } from '../types';
 import { DEFAULT_WORKFLOWS } from '../data/workflowsData';
-import { TOOLS_BY_SLUG } from '../data/toolsData';
+import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG } from '../data/toolCatalog.generated';
 import { playSound } from '../utils/soundEffects';
 import { trackFavoriteToggled } from '../utils/analytics';
 import { resolveTheme } from '../utils/theme';

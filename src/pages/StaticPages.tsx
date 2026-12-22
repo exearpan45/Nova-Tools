@@ -8,7 +8,7 @@ import {
 import { useToast } from '../context/ToastContext';
 import { copyToClipboard } from '../utils/clipboard';
 import { SUITE_LIST } from '../data/suitesData';
-import { TOOLS_DATA } from '../data/toolsData';
+import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 
 interface StaticPageProps {
   onNavigate: (path: string) => void;

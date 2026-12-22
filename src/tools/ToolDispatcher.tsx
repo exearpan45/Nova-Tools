@@ -34,6 +34,11 @@ const SUITE_LOADERS: Record<string, () => Promise<SuiteModule>> = {
   nova3: () => import('./nova3Tools').then((m) => ({ default: m.Nova3Tools })),
 };
 
+export function prefetchToolSuite(tool: Pick<ToolDefinition, 'slug' | 'suite'>): void {
+  const loaderKey = NOVA3_TOOL_SLUGS.has(tool.slug) ? 'nova3' : LAB_TOOL_SLUGS.has(tool.slug) ? 'lab' : (tool.suite as ToolSuite);
+  void (SUITE_LOADERS[loaderKey] ?? SUITE_LOADERS.developer)().catch(() => undefined);
+}
+
 const LOAD_TIMEOUT_MS = 15_000;
 const SLOW_HINT_MS = 6_000;
 const RETRY_DELAY_MS = 700;

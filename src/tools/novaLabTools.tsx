@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, RefreshCw, Upload } from 'lucide-react';
+import { FileDropzone } from '../components/FileDropzone';
 import { copyToClipboard } from '../utils/clipboard';
 import { withPngDpi } from '../utils/imageMeta';
 import { KitRunner, type KitSpec, type Values } from './novaKitTools';
@@ -1488,7 +1489,6 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [download, setDownload] = useState<Download | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const isPdf = slug.startsWith('pdf-');
   const fields = useMemo(() => {
@@ -1534,7 +1534,6 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
       return null;
     });
     setFile(null);
-    if (inputRef.current) inputRef.current.value = '';
   };
 
   // Release the result preview when the tool closes.
@@ -1674,12 +1673,13 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
   return (
     <div className={PANEL}>
       <div>
-        <label className={LABEL} htmlFor={`lab-file-${slug}`}>{isPdf ? 'PDF file' : 'Image file'}</label>
-        <input
-          id={`lab-file-${slug}`} ref={inputRef} type="file" data-action="input"
-          accept={isPdf ? 'application/pdf' : 'image/png,image/jpeg,image/webp'}
-          onChange={(event) => pick(event.target.files?.[0] ?? null)}
-          className={INPUT}
+        <FileDropzone
+          inputId={`lab-file-${slug}`}
+          label={isPdf ? 'PDF file' : 'Image file'}
+          accept={isPdf ? 'application/pdf,.pdf' : 'image/png,image/jpeg,image/webp'}
+          maxSizeBytes={50 * 1024 * 1024}
+          compact
+          onFiles={([next]) => pick(next ?? null)}
         />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
           {file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : 'The file stays on your device. Nothing is uploaded.'}
