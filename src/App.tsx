@@ -155,11 +155,33 @@ const AppContent: React.FC = () => {
 
   const [assistantReady, setAssistantReady] = React.useState(false);
   React.useEffect(() => {
-    const enable = () => setAssistantReady(true);
+    let cancelled = false;
+    let timer = 0;
+    const enable = () => { if (!cancelled) setAssistantReady(true); };
+
+    // On low-end devices and data-saving connections, wait for a clear signal
+    // of intent (tap, key press or scroll) before downloading the help bot.
+    if (document.documentElement.dataset.perf === 'low') {
+      const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+      const trigger = () => {
+        enable();
+        events.forEach((name) => window.removeEventListener(name, trigger));
+        window.clearTimeout(timer);
+      };
+      events.forEach((name) => window.addEventListener(name, trigger, { passive: true, once: true }));
+      timer = window.setTimeout(trigger, 7000);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+        events.forEach((name) => window.removeEventListener(name, trigger));
+      };
+    }
+
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
       .requestIdleCallback;
     if (typeof idle === 'function') idle(enable, { timeout: 4000 });
-    else window.setTimeout(enable, 2200);
+    else timer = window.setTimeout(enable, 2200);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, []);
 
   // Normalize pathname cleanly for static directory routes
