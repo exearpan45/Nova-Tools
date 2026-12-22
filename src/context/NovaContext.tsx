@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   UserSettings,
   ToolSuite,
@@ -381,7 +381,10 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isFavorite = (slug: string) => favorites.includes(slug);
 
-  const addRecent = (slug: string) => {
+  // Keep this callback stable when recentTools changes. Tool detail effects
+  // depend on addRecent; recreating it on every provider render would retrigger
+  // the effect and repeatedly record the same visit.
+  const addRecent = useCallback((slug: string) => {
     if (!settings.keepHistory) return;
     const tool = TOOLS_BY_SLUG.get(slug);
     if (!tool) return;
@@ -405,7 +408,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {}
       return updated;
     });
-  };
+  }, [settings.keepHistory]);
 
   const clearRecent = () => {
     setRecentTools([]);
