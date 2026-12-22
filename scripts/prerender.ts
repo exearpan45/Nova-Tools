@@ -350,7 +350,7 @@ function renderHomeSeoFallback(): string {
     '<section><h2>NOVA Flow workflows</h2><ul>' + workflowsHtml + '</ul><p><a href="/workflows">Explore NOVA Flow</a></p></section>' +
     '<section><h2>Frequently asked questions</h2>' + faqHtml + '</section>' +
     '<section><h2>Make something useful today.</h2><p>Find a tool, explore a studio or start with a guided workflow.</p><p><a href="/tools">Explore tools</a> · <a href="/workflows">Explore NOVA Flow</a></p></section>' +
-    '</main><footer aria-hidden="true" class="w-full border-t border-neutral-200/80 dark:border-neutral-800" style="min-height:184px"></footer></div></div>';
+    '</main></div></div>';
 }
 
 const STATIC_SEO_CONTENT: Record<string, {
