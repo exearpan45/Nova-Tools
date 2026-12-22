@@ -63,6 +63,7 @@
     <main class="body"></main>
     <footer class="footer">A small workspace, wherever you browse.</footer>`;
   shadow.append(launcher, panel);
+  launcher.hidden = true;
   const body = panel.querySelector(".body");
   const tabs = [...panel.querySelectorAll(".tab")];
   let activeApp = "calc";
