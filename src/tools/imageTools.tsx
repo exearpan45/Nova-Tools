@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import DOMPurify from 'dompurify';
 import {
   Upload, Download, RefreshCw, Copy, Check, Sliders, Maximize2,
   Crop, Eye, Pipette, Palette, FlipHorizontal, RotateCw, Contrast,
   FileCode, Sparkles, FileImage, Image as ImageIcon
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { extractPaletteFromImageData } from '../utils/imagePalette';
+import { sanitizeSvgPreview } from '../utils/safeHtml';
 
 interface ImageProps {
   toolSlug: string;
@@ -241,24 +242,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     if (!ctx) return;
     ctx.drawImage(img, 0, 0, 100, 100);
     const data = ctx.getImageData(0, 0, 100, 100).data;
-
-    const colors: Record<string, number> = {};
-    for (let i = 0; i < data.length; i += 16) {
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      // round to 16 for clustering
-      const qr = Math.round(r / 32) * 32;
-      const qg = Math.round(g / 32) * 32;
-      const qb = Math.round(b / 32) * 32;
-      const hex = `#${((1 << 24) + (qr << 16) + (qg << 8) + qb).toString(16).slice(1)}`;
-      colors[hex] = (colors[hex] || 0) + 1;
-    }
-    const sorted = Object.entries(colors)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([hex]) => hex);
-    setPalette(sorted);
+    setPalette(extractPaletteFromImageData(data, 4));
   };
 
   const handleEyedropperCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -356,10 +340,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
               <div
                 className="max-h-full max-w-full flex items-center justify-center"
                 dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(svgInput, {
-                    USE_PROFILES: { svg: true, svgFilters: true },
-                    ADD_TAGS: ['use'],
-                  }),
+                  __html: sanitizeSvgPreview(svgInput),
                 }}
               />
             </div>
