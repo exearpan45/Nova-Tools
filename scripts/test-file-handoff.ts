@@ -34,6 +34,7 @@ assert.equal(wrongType.rejected[0].reason, 'type');
 
 // Display helpers.
 assert.equal(formatAcceptedTypes('application/pdf,.pdf'), 'application/pdf, PDF');
+assert.equal(formatAcceptedTypes('image/*'), 'image files');
 assert.equal(formatAcceptedTypes('*/*'), 'any file type');
 assert.equal(formatFileSize(0), '0 B');
 assert.equal(formatFileSize(1024), '1.0 KB');

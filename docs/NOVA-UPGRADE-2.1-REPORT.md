@@ -18,8 +18,9 @@ This report records the changes made in the 2.1 engineering pass. It separates m
 | Measure | Before | After |
 | --- | ---: | ---: |
 | Initial JavaScript preload (gzip) | ~372 kB | **154.9 kB** |
-| Initial JavaScript preload (raw) | ~1,244 kB | **545.7 kB** |
-| Largest entry script | 818 kB `shared` (233.7 kB gzip) | 326.7 kB `index` (86.8 kB gzip) |
+| Initial JavaScript preload (raw) | ~1,244 kB | **~546 kB** |
+| Initial CSS (gzip) | not split before | **41.0 kB** |
+| Largest entry script | 818 kB `shared` (233.7 kB gzip) | ~327 kB `index` (87.0 kB gzip) |
 | React runtime chunk | bundled with all tools | 218.2 kB `react-vendor` (67.4 kB gzip) |
 | Tool catalog on startup | full 331-tool records with guides/FAQs | lightweight `toolCatalog.generated.ts` (171 kB source) |
 | Per-tool guide copy | loaded with every page | one suite detail chunk on demand (largest ~59 kB raw) |
@@ -36,7 +37,17 @@ Architecture changes:
 - The generic `vendor` group was replaced with an explicit React-only group so unused `dompurify` and QR helpers are no longer preloaded on every page. PDF libraries stay in their own lazy chunk.
 - `NovaHelpBot`'s previously ineffective dynamic import was fixed and the remaining document helpers now load on demand.
 
-Not measured here: Lighthouse FCP, LCP, INP and CLS, because local Chromium cannot start (missing Linux libraries without sudo) and the cloud browser blocks `127.0.0.1`. Run Lighthouse against the live URL after deployment for field-style scores.
+Live single-run lab measurements (cloud browser, fresh context, no service-worker cache, after deployment):
+
+| Page / viewport | FCP | LCP | CLS | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Homepage, mobile 390×844 | 184 ms | 572 ms | **0** | Low-performance mode; help bot deferred |
+| Homepage, desktop 1280×800 | 360 ms | 1380 ms | **0** | Fresh context; fonts and lazy homepage chunk included |
+| Homepage, mobile 432×560 (earlier) | 240 ms | 676 ms | **0** | Verified after footer fix |
+
+Before the footer fix, the same fresh desktop load reported **CLS 0.1838** and mobile **CLS 0.2813**. The cause was the footer becoming visible while the lazy route fallback was on screen, then moving down when the real page replaced the fallback. The footer now stays hidden until the route content is committed.
+
+These are single lab runs from the cloud browser, not Lighthouse field data. Run Lighthouse on desktop and mobile for repeatable scores and INP field data.
 
 ## C. Feature report
 
@@ -74,8 +85,10 @@ Run: `npm run build` (includes catalog generation, typecheck, registry audit, al
 | Vite production build + prerender | PASS — 331 tool routes, 86 static routes, 421 HTML files |
 | SEO verify + audit | PASS — 412 sitemap URLs with unique titles, descriptions and H1s |
 | Production dependency audit (`npm audit --omit=dev`) | PASS — 0 vulnerabilities |
-| Browser interaction suite (Playwright) | **BLOCKED locally** — Chromium system libraries missing and cloud browser blocks `127.0.0.1`; live checks run after push |
-| Lighthouse CWV | **NOT MEASURED** locally |
+| Local Playwright suite | **BLOCKED locally** — Chromium system libraries missing and cloud browser blocks `127.0.0.1` |
+| Live browser checks (fresh cloud browser) | **PASS** — homepage drop modal, suggestion handoff to tool, direct tool drop, shared Dropzone image upload + bad-type rejection, Case Converter presets, Word Counter statistics; no page errors |
+| Live smoke (`npm run smoke:live`) | **PASS** — 4 key pages and all 12 footer link targets return the right titles and headings |
+| Lighthouse CWV | **NOT MEASURED** — live lab timings above are single-run observations |
 
 ## F. Security and privacy notes
 
@@ -87,8 +100,9 @@ Run: `npm run build` (includes catalog generation, typecheck, registry audit, al
 
 ## G. Deployment and remaining work
 
-- Git commit/push: recorded in the final handoff after this report is committed.
-- Live verification: run `npm run smoke:live` and a targeted browser check of the live homepage, one PDF tool and one image tool after Vercel publishes.
+- Git commits pushed to `main`: `6e72fce` (catalog split, file drops, error messages), `0213d2b` (footer hide + low-end bot deferral), `d1f381c` (remove empty crawler footer), `bb923d3` (reveal footer after route content), plus the final report/formatting commit.
+- Vercel deployment: **LIVE** — the new bundle and CSS were confirmed on https://nova-tools-dun.vercel.app, including the drag-and-drop handoff, categorized error copy and new text presets.
+- Live checks passed: `npm run smoke:live`, fresh-context CLS measurements, and Playwright checks for file drops, modal handoff, FileDropzone validation, word statistics and case presets. No browser page errors were recorded.
 - Remaining work:
   - Browser-test the 138 previously route-only tools and record PASS/FAIL evidence per tool.
   - Run Lighthouse on desktop and mobile against production and record FCP/LCP/INP/CLS.

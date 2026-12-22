@@ -61,7 +61,7 @@ export function formatAcceptedTypes(accept: string): string {
   if (!tokens.length || tokens.includes('*/*')) return 'any file type';
   return tokens.map((token) => {
     if (token.startsWith('.')) return token.slice(1).toUpperCase();
-    if (token.endsWith('/*')) return token.slice(0, -2).toUpperCase();
+    if (token.endsWith('/*')) return `${token.slice(0, -2)} files`;
     return token;
   }).join(', ');
 }
