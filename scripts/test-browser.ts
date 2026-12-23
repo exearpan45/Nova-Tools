@@ -199,12 +199,15 @@ async function run() {
   assert.ok(mobileDescriptionSize >= 16, 'Homepage hero description should remain comfortably readable on mobile.');
   await page.setViewportSize({ width: 1365, height: 900 });
 
-  // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
-  const heroSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
-  await heroSearch.fill('image compressor');
-  await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
-  await heroSearch.fill('');
+  // Visual Finder is a dedicated route; verify its real recommendation option there.
+  await page.goto(`${baseUrl}/visual-finder`, { waitUntil: 'networkidle' });
+  const finderSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
+  await finderSearch.fill('image compressor');
+  await page.getByRole('option', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
+  await finderSearch.fill('');
 
+  // The live catalogue is a separate homepage interaction.
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
   const catalogue = page.getByRole('textbox', { name: 'Search all NOVA tools' });
   await catalogue.fill('word counter');
   await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
