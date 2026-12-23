@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import App from './App.tsx';
 import { initPerformanceMode } from './perf/performanceMode';
+import { refreshScrollReveal } from './utils/scrollReveal';
 import './index.css';
 import './styles/nova-design-system.css';
 import './styles/nova-premium.css';
 import './styles/performance-adaptive.css';
+import './styles/nova-reveal.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -41,6 +43,8 @@ const revealFooter = () => {
       if (rootElement.hasAttribute('data-layout-ready')) return;
       if (rootElement.querySelector('[data-route-loading="true"]')) return;
       rootElement.setAttribute('data-layout-ready', 'true');
+      // The footer was display:none during the first scan; now it can reveal.
+      refreshScrollReveal();
     });
   });
 };
@@ -58,4 +62,5 @@ revealFooter();
 window.setTimeout(() => {
   rootElement.setAttribute('data-layout-ready', 'true');
   routeObserver.disconnect();
+  refreshScrollReveal();
 }, 4000);

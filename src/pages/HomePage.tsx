@@ -463,7 +463,7 @@ export const HomePage: React.FC = () => {
       {/* CTA */}
       <section className="relative overflow-hidden rounded-[2rem] border border-violet-500/20 bg-gradient-to-br from-[#10182B] via-[#121C35] to-[#102B3B] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
         <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.22) 0%, transparent 70%)' }} />
-        <div className="relative mx-auto max-w-2xl">
+        <div className="relative mx-auto max-w-2xl" data-nova-reveal="panel">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><WandSparkles className="h-7 w-7" /></span>
           <h2 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-4xl">Describe it. Find it. Use it.</h2>
           <p className="mt-3 text-sm leading-6 text-slate-300">Open the Visual Finder, type the job in plain words, and start with a tool that actually exists.</p>

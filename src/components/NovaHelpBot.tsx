@@ -189,7 +189,10 @@ export const NovaHelpBot: React.FC = () => {
   }, [conversations]);
 
   useEffect(() => {
-    if (open && chatMode) listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+    if (open && chatMode) {
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
   }, [open, chatMode, messages, busy]);
 
   useEffect(() => {

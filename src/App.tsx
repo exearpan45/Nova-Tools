@@ -61,6 +61,7 @@ import { normalizeRoutePath } from './utils/routing';
 import { applyDocumentTitle } from './utils/documentTitle';
 import { getRouteSeo } from './utils/seoMetadata';
 import { installNOVAActivityMonitoring } from './utils/activityReporter';
+import { initScrollReveal, refreshScrollReveal } from './utils/scrollReveal';
 
 const prefetchedRoutes = new Set<string>();
 function canPrefetch(): boolean {
@@ -184,8 +185,19 @@ const AppContent: React.FC = () => {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, []);
 
+  // One shared scroll-reveal controller per document. It cleans itself up on
+  // unmount and follows route content through a single mutation observer.
+  React.useEffect(() => {
+    const controller = initScrollReveal();
+    return () => controller.destroy();
+  }, []);
+
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
+
+  React.useEffect(() => {
+    refreshScrollReveal();
+  }, [normalizedPath]);
 
   // Prefetch likely tool/guide destinations when a visitor points at or taps a link.
   React.useEffect(() => {

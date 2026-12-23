@@ -161,7 +161,7 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   };
 
   return (
-    <div className={`nova-suite-workspace nova-suite-${suite}`} data-tool-slug={slug}>
+    <div className={`nova-suite-workspace nova-tool-stage nova-suite-${suite}`} data-tool-slug={slug}>
       {state.status === 'loading' && <ToolLoadingFallback slow={slow} toolName={tool.name} />}
 
       {state.status === 'error' && (

@@ -318,7 +318,8 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (path !== currentPath) {
       window.history.pushState(null, '', path);
       setCurrentPath(path);
-      window.scrollTo({ top: 0, behavior: settings.animations ? 'smooth' : 'auto' });
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: settings.animations && !reduceMotion ? 'smooth' : 'auto' });
     }
   };
 
@@ -378,7 +379,10 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isFavorite = (slug: string) => favorites.includes(slug);
 
-  const addRecent = (slug: string) => {
+  // Stable identity: ToolDetailPage records the visit in an effect that also
+  // resets scroll. A new function per render made that effect repeat on every
+  // context update, which caused a scroll-to-top and render loop on tool pages.
+  const addRecent = React.useCallback((slug: string) => {
     if (!settings.keepHistory) return;
     const tool = TOOLS_BY_SLUG.get(slug);
     if (!tool) return;
@@ -402,7 +406,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {}
       return updated;
     });
-  };
+  }, [settings.keepHistory]);
 
   const clearRecent = () => {
     setRecentTools([]);
