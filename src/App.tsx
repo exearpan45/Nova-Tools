@@ -368,7 +368,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] w-full bg-slate-50 dark:bg-[#080D1C] text-slate-900 dark:text-[#F5F7FF] transition-colors overflow-x-hidden selection:bg-[#7657FF]/30 selection:text-[#00D9FF]">
+    <div className="min-h-screen min-h-[100dvh] w-full bg-slate-50 dark:bg-[#080D1C] text-slate-900 dark:text-[#F5F7FF] transition-colors overflow-x-clip selection:bg-[#7657FF]/30 selection:text-[#00D9FF]">
       {/* Full-width top navigation sits above the sidebar and content. */}
       <Navbar />
 
