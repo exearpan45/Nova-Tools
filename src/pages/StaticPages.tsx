@@ -64,7 +64,8 @@ const QuickNav: React.FC<{ items: { id: string; label: string }[] }> = ({ items 
           e.preventDefault();
           const target = document.getElementById(item.id);
           if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
           }
         }}
         className="px-2.5 py-1 rounded-lg border border-slate-200/60 dark:border-slate-800 hover:border-violet-500/50 hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all font-medium"

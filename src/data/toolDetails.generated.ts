@@ -11,7 +11,6 @@ const DETAIL_LOADERS: Record<string, () => Promise<DetailModule>> = {
   "data": () => import('./toolDetails/data.generated'),
   "design": () => import('./toolDetails/design.generated'),
   "developer": () => import('./toolDetails/developer.generated'),
-  "everyday": () => import('./toolDetails/everyday.generated'),
   "image": () => import('./toolDetails/image.generated'),
   "kit": () => import('./toolDetails/kit.generated'),
   "pdf": () => import('./toolDetails/pdf.generated'),

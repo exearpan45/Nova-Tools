@@ -1,0 +1,160 @@
+/*
+ * NOVA Motion & Scroll Reveal Engine 2.0 — presentation only.
+ *
+ * Content is visible by default. A target is only hidden while BOTH the
+ * JavaScript-enabled root marker and its own "pending" state are present.
+ * Only opacity and transform are animated; no blur, filter, width or height
+ * transitions are introduced here.
+ */
+
+/* Shared reveal targets: LIGHT = fade only; BALANCED = fade-up; PREMIUM = fade-up + soft card scale. */
+html[data-nova-motion="light"] .nova-reveal[data-nova-reveal-state="pending"] {
+  opacity: 0;
+  transform: none;
+}
+
+html[data-nova-motion="balanced"] .nova-reveal[data-nova-reveal-state="pending"] {
+  opacity: 0;
+  transform: translateY(var(--nova-reveal-y, 12px));
+}
+
+html[data-nova-motion="premium"] .nova-reveal[data-nova-reveal-state="pending"] {
+  opacity: 0;
+  transform: translateY(var(--nova-reveal-y, 16px));
+}
+
+html[data-nova-motion="premium"] .nova-reveal[data-nova-reveal-kind="card"][data-nova-reveal-state="pending"] {
+  transform: translateY(var(--nova-reveal-y, 16px)) scale(var(--nova-reveal-scale, 0.988));
+}
+
+html[data-nova-motion="light"] .nova-reveal[data-nova-reveal-state="revealed"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--nova-reveal-duration, 140ms) var(--nova-reveal-ease, cubic-bezier(.22, 1, .36, 1)) var(--nova-reveal-delay, 0ms) !important;
+}
+
+html[data-nova-motion="balanced"] .nova-reveal[data-nova-reveal-state="revealed"],
+html[data-nova-motion="premium"] .nova-reveal[data-nova-reveal-state="revealed"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity var(--nova-reveal-duration, 300ms) var(--nova-reveal-ease, cubic-bezier(.22, 1, .36, 1)) var(--nova-reveal-delay, 0ms),
+    transform var(--nova-reveal-duration, 300ms) var(--nova-reveal-ease, cubic-bezier(.22, 1, .36, 1)) var(--nova-reveal-delay, 0ms) !important;
+}
+
+/* The controller sets state="done" after the transition, which hands hover
+   and focus transitions back to each component's own rules. */
+html[data-nova-motion] .nova-reveal[data-nova-reveal-state="done"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Defensive failsafe: OFF always shows content. */
+html[data-nova-motion="off"] .nova-reveal,
+html[data-nova-motion="off"] [data-nova-reveal-state] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   TOOL PAGE ENTRANCE
+   Short, non-blocking entrance for tool title, description, workspace bar and
+   the tool stage. Controls stay in the DOM, focusable and clickable from the
+   first frame; the animation never uses pointer-events or aria-hidden.
+   -------------------------------------------------------------------------- */
+
+@keyframes novaToolBlockIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--nova-reveal-y, 12px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes novaToolFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html[data-nova-motion="light"] .nova-tool-page .nova-enter {
+  animation: novaToolFadeIn var(--nova-reveal-duration, 140ms) linear both !important;
+  animation-delay: 0ms !important;
+}
+
+html[data-nova-motion="balanced"] .nova-tool-page .nova-enter,
+html[data-nova-motion="premium"] .nova-tool-page .nova-enter {
+  --nova-enter-step: 32ms;
+  animation: novaToolBlockIn var(--nova-reveal-duration, 300ms) var(--nova-reveal-ease, cubic-bezier(.22, 1, .36, 1)) both;
+  animation-delay: calc(var(--nova-enter-step) * var(--nova-enter-order, 0));
+}
+
+html[data-nova-motion="premium"] .nova-tool-page .nova-enter {
+  --nova-enter-step: 44ms;
+}
+
+html[data-nova-motion] .nova-tool-page .nova-enter[data-nova-enter="1"] { --nova-enter-order: 1; }
+html[data-nova-motion] .nova-tool-page .nova-enter[data-nova-enter="2"] { --nova-enter-order: 2; }
+html[data-nova-motion] .nova-tool-page .nova-enter[data-nova-enter="3"] { --nova-enter-order: 3; }
+
+/* The loaded tool stage enters as one block (upload/input/output/settings);
+   output and primary action surfaces get only a short fade when inserted. */
+html[data-nova-motion="light"] .nova-tool-page .nova-tool-stage > *,
+html[data-nova-motion="light"] .nova-tool-page .nova-tool-stage [data-action="output"],
+html[data-nova-motion="light"] .nova-tool-page .nova-tool-stage button[data-action="primary"] {
+  animation: novaToolFadeIn var(--nova-reveal-duration, 140ms) linear both !important;
+  animation-delay: 0ms !important;
+}
+
+html[data-nova-motion="balanced"] .nova-tool-page .nova-tool-stage > *,
+html[data-nova-motion="premium"] .nova-tool-page .nova-tool-stage > * {
+  animation: novaToolBlockIn var(--nova-reveal-duration, 300ms) var(--nova-reveal-ease, cubic-bezier(.22, 1, .36, 1)) both;
+}
+
+html[data-nova-motion="balanced"] .nova-tool-page .nova-tool-stage [data-action="output"],
+html[data-nova-motion="balanced"] .nova-tool-page .nova-tool-stage button[data-action="primary"],
+html[data-nova-motion="premium"] .nova-tool-page .nova-tool-stage [data-action="output"],
+html[data-nova-motion="premium"] .nova-tool-page .nova-tool-stage button[data-action="primary"] {
+  animation: novaToolFadeIn 180ms var(--nova-reveal-ease, cubic-bezier(.22, 1, .36, 1)) both;
+  animation-delay: 60ms;
+}
+
+/* Keep focused controls and revealed content fully visible on hover/focus. */
+html[data-nova-motion] .nova-tool-page :focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* Accessibility: the engine disables itself for reduced motion; this is the
+   CSS backstop if the preference changes between frames. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-nova-motion] .nova-reveal[data-nova-reveal-state],
+  html[data-nova-motion] .nova-tool-page .nova-enter,
+  html[data-nova-motion] .nova-tool-page .nova-tool-stage > *,
+  html[data-nova-motion] .nova-tool-page .nova-tool-stage [data-action="output"],
+  html[data-nova-motion] .nova-tool-page .nova-tool-stage button[data-action="primary"] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Lightweight path for the LOW visual budget and mobile lite mode. */
+html[data-perf="low"] .nova-tool-page .nova-tool-stage > *,
+html[data-perf="low"] .nova-tool-page .nova-tool-stage [data-action="output"],
+html[data-perf="low"] .nova-tool-page .nova-tool-stage button[data-action="primary"] {
+  transform: none !important;
+}
+
+@media (max-width: 767px) {
+  .nova-tool-page .nova-enter,
+  .nova-tool-page .nova-tool-stage > *,
+  .nova-tool-page .nova-tool-stage [data-action="output"],
+  .nova-tool-page .nova-tool-stage button[data-action="primary"] {
+    transform: none !important;
+  }
+}

@@ -31,7 +31,7 @@ export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ slug }) => {
       </header>
 
       <div className="space-y-7">
-        {guide.sections.map((section, index) => <section key={section.heading} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/50 sm:p-7">
+        {guide.sections.map((section, index) => <section key={section.heading} data-nova-reveal="card" className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/50 sm:p-7">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">{index + 1}. {section.heading}</h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-slate-700 dark:text-slate-300">
             {section.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
@@ -41,7 +41,7 @@ export const GuideDetailPage: React.FC<GuideDetailPageProps> = ({ slug }) => {
         </section>)}
       </div>
 
-      <section aria-labelledby="related-tools-heading" className="rounded-2xl border border-violet-500/20 bg-violet-50/60 p-5 dark:bg-violet-950/20 sm:p-7">
+      <section aria-labelledby="related-tools-heading" data-nova-reveal="card" className="rounded-2xl border border-violet-500/20 bg-violet-50/60 p-5 dark:bg-violet-950/20 sm:p-7">
         <h2 id="related-tools-heading" className="text-xl font-bold text-slate-900 dark:text-white">Related NOVA Tools</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {guide.relatedLinks.map((link) => <li key={link.path}><a href={link.path} className="inline-flex rounded-full border border-violet-300/70 bg-white px-3 py-2 text-sm font-semibold text-violet-700 transition hover:border-violet-500 dark:border-violet-800 dark:bg-slate-900 dark:text-violet-300">{link.label}</a></li>)}

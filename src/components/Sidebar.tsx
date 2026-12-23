@@ -11,6 +11,8 @@ import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG, TOOL_CATALOG as TOOLS_DATA } fro
 import type { ToolSuite } from '../types';
 import { NovaLogo } from './NovaLogo';
 import {
+  PRIMARY_NAV,
+  PRIMARY_NAV_PATHS,
   SIDEBAR_SECTIONS,
   type SidebarBadgeKey,
   type SidebarNavItem,
@@ -40,6 +42,20 @@ interface ResolvedNavItem extends SidebarNavItem {
 
 interface ResolvedNavSection extends Omit<SidebarNavSection, 'items'> {
   items: ResolvedNavItem[];
+}
+
+// Primary destinations live in the top bar (desktop) or the top of the mobile
+// drawer. Settings lives on the top-bar control and the mobile dock. Removing
+// them here keeps the rendered chrome free of duplicate destinations.
+const HIDDEN_SECONDARY_PATHS = new Set([...PRIMARY_NAV_PATHS, '/settings']);
+
+function visibleSecondarySections(sections: ResolvedNavSection[]): ResolvedNavSection[] {
+  return sections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !HIDDEN_SECONDARY_PATHS.has(item.path)),
+    }))
+    .filter((section) => section.items.length > 0);
 }
 
 function useResolvedSections(): ResolvedNavSection[] {
@@ -87,6 +103,8 @@ function isSidebarItemActive(item: SidebarNavItem, currentPath: string): boolean
 
   if (item.path === '/') return pathname === '/' || pathname === '';
   if (item.path === '/tools') return pathname === '/tools' && !params.get('suite');
+  if (item.path === '/changelog') return pathname === '/changelog' || pathname === '/whats-new';
+  if (item.path === '/guides') return pathname === '/guides' || pathname.startsWith('/guides/');
 
   if (item.path.startsWith('/tools?suite=')) {
     const suiteId = item.path.slice('/tools?suite='.length);
@@ -223,7 +241,8 @@ interface TooltipState {
 
 export const Sidebar: React.FC = () => {
   const { currentPath, navigate, sidebarCollapsed, toggleSidebar } = useNova();
-  const sections = useResolvedSections();
+  const allSections = useResolvedSections();
+  const sections = useMemo(() => visibleSecondarySections(allSections), [allSections]);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   useEffect(() => {
@@ -243,19 +262,16 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className={`nova-sidebar hidden md:flex flex-col shrink-0 fixed top-0 left-0 bottom-0 h-screen h-[100dvh] z-30 border-r transition-all duration-300 ${sidebarCollapsed ? 'w-20 nova-sidebar--collapsed' : 'w-64'}`}
-      aria-label="Primary navigation"
+      className={`nova-sidebar hidden md:flex flex-col shrink-0 fixed left-0 bottom-0 z-30 border-r transition-all duration-300 ${sidebarCollapsed ? 'w-20 nova-sidebar--collapsed' : 'w-64'}`}
+      aria-label="Explore navigation"
       data-collapsed={sidebarCollapsed ? 'true' : 'false'}
     >
-      <div className={`nova-sidebar-header flex shrink-0 items-center border-b ${sidebarCollapsed ? 'h-20 flex-col justify-center gap-1.5 px-2' : 'h-16 justify-between gap-2 px-4'}`}>
-        <a
-          href="/"
-          onClick={(event) => { event.preventDefault(); handleNavigate('/'); }}
-          className="nova-sidebar-brand flex items-center"
-          aria-label="NOVA Tools home"
-        >
-          <NovaLogo size={sidebarCollapsed ? 'sm' : 'md'} showText={!sidebarCollapsed} />
-        </a>
+      <div className={`nova-sidebar-header flex h-12 shrink-0 items-center border-b ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between gap-2 px-4'}`}>
+        {!sidebarCollapsed && (
+          <span className="nova-sidebar-kicker inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">
+            <Sparkles className="h-3.5 w-3.5 text-violet-500 dark:text-violet-300" aria-hidden="true" /> Explore NOVA
+          </span>
+        )}
         <button
           type="button"
           onClick={() => { setTooltip(null); toggleSidebar(); }}
@@ -301,7 +317,8 @@ export const Sidebar: React.FC = () => {
 
 export const MobileSidebar: React.FC = () => {
   const { mobileNavOpen, setMobileNavOpen, currentPath, navigate } = useNova();
-  const sections = useResolvedSections();
+  const allSections = useResolvedSections();
+  const sections = useMemo(() => visibleSecondarySections(allSections), [allSections]);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -371,14 +388,9 @@ export const MobileSidebar: React.FC = () => {
         aria-label="NOVA navigation"
       >
         <div className="nova-drawer-header">
-          <a
-            href="/"
-            onClick={(event) => { event.preventDefault(); handleNavigate('/'); }}
-            className="nova-sidebar-brand flex items-center"
-            aria-label="NOVA Tools home"
-          >
+          <div className="nova-sidebar-brand flex items-center">
             <NovaLogo size="md" showText />
-          </a>
+          </div>
           <button
             ref={closeRef}
             type="button"
@@ -388,6 +400,14 @@ export const MobileSidebar: React.FC = () => {
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="nova-drawer-primary shrink-0 border-b px-3 py-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
+          <SidebarNavList
+            sections={[{ id: 'main', label: 'Navigate', items: PRIMARY_NAV }]}
+            currentPath={currentPath}
+            onNavigate={handleNavigate}
+          />
         </div>
 
         <div className="nova-sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">

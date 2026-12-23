@@ -1,0 +1,386 @@
+/*
+ * NOVA Tools — Day 1 UI foundation upgrade.
+ * Presentation-only styles for the top navigation, homepage hero and shared
+ * tool cards. It extends the existing purple cyberpunk tokens and does not
+ * change tool logic, data, or global colour themes.
+ */
+
+:root {
+  --nova-topbar-height: 56px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nova-topbar-height: 96px;
+  }
+}
+
+html {
+  scroll-padding-top: calc(var(--nova-topbar-height, 56px) + 14px);
+}
+
+/* --------------------------------------------------------------------------
+   Top navigation
+   -------------------------------------------------------------------------- */
+.nova-topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+html.light .nova-topbar {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+
+html.dark .nova-topbar {
+  background: rgba(7, 11, 22, 0.92);
+  border-color: rgba(137, 158, 211, 0.16);
+}
+
+html.amoled .nova-topbar {
+  background: rgba(0, 0, 0, 0.96);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.nova-topbar-main,
+.nova-topbar-primary > div {
+  min-width: 0;
+}
+
+.nova-topbar-brand:hover {
+  opacity: 0.94;
+}
+
+.nova-topbar-control {
+  flex-shrink: 0;
+}
+
+.nova-topbar-primary {
+  background: linear-gradient(90deg, rgba(118, 87, 255, 0.045), rgba(0, 217, 255, 0.025));
+}
+
+html.dark .nova-topbar-primary {
+  background: rgba(8, 13, 28, 0.74);
+  border-color: rgba(137, 158, 211, 0.14);
+}
+
+html.amoled .nova-topbar-primary {
+  background: #000000;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.nova-topnav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  flex-shrink: 0;
+  padding: 0 0.7rem;
+  border-radius: 0.6rem;
+  color: #5b6478;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.nova-topnav-link:hover {
+  color: #5b3ff5;
+  background: rgba(118, 87, 255, 0.07);
+}
+
+.nova-topnav-link.is-active {
+  color: #5b3ff5;
+  background: rgba(118, 87, 255, 0.1);
+}
+
+.nova-topnav-link.is-active::after {
+  content: "";
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0;
+  left: 0.7rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7657ff, #00d9ff);
+}
+
+html.dark .nova-topnav-link,
+html.amoled .nova-topnav-link {
+  color: #a5b1cc;
+}
+
+html.dark .nova-topnav-link:hover,
+html.amoled .nova-topnav-link:hover {
+  color: #f5f7ff;
+  background: rgba(139, 92, 246, 0.14);
+}
+
+html.dark .nova-topnav-link.is-active,
+html.amoled .nova-topnav-link.is-active {
+  color: #f5f7ff;
+  background: rgba(118, 87, 255, 0.18);
+}
+
+@media (max-width: 1100px) {
+  .nova-topnav-link {
+    padding: 0 0.52rem;
+    font-size: 11px;
+  }
+  .nova-topnav-link.is-active::after {
+    right: 0.52rem;
+    left: 0.52rem;
+  }
+}
+
+/* Sidebar sits below the full-width top bar on desktop and tablet. */
+.nova-sidebar {
+  top: calc(var(--nova-topbar-height, 96px) + env(safe-area-inset-top, 0px));
+  height: calc(100dvh - var(--nova-topbar-height, 96px) - env(safe-area-inset-top, 0px));
+}
+
+.nova-sidebar-kicker {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nova-drawer-primary {
+  background: color-mix(in srgb, var(--nova-bg-surface-2) 55%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Homepage hero
+   -------------------------------------------------------------------------- */
+html .nova-home-hero.nova-foundation-hero {
+  min-height: 0 !important;
+  padding: clamp(1.35rem, 4vw, 2.4rem) !important;
+  border: 1px solid rgba(139, 124, 255, 0.34) !important;
+  border-radius: 1.75rem !important;
+  background:
+    radial-gradient(ellipse at 82% -8%, rgba(118, 87, 255, 0.34), transparent 52%),
+    radial-gradient(ellipse at 6% 108%, rgba(0, 217, 255, 0.16), transparent 48%),
+    radial-gradient(ellipse at 96% 100%, rgba(236, 72, 153, 0.11), transparent 40%),
+    linear-gradient(135deg, #111832 0%, #090e1d 52%, #071a29 100%) !important;
+  box-shadow: 0 28px 90px -46px rgba(0, 217, 255, 0.28), 0 22px 70px -44px rgba(118, 87, 255, 0.48) !important;
+}
+
+html.dark .nova-home-hero.nova-foundation-hero {
+  background:
+    radial-gradient(ellipse at 82% -8%, rgba(118, 87, 255, 0.34), transparent 52%),
+    radial-gradient(ellipse at 6% 108%, rgba(0, 217, 255, 0.16), transparent 48%),
+    radial-gradient(ellipse at 96% 100%, rgba(236, 72, 153, 0.11), transparent 40%),
+    linear-gradient(135deg, #111832 0%, #090e1d 52%, #071a29 100%) !important;
+  border-color: rgba(139, 124, 255, 0.38) !important;
+  box-shadow: 0 28px 90px -46px rgba(0, 217, 255, 0.28), 0 22px 70px -44px rgba(118, 87, 255, 0.48) !important;
+}
+
+html.amoled .nova-home-hero.nova-foundation-hero {
+  background:
+    radial-gradient(ellipse at 82% -8%, rgba(118, 87, 255, 0.26), transparent 52%),
+    radial-gradient(ellipse at 6% 108%, rgba(0, 217, 255, 0.12), transparent 48%),
+    #000000 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* The hero keeps its dark cyberpunk stage in light mode, so its muted text
+   must stay light enough to read there. */
+html.light .nova-home-v2 .nova-home-hero .text-slate-400,
+html.light .nova-home-v2 .nova-home-hero .text-slate-500 {
+  color: #9aa8c2 !important;
+}
+html.light .nova-home-v2 .nova-home-hero .nova-hero-trust {
+  color: #cbd5e1 !important;
+}
+
+@media (min-width: 1280px) {
+  html .nova-home-hero.nova-foundation-hero {
+    min-height: 30rem !important;
+    padding: 2.5rem 3rem !important;
+    border-radius: 2rem !important;
+  }
+}
+
+/* The decorative orbit stays static to avoid a continuous paint animation. */
+.nova-hero-orbit {
+  pointer-events: none;
+}
+
+.nova-hero-cta {
+  min-height: 2.75rem;
+}
+
+.nova-hero-spotlight {
+  min-height: 64px;
+}
+
+@media (max-width: 767px) {
+  #root main .nova-home-hero.nova-foundation-hero {
+    min-height: 0 !important;
+    padding: 1.35rem 1.05rem !important;
+    border-radius: 1.4rem !important;
+  }
+  #root main .nova-home-hero .nova-hero-finder-wrap button {
+    width: auto;
+    min-height: 0;
+  }
+  #root main .nova-home-hero .nova-hero-finder-wrap .nova-finder-submit {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  #root main .nova-home-hero .nova-hero-finder-wrap button[aria-label="Clear search"] {
+    width: 2rem;
+    height: 2rem;
+  }
+  #root main .nova-home-hero .nova-hero-spotlight {
+    min-height: 56px;
+  }
+}
+
+@media (max-width: 380px) {
+  #root main .nova-home-hero.nova-foundation-hero {
+    padding: 1.1rem 0.9rem !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  #root main .nova-home-hero .nova-hero-cta {
+    width: auto;
+  }
+}
+
+/* The old bridge used negative margins that collided with the next section's
+   eyebrow on tablet and mobile. Keep it as a calm divider with real spacing. */
+.nova-hero-section-bridge {
+  margin: 0 auto 1rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tool cards
+   -------------------------------------------------------------------------- */
+.nova-card-art {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nova-card-artwork {
+  opacity: 0.9;
+  transition: opacity var(--nova-motion-normal, 220ms) ease;
+}
+
+.nova-card-category {
+  display: block;
+  margin-bottom: 0.28rem;
+  overflow: hidden;
+  color: #5b3ff5;
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1rem;
+  letter-spacing: 0.14em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html.dark .nova-card-category {
+  color: #a5b4fc;
+}
+
+html.amoled .nova-card-category {
+  color: #c4b5fd;
+}
+
+.nova-visual-card .nova-card-title-row {
+  min-height: 2.35rem;
+  margin-top: 0.05rem;
+}
+
+.nova-visual-card .nova-card-description {
+  min-height: 4.35em;
+}
+
+.nova-visual-card--compact .nova-card-description {
+  min-height: 2.9em;
+}
+
+.nova-card-icon {
+  transition: transform var(--nova-motion-normal, 220ms) ease, border-color var(--nova-motion-normal, 220ms) ease;
+}
+
+.nova-card-suite-pill {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.nova-card-illustration {
+  mask-image: linear-gradient(to right, transparent 0%, black 26%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 26%);
+}
+
+.nova-card-link:focus-visible {
+  outline: none;
+}
+
+/* The title link stretches across the whole card, so the card is a single
+   mouse and keyboard target while the favorite button stays above it. */
+.nova-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* High-specificity focus ring: it must survive the low-performance and mobile
+   paint budgets, which otherwise remove card shadows. The outline also gives
+   keyboard users a clear indicator when the title link is focused. */
+html body main .nova-visual-card:focus-within,
+html[data-perf] body main .nova-visual-card:focus-within {
+  border-color: color-mix(in srgb, var(--nova-brand-purple, #7457ff) 62%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nova-brand-purple, #7457ff) 28%, transparent), 0 12px 26px -24px rgba(118, 87, 255, 0.55) !important;
+  outline: 2px solid color-mix(in srgb, var(--nova-brand-purple, #7457ff) 88%, transparent) !important;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nova-visual-card:hover .nova-card-artwork {
+    opacity: 1;
+  }
+  .nova-visual-card:hover .nova-card-icon {
+    transform: translateY(-1px);
+    border-color: rgba(196, 181, 253, 0.45);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Performance and reduced-motion guards
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .nova-topnav-link,
+  .nova-card-icon,
+  .nova-card-artwork {
+    transition: none !important;
+  }
+}
+
+html[data-perf="low"] .nova-topbar,
+html[data-perf="low"] .nova-topbar-primary,
+html[data-perf="low"] .nova-card-suite-pill {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-perf="low"] .nova-topnav-link,
+html[data-perf="low"] .nova-card-icon,
+html[data-perf="low"] .nova-card-artwork {
+  transition: none !important;
+}
+
+/* The artwork image is decorative; on small/low-power screens keep it lighter. */
+@media (max-width: 767px) {
+  .nova-card-illustration {
+    opacity: 0.55;
+  }
+}

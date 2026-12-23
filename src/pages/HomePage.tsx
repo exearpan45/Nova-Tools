@@ -16,6 +16,7 @@ import { LiveCatalog } from '../components/LiveCatalog';
 import type { ToolSuite } from '../types';
 import { CmsContentFeed } from '../components/CmsContentFeed';
 import { ToolIcon } from '../components/ToolIcon';
+import { getToolVisual, visualSurfaceStyle } from '../discovery/toolVisuals';
 
 const studios = [
   { title: 'File Studio', description: 'Convert, inspect and organise documents and files.', path: '/file-studio', tag: 'FILES' },
@@ -39,7 +40,7 @@ const quickActions = [
 
 export const HomePage: React.FC = () => {
   const { tools } = usePublicToolCatalog();
-  const { navigate, setSearchOpen, isFavorite, toggleFavorite, recentTools, clearRecent } = useNova();
+  const { navigate, isFavorite, toggleFavorite, recentTools, clearRecent } = useNova();
   const totalTools = tools.length;
   const [heroPage, setHeroPage] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
@@ -114,31 +115,51 @@ export const HomePage: React.FC = () => {
   return (
     <div className="nova-home-v2 min-w-0 space-y-12 pb-12 sm:space-y-16 animate-page-enter">
       {/* HERO */}
-      <section className="nova-home-hero relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#070C18] px-5 py-9 text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)] sm:px-8 sm:py-12 lg:px-12">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="animate-ambient-glow absolute -right-20 -top-32 h-[28rem] w-[28rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(124,58,237,.28) 0%, transparent 68%)' }} />
-          <div className="animate-ambient-glow absolute -bottom-52 left-[22%] h-[26rem] w-[26rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(6,182,212,.18) 0%, transparent 68%)' }} />
+      <section className="nova-home-hero nova-foundation-hero relative isolate overflow-hidden rounded-[2rem] border border-violet-400/25 bg-[#070C18] text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="animate-ambient-glow absolute -right-24 -top-36 h-[30rem] w-[30rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(118,87,255,.34) 0%, transparent 68%)' }} />
+          <div className="animate-ambient-glow absolute -bottom-56 left-[16%] h-[28rem] w-[28rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(0,217,255,.18) 0%, transparent 68%)' }} />
+          <div className="absolute -right-10 bottom-[-7rem] h-[22rem] w-[22rem] rounded-full opacity-70" style={{ background: 'radial-gradient(circle, rgba(255,79,200,.13) 0%, transparent 68%)' }} />
+          <svg className="nova-hero-orbit absolute right-[28%] top-[-8rem] hidden h-[32rem] w-[32rem] opacity-40 lg:block" viewBox="0 0 480 480" fill="none" aria-hidden="true">
+            <circle cx="240" cy="240" r="168" stroke="url(#novaOrbitA)" strokeWidth="1" strokeDasharray="4 10" />
+            <circle cx="240" cy="240" r="112" stroke="rgba(167,139,250,.28)" strokeWidth="1" />
+            <path d="M72 240H408M240 72V408" stroke="rgba(125,211,252,.16)" strokeWidth="1" />
+            <defs>
+              <linearGradient id="novaOrbitA" x1="72" y1="72" x2="408" y2="408" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#8B5CF6" />
+                <stop offset="1" stopColor="#22D3EE" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
+          </svg>
           <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.18fr)_minmax(340px,.82fr)]">
-          <div className="relative z-10">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-violet-200">
-                <Sparkles className="h-3.5 w-3.5" /> NOVA Visual Discovery 2.0
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(340px,.85fr)] xl:gap-10">
+          <div className="relative z-10 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-violet-400 to-cyan-400 text-white shadow-[0_8px_24px_-8px_rgba(118,87,255,.9)]">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> {totalTools} real tools
+              <span className="text-[11px] font-black uppercase tracking-[.24em] text-white">NOVA Tools</span>
+              <span className="hidden h-3.5 w-px bg-white/20 sm:inline-block" aria-hidden="true" />
+              <span className="hidden text-[10px] font-semibold uppercase tracking-[.18em] text-violet-200/80 sm:inline">Your digital workspace</span>
+            </div>
+            <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.13em] text-violet-200 sm:gap-2 sm:px-3 sm:text-[10px] sm:tracking-[.18em]">
+                <WandSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" /> Visual Finder 2.0
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 bg-cyan-300/[.08] px-2.5 py-1 text-[9px] font-semibold text-cyan-100 sm:px-3 sm:py-1.5 sm:text-[10px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" aria-hidden="true" /> {totalTools} tools · no sign-up
               </span>
             </div>
-            <h1 className="mt-7 max-w-2xl text-[2.7rem] font-extrabold leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-[4.2rem]">
+            <h1 className="mt-3.5 max-w-2xl text-[2.35rem] font-extrabold leading-[1.02] tracking-[-.05em] sm:mt-4 sm:text-[3rem] lg:text-[3.25rem] xl:text-[3.6rem]">
               Find the tool{' '}
-              <span className="block bg-gradient-to-r from-[#AFA0FF] via-[#73D8E7] to-[#A2E5C1] bg-clip-text text-transparent">that fits the job.</span>
+              <span className="block bg-gradient-to-r from-[#C4B5FD] via-[#7DD3FC] to-[#A78BFA] bg-clip-text text-transparent">that fits the job.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
-              Describe the task in your own words. NOVA searches {totalTools} browser tools by purpose, keyword and synonym, then shows a visual card for each result.
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
+              {totalTools} private browser tools for images, PDFs, text, code and daily work. Describe the job — NOVA opens the right tool.
             </p>
-            <div className="nova-hero-finder-wrap mt-6">
+            <div className="nova-hero-finder-wrap mt-4 sm:mt-5">
               <VisualFinder
                 tools={tools}
                 onOpen={(slug) => navigate(`/tools/${slug}`)}
@@ -147,39 +168,55 @@ export const HomePage: React.FC = () => {
                 onOpenAll={() => navigate('/visual-finder')}
               />
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:-translate-y-0.5">
-                <LayoutGrid className="h-4 w-4" /> Browse all tools
+            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+              <a
+                href="/tools"
+                onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); navigate('/tools'); }}
+                className="nova-hero-cta inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-violet-500 to-cyan-500 px-5 py-3 text-xs font-extrabold text-white shadow-[0_14px_34px_-16px_rgba(118,87,255,.9)] transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:w-auto"
+              >
+                <LayoutGrid className="h-4 w-4" aria-hidden="true" /> Browse all tools
               </a>
-              <button type="button" onClick={() => setSearchOpen(true)} className="hidden sm:inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">
-                <Search className="h-4 w-4" /> Quick search
-              </button>
+              <a
+                href="/visual-finder"
+                onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); navigate('/visual-finder'); }}
+                className="nova-hero-cta nova-hero-cta-secondary inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-5 py-3 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:border-violet-200/35 hover:bg-white/[.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:w-auto"
+              >
+                <WandSparkles className="h-4 w-4 text-violet-200" aria-hidden="true" /> Open Visual Finder
+              </a>
+            </div>
+            <div className="nova-hero-trust mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-semibold text-slate-300">
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3 text-cyan-300" aria-hidden="true" /> Private by default</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-violet-300" aria-hidden="true" /> Runs in your browser</span>
             </div>
 
-            {spotlightTool && (
-              <button
-                type="button"
-                onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
-                className="nova-hero-spotlight mt-4 hidden w-full max-w-xl items-center sm:flex gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2.5 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                aria-label={`Open featured tool: ${spotlightTool.name}`}
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200/15 bg-violet-300/10 text-violet-100">
-                  <ToolIcon name={spotlightTool.icon} className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.17em] text-violet-200">
-                    <Star className="h-3 w-3" /> Featured tool
+            {spotlightTool && (() => {
+              const visual = getToolVisual(spotlightTool);
+              return (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
+                  className="nova-hero-spotlight mt-3 flex w-full max-w-xl items-center gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:p-2.5"
+                  aria-label={`Open featured tool: ${spotlightTool.name}`}
+                >
+                  <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10" style={visualSurfaceStyle(spotlightTool)}>
+                    <span className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)', backgroundSize: '12px 12px' }} aria-hidden="true" />
+                    <span className="relative text-violet-100" style={{ color: visual.secondary }}><ToolIcon name={spotlightTool.icon} className="h-4 w-4" /></span>
                   </span>
-                  <span className="mt-1 block truncate text-sm font-bold text-white">{spotlightTool.name}</span>
-                  <span className="mt-0.5 block truncate text-[10px] text-slate-400">{spotlightTool.description}</span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-200" />
-              </button>
-            )}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.17em] text-violet-200">
+                      <Star className="h-3 w-3" aria-hidden="true" /> Featured tool
+                    </span>
+                    <span className="mt-0.5 block truncate text-sm font-bold text-white sm:mt-1">{spotlightTool.name}</span>
+                    <span className="mt-0.5 hidden truncate text-[10px] text-slate-400 sm:block">{spotlightTool.description}</span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-200" aria-hidden="true" />
+                </button>
+              );
+            })()}
 
           </div>
 
-          <div className="relative mx-auto hidden w-full min-w-[340px] max-w-[450px] lg:block">
+          <div className="relative mx-auto hidden w-full min-w-0 max-w-[460px] xl:block">
             <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.18) 0%, transparent 70%)' }} aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full" style={{ background: 'radial-gradient(circle, rgba(34,211,238,.13) 0%, transparent 70%)' }} aria-hidden="true" />
             <section aria-label="Homepage live tool catalogue" className="relative overflow-hidden rounded-[1.75rem] border border-white/[.14] bg-[#0A1020] shadow-[0_28px_90px_-42px_rgba(0,217,255,.28),0_22px_70px_-42px_rgba(118,87,255,.48)]">
@@ -187,16 +224,16 @@ export const HomePage: React.FC = () => {
               <div className="relative border-b border-white/[.09] px-4 pb-3.5 pt-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-200/15 bg-cyan-300/[.08] text-cyan-200">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-200/20 bg-violet-400/[.12] text-violet-200">
                       <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-cyan-100/75">NOVA · Live catalogue</p>
+                      <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-violet-100/80">NOVA Workspace</p>
                       <p className="mt-1 text-xs font-medium text-slate-400">A live window into the tool library</p>
                     </div>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[.08] px-3 py-1.5 text-[10px] font-bold text-emerald-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" />
+                  <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/[.08] px-3 py-1.5 text-[10px] font-bold text-cyan-100">
+                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" aria-hidden="true" />
                     LIVE
                   </span>
                 </div>
@@ -219,10 +256,13 @@ export const HomePage: React.FC = () => {
               <div key={heroPage} className="relative space-y-2 px-3.5 py-3.5" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
                 {heroPageTools.map((tool, index) => {
                   const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
+                  const visual = getToolVisual(tool);
                   return (
                     <button key={tool.slug} type="button" onClick={() => navigate(`/tools/${tool.slug}`)} className="group flex min-h-[74px] w-full items-center gap-3 rounded-xl border border-white/[.085] bg-[#111A2D]/90 px-3 py-2.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,.035)] transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200/35 hover:bg-[#16233A] hover:shadow-[0_12px_30px_-22px_rgba(0,217,255,.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[.85rem] border text-sm font-black tracking-tight shadow-inner" style={{ backgroundColor: `${suite.accentColor}18`, borderColor: `${suite.accentColor}42`, color: suite.accentColor }}>
-                        {String(activeHeroPage * 3 + index + 1).padStart(2, '0')}
+                      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 shadow-inner" style={visualSurfaceStyle(tool)}>
+                        <span className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)', backgroundSize: '12px 12px' }} aria-hidden="true" />
+                        <span className="relative" style={{ color: visual.secondary }}><ToolIcon name={tool.icon} className="h-5 w-5" /></span>
+                        <span className="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-white/35" aria-hidden="true">{String(activeHeroPage * 3 + index + 1).padStart(2, '0')}</span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex min-w-0 items-center gap-2">
@@ -230,7 +270,7 @@ export const HomePage: React.FC = () => {
                           {tool.featured && <span className="hidden shrink-0 rounded-full border border-violet-300/20 bg-violet-300/[.08] px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-[.12em] text-violet-200 xl:inline-flex">Featured</span>}
                         </span>
                         <span className="mt-1 block overflow-hidden text-ellipsis text-[10px] leading-[1.5] text-slate-400 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">{tool.description}</span>
-                        <span className="mt-1.5 inline-flex max-w-full items-center rounded-full border border-white/[.08] bg-white/[.035] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">{suite.name}</span>
+                        <span className="mt-1.5 inline-flex max-w-full items-center rounded-full border border-white/[.08] bg-white/[.035] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">{tool.category || suite.name}</span>
                       </span>
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition group-hover:bg-cyan-300/10 group-hover:text-cyan-200">
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -261,10 +301,10 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mx-auto mt-9 grid max-w-6xl grid-cols-3 gap-3 border-t border-white/10 pt-6 sm:max-w-xl lg:mx-0">
-          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{totalTools}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-400">Tools</div></div>
-          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{SUITE_LIST.filter((suite) => tools.some((tool) => tool.suite === suite.id)).length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-400">Suites</div></div>
-          <div><div className="text-2xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-1 text-[10px] uppercase tracking-[.16em] text-slate-400">Studios</div></div>
+        <div className="relative mx-auto mt-5 grid max-w-6xl grid-cols-3 gap-3 border-t border-white/10 pt-4 sm:mt-7 sm:max-w-md sm:pt-5 lg:mx-0 xl:hidden">
+          <div><div className="text-xl font-extrabold tracking-tight sm:text-3xl">{totalTools}</div><div className="mt-0.5 text-[9px] uppercase tracking-[.12em] text-slate-400 sm:mt-1 sm:text-[10px] sm:tracking-[.16em]">Browser tools</div></div>
+          <div><div className="text-xl font-extrabold tracking-tight sm:text-3xl">{SUITE_LIST.filter((suite) => tools.some((tool) => tool.suite === suite.id)).length}</div><div className="mt-0.5 text-[9px] uppercase tracking-[.12em] text-slate-400 sm:mt-1 sm:text-[10px] sm:tracking-[.16em]">Active suites</div></div>
+          <div><div className="text-xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-0.5 text-[9px] uppercase tracking-[.12em] text-slate-400 sm:mt-1 sm:text-[10px] sm:tracking-[.16em]">Studios</div></div>
         </div>
       </section>
 
@@ -281,7 +321,7 @@ export const HomePage: React.FC = () => {
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300">Pick up where you stopped</p>
+              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-700 dark:text-violet-300">Pick up where you stopped</p>
               <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Recently used</h2>
             </div>
             {recent.length > 0 && (
@@ -463,7 +503,7 @@ export const HomePage: React.FC = () => {
       {/* CTA */}
       <section className="relative overflow-hidden rounded-[2rem] border border-violet-500/20 bg-gradient-to-br from-[#10182B] via-[#121C35] to-[#102B3B] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
         <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.22) 0%, transparent 70%)' }} />
-        <div className="relative mx-auto max-w-2xl">
+        <div className="relative mx-auto max-w-2xl" data-nova-reveal="panel">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><WandSparkles className="h-7 w-7" /></span>
           <h2 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-4xl">Describe it. Find it. Use it.</h2>
           <p className="mt-3 text-sm leading-6 text-slate-300">Open the Visual Finder, type the job in plain words, and start with a tool that actually exists.</p>

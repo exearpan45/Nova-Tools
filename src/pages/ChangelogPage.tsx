@@ -205,6 +205,7 @@ Every published change to NOVA Tools, newest first: new tools, features, fixes a
         {releases.map((rel) => (
           <div
             key={rel.version}
+            data-nova-reveal="card"
             className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-xl space-y-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800/80">

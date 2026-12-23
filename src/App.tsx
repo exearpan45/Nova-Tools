@@ -61,6 +61,7 @@ import { normalizeRoutePath } from './utils/routing';
 import { applyDocumentTitle } from './utils/documentTitle';
 import { getRouteSeo } from './utils/seoMetadata';
 import { installNOVAActivityMonitoring } from './utils/activityReporter';
+import { initScrollReveal, refreshScrollReveal } from './utils/scrollReveal';
 
 const prefetchedRoutes = new Set<string>();
 function canPrefetch(): boolean {
@@ -184,8 +185,19 @@ const AppContent: React.FC = () => {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, []);
 
+  // One shared scroll-reveal controller per document. It cleans itself up on
+  // unmount and follows route content through a single mutation observer.
+  React.useEffect(() => {
+    const controller = initScrollReveal();
+    return () => controller.destroy();
+  }, []);
+
   // Normalize pathname cleanly for static directory routes
   const normalizedPath = normalizeRoutePath(currentPath);
+
+  React.useEffect(() => {
+    refreshScrollReveal();
+  }, [normalizedPath]);
 
   // Prefetch likely tool/guide destinations when a visitor points at or taps a link.
   React.useEffect(() => {
@@ -356,30 +368,34 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] w-full flex flex-row bg-slate-50 dark:bg-[#080D1C] text-slate-900 dark:text-[#F5F7FF] transition-colors overflow-x-hidden selection:bg-[#7657FF]/30 selection:text-[#00D9FF]">
-      {/* Desktop / Tablet Sidebar */}
-      <Sidebar />
+    <div className="min-h-screen min-h-[100dvh] w-full bg-slate-50 dark:bg-[#080D1C] text-slate-900 dark:text-[#F5F7FF] transition-colors overflow-x-hidden selection:bg-[#7657FF]/30 selection:text-[#00D9FF]">
+      {/* Full-width top navigation sits above the sidebar and content. */}
+      <Navbar />
 
-      {/* Main Content Column */}
-      <div
-        className={`flex-1 flex flex-col min-w-0 w-full transition-all duration-300 ${
-          sidebarCollapsed ? 'md:pl-20' : 'md:pl-64'
-        }`}
-      >
-        <Navbar />
-        {siteConfig.announcementBanner.enabled && siteConfig.announcementBanner.text && (
-          <div className="mx-3 mt-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-medium text-indigo-700 dark:text-indigo-200 sm:mx-6 lg:mx-8">
-            {siteConfig.announcementBanner.linkUrl ? <a href={siteConfig.announcementBanner.linkUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{siteConfig.announcementBanner.text}</a> : siteConfig.announcementBanner.text}
-          </div>
-        )}
+      <div className="flex min-h-[calc(100dvh-var(--nova-topbar-height,56px))] w-full flex-row">
+        {/* Desktop / Tablet Explore Sidebar */}
+        <Sidebar />
 
-        <main
-          className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 md:py-10"
+        {/* Main Content Column */}
+        <div
+          className={`flex-1 flex flex-col min-w-0 w-full transition-all duration-300 ${
+            sidebarCollapsed ? 'md:pl-20' : 'md:pl-64'
+          }`}
         >
-          <React.Suspense fallback={<RouteLoadingFallback />}>{renderCurrentView()}</React.Suspense>
-        </main>
+          {siteConfig.announcementBanner.enabled && siteConfig.announcementBanner.text && (
+            <div className="mx-3 mt-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-medium text-indigo-700 dark:text-indigo-200 sm:mx-6 lg:mx-8">
+              {siteConfig.announcementBanner.linkUrl ? <a href={siteConfig.announcementBanner.linkUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{siteConfig.announcementBanner.text}</a> : siteConfig.announcementBanner.text}
+            </div>
+          )}
 
-        <Footer />
+          <main
+            className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 md:py-10"
+          >
+            <React.Suspense fallback={<RouteLoadingFallback />}>{renderCurrentView()}</React.Suspense>
+          </main>
+
+          <Footer />
+        </div>
       </div>
 
       {/* Phone Navigation Drawer + Bottom Dock */}

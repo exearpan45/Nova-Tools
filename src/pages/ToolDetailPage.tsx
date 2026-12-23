@@ -96,7 +96,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
   };
 
   return (
-    <div className="nova-tool-page space-y-7 sm:space-y-9 animate-tool-enter" data-suite={tool.suite}>
+    <div className="nova-tool-page space-y-7 sm:space-y-9" data-suite={tool.suite}>
       {/* Top Breadcrumb & Action Row */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs">
@@ -150,7 +150,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
       {/* Hero Header for Tool */}
       <div className="tool-print-header relative isolate overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6"><div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.13) 0%, transparent 70%)' }} />
         <div className="space-y-1.5 sm:space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="nova-enter flex items-center gap-2">
             <span
               className="px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
               style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}
@@ -162,13 +162,13 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
               <span>Browser-based tool</span>
             </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="nova-enter text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             {tool.name}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+          <p className="nova-enter text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed" data-nova-enter="1">
             {tool.description}
           </p>
-          <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="nova-enter pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400" data-nova-enter="2">
             <span>Community rating</span>
             <ToolRating slug={tool.slug} toolName={tool.name} />
             <button
@@ -194,7 +194,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
       {/* Main Tool Interface */}
       <section className="nova-tool-workbench" aria-label={`${tool.name} workspace`}>
         <h2 className="sr-only">Interactive {tool.name} workspace</h2>
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/60 pb-4">
+        <div className="nova-enter mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/60 pb-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-violet-600 dark:text-violet-300">NOVA WORKSPACE</p>
             <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100">Your tools, in one focused workspace</p>
