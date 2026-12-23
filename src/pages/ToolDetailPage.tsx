@@ -59,8 +59,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
   useEffect(() => {
     addRecent(catalogTool.slug);
     trackToolOpen(catalogTool.slug, catalogTool.suite);
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    // Route navigation already resets scroll position immediately. Do not start
+    // a second smooth scroll here: it can fight the visitor's first wheel/touch
+    // input while the tool page is mounting.
   }, [catalogTool.slug, catalogTool.suite, addRecent]);
 
   const suite = SUITES_DATA[tool.suite];

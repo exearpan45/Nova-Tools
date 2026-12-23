@@ -31,6 +31,7 @@
   }
 
   html {
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -788,16 +789,16 @@ html[data-perf="low"] {
   .nova-hero-catalog-page { animation: none !important; }
 }
 
-/* Native scrolling stays in control. Smooth anchor scrolling is offered only
-   when the visitor has not requested reduced motion, and it is never forced on
-   nested scroll areas. */
+/* Keep native scrolling in control. Smooth scrolling is reserved for
+   explicit in-page navigation actions, never applied to every scroll container. */
 html {
+  scroll-behavior: auto;
   scroll-padding-top: var(--nova-scroll-offset, 5rem);
   scrollbar-gutter: stable;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
+body,
+#root,
+#root main,
 [data-scroll-container],
 .overflow-auto,
 .overflow-y-auto,
@@ -806,7 +807,9 @@ html {
   -webkit-overflow-scrolling: touch;
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
+  html {
+    scroll-behavior: auto !important;
+  }
 }
 
 /* NOVA mobile dock: floating glass navigation with clear active state. */

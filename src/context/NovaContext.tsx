@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   UserSettings,
   ToolSuite,
@@ -318,8 +318,10 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (path !== currentPath) {
       window.history.pushState(null, '', path);
       setCurrentPath(path);
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: settings.animations && !reduceMotion ? 'smooth' : 'auto' });
+      // Route changes should reset immediately. A smooth scroll-to-top can
+      // keep running after the user starts scrolling the newly opened tool,
+      // making the page appear to fight or reverse their wheel/touch input.
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
@@ -379,10 +381,10 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isFavorite = (slug: string) => favorites.includes(slug);
 
-  // Stable identity: ToolDetailPage records the visit in an effect that also
-  // resets scroll. A new function per render made that effect repeat on every
-  // context update, which caused a scroll-to-top and render loop on tool pages.
-  const addRecent = React.useCallback((slug: string) => {
+  // Keep this callback stable when recentTools changes. Tool detail effects
+  // depend on addRecent; recreating it on every provider render would retrigger
+  // the effect and repeatedly record the same visit.
+  const addRecent = useCallback((slug: string) => {
     if (!settings.keepHistory) return;
     const tool = TOOLS_BY_SLUG.get(slug);
     if (!tool) return;

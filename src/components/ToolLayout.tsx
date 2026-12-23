@@ -44,7 +44,8 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   const suite = SUITES_DATA[tool.suite];
   const accentColor = suite?.accentColor || '#8b5cf6';
   const [isFav, setIsFav] = useState<boolean>(() => isToolFavorite(tool.slug));
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  // Keep scroll progress out of React state so scrolling never re-renders tool logic.
+  const scrollProgressRef = React.useRef<HTMLDivElement>(null);
   const [scratchpadList, setScratchpadList] = useState<ScratchpadItem[]>(() => getScratchpadItems(tool.slug));
 
   useEffect(() => {
@@ -103,16 +104,19 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   useEffect(() => {
     const updateScrollProgress = () => {
       const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollHeight > 0) {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const progress = Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100));
-        setScrollProgress(progress);
-      } else {
-        setScrollProgress(0);
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const progress = scrollHeight > 0
+        ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100))
+        : 0;
+      const progressBar = scrollProgressRef.current;
+      if (progressBar) {
+        progressBar.style.transform = 'scaleX(' + (progress / 100) + ')';
+        progressBar.parentElement?.setAttribute('aria-valuenow', String(Math.round(progress)));
       }
     };
 
-    // Coalesce scroll updates into one paint frame so low-end devices stay smooth.
+    // Passive + requestAnimationFrame keeps the indicator out of the tool's
+    // React render cycle while the browser handles native scrolling.
     let frame = 0;
     const onScroll = () => {
       if (frame) return;
@@ -215,14 +219,15 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
       <div
         className="fixed top-0 left-0 right-0 z-50 h-[2.5px] bg-neutral-200/30 dark:bg-neutral-800/30 pointer-events-none no-print"
         role="progressbar"
-        aria-valuenow={Math.round(scrollProgress)}
+        aria-valuenow={0}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Tool page scroll progress"
       >
         <div
-          className="h-full bg-blue-600 dark:bg-blue-400 transition-all duration-75 ease-out"
-          style={{ width: `${scrollProgress}%` }}
+          ref={scrollProgressRef}
+          className="h-full w-full origin-left bg-blue-600 dark:bg-blue-400"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
