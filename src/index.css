@@ -523,7 +523,7 @@ html body main .nova-home-hero > .inline-flex {
   #root main > * { min-width: 0; }
   #root main .nova-home-hero { min-height: 0 !important; padding: 1.35rem 1.1rem !important; border-radius: 1.4rem !important; gap: 1rem; }
   #root main .nova-home-hero h1 { font-size: clamp(2.15rem, 9vw, 3.1rem) !important; line-height: 1.04 !important; letter-spacing: -.045em; overflow-wrap: anywhere; }
-  #root main .nova-home-hero p { font-size: .9rem; line-height: 1.6; }
+  #root main .nova-home-hero p { font-size: 16px !important; line-height: 1.6; }
   #root main .nova-home-hero button { width: 100%; min-height: 44px; }
   #root main input, #root main select, #root main textarea { min-height: 44px; font-size: 16px; }
   #root main button { touch-action: manipulation; }
