@@ -9,23 +9,27 @@ export interface ToolVisual {
   pattern: number;
   initials: string;
   glow: string;
+  /** Stable hash used for small deterministic artwork differences. */
+  seed: number;
 }
 
+// Tool artwork stays inside the existing purple/cyan/magenta identity. These
+// secondary tones add variety without turning cards into a green theme.
 const SECONDARY_BY_SUITE: Record<string, string> = {
-  image: '#7DE2FF',
-  pdf: '#FFB48A',
-  text: '#FFD98A',
-  developer: '#7BF1C6',
-  student: '#B7A4FF',
-  calculators: '#8AC8FF',
-  web: '#7FF0E2',
-  design: '#FFA6E0',
-  security: '#FFA3A3',
-  data: '#D3A6FF',
-  writing: '#8FD0FF',
-  everyday: '#8CF0D0',
-  kit: '#C8A6FF',
-  utility: '#B8F19A',
+  image: '#67E8F9',
+  pdf: '#FDA4AF',
+  text: '#FCD34D',
+  developer: '#93C5FD',
+  student: '#C4B5FD',
+  calculators: '#60A5FA',
+  web: '#7DD3FC',
+  design: '#F0ABFC',
+  security: '#FDA4AF',
+  data: '#D8B4FE',
+  writing: '#93C5FD',
+  everyday: '#A5B4FC',
+  kit: '#C4B5FD',
+  utility: '#A78BFA',
 };
 
 function hash(value: string): number {
@@ -54,6 +58,7 @@ export function getToolVisual(tool: Pick<ToolDefinition, 'slug' | 'name' | 'suit
       .map((word) => word[0]?.toUpperCase() || '')
       .join(''),
     glow: `${suite.accentColor}33`,
+    seed: h,
   };
 }
 
@@ -63,16 +68,16 @@ export function getToolVisual(tool: Pick<ToolDefinition, 'slug' | 'name' | 'suit
  */
 export function visualSurfaceStyle(tool: Pick<ToolDefinition, 'slug' | 'name' | 'suite'>): CSSProperties {
   const visual = getToolVisual(tool);
-  const h = hash(tool.slug);
+  const h = visual.seed;
   const x1 = 18 + (h % 52);
   const y1 = 12 + ((h >> 3) % 46);
   const x2 = 56 + ((h >> 5) % 38);
   const y2 = 42 + ((h >> 7) % 44);
   return {
     backgroundImage: [
-      `radial-gradient(circle at ${x1}% ${y1}%, ${visual.secondary}2E, transparent 46%)`,
-      `radial-gradient(circle at ${x2}% ${y2}%, ${visual.accent}3D, transparent 52%)`,
-      `linear-gradient(135deg, #0B1224 0%, #101A30 55%, #0A1020 100%)`,
+      `radial-gradient(circle at ${x1}% ${y1}%, ${visual.secondary}30, transparent 46%)`,
+      `radial-gradient(circle at ${x2}% ${y2}%, rgba(118,87,255,.32), transparent 54%)`,
+      `linear-gradient(135deg, #0B1224 0%, #111A33 55%, #0A1020 100%)`,
     ].join(', '),
   };
 }

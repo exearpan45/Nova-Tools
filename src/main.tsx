@@ -7,6 +7,7 @@ import { refreshScrollReveal } from './utils/scrollReveal';
 import './index.css';
 import './styles/nova-design-system.css';
 import './styles/nova-premium.css';
+import './styles/nova-foundation.css';
 import './styles/performance-adaptive.css';
 import './styles/nova-reveal.css';
 

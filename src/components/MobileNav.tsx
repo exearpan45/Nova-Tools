@@ -23,9 +23,11 @@ export const MobileNav: React.FC = () => {
       <div className="nova-mobile-dock-surface mx-auto flex w-full max-w-xl items-center justify-around gap-1 rounded-[1.45rem] border px-1.5 py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const pathname = (currentPath || '/').split('#')[0].split('?')[0] || '/';
           const isActive = Boolean(item.path && (
-            currentPath === item.path ||
-            (item.path !== '/' && currentPath.startsWith(item.path + '/'))
+            item.path === '/'
+              ? pathname === '/'
+              : pathname === item.path || pathname.startsWith(item.path + '/')
           ));
 
           return (

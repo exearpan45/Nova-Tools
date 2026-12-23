@@ -1,14 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Search, Sun, Moon, Menu, AppWindow,
-  Calculator, StickyNote, Clock, Palette, ArrowLeftRight, Timer, FileText
+  Calculator, StickyNote, Clock, Palette, ArrowLeftRight, Timer, FileText, Settings,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
+import { PRIMARY_NAV, isPrimaryNavActive } from '../config/navigation';
+
+const isPlainLeftClick = (event: React.MouseEvent<HTMLAnchorElement>) =>
+  !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
+
 export const Navbar: React.FC = () => {
   const {
+    currentPath,
     settings,
     updateSettings,
     setSearchOpen,
@@ -21,6 +27,7 @@ export const Navbar: React.FC = () => {
 
   const [miniMenuOpen, setMiniMenuOpen] = useState<boolean>(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const pathname = (currentPath || '/').split('#')[0].split('?')[0] || '/';
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -28,12 +35,30 @@ export const Navbar: React.FC = () => {
         setMiniMenuOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMiniMenuOpen(false);
+    };
     document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
+
+  useEffect(() => {
+    setMiniMenuOpen(false);
+  }, [currentPath]);
 
   const toggleTheme = () => {
     updateSettings({ theme: settings.theme === 'light' ? 'amoled' : 'light' });
+  };
+
+  const go = (event: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (!isPlainLeftClick(event)) return;
+    event.preventDefault();
+    setMiniMenuOpen(false);
+    navigate(path);
   };
 
   const miniAppOptions: { id: MiniAppId; label: string; icon: React.ElementType; color: string }[] = [
@@ -47,63 +72,75 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <header
-      className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl transition-colors relative"
-      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-    >
-      <div className="h-14 sm:h-16 px-2 min-[390px]:px-3 sm:px-6 md:px-8 flex items-center justify-between gap-1.5 sm:gap-3 max-w-7xl mx-auto w-full">
-        {/* Left: Compact Mobile Logo (< md screens) */}
-        <div className="flex items-center gap-2 md:hidden shrink-0">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="focus:outline-none flex items-center text-left"
-          >
-            <NovaLogo size="xs" showText={true} />
-          </button>
-        </div>
+    <header className="nova-topbar sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/92 backdrop-blur-xl transition-colors dark:border-slate-800/80 dark:bg-slate-950/92">
+      <div className="nova-topbar-main mx-auto flex h-14 w-full max-w-[1600px] items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
+        {/* Brand: NOVA logo is the single home link in the header. */}
+        <a
+          href="/"
+          onClick={(event) => go(event, '/')}
+          className="nova-topbar-brand inline-flex min-w-0 shrink-0 items-center rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+          aria-label="NOVA Tools home"
+        >
+          <NovaLogo size="sm" showText />
+        </a>
 
-        {/* Center: Desktop Search Bar (md+ screens) */}
-        <div className="hidden md:flex flex-1 max-w-md">
+        {/* Desktop search entry */}
+        <div className="ml-2 hidden flex-1 md:flex lg:ml-4">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="nova-hover-accent w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-100/70 dark:bg-slate-900/70 text-slate-600 hover:bg-white dark:hover:bg-slate-900 transition-all text-xs shadow-inner group"
+            className="nova-hover-accent group flex w-full max-w-xs items-center justify-between rounded-xl border border-slate-200 bg-slate-100/70 px-3.5 py-2 text-xs text-slate-600 shadow-inner transition-all hover:bg-white dark:border-slate-800/90 dark:bg-slate-900/70 dark:hover:bg-slate-900 lg:max-w-md"
             aria-label="Search tools"
+            aria-keyshortcuts="Control+K Meta+K"
           >
-            <div className="flex items-center gap-2.5 truncate">
-              <Search className="w-4 h-4 text-slate-600 group-hover:text-cyan-500 transition-colors shrink-0" />
-              <span className="truncate text-slate-700 dark:text-slate-300">
-                Search tools, studios, workflows...
-              </span>
-            </div>
-            <kbd className="hidden lg:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-200/70 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 shrink-0 ml-2">
+            <span className="flex min-w-0 items-center gap-2.5 truncate">
+              <Search className="h-4 w-4 shrink-0 text-violet-500 transition-colors group-hover:text-cyan-500" aria-hidden="true" />
+              <span className="truncate text-slate-700 dark:text-slate-300">Search tools, studios, workflows…</span>
+            </span>
+            <kbd className="ml-2 hidden shrink-0 items-center gap-0.5 rounded-md border border-slate-300 bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:inline-flex">
               ⌘K
             </kbd>
           </button>
         </div>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Floating Mini Apps Launcher */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 md:gap-2">
+          {/* Mobile search entry */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="nova-topbar-control nova-hover-accent flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-700 transition hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80 md:hidden"
+            aria-label="Search tools"
+            aria-keyshortcuts="Control+K Meta+K"
+            title="Search tools"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          {/* Floating Mini Apps launcher */}
           <div className="relative hidden sm:block" ref={menuRef}>
             <button
               type="button"
-              onClick={() => setMiniMenuOpen((o) => !o)}
-              className={`h-9 px-2.5 flex items-center gap-1.5 rounded-xl border transition-all text-xs font-semibold cursor-pointer shadow-xs ${
+              onClick={() => setMiniMenuOpen((open) => !open)}
+              className={`nova-topbar-control flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold shadow-xs transition ${
                 openMiniApps.length > 0
                   ? 'nova-accent-border nova-accent-text nova-accent-soft'
-                  : 'nova-hover-accent border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200'
+                  : 'nova-hover-accent border-slate-200 bg-slate-100/80 text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200'
               }`}
               aria-label="Open Mini Apps launcher"
+              aria-haspopup="menu"
+              aria-expanded={miniMenuOpen}
               title="Floating Mini Apps"
             >
-              <AppWindow className="w-4 h-4 shrink-0" />
+              <AppWindow className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden lg:inline">Mini Apps</span>
             </button>
 
             {miniMenuOpen && (
-              <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-1.5 z-50 animate-page-enter">
+              <div
+                className="animate-page-enter absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                role="menu"
+                aria-label="Floating Mini Apps"
+              >
                 <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
                   Floating Utilities
                 </div>
@@ -114,19 +151,18 @@ export const Navbar: React.FC = () => {
                     <button
                       key={opt.id}
                       type="button"
+                      role="menuitem"
                       onClick={() => {
                         openMiniApp(opt.id);
                         setMiniMenuOpen(false);
                       }}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       <span className="flex items-center gap-2">
-                        <Icon className={`w-3.5 h-3.5 ${opt.color}`} />
+                        <Icon className={`h-3.5 w-3.5 ${opt.color}`} aria-hidden="true" />
                         <span>{opt.label}</span>
                       </span>
-                      {active && (
-                        <span className="text-[10px] font-bold text-cyan-500">Open</span>
-                      )}
+                      {active && <span className="text-[10px] font-bold text-cyan-500">Open</span>}
                     </button>
                   );
                 })}
@@ -134,48 +170,73 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* Theme Mode Button (Dark / Light toggle) */}
+          {/* Theme toggle */}
           <button
             type="button"
             onClick={toggleTheme}
-            className="nova-hover-accent hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="nova-topbar-control nova-hover-accent flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-700 transition hover:bg-slate-200/70 active:scale-95 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80"
             aria-label={settings.theme === 'light' ? 'Use AMOLED dark mode' : 'Use light mode'}
+            aria-pressed={settings.theme === 'light'}
             title={settings.theme === 'light' ? 'Use AMOLED dark mode' : 'Use light mode'}
           >
             {settings.theme !== 'light' ? (
-              <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform" />
+              <Sun className="h-4 w-4 text-amber-400 transition-transform hover:rotate-45" aria-hidden="true" />
             ) : (
-              <Moon className="w-4 h-4 text-cyan-600 dark:text-cyan-400 hover:-rotate-12 transition-transform" />
+              <Moon className="h-4 w-4 text-cyan-600 transition-transform hover:-rotate-12 dark:text-cyan-400" aria-hidden="true" />
             )}
           </button>
 
-          {/* Mobile navigation drawer button */}
+          {/* Settings: active page indicator is exposed through aria-current. */}
+          <a
+            href="/settings"
+            onClick={(event) => go(event, '/settings')}
+            className={`nova-topbar-control nova-hover-accent hidden h-9 w-9 items-center justify-center rounded-xl border transition active:scale-95 md:flex ${
+              pathname === '/settings'
+                ? 'border-violet-400/60 bg-violet-500/10 text-violet-700 dark:border-violet-400/35 dark:text-violet-200'
+                : 'border-slate-200 bg-slate-100/80 text-slate-700 hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80'
+            }`}
+            aria-label="Settings"
+            aria-current={pathname === '/settings' ? 'page' : undefined}
+            title="Settings"
+          >
+            <Settings className="h-4 w-4" aria-hidden="true" />
+          </a>
+
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="nova-hover-accent md:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
+            className="nova-hover-accent flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-700 transition hover:bg-slate-200/70 active:scale-95 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80 md:hidden"
             aria-label="Open navigation menu"
             aria-controls="nova-mobile-navigation"
             aria-expanded={mobileNavOpen}
             title="Open navigation menu"
           >
-            <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
-          </button>
-
-          {/* Desktop Menu / Settings Button */}
-          <button
-            type="button"
-            onClick={() => navigate('/settings')}
-            className="nova-hover-accent hidden md:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
-            aria-label="Menu & Settings"
-            title="Menu & Settings"
-          >
-            <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+            <Menu className="h-4 w-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Scroll-linked progress bar */}
+      {/* Desktop primary navigation row */}
+      <nav className="nova-topbar-primary hidden border-t border-slate-200/70 dark:border-slate-800/70 md:block" aria-label="Primary navigation">
+        <div className="mx-auto flex h-10 w-full max-w-[1600px] items-center gap-0.5 overflow-x-auto px-3 no-scrollbar sm:px-5 lg:px-8">
+          {PRIMARY_NAV.map((item) => {
+            const active = isPrimaryNavActive(item.path, currentPath);
+            return (
+              <a
+                key={item.id}
+                href={item.path}
+                onClick={(event) => go(event, item.path)}
+                className={`nova-topnav-link ${active ? 'is-active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                data-active={active ? 'true' : 'false'}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+
       <ScrollProgressBar />
     </header>
   );
