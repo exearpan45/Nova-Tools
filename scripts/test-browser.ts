@@ -82,8 +82,12 @@ async function run() {
 
   // Security response headers are configured at the Vercel edge.
   const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const globalHeaderRule = vercelConfig.headers.find(
+    (entry: { source: string }) => entry.source === '/((?!playground-frame).*)'
+  );
+  assert.ok(globalHeaderRule, 'Vercel global security-header rule must exist.');
   const edgeHeaders = new Map<string, string>(
-    vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
+    globalHeaderRule.headers.map(
       (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value] as [string, string]
     )
   );
