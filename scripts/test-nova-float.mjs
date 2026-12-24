@@ -133,7 +133,8 @@ try {
   assert.deepEqual(manifest.permissions, ["activeTab", "scripting", "storage"], "extension keeps minimal permissions");
 
   const popupPage = await browser.newPage();
-  await popupPage.addInitScript(() => {
+  await popupPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
+  await popupPage.evaluate(() => {
     Object.defineProperty(window, "chrome", {
       configurable: true,
       value: {
@@ -143,7 +144,6 @@ try {
     });
     window.close = () => { window.__novaFloatPopupClosed = true; };
   });
-  await popupPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
   await popupPage.addScriptTag({ path: resolve(root, "extension/popup.js") });
   await popupPage.locator("#launch").click();
   assert.equal(await popupPage.locator("#message").textContent(), "NOVA Float is ready on this page.", "popup reports successful launch");
