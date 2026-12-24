@@ -1049,3 +1049,17 @@ html.light .nova-hero-privacy { color: #475569 !important; }
     backdrop-filter: blur(12px) saturate(125%);
   }
 }
+
+/* Respect NOVA's low-resource mode on entry-level devices. */
+html[data-perf="low"] .mini-app-window,
+html[data-perf="low"] .mini-app-titlebar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf="low"] .mini-app-window {
+  animation: none !important;
+  box-shadow: 0 12px 30px rgba(15,23,42,.14), inset 0 1px 0 rgba(255,255,255,.55);
+}
+html.dark[data-perf="low"] .mini-app-window {
+  box-shadow: 0 14px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.07);
+}
