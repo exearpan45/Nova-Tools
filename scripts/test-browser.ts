@@ -54,6 +54,11 @@ async function mockOptionalAdminApis(page: Page) {
     contentType: 'application/json',
     body: JSON.stringify({ ok: true }),
   }));
+  await page.route(/\/api\/ratings(?:\?.*)?$/, (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ average: 0, count: 0, userRating: 0, hidden: false }),
+  }));
 }
 
 async function createPdf(rotations: number[]) {
@@ -85,7 +90,8 @@ async function saveDownloadedPdf(page: Page, buttonName: string) {
 async function run() {
   await waitForServer();
   browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  // Block the service worker so mocked API routes receive every request in static preview QA.
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
   await mockOptionalAdminApis(page);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
@@ -699,7 +705,7 @@ async function run() {
   assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
