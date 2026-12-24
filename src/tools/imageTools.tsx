@@ -223,7 +223,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       setProcessedHeight(bestHeight);
       setProcessError('');
       setCompressionMessage(isTargetCompression
-        ? bestBlob.size <= targetBytes
+        ? targetBytes !== null && bestBlob.size <= targetBytes
           ? `Target reached: ${formatBytes(bestBlob.size)} (target ${targetSizeValue} ${targetSizeUnit}). Dimensions may be reduced to meet the size.`
           : `Smallest result found: ${formatBytes(bestBlob.size)}. This image could not reach ${targetSizeValue} ${targetSizeUnit} with the selected format and browser encoder.`
         : '');
