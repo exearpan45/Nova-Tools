@@ -677,7 +677,7 @@ export const NovaFloatManager: React.FC = () => {
         role="dialog"
         aria-modal="false"
         aria-label="NOVA Float workspace"
-        className="pointer-events-auto fixed right-3 top-[4.25rem] flex w-[min(390px,calc(100vw-24px))] max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-2xl border border-violet-400/25 bg-slate-950 text-slate-100 shadow-2xl shadow-black/50 sm:right-6"
+        className="pointer-events-auto fixed right-3 top-[4.25rem] flex w-[min(390px,calc(100vw-24px))] max-h-[calc(100dvh-5.25rem)] md:top-[6.25rem] md:max-h-[calc(100dvh-7.25rem)] flex-col overflow-hidden rounded-2xl border border-violet-400/25 bg-slate-950 text-slate-100 shadow-2xl shadow-black/50 sm:right-6"
       >
           <header className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-slate-900 to-violet-950/50 px-3.5 py-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-violet-300/20 bg-violet-400/10 text-sm font-black text-violet-200">N</span>
