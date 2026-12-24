@@ -193,10 +193,13 @@ export const QrStudioPage: React.FC = () => {
   }, [section, batchLines, fgColor, bgColor]);
 
   // Barcode SVG
-  const barcodeResult = useMemo(
-    () => generateCode128Svg(barcodeText, { fg: fgColor, bg: bgColor }),
-    [barcodeText, fgColor, bgColor]
-  );
+  const barcodeResult = useMemo(() => {
+    try {
+      return generateCode128Svg(barcodeText, { fg: fgColor, bg: bgColor });
+    } catch {
+      return { svg: '', error: 'The barcode could not be generated. Check the input and try again.' };
+    }
+  }, [barcodeText, fgColor, bgColor]);
 
   // Stop camera helper & unmount cleanup.
   const stopCamera = useCallback(() => {
@@ -342,14 +345,14 @@ export const QrStudioPage: React.FC = () => {
                   if (tab.id !== 'scanner') stopCamera();
                   setSection(tab.id as StudioSection);
                 }}
-                className={`inline-flex min-w-0 min-h-10 items-center justify-center gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-colors ${
+                className={`inline-flex min-w-0 min-h-11 flex-nowrap overflow-hidden items-center justify-center gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-colors ${
                   section === tab.id
                     ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-300 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="whitespace-nowrap leading-none">{tab.label}</span>
               </button>
             );
           })}
@@ -676,7 +679,8 @@ export const QrStudioPage: React.FC = () => {
                 value={barcodeText}
                 onChange={(e) => setBarcodeText(e.target.value)}
                 placeholder="e.g. SKU-99402-A"
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 font-mono"
+                maxLength={80}
+                className="w-full min-w-0 min-h-11 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 font-mono text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -697,12 +701,13 @@ export const QrStudioPage: React.FC = () => {
           <div className="min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center justify-center space-y-4">
             {barcodeResult.svg ? (
               <>
-                <iframe
-                  title="Generated Code 128 Barcode"
-                  sandbox=""
-                  srcDoc={`<!doctype html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;height:100vh;background:${bgColor};">${barcodeResult.svg}</body></html>`}
-                  className="w-full max-w-md h-36 rounded-xl border border-slate-200 dark:border-slate-800"
-                />
+                <div className="w-full min-w-0 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 p-3" style={{ backgroundColor: bgColor }}>
+                  <img
+                    src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(barcodeResult.svg)}`}
+                    alt={`Generated Code 128 barcode for ${barcodeText}`}
+                    className="block w-full h-auto max-h-36 object-contain"
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => {
