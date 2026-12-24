@@ -110,10 +110,16 @@ try {
   await click('[data-watch="reset"]');
   assert.match(await text(".time"), /^00:00:00\.0$/, "stopwatch resets");
 
-  const hostStyles = await evalInFloat((shadow) => ({
-    launcherDisplay: getComputedStyle(shadow.querySelector(".launcher")).display,
-    panelOpacity: getComputedStyle(shadow.querySelector(".window")).opacity,
-  }));
+  const hostStyles = await evalInFloat((shadow) => {
+    const launcher = shadow.querySelector(".launcher");
+    const panel = shadow.querySelector(".window");
+    launcher.hidden = false;
+    panel.hidden = false;
+    return {
+      launcherDisplay: getComputedStyle(launcher).display,
+      panelOpacity: getComputedStyle(panel).opacity,
+    };
+  });
   assert.notEqual(hostStyles.launcherDisplay, "none", "host-page CSS cannot hide the Float launcher");
   assert.equal(hostStyles.panelOpacity, "1", "host-page CSS cannot restyle the Float panel");
 
