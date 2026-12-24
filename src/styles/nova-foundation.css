@@ -223,6 +223,10 @@ html.light .nova-home-v2 .nova-home-hero .nova-hero-trust {
     padding: 1.35rem 1.05rem !important;
     border-radius: 1.4rem !important;
   }
+  #root main .nova-home-hero p {
+    font-size: 1rem !important;
+    line-height: 1.6;
+  }
   #root main .nova-home-hero .nova-hero-finder-wrap button {
     width: auto;
     min-height: 0;

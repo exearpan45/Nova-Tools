@@ -44,6 +44,21 @@ async function mockOptionalAdminApis(page: Page) {
     contentType: 'application/json',
     body: JSON.stringify({ visuals: [], configured: false }),
   }));
+  await page.route('**/api/feedback', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(route.request().method() === 'GET' ? { config: {} } : { ok: true }),
+  }));
+  await page.route('**/api/activity', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true }),
+  }));
+  await page.route(/\/api\/ratings(?:\?.*)?$/, (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ average: 0, count: 0, userRating: 0, hidden: false }),
+  }));
 }
 
 async function createPdf(rotations: number[]) {
@@ -75,15 +90,20 @@ async function saveDownloadedPdf(page: Page, buttonName: string) {
 async function run() {
   await waitForServer();
   browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  // Block the service worker so mocked API routes receive every request in static preview QA.
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
   await mockOptionalAdminApis(page);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
 
   // Security response headers are configured at the Vercel edge.
   const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const generalHeaders = vercelConfig.headers.find(
+    (entry: { source: string }) => entry.source === '/(.*)' || entry.source === '/((?!playground-frame).*)'
+  );
+  assert.ok(generalHeaders, 'vercel.json must define the general security headers entry.');
   const edgeHeaders = new Map<string, string>(
-    vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
+    generalHeaders.headers.map(
       (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value] as [string, string]
     )
   );
@@ -188,7 +208,7 @@ async function run() {
   assert.match(await serviceWorkerResponse.text(), /const CACHE_NAME = 'nova-tools-v[0-9]+\.[0-9]+-[^']+';/, 'Service worker must use a versioned cache namespace so activation invalidates older cached assets.');
   assert.match(await serviceWorkerResponse.text(), /keys\.filter\(\(key\) => key !== CACHE_NAME\)\.map\(\(key\) => caches\.delete\(key\)\)/, 'Service worker activation must delete every cache namespace except the current one.');
 
-  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the task in your own words.' });
+  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the job' });
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
@@ -196,25 +216,36 @@ async function run() {
   await page.setViewportSize({ width: 1365, height: 900 });
 
   // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
-  const heroSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
+  const heroSearch = page.getByRole('combobox', { name: 'NOVA Visual Finder search' });
   await heroSearch.fill('image compressor');
-  await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
-  await heroSearch.fill('');
+  await page.getByRole('option', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
+  await page.locator('.nova-hero-finder-wrap button[aria-label="Clear search"]').click();
+  assert.equal(await heroSearch.inputValue(), '', 'The hero search clear button should empty the query.');
 
-  const catalogue = page.getByRole('textbox', { name: 'Search all NOVA tools' });
+  const catalogue = page.locator('#nova-tool-catalogue input[type="search"]');
   await catalogue.fill('word counter');
   await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
   assert.ok(await page.locator('#nova-tool-catalogue').getByRole('heading', { name: /Word Counter/i }).count() > 0,
     'Catalogue search should display the matching registered tool.');
   await catalogue.fill('');
-  await page.getByRole('button', { name: /Load more tools/i }).click();
+  const firstCatalogueCard = await page.locator('#nova-tool-catalogue article').first().getAttribute('data-tool-card');
+  assert.ok(firstCatalogueCard, 'The live catalogue should render a registered tool card.');
+  await page.locator('#nova-tool-catalogue .nova-catalog-pagination button[aria-label="Next catalogue page"]').click();
+  await page.waitForFunction((previous) => {
+    const first = document.querySelector('#nova-tool-catalogue article');
+    return Boolean(first && first.getAttribute('data-tool-card') !== previous);
+  }, firstCatalogueCard, { timeout: 5000 });
+  const nextCatalogueCard = await page.locator('#nova-tool-catalogue article').first().getAttribute('data-tool-card');
   assert.ok(await page.locator('#nova-tool-catalogue article').count() > 12,
-    'Load more should reveal additional tool cards.');
+    'The next catalogue page should show a full page of tool cards.');
+  assert.notEqual(nextCatalogueCard, firstCatalogueCard,
+    'The next catalogue page should reveal additional tool cards.');
 
   const faq = page.locator('details').filter({ has: page.getByText('What is NOVA Tools?', { exact: true }) }).last();
   await faq.locator('summary').click();
   assert.equal(await faq.evaluate((element) => (element as HTMLDetailsElement).open), true,
     'Homepage FAQ should expand when selected.');
+  await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2),
     'Homepage should not overflow horizontally at 390px.');
   await page.setViewportSize({ width: 1365, height: 900 });
@@ -276,7 +307,7 @@ async function run() {
     buffer: threePagePdf,
   });
   await page.locator('[aria-label="Pages to rotate"]').fill('2');
-  const rotatedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  const rotatedPdf = await saveDownloadedPdf(page, 'Rotate pages');
   assert.deepEqual(rotatedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [0, 90, 0]);
 
   // PDF merger: reordering the selected files must change the output page order.
@@ -286,7 +317,7 @@ async function run() {
     { name: 'second.pdf', mimeType: 'application/pdf', buffer: await createPdf([180]) },
   ]);
   await page.getByRole('button', { name: 'Move second.pdf up' }).click();
-  const mergedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  const mergedPdf = await saveDownloadedPdf(page, 'Merge PDFs');
   assert.deepEqual(mergedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [180, 90]);
 
   // Image-to-PDF: a valid PNG must produce a one-page PDF download.
@@ -301,7 +332,7 @@ async function run() {
     { name: 'pixel.png', mimeType: 'image/png', buffer: onePixelPng },
     { name: 'pixel.webp', mimeType: 'image/webp', buffer: onePixelWebp },
   ]);
-  const imagePdf = await saveDownloadedPdf(page, 'Run Operation');
+  const imagePdf = await saveDownloadedPdf(page, 'Convert images to PDF');
   assert.equal(imagePdf.getPageCount(), 2, 'PNG and WebP inputs should each produce one PDF page.');
 
   const openTool = async (slug: string) => {
@@ -312,7 +343,7 @@ async function run() {
   };
   const assertTextOutput = async (slug: string, sourceText: string, expected: string) => {
     const workspace = await openTool(slug);
-    const input = workspace.locator('textarea[placeholder="Paste or type your text here..."]');
+    const input = workspace.locator('textarea:not([readonly])').first();
     await input.fill(sourceText);
     const output = workspace.locator('textarea[readonly]').first();
     await page.waitForFunction(
@@ -420,7 +451,7 @@ async function run() {
   await baseConverter.locator('input[type="number"]').first().fill('255');
   assert.match(await baseConverter.innerText(), /11111111/, 'Number base converter should produce binary output.');
   assert.match(await baseConverter.innerText(), /377/, 'Number base converter should produce octal output.');
-  assert.match(await baseConverter.innerText(), /0xFF/, 'Number base converter should produce hexadecimal output.');
+  assert.match(await baseConverter.innerText(), /Hexadecimal \(Base 16\)\s+FF\b/, 'Number base converter should produce hexadecimal output.');
 
   // Calculator suite: exercise inputs, modes and computed results for every calculator.
   const calculator = await openTool('calculator');
@@ -513,8 +544,10 @@ async function run() {
     'JSON minifier should remove unnecessary whitespace.');
   const jsonValidator = await openTool('json-validator');
   await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{"ok":true}');
-  assert.deepEqual(JSON.parse(await jsonValidator.locator('textarea[readonly]').inputValue()), { ok: true },
-    'JSON validator should accept valid JSON.');
+  const jsonValidationSummary = jsonValidator.locator('textarea[readonly]');
+  await jsonValidationSummary.waitFor({ state: 'visible' });
+  assert.match(await jsonValidationSummary.inputValue(), /^Valid JSON\nType: object\nContents: 1 top-level key$/,
+    'JSON validator should accept valid JSON and describe its top-level shape.');
   await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{bad json');
   assert.match(await jsonValidator.innerText(), /Validation Error/i, 'JSON validator should report malformed JSON.');
 
@@ -530,7 +563,7 @@ async function run() {
   await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA"},{"city":"Kolkata"}]', 'name,city\nNOVA,\n,Kolkata');
   const duplicateCsvHeaders = await openTool('csv-to-json');
   await duplicateCsvHeaders.locator('textarea[placeholder="Paste code or data here..."]').fill('name,name\nA,B');
-  assert.match(await duplicateCsvHeaders.innerText(), /headers must be unique/i,
+  assert.match(await duplicateCsvHeaders.innerText(), /appears more than once/i,
     'CSV converter should reject duplicate column names rather than silently overwriting data.');
 
   const uuidGenerator = await openTool('uuid-generator');
@@ -580,6 +613,13 @@ async function run() {
   assert.equal(await base64.locator('textarea[readonly]').inputValue(), 'hello', 'Combined Base64 tool should decode Base64 text.');
 
   const jwt = await openTool('jwt-decoder');
+  const demoJwt = [
+    Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'),
+    Buffer.from(JSON.stringify({ sub: '1234567890', name: 'NOVA Demo', iat: 1516239022 })).toString('base64url'),
+    'demo-signature',
+  ].join('.');
+  await jwt.locator('textarea').first().fill(demoJwt);
+  await page.waitForFunction(() => document.querySelector('[data-tool-slug="jwt-decoder"]')?.textContent?.includes('NOVA Demo'), { timeout: 3000 }).catch(() => undefined);
   assert.match(await jwt.innerText(), /HS256/, 'JWT decoder should display the token header algorithm.');
   assert.match(await jwt.innerText(), /NOVA Demo/, 'JWT decoder should display the demo payload.');
   assert.match(await jwt.innerText(), /verify HMAC\/RSA keys server-side/i,
@@ -604,15 +644,21 @@ async function run() {
 
   const userAgent = await openTool('user-agent-parser');
   const userAgentInfo = JSON.parse(await userAgent.locator('textarea[readonly]').inputValue());
-  assert.ok(userAgentInfo.userAgent && userAgentInfo.language && userAgentInfo.platform,
+  assert.ok(userAgentInfo.browser && userAgentInfo.browserVersion && userAgentInfo.raw && userAgentInfo.language && userAgentInfo.platform,
     'User-agent parser should report the active browser environment.');
 
   const playground = await openTool('code-playground');
-  // The preview is intentionally paused on first load; start it before testing its sandboxed output.
+  // The editor starts empty and the preview is paused; load the counter template and run it.
+  await playground.locator('select').selectOption('counter');
+  await page.waitForFunction(() =>
+    (document.querySelector('[data-tool-slug="code-playground"] textarea') as HTMLTextAreaElement | null)?.value.includes('Counter App'),
+    { timeout: 3000 });
   await playground.getByRole('button', { name: 'Run Preview' }).click();
-  const playgroundFrame = playground.frameLocator('iframe[title="NOVA Code Playground Preview"]');
-  await playgroundFrame.getByRole('button', { name: 'Clicks: 0' }).click();
-  await playgroundFrame.getByRole('button', { name: 'Clicks: 1' }).waitFor({ state: 'visible' });
+  const playgroundFrame = playground
+    .frameLocator('iframe[title="NOVA Code Playground Preview"]')
+    .frameLocator('iframe[title="Playground website preview"]');
+  await playgroundFrame.getByRole('button', { name: '+', exact: true }).click();
+  await playgroundFrame.locator('#num').filter({ hasText: /^1$/ }).waitFor({ state: 'visible', timeout: 10000 });
 
   const fileInspector = await openTool('file-inspector');
   await fileInspector.locator('#file-inspector-input').setInputFiles({
@@ -659,7 +705,7 @@ async function run() {
   assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
@@ -689,6 +735,12 @@ async function run() {
 
 try {
   await run();
+} catch (error) {
+  const details = (error instanceof Error ? error.stack || error.message : String(error))
+    .replace(/\r?\n/g, ' | ')
+    .slice(0, 900);
+  console.error(`::error title=Browser test failure::${details}`);
+  throw error;
 } finally {
   await browser?.close();
   server.kill('SIGTERM');
