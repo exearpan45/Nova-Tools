@@ -152,7 +152,8 @@ try {
   assert.equal(await popupPage.evaluate(() => window.__novaFloatPopupClosed), true, "popup closes after successful launch");
 
   const restrictedPage = await browser.newPage();
-  await restrictedPage.addInitScript(() => {
+  await restrictedPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
+  await restrictedPage.evaluate(() => {
     Object.defineProperty(window, "chrome", {
       configurable: true,
       value: {
@@ -161,7 +162,6 @@ try {
       },
     });
   });
-  await restrictedPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
   await restrictedPage.addScriptTag({ path: resolve(root, "extension/popup.js") });
   await restrictedPage.locator("#launch").click();
   assert.match(await restrictedPage.locator("#message").textContent(), /regular website first/i, "popup explains restricted browser pages");
