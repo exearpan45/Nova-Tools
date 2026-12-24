@@ -26,27 +26,6 @@ export const Navbar: React.FC = () => {
 
   const pathname = (currentPath || '/').split('#')[0].split('?')[0] || '/';
 
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMiniMenuOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMiniMenuOpen(false);
-    };
-    document.addEventListener('mousedown', onDocClick);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onDocClick);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, []);
-
-  useEffect(() => {
-    setMiniMenuOpen(false);
-  }, [currentPath]);
-
   const toggleTheme = () => {
     updateSettings({ theme: settings.theme === 'light' ? 'amoled' : 'light' });
   };
