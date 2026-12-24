@@ -167,8 +167,15 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       let bestWidth = targetW;
       let bestHeight = targetH;
       const baseQuality = Math.min(1, Math.max(0.1, quality / 100));
-      const scaleSteps = isTargetCompression ? [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25] : [1];
-      const qualitySteps = isTargetCompression ? [...new Set([baseQuality, Math.min(baseQuality, 0.75), Math.min(baseQuality, 0.6), Math.min(baseQuality, 0.45), Math.min(baseQuality, 0.3), Math.min(baseQuality, 0.2)])] : [baseQuality];
+      // Keep compression responsive: the previous 9-scale × 6-quality search could
+      // trigger up to 54 expensive canvas encodes for one image.
+      // Four adaptive size passes are enough for practical browser-side compression.
+      const scaleSteps = isTargetCompression ? [1, 0.75, 0.5, 0.35] : [1];
+      // PNG encoders ignore the quality argument, so retrying multiple qualities
+      // only repeats the same expensive encode. JPEG/WebP use at most three passes.
+      const qualitySteps = !isTargetCompression || outputFormat === 'image/png'
+        ? [baseQuality]
+        : [...new Set([baseQuality, Math.min(baseQuality, 0.55), Math.min(baseQuality, 0.3)])];
 
       for (const scale of scaleSteps) {
         const width = Math.max(1, Math.round(targetW * scale));
