@@ -154,16 +154,15 @@ try {
   const restrictedPage = await browser.newPage();
   await restrictedPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
   await restrictedPage.evaluate(() => {
-    Object.defineProperty(window, "chrome", {
-      configurable: true,
-      value: {
-        tabs: { query: async () => [{ id: 18, url: "chrome://settings/" }] },
-        scripting: { executeScript: async () => { throw new Error("Must not inject into restricted pages"); } },
-      },
-    });
+    window.chrome = {
+      tabs: { query: async () => [{ id: 18, url: "chrome://settings/" }] },
+      scripting: { executeScript: async () => { throw new Error("Must not inject into restricted pages"); } },
+    };
   });
+  assert.equal(await restrictedPage.evaluate(() => Boolean(window.chrome?.tabs)), true, "restricted-page test provides the extension API mock");
   await restrictedPage.addScriptTag({ path: resolve(root, "extension/popup.js") });
   await restrictedPage.locator("#launch").click();
+  await restrictedPage.waitForFunction(() => /regular website first/i.test(document.querySelector("#message")?.textContent || ""));
   assert.match(await restrictedPage.locator("#message").textContent(), /regular website first/i, "popup explains restricted browser pages");
   assert.equal(await restrictedPage.locator("#launch").isEnabled(), true, "popup allows retry after a blocked page");
 
