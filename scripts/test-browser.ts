@@ -291,7 +291,7 @@ async function run() {
     buffer: threePagePdf,
   });
   await page.locator('[aria-label="Pages to rotate"]').fill('2');
-  const rotatedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  const rotatedPdf = await saveDownloadedPdf(page, 'Rotate pages');
   assert.deepEqual(rotatedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [0, 90, 0]);
 
   // PDF merger: reordering the selected files must change the output page order.
@@ -301,7 +301,7 @@ async function run() {
     { name: 'second.pdf', mimeType: 'application/pdf', buffer: await createPdf([180]) },
   ]);
   await page.getByRole('button', { name: 'Move second.pdf up' }).click();
-  const mergedPdf = await saveDownloadedPdf(page, 'Run Operation');
+  const mergedPdf = await saveDownloadedPdf(page, 'Merge PDFs');
   assert.deepEqual(mergedPdf.getPages().map((pdfPage) => pdfPage.getRotation().angle), [180, 90]);
 
   // Image-to-PDF: a valid PNG must produce a one-page PDF download.
@@ -316,7 +316,7 @@ async function run() {
     { name: 'pixel.png', mimeType: 'image/png', buffer: onePixelPng },
     { name: 'pixel.webp', mimeType: 'image/webp', buffer: onePixelWebp },
   ]);
-  const imagePdf = await saveDownloadedPdf(page, 'Run Operation');
+  const imagePdf = await saveDownloadedPdf(page, 'Convert images to PDF');
   assert.equal(imagePdf.getPageCount(), 2, 'PNG and WebP inputs should each produce one PDF page.');
 
   const openTool = async (slug: string) => {
