@@ -36,9 +36,9 @@ try {
 
   const panel = page.getByRole("dialog", { name: "NOVA Float workspace" });
   await panel.waitFor({ state: "visible" });
-  const panelBox = await panel.boundingBox();
+  const initialPanelBox = await panel.boundingBox();
   const topbarBox = await navbar.boundingBox();
-  assert.ok(panelBox && topbarBox && panelBox.y >= topbarBox.y + topbarBox.height - 1, "Float panel opens below the top toolbar");
+  assert.ok(initialPanelBox && topbarBox && initialPanelBox.y >= topbarBox.y + topbarBox.height - 1, "Float panel opens below the top toolbar");
   const appTabs = [
     ["Calculator", "Calculator expression"],
     ["Quick Notes", "Quick notes text"],
