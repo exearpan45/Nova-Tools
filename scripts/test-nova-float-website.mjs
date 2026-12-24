@@ -66,16 +66,17 @@ try {
   await panel.getByRole("button", { name: "Quick Notes", exact: true }).click();
   assert.equal(await panel.getByLabel("Quick notes text").inputValue(), "NOVA Float website persistence check", "notes remain available after switching tabs");
 
+  await launcher.click();
+  await panel.waitFor({ state: "detached" });
+  assert.equal(await launcher.getAttribute("aria-expanded"), "false", "toolbar reflects the closed state");
+  await launcher.click();
+  await panel.waitFor({ state: "visible" });
+
   await page.setViewportSize({ width: 390, height: 844 });
   await panel.waitFor({ state: "visible" });
   const panelBox = await panel.boundingBox();
   assert.ok(panelBox && panelBox.x >= 0 && panelBox.x + panelBox.width <= 390, "Float panel fits mobile viewport");
   await panel.getByRole("button", { name: "Close NOVA Float" }).click();
-  await panel.waitFor({ state: "detached" });
-  assert.equal(await launcher.getAttribute("aria-expanded"), "false", "toolbar reflects the closed state");
-  await launcher.click();
-  await panel.waitFor({ state: "visible" });
-  await launcher.click();
   await panel.waitFor({ state: "detached" });
   assert.deepEqual(pageErrors, [], "Float produces no uncaught browser errors");
 
