@@ -704,6 +704,12 @@ async function run() {
 
 try {
   await run();
+} catch (error) {
+  const details = (error instanceof Error ? error.stack || error.message : String(error))
+    .replace(/\r?\n/g, ' | ')
+    .slice(0, 900);
+  console.error(`::error title=Browser test failure::${details}`);
+  throw error;
 } finally {
   await browser?.close();
   server.kill('SIGTERM');
