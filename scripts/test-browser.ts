@@ -44,6 +44,16 @@ async function mockOptionalAdminApis(page: Page) {
     contentType: 'application/json',
     body: JSON.stringify({ visuals: [], configured: false }),
   }));
+  await page.route('**/api/feedback', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(route.request().method() === 'GET' ? { config: {} } : { ok: true }),
+  }));
+  await page.route('**/api/activity', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true }),
+  }));
 }
 
 async function createPdf(rotations: number[]) {
