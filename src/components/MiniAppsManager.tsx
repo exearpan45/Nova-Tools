@@ -640,20 +640,17 @@ const MiniScratchpadBody: React.FC = () => {
 };
 
 export const NovaFloatManager: React.FC = () => {
-  const { openMiniApps, openMiniApp, closeMiniApp } = useNova();
-  const [isOpen, setIsOpen] = useState(false);
+  const { openMiniApps, closeMiniApp } = useNova();
   const [activeApp, setActiveApp] = useState<MiniAppId>('calculator');
 
   useEffect(() => {
     if (openMiniApps.length > 0) {
       setActiveApp(openMiniApps[openMiniApps.length - 1]);
-      setIsOpen(true);
     }
   }, [openMiniApps]);
 
   const closeFloat = () => {
     openMiniApps.forEach((id) => closeMiniApp(id));
-    setIsOpen(false);
   };
 
   const renderBody = () => {
@@ -672,30 +669,19 @@ export const NovaFloatManager: React.FC = () => {
   const meta = MINI_APP_META[activeApp];
   const ActiveIcon = meta.icon;
 
+  if (openMiniApps.length === 0) return null;
+
   return (
     <div className="pointer-events-none fixed inset-0 z-[60]" data-nova-float-root>
-      {!isOpen ? (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="pointer-events-auto fixed bottom-24 right-4 sm:bottom-6 sm:right-6 flex h-14 items-center gap-2 rounded-2xl border border-violet-400/30 bg-slate-950 px-4 text-white shadow-2xl shadow-violet-950/30 transition hover:-translate-y-0.5 hover:border-violet-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-          aria-label="Open NOVA Float"
-          title="Open NOVA Float"
-        >
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-500/20 text-sm font-black text-violet-200">N</span>
-          <span className="text-left"><span className="block text-xs font-extrabold tracking-[0.14em]">NOVA FLOAT</span><span className="block text-[10px] text-slate-400">Your mini workspace</span></span>
-        </button>
-      ) : (
-        <section
-          role="dialog"
-          aria-modal="false"
-          aria-label="NOVA Float workspace"
-          className="pointer-events-auto fixed bottom-24 right-3 flex w-[min(390px,calc(100vw-24px))] max-h-[min(620px,calc(100dvh-120px))] flex-col overflow-hidden rounded-2xl border border-violet-400/25 bg-slate-950 text-slate-100 shadow-2xl shadow-black/50 sm:bottom-6 sm:right-6"
-        >
+      <section
+        role="dialog"
+        aria-modal="false"
+        aria-label="NOVA Float workspace"
+        className="pointer-events-auto fixed right-3 top-[4.25rem] flex w-[min(390px,calc(100vw-24px))] max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-2xl border border-violet-400/25 bg-slate-950 text-slate-100 shadow-2xl shadow-black/50 sm:right-6"
+      >
           <header className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-slate-900 to-violet-950/50 px-3.5 py-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-violet-300/20 bg-violet-400/10 text-sm font-black text-violet-200">N</span>
             <div className="min-w-0 flex-1"><p className="text-[11px] font-extrabold tracking-[0.16em]">NOVA <span className="text-violet-300">FLOAT</span></p><p className="text-[10px] text-slate-400">Small tools. Stay in your flow.</p></div>
-            <button type="button" onClick={() => setIsOpen(false)} className="rounded-lg px-2.5 py-1.5 text-lg leading-none text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Minimize NOVA Float">−</button>
             <button type="button" onClick={closeFloat} className="rounded-lg px-2.5 py-1.5 text-lg leading-none text-slate-400 hover:bg-rose-500/15 hover:text-rose-300" aria-label="Close NOVA Float">×</button>
           </header>
           <nav className="flex gap-1.5 overflow-x-auto border-b border-white/10 px-2.5 py-2 [scrollbar-width:none]" aria-label="NOVA Float apps">
@@ -711,7 +697,6 @@ export const NovaFloatManager: React.FC = () => {
           </div>
           <footer className="border-t border-white/10 px-3 py-2 text-center text-[9px] text-slate-500">NOVA Float · Lightweight workspace · Saved locally on this device</footer>
         </section>
-      )}
     </div>
   );
 };
