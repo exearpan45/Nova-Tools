@@ -435,7 +435,7 @@ async function run() {
   await baseConverter.locator('input[type="number"]').first().fill('255');
   assert.match(await baseConverter.innerText(), /11111111/, 'Number base converter should produce binary output.');
   assert.match(await baseConverter.innerText(), /377/, 'Number base converter should produce octal output.');
-  assert.match(await baseConverter.innerText(), /0xFF/, 'Number base converter should produce hexadecimal output.');
+  assert.match(await baseConverter.innerText(), /Hexadecimal \(Base 16\)\s+FF\b/, 'Number base converter should produce hexadecimal output.');
 
   // Calculator suite: exercise inputs, modes and computed results for every calculator.
   const calculator = await openTool('calculator');
@@ -528,8 +528,10 @@ async function run() {
     'JSON minifier should remove unnecessary whitespace.');
   const jsonValidator = await openTool('json-validator');
   await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{"ok":true}');
-  assert.deepEqual(JSON.parse(await jsonValidator.locator('textarea[readonly]').inputValue()), { ok: true },
-    'JSON validator should accept valid JSON.');
+  const jsonValidationSummary = jsonValidator.locator('textarea[readonly]');
+  await jsonValidationSummary.waitFor({ state: 'visible' });
+  assert.match(await jsonValidationSummary.inputValue(), /^Valid JSON\nType: object\nContents: 1 top-level key$/,
+    'JSON validator should accept valid JSON and describe its top-level shape.');
   await jsonValidator.locator('textarea[placeholder="Paste code or data here..."]').fill('{bad json');
   assert.match(await jsonValidator.innerText(), /Validation Error/i, 'JSON validator should report malformed JSON.');
 
@@ -545,7 +547,7 @@ async function run() {
   await assertDeveloperOutput('json-to-csv', '[{"name":"NOVA"},{"city":"Kolkata"}]', 'name,city\nNOVA,\n,Kolkata');
   const duplicateCsvHeaders = await openTool('csv-to-json');
   await duplicateCsvHeaders.locator('textarea[placeholder="Paste code or data here..."]').fill('name,name\nA,B');
-  assert.match(await duplicateCsvHeaders.innerText(), /headers must be unique/i,
+  assert.match(await duplicateCsvHeaders.innerText(), /appears more than once/i,
     'CSV converter should reject duplicate column names rather than silently overwriting data.');
 
   const uuidGenerator = await openTool('uuid-generator');
@@ -595,6 +597,13 @@ async function run() {
   assert.equal(await base64.locator('textarea[readonly]').inputValue(), 'hello', 'Combined Base64 tool should decode Base64 text.');
 
   const jwt = await openTool('jwt-decoder');
+  const demoJwt = [
+    Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'),
+    Buffer.from(JSON.stringify({ sub: '1234567890', name: 'NOVA Demo', iat: 1516239022 })).toString('base64url'),
+    'demo-signature',
+  ].join('.');
+  await jwt.locator('textarea').first().fill(demoJwt);
+  await page.waitForFunction(() => document.querySelector('[data-tool-slug="jwt-decoder"]')?.textContent?.includes('NOVA Demo'), { timeout: 3000 }).catch(() => undefined);
   assert.match(await jwt.innerText(), /HS256/, 'JWT decoder should display the token header algorithm.');
   assert.match(await jwt.innerText(), /NOVA Demo/, 'JWT decoder should display the demo payload.');
   assert.match(await jwt.innerText(), /verify HMAC\/RSA keys server-side/i,
@@ -619,7 +628,7 @@ async function run() {
 
   const userAgent = await openTool('user-agent-parser');
   const userAgentInfo = JSON.parse(await userAgent.locator('textarea[readonly]').inputValue());
-  assert.ok(userAgentInfo.userAgent && userAgentInfo.language && userAgentInfo.platform,
+  assert.ok(userAgentInfo.browser && userAgentInfo.browserVersion && userAgentInfo.raw && userAgentInfo.language && userAgentInfo.platform,
     'User-agent parser should report the active browser environment.');
 
   const playground = await openTool('code-playground');
