@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
-  Search, Sun, Moon, Menu, AppWindow, Settings,
+  Search, Sun, Moon, Menu, AppWindow,
+  Calculator, StickyNote, Clock, Palette, ArrowLeftRight, Timer, FileText, Settings,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
+import { MiniAppId } from '../types';
 import { PRIMARY_NAV, isPrimaryNavActive } from '../config/navigation';
 
 const isPlainLeftClick = (event: React.MouseEvent<HTMLAnchorElement>) =>
@@ -19,12 +21,34 @@ export const Navbar: React.FC = () => {
     navigate,
     openMiniApp,
     openMiniApps,
-    closeMiniApp,
     mobileNavOpen,
     setMobileNavOpen,
   } = useNova();
 
+  const [miniMenuOpen, setMiniMenuOpen] = useState<boolean>(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const pathname = (currentPath || '/').split('#')[0].split('?')[0] || '/';
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMiniMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMiniMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    setMiniMenuOpen(false);
+  }, [currentPath]);
 
   const toggleTheme = () => {
     updateSettings({ theme: settings.theme === 'light' ? 'amoled' : 'light' });
@@ -33,8 +57,19 @@ export const Navbar: React.FC = () => {
   const go = (event: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (!isPlainLeftClick(event)) return;
     event.preventDefault();
+    setMiniMenuOpen(false);
     navigate(path);
   };
+
+  const miniAppOptions: { id: MiniAppId; label: string; icon: React.ElementType; color: string }[] = [
+    { id: 'calculator', label: 'Calculator', icon: Calculator, color: 'text-cyan-500' },
+    { id: 'notes', label: 'Quick Notes', icon: StickyNote, color: 'text-violet-500' },
+    { id: 'timer', label: 'Mini Timer', icon: Clock, color: 'text-pink-500' },
+    { id: 'color', label: 'Color Inspector', icon: Palette, color: 'text-emerald-500' },
+    { id: 'converter', label: 'Unit Converter', icon: ArrowLeftRight, color: 'text-amber-500' },
+    { id: 'stopwatch', label: 'Stopwatch', icon: Timer, color: 'text-sky-500' },
+    { id: 'scratchpad', label: 'Quick Scratchpad', icon: FileText, color: 'text-indigo-500' },
+  ];
 
   return (
     <header className="nova-topbar sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/92 backdrop-blur-xl transition-colors dark:border-slate-800/80 dark:bg-slate-950/92">
@@ -81,28 +116,59 @@ export const Navbar: React.FC = () => {
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {/* NOVA Float replaces Mini Apps in this exact toolbar position. */}
-          <button
-            type="button"
-            onClick={() => {
-              if (openMiniApps.length > 0) {
-                openMiniApps.forEach((id) => closeMiniApp(id));
-              } else {
-                openMiniApp('calculator');
-              }
-            }}
-            className={`nova-topbar-control flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold shadow-xs transition ${
-              openMiniApps.length > 0
-                ? 'nova-accent-border nova-accent-text nova-accent-soft'
-                : 'nova-hover-accent border-slate-200 bg-slate-100/80 text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200'
-            }`}
-            aria-label="Toggle NOVA Float"
-            aria-expanded={openMiniApps.length > 0}
-            title="NOVA Float"
-          >
-            <AppWindow className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="hidden lg:inline">NOVA Float</span>
-          </button>
+          {/* Floating Mini Apps launcher */}
+          <div className="relative hidden sm:block" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMiniMenuOpen((open) => !open)}
+              className={`nova-topbar-control flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold shadow-xs transition ${
+                openMiniApps.length > 0
+                  ? 'nova-accent-border nova-accent-text nova-accent-soft'
+                  : 'nova-hover-accent border-slate-200 bg-slate-100/80 text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200'
+              }`}
+              aria-label="Open Mini Apps launcher"
+              aria-haspopup="menu"
+              aria-expanded={miniMenuOpen}
+              title="Floating Mini Apps"
+            >
+              <AppWindow className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline">Mini Apps</span>
+            </button>
+
+            {miniMenuOpen && (
+              <div
+                className="animate-page-enter absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                role="menu"
+                aria-label="Floating Mini Apps"
+              >
+                <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                  Floating Utilities
+                </div>
+                {miniAppOptions.map((opt) => {
+                  const Icon = opt.icon;
+                  const active = openMiniApps.includes(opt.id);
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        openMiniApp(opt.id);
+                        setMiniMenuOpen(false);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Icon className={`h-3.5 w-3.5 ${opt.color}`} aria-hidden="true" />
+                        <span>{opt.label}</span>
+                      </span>
+                      {active && <span className="text-[10px] font-bold text-cyan-500">Open</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* Theme toggle */}
           <button
