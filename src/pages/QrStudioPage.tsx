@@ -310,7 +310,7 @@ export const QrStudioPage: React.FC = () => {
   ];
 
   return (
-    <div className="w-full min-w-0 max-w-full space-y-5 sm:space-y-6 animate-page-enter">
+    <div className="w-full min-w-0 max-w-full space-y-5 pb-28 sm:space-y-6 md:pb-0 animate-page-enter">
       {/* Header */}
       <div className="flex min-w-0 flex-col xl:flex-row xl:items-end justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="min-w-0">
@@ -482,10 +482,10 @@ export const QrStudioPage: React.FC = () => {
             </div>
 
             {/* Styling & Logo Overlay */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/70 text-xs">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/70 text-xs">
               <div>
                 <label className="text-slate-400 block mb-1">Foreground</label>
-                <input type="color" value={fgColor} onChange={(e) => setFgColor(e.target.value)} className="w-full h-9 rounded-lg cursor-pointer" />
+                <input type="color" value={fgColor} onChange={(e) => setFgColor(e.target.value)} className="w-full h-11 rounded-lg cursor-pointer touch-manipulation" />
               </div>
               <div>
                 <label className="text-slate-400 block mb-1">Background</label>
@@ -553,18 +553,18 @@ export const QrStudioPage: React.FC = () => {
           </div>
 
           {/* Preview & Export */}
-          <div className="w-full min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center space-y-5">
+          <div className="w-full min-w-0 scroll-mt-6 p-4 pb-6 sm:p-6 sm:pb-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center space-y-5">
             {qrPngUrl ? (
               <>
                 <div className="w-full max-w-[min(100%,18rem)] p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" style={{ backgroundColor: bgColor }}>
                   <img src={qrPngUrl} alt="Generated QR code" className="w-full aspect-square object-contain" />
                 </div>
 
-                <div className="flex w-full flex-wrap items-center justify-center gap-2">
+                <div className="grid w-full grid-cols-2 sm:flex sm:flex-wrap items-stretch justify-center gap-2">
                   <a
                     href={qrPngUrl}
                     download={`nova-qr-${qrMode}.png`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-sm"
+                    className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" /> PNG
                   </a>
@@ -580,7 +580,7 @@ export const QrStudioPage: React.FC = () => {
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold"
+                      className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold"
                     >
                       <Download className="w-3.5 h-3.5" /> SVG Vector
                     </button>
@@ -592,7 +592,7 @@ export const QrStudioPage: React.FC = () => {
                       setCopied(true);
                       setTimeout(() => setCopied(false), 1800);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold"
+                    className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copied ? 'Copied Payload' : 'Copy Payload'}</span>
@@ -600,7 +600,7 @@ export const QrStudioPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold"
+                    className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold"
                   >
                     <Printer className="w-3.5 h-3.5" /> Print
                   </button>
