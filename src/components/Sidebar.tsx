@@ -7,7 +7,7 @@ import {
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST } from '../data/suitesData';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
-import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG, TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
+import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG } from '../data/toolCatalog.generated';
 import type { ToolSuite } from '../types';
 import { NovaLogo } from './NovaLogo';
 import {
@@ -119,50 +119,6 @@ function isSidebarItemActive(item: SidebarNavItem, currentPath: string): boolean
 
   return pathname === item.path || pathname.startsWith(`${item.path}/`);
 }
-
-const LocalProcessingCard: React.FC<{ collapsed?: boolean }> = ({ collapsed = false }) => {
-  const { total, localCount, share } = useMemo(() => {
-    const all = TOOLS_DATA.length;
-    // Match the registry generator: local is the default, and a tool can opt
-    // out with isLocal: false or requiresServer: true.
-    const local = TOOLS_DATA.filter((tool) => tool.isLocal !== false && !tool.requiresServer).length;
-    return { total: all, localCount: local, share: all > 0 ? Math.round((local / all) * 100) : 0 };
-  }, []);
-  const title = share === 100 ? '100% Local Processing' : `${share}% Local Processing`;
-  const description = `${localCount} of ${total} registered tools run fully in your browser. Tools that use an external service say so on their page.`;
-
-  if (collapsed) {
-    return (
-      <div className="nova-local-card flex justify-center p-2" title={`${title}. ${description}`}>
-        <span className="nova-local-card-icon" aria-hidden="true"><ShieldCheck className="h-3.5 w-3.5" /></span>
-        <span className="sr-only">{title}. {description}</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className="nova-local-card">
-      <div className="nova-local-card-head">
-        <span className="nova-local-card-title">
-          <span className="nova-local-card-icon" aria-hidden="true"><ShieldCheck className="h-3.5 w-3.5" /></span>
-          {title}
-        </span>
-        <span className="nova-local-card-state">
-          <span className="nova-local-card-dot" aria-hidden="true" />
-          Ready
-        </span>
-      </div>
-      <div
-        className="nova-local-card-meter"
-        role="img"
-        aria-label={`${share}% of registered tools run locally in the browser`}
-      >
-        <span style={{ width: `${Math.min(100, Math.max(0, share))}%` }} />
-      </div>
-      <p>{description}</p>
-    </div>
-  );
-};
 
 interface SidebarNavProps {
   sections: ResolvedNavSection[];
@@ -298,10 +254,6 @@ export const Sidebar: React.FC = () => {
         />
       </div>
 
-      <div className="shrink-0 border-t p-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
-        <LocalProcessingCard collapsed={sidebarCollapsed} />
-      </div>
-
       {sidebarCollapsed && tooltip && (
         <div
           className="nova-sidebar-tooltip"
@@ -429,7 +381,6 @@ export const MobileSidebar: React.FC = () => {
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" /> Ask ASTRA
           </button>
-          <LocalProcessingCard />
         </div>
       </div>
     </>

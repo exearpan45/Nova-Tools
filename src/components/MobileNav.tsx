@@ -16,11 +16,11 @@ export const MobileNav: React.FC = () => {
 
   return (
     <nav
-      className="nova-mobile-dock md:hidden fixed inset-x-0 bottom-0 z-40 px-3 pt-2 select-none"
+      className="nova-mobile-dock md:hidden fixed inset-x-0 bottom-0 z-40 px-2 pt-2 select-none"
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)' }}
       aria-label="Mobile navigation"
     >
-      <div className="nova-mobile-dock-surface mx-auto flex w-full max-w-xl items-center justify-around gap-1 rounded-[1.45rem] border px-1.5 py-1.5">
+      <div className="nova-mobile-dock-surface mx-auto flex w-full max-w-xl items-center justify-around gap-0.5 rounded-[1.45rem] border px-1.5 py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const pathname = (currentPath || '/').split('#')[0].split('?')[0] || '/';
@@ -39,7 +39,7 @@ export const MobileNav: React.FC = () => {
               aria-label={item.id === 'quick'
                 ? `Saved tools${favorites.length ? `, ${favorites.length} saved` : ''}`
                 : item.label}
-              className={`nova-mobile-dock-item group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[10px] font-semibold leading-none transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent)] focus-visible:ring-offset-2 ${isActive ? 'is-active' : ''}`}
+              className={`nova-mobile-dock-item group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0 py-2 text-[10px] font-semibold leading-none transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent)] focus-visible:ring-offset-2 ${isActive ? 'is-active' : ''}`}
             >
               <span className="relative flex h-6 items-center justify-center">
                 {isActive && <span className="nova-mobile-dock-active-glow" aria-hidden="true" />}
