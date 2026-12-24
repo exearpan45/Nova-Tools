@@ -4,6 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import {
   ToolResultContainer, ToolResultError, ToolResultHeader, ToolResultLoading,
 } from '../components/tool-result/ToolResult';
+import { EVERYDAY_TOOLS } from '../data/everydayToolsData';
 import { LAB_TOOL_SLUGS } from '../data/novaLabToolsData';
 import { NOVA3_TOOL_SLUGS } from '../data/nova3ToolsData';
 
@@ -34,8 +35,22 @@ const SUITE_LOADERS: Record<string, () => Promise<SuiteModule>> = {
   nova3: () => import('./nova3Tools').then((m) => ({ default: m.Nova3Tools })),
 };
 
+const EVERYDAY_TOOL_SLUGS = new Set(EVERYDAY_TOOLS.map((tool) => tool.slug));
+
+/**
+ * Most tools load by their catalog suite. Registry batches whose entries are
+ * grouped into purpose-based suites (Lab, NOVA 3.0 and Everyday) keep their
+ * handlers in one module, so their slugs must map back to that module.
+ */
+function resolveLoaderKey(tool: Pick<ToolDefinition, 'slug' | 'suite'>): string {
+  if (NOVA3_TOOL_SLUGS.has(tool.slug)) return 'nova3';
+  if (LAB_TOOL_SLUGS.has(tool.slug)) return 'lab';
+  if (EVERYDAY_TOOL_SLUGS.has(tool.slug)) return 'everyday';
+  return tool.suite as ToolSuite;
+}
+
 export function prefetchToolSuite(tool: Pick<ToolDefinition, 'slug' | 'suite'>): void {
-  const loaderKey = NOVA3_TOOL_SLUGS.has(tool.slug) ? 'nova3' : LAB_TOOL_SLUGS.has(tool.slug) ? 'lab' : (tool.suite as ToolSuite);
+  const loaderKey = resolveLoaderKey(tool);
   void (SUITE_LOADERS[loaderKey] ?? SUITE_LOADERS.developer)().catch(() => undefined);
 }
 
@@ -104,7 +119,7 @@ interface LoaderState {
 
 export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   const { suite, slug } = tool;
-  const loaderKey = NOVA3_TOOL_SLUGS.has(slug) ? 'nova3' : LAB_TOOL_SLUGS.has(slug) ? 'lab' : (suite as ToolSuite);
+  const loaderKey = resolveLoaderKey(tool);
   const loader = SUITE_LOADERS[loaderKey] ?? SUITE_LOADERS.developer;
 
   const [attempt, setAttempt] = useState(0);
