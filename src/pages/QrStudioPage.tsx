@@ -397,6 +397,7 @@ export const QrStudioPage: React.FC = () => {
                 </div>
               )}
               {qrMode === 'wifi' && (
+                <>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-2">
                     <div>
@@ -430,6 +431,7 @@ export const QrStudioPage: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-500">Each setting is kept separate. The QR code updates automatically as you edit these fields.</p>
+                </>
               )}
               {qrMode === 'email' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
