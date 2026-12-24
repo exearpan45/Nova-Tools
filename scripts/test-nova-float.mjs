@@ -122,7 +122,46 @@ try {
   await click(".launcher");
   assert.equal(await evalInFloat((shadow) => shadow.querySelector(".window").hidden), false, "launcher reopens the panel");
 
-  console.log("✓ NOVA Float browser tests passed: calculator, timer, notes, converter, stopwatch, panel controls and Shadow DOM isolation.");
+  const manifest = JSON.parse(await readFile(resolve(root, "extension/manifest.json"), "utf8"));
+  assert.equal(manifest.manifest_version, 3, "extension uses Manifest V3");
+  assert.deepEqual(manifest.permissions, ["activeTab", "scripting", "storage"], "extension keeps minimal permissions");
+
+  const popupPage = await browser.newPage();
+  await popupPage.addInitScript(() => {
+    Object.defineProperty(window, "chrome", {
+      configurable: true,
+      value: {
+        tabs: { query: async () => [{ id: 17, url: "https://example.com/" }] },
+        scripting: { executeScript: async (options) => { window.__novaFloatInjection = options; } },
+      },
+    });
+    window.close = () => { window.__novaFloatPopupClosed = true; };
+  });
+  await popupPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
+  await popupPage.addScriptTag({ path: resolve(root, "extension/popup.js") });
+  await popupPage.locator("#launch").click();
+  assert.equal(await popupPage.locator("#message").textContent(), "NOVA Float is ready on this page.", "popup reports successful launch");
+  assert.equal(await popupPage.evaluate(() => window.__novaFloatInjection?.target?.tabId), 17, "popup injects into the active tab");
+  assert.deepEqual(await popupPage.evaluate(() => window.__novaFloatInjection?.files), ["content.js"], "popup injects only its local content script");
+  assert.equal(await popupPage.evaluate(() => window.__novaFloatPopupClosed), true, "popup closes after successful launch");
+
+  const restrictedPage = await browser.newPage();
+  await restrictedPage.addInitScript(() => {
+    Object.defineProperty(window, "chrome", {
+      configurable: true,
+      value: {
+        tabs: { query: async () => [{ id: 18, url: "chrome://settings/" }] },
+        scripting: { executeScript: async () => { throw new Error("Must not inject into restricted pages"); } },
+      },
+    });
+  });
+  await restrictedPage.setContent('<button id="launch">Launch</button><p id="message" role="status"></p>');
+  await restrictedPage.addScriptTag({ path: resolve(root, "extension/popup.js") });
+  await restrictedPage.locator("#launch").click();
+  assert.match(await restrictedPage.locator("#message").textContent(), /regular website first/i, "popup explains restricted browser pages");
+  assert.equal(await restrictedPage.locator("#launch").isEnabled(), true, "popup allows retry after a blocked page");
+
+  console.log("✓ NOVA Float browser tests passed: popup launch/restrictions, calculator, timer, notes, converter, stopwatch, panel controls, minimal permissions and Shadow DOM isolation.");
 } finally {
   await browser.close();
   await new Promise((resolveClose, rejectClose) => server.close((error) => error ? rejectClose(error) : resolveClose()));
