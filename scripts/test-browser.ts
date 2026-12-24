@@ -632,11 +632,15 @@ async function run() {
     'User-agent parser should report the active browser environment.');
 
   const playground = await openTool('code-playground');
-  // The preview is intentionally paused on first load; start it before testing its sandboxed output.
+  // The editor starts empty and the preview is paused; load the counter template and run it.
+  await playground.locator('select').selectOption('counter');
+  await page.waitForFunction(() =>
+    (document.querySelector('[data-tool-slug="code-playground"] textarea') as HTMLTextAreaElement | null)?.value.includes('Counter App'),
+    { timeout: 3000 });
   await playground.getByRole('button', { name: 'Run Preview' }).click();
   const playgroundFrame = playground.frameLocator('iframe[title="NOVA Code Playground Preview"]');
-  await playgroundFrame.getByRole('button', { name: 'Clicks: 0' }).click();
-  await playgroundFrame.getByRole('button', { name: 'Clicks: 1' }).waitFor({ state: 'visible' });
+  await playgroundFrame.getByRole('button', { name: '+', exact: true }).click();
+  await playgroundFrame.locator('#num').filter({ hasText: /^1$/ }).waitFor({ state: 'visible', timeout: 10000 });
 
   const fileInspector = await openTool('file-inspector');
   await fileInspector.locator('#file-inspector-input').setInputFiles({
