@@ -82,8 +82,12 @@ async function run() {
 
   // Security response headers are configured at the Vercel edge.
   const vercelConfig = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const generalHeaders = vercelConfig.headers.find(
+    (entry: { source: string }) => entry.source === '/(.*)' || entry.source === '/((?!playground-frame).*)'
+  );
+  assert.ok(generalHeaders, 'vercel.json must define the general security headers entry.');
   const edgeHeaders = new Map<string, string>(
-    vercelConfig.headers.find((entry: { source: string }) => entry.source === '/(.*)').headers.map(
+    generalHeaders.headers.map(
       (header: { key: string; value: string }) => [header.key.toLowerCase(), header.value] as [string, string]
     )
   );
@@ -188,7 +192,7 @@ async function run() {
   assert.match(await serviceWorkerResponse.text(), /const CACHE_NAME = 'nova-tools-v[0-9]+\.[0-9]+-[^']+';/, 'Service worker must use a versioned cache namespace so activation invalidates older cached assets.');
   assert.match(await serviceWorkerResponse.text(), /keys\.filter\(\(key\) => key !== CACHE_NAME\)\.map\(\(key\) => caches\.delete\(key\)\)/, 'Service worker activation must delete every cache namespace except the current one.');
 
-  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the task in your own words.' });
+  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the job' });
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
@@ -196,25 +200,36 @@ async function run() {
   await page.setViewportSize({ width: 1365, height: 900 });
 
   // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
-  const heroSearch = page.getByRole('textbox', { name: 'NOVA Visual Finder search' });
+  const heroSearch = page.getByRole('combobox', { name: 'NOVA Visual Finder search' });
   await heroSearch.fill('image compressor');
-  await page.getByRole('button', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
-  await heroSearch.fill('');
+  await page.getByRole('option', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
+  await page.locator('.nova-hero-finder-wrap button[aria-label="Clear search"]').click();
+  assert.equal(await heroSearch.inputValue(), '', 'The hero search clear button should empty the query.');
 
-  const catalogue = page.getByRole('textbox', { name: 'Search all NOVA tools' });
+  const catalogue = page.locator('#nova-tool-catalogue input[type="search"]');
   await catalogue.fill('word counter');
   await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
   assert.ok(await page.locator('#nova-tool-catalogue').getByRole('heading', { name: /Word Counter/i }).count() > 0,
     'Catalogue search should display the matching registered tool.');
   await catalogue.fill('');
-  await page.getByRole('button', { name: /Load more tools/i }).click();
+  const firstCatalogueCard = await page.locator('#nova-tool-catalogue article').first().getAttribute('data-tool-card');
+  assert.ok(firstCatalogueCard, 'The live catalogue should render a registered tool card.');
+  await page.locator('#nova-tool-catalogue .nova-catalog-pagination button[aria-label="Next catalogue page"]').click();
+  await page.waitForFunction((previous) => {
+    const first = document.querySelector('#nova-tool-catalogue article');
+    return Boolean(first && first.getAttribute('data-tool-card') !== previous);
+  }, firstCatalogueCard, { timeout: 5000 });
+  const nextCatalogueCard = await page.locator('#nova-tool-catalogue article').first().getAttribute('data-tool-card');
   assert.ok(await page.locator('#nova-tool-catalogue article').count() > 12,
-    'Load more should reveal additional tool cards.');
+    'The next catalogue page should show a full page of tool cards.');
+  assert.notEqual(nextCatalogueCard, firstCatalogueCard,
+    'The next catalogue page should reveal additional tool cards.');
 
   const faq = page.locator('details').filter({ has: page.getByText('What is NOVA Tools?', { exact: true }) }).last();
   await faq.locator('summary').click();
   assert.equal(await faq.evaluate((element) => (element as HTMLDetailsElement).open), true,
     'Homepage FAQ should expand when selected.');
+  await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2),
     'Homepage should not overflow horizontally at 390px.');
   await page.setViewportSize({ width: 1365, height: 900 });

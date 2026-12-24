@@ -156,7 +156,7 @@ export const HomePage: React.FC = () => {
               Find the tool{' '}
               <span className="block bg-gradient-to-r from-[#C4B5FD] via-[#7DD3FC] to-[#A78BFA] bg-clip-text text-transparent">that fits the job.</span>
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
+            <p className="mt-3 max-w-xl text-base leading-7 text-slate-300">
               {totalTools} private browser tools for images, PDFs, text, code and daily work. Describe the job — NOVA opens the right tool.
             </p>
             <div className="nova-hero-finder-wrap mt-4 sm:mt-5">
