@@ -18,7 +18,7 @@ interface WindowState {
 const MINI_APP_META: Record<MiniAppId, { title: string; icon: React.ElementType; accent: string }> = {
   calculator: { title: 'Mini Calculator', icon: Calculator, accent: '#06b6d4' },
   notes: { title: 'Quick Notes', icon: StickyNote, accent: '#8b5cf6' },
-  timer: { title: 'Focus Timer', icon: Clock, accent: '#ec4899' },
+  timer: { title: 'Mini Timer', icon: Clock, accent: '#ec4899' },
   color: { title: 'Color Inspector', icon: Palette, accent: '#10b981' },
   converter: { title: 'Unit Converter', icon: ArrowLeftRight, accent: '#f59e0b' },
   stopwatch: { title: 'Mini Stopwatch', icon: Timer, accent: '#0ea5e9' },
@@ -639,64 +639,173 @@ const MiniScratchpadBody: React.FC = () => {
   );
 };
 
-export const NovaFloatManager: React.FC = () => {
-  const { openMiniApps, closeMiniApp } = useNova();
-  const [activeApp, setActiveApp] = useState<MiniAppId>('calculator');
+export const MiniAppsManager: React.FC = () => {
+  const { openMiniApps, openMiniApp, closeMiniApp } = useNova();
+  const [windows, setWindows] = useState<Partial<Record<MiniAppId, WindowState>>>({});
+  const dragRef = useRef<{
+    id: MiniAppId;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
 
   useEffect(() => {
-    if (openMiniApps.length > 0) {
-      setActiveApp(openMiniApps[openMiniApps.length - 1]);
-    }
+    setWindows((prev) => {
+      const next = { ...prev };
+      openMiniApps.forEach((id, idx) => {
+        if (!next[id]) {
+          const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+          const baseX = Math.max(16, vw - 356 - idx * 24);
+          const baseY = 84 + idx * 28;
+          next[id] = { x: baseX, y: baseY, minimized: false, maximized: false };
+        }
+      });
+      return next;
+    });
   }, [openMiniApps]);
 
-  const closeFloat = () => {
-    openMiniApps.forEach((id) => closeMiniApp(id));
-  };
-
-  const renderBody = () => {
-    switch (activeApp) {
-      case 'calculator': return <MiniCalculatorBody />;
-      case 'notes': return <MiniNotesBody />;
-      case 'timer': return <MiniTimerBody />;
-      case 'color': return <MiniColorBody />;
-      case 'converter': return <MiniConverterBody />;
-      case 'stopwatch': return <MiniStopwatchBody />;
-      case 'scratchpad': return <MiniScratchpadBody />;
-      default: return <MiniCalculatorBody />;
-    }
-  };
-
-  const meta = MINI_APP_META[activeApp];
-  const ActiveIcon = meta.icon;
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const nextX = Math.min(Math.max(8, drag.origX + (e.clientX - drag.startX)), Math.max(8, vw - 330));
+      const nextY = Math.min(Math.max(8, drag.origY + (e.clientY - drag.startY)), Math.max(8, vh - 120));
+      setWindows((prev) => ({
+        ...prev,
+        [drag.id]: {
+          ...(prev[drag.id] || { x: 24, y: 84, minimized: false, maximized: false }),
+          x: nextX,
+          y: nextY,
+        },
+      }));
+    };
+    const onPointerUp = () => {
+      dragRef.current = null;
+    };
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
 
   if (openMiniApps.length === 0) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[60]" data-nova-float-root>
-      <section
-        role="dialog"
-        aria-modal="false"
-        aria-label="NOVA Float workspace"
-        className="pointer-events-auto fixed left-3 right-3 top-[4.25rem] flex w-auto max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-2xl border border-violet-400/25 bg-slate-950 text-slate-100 shadow-2xl shadow-black/50 sm:left-auto sm:right-6 sm:w-[390px] md:top-[6.25rem] md:max-h-[calc(100dvh-7.25rem)]"
-      >
-          <header className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-slate-900 to-violet-950/50 px-3.5 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-violet-300/20 bg-violet-400/10 text-sm font-black text-violet-200">N</span>
-            <div className="min-w-0 flex-1"><p className="text-[11px] font-extrabold tracking-[0.16em]">NOVA <span className="text-violet-300">FLOAT</span></p><p className="text-[10px] text-slate-400">Small tools. Stay in your flow.</p></div>
-            <button type="button" onClick={closeFloat} className="rounded-lg px-2.5 py-1.5 text-lg leading-none text-slate-400 hover:bg-rose-500/15 hover:text-rose-300" aria-label="Close NOVA Float">×</button>
-          </header>
-          <nav className="flex gap-1.5 overflow-x-auto border-b border-white/10 px-2.5 py-2 [scrollbar-width:none]" aria-label="NOVA Float apps">
-            {(Object.keys(MINI_APP_META) as MiniAppId[]).map((id) => {
-              const item = MINI_APP_META[id];
-              const Icon = item.icon;
-              return <button key={id} type="button" onClick={() => setActiveApp(id)} aria-pressed={activeApp === id} className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-2 text-[10px] font-semibold transition ${activeApp === id ? 'border-violet-400/40 bg-violet-500/20 text-violet-100' : 'border-transparent text-slate-400 hover:bg-white/5 hover:text-slate-200'}`}><Icon className="h-3 w-3" />{item.title.replace(/^Mini /, '')}</button>;
-            })}
-          </nav>
-          <div className="min-h-0 overflow-y-auto p-3.5" key={activeApp}>
-            <div className="mb-3 flex items-center gap-2"><ActiveIcon className="h-4 w-4" style={{ color: meta.accent }} /><h2 className="text-sm font-bold text-white">{meta.title.replace(/^Mini /, '')}</h2></div>
-            {renderBody()}
+    <div className="pointer-events-none fixed inset-0 z-40">
+      {openMiniApps.map((id, stackIdx) => {
+        const meta = MINI_APP_META[id];
+        const Icon = meta.icon;
+        const win = windows[id] || { x: 32, y: 84, minimized: false, maximized: false };
+
+        const renderBody = () => {
+          switch (id) {
+            case 'calculator':
+              return <MiniCalculatorBody />;
+            case 'notes':
+              return <MiniNotesBody />;
+            case 'timer':
+              return <MiniTimerBody />;
+            case 'color':
+              return <MiniColorBody />;
+            case 'converter':
+              return <MiniConverterBody />;
+            case 'stopwatch':
+              return <MiniStopwatchBody />;
+            case 'scratchpad':
+              return <MiniScratchpadBody />;
+          }
+        };
+
+        return (
+          <div
+            key={id}
+            onPointerDown={() => openMiniApp(id)}
+            style={
+              win.maximized
+                ? { zIndex: 45 + stackIdx }
+                : {
+                    zIndex: 45 + stackIdx,
+                    ['--win-x' as any]: `${win.x}px`,
+                    ['--win-y' as any]: `${win.y}px`,
+                  }
+            }
+            className={`pointer-events-auto shadow-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl overflow-hidden flex flex-col transition-shadow ${
+              win.maximized
+                ? 'fixed inset-4 sm:inset-auto sm:top-20 sm:right-6 sm:w-[460px]'
+                : 'fixed bottom-20 left-3 right-3 sm:bottom-auto sm:right-auto sm:w-[330px] sm:[left:var(--win-x)] sm:[top:var(--win-y)]'
+            }`}
+          >
+            {/* Draggable Window Titlebar */}
+            <div
+              onPointerDown={(e) => {
+                if (window.innerWidth < 640 || win.maximized) return;
+                if ((e.target as HTMLElement).closest('button')) return;
+                dragRef.current = {
+                  id,
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  origX: win.x,
+                  origY: win.y,
+                };
+              }}
+              className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/80 flex items-center justify-between gap-2 sm:cursor-move select-none"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <div
+                  className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: `${meta.accent}20`, color: meta.accent }}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{meta.title}</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWindows((prev) => ({
+                      ...prev,
+                      [id]: { ...win, minimized: !win.minimized },
+                    }))
+                  }
+                  className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800"
+                  aria-label={win.minimized ? 'Restore mini app' : 'Minimize mini app'}
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWindows((prev) => ({
+                      ...prev,
+                      [id]: { ...win, maximized: !win.maximized, minimized: false },
+                    }))
+                  }
+                  className="hidden sm:inline-flex p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800"
+                  aria-label={win.maximized ? 'Restore size' : 'Expand mini app'}
+                >
+                  {win.maximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => closeMiniApp(id)}
+                  className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10"
+                  aria-label={`Close ${meta.title}`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {!win.minimized && <div className="p-3.5">{renderBody()}</div>}
           </div>
-          <footer className="border-t border-white/10 px-3 py-2 text-center text-[9px] text-slate-500">NOVA Float · Lightweight workspace · Saved locally on this device</footer>
-        </section>
+        );
+      })}
     </div>
   );
 };
