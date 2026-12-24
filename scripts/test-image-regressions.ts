@@ -5,6 +5,7 @@
  * Run: npx tsx scripts/test-image-regressions.ts
  */
 import assert from 'node:assert/strict';
+import { getImageTargetBytes } from '../src/utils/imageCompression';
 import {
   extractPaletteFromImageData,
   paletteColorFromRgb,
@@ -24,6 +25,15 @@ const ok = (label: string, condition: boolean) => {
 };
 
 console.log('Image regression tests');
+
+assert.equal(getImageTargetBytes('', 'KB'), null, 'empty target input remains empty while editing');
+assert.equal(getImageTargetBytes('1', 'KB'), 1024, 'a one-kilobyte target is accepted');
+assert.equal(getImageTargetBytes('100', 'KB'), 102400, 'a 100-kilobyte target is accepted');
+assert.equal(getImageTargetBytes('0.5', 'MB'), 524288, 'decimal megabyte targets are accepted');
+assert.equal(getImageTargetBytes('0', 'KB'), null, 'zero is not a valid compression target');
+assert.equal(getImageTargetBytes('abc', 'KB'), null, 'non-numeric targets are rejected');
+checks += 6;
+console.log('ok   target-size input accepts clearing, whole values and decimals without coercing keystrokes');
 
 for (let value = 0; value <= 255; value += 1) {
   const quantized = quantizePaletteChannel(value);
