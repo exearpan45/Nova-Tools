@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import {
   QrCode, Wifi, Mail, Phone, User, MapPin, Link2, Type,
   Download, Printer, Camera, CameraOff, Barcode, Layers, AlertTriangle,
-  Check, Copy, FileArchive, Trash2, Upload
+  Check, Copy, FileArchive, Trash2, Upload, Eye, EyeOff
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
@@ -15,6 +15,7 @@ import { getCameraErrorMessage } from '../utils/cameraErrors';
 type QrMode = 'url' | 'text' | 'wifi' | 'email' | 'phone' | 'vcard' | 'geo';
 type StudioSection = 'single' | 'batch' | 'barcode' | 'scanner';
 
+const escapeWifiValue = (value: string) => value.replace(/([\\;,:\"])/g, '\\$1');
 
 export const QrStudioPage: React.FC = () => {
   const { triggerSound, pushNotification } = useNova();
@@ -29,6 +30,7 @@ export const QrStudioPage: React.FC = () => {
   const [wifiSsid, setWifiSsid] = useState('Office_Guest');
   const [wifiPass, setWifiPass] = useState('secure-pass-2026');
   const [wifiSec, setWifiSec] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
+  const [showWifiPass, setShowWifiPass] = useState(false);
   const [emailTo, setEmailTo] = useState('hello@example.com');
   const [emailSubj, setEmailSubj] = useState('Quick Question');
   const [phoneNum, setPhoneNum] = useState('+15551234567');
@@ -76,7 +78,9 @@ export const QrStudioPage: React.FC = () => {
       case 'text':
         return textVal;
       case 'wifi':
-        return `WIFI:T:${wifiSec};S:${wifiSsid};P:${wifiSec === 'nopass' ? '' : wifiPass};;`;
+        return wifiSsid.trim()
+          ? `WIFI:T:${wifiSec};S:${escapeWifiValue(wifiSsid.trim())};P:${wifiSec === 'nopass' ? '' : escapeWifiValue(wifiPass)};;`
+          : '';
       case 'email':
         return `mailto:${emailTo.trim()}?subject=${encodeURIComponent(emailSubj)}`;
       case 'phone':
@@ -306,14 +310,14 @@ export const QrStudioPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 animate-page-enter">
+    <div className="w-full min-w-0 max-w-full space-y-5 sm:space-y-6 animate-page-enter">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
+      <div className="flex min-w-0 flex-col xl:flex-row xl:items-end justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="min-w-0">
           <span className="text-xs font-semibold text-teal-600 dark:text-teal-400">
             NOVA QR & Barcode Studio
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight mt-0.5">
+          <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight mt-0.5 break-words">
             QR Generator, Barcodes & Scanner
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -322,7 +326,7 @@ export const QrStudioPage: React.FC = () => {
         </div>
 
         {/* Studio Section Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 self-start">
+        <div className="grid w-full grid-cols-2 gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 sm:flex sm:w-auto sm:flex-wrap xl:shrink-0">
           {[
             { id: 'single', label: 'QR Builder', icon: QrCode },
             { id: 'batch', label: 'Batch & Print', icon: Layers },
@@ -338,7 +342,7 @@ export const QrStudioPage: React.FC = () => {
                   if (tab.id !== 'scanner') stopCamera();
                   setSection(tab.id as StudioSection);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                className={`inline-flex min-w-0 min-h-10 items-center justify-center gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-colors ${
                   section === tab.id
                     ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-300 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400'
@@ -354,10 +358,10 @@ export const QrStudioPage: React.FC = () => {
 
       {/* SECTION 1: SINGLE QR BUILDER */}
       {section === 'single' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-5">
+        <div className="grid min-w-0 grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 items-start">
+          <div className="min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-5">
             {/* QR Type Selector */}
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
               {qrModes.map((m) => {
                 const Icon = m.icon;
                 return (
@@ -365,7 +369,7 @@ export const QrStudioPage: React.FC = () => {
                     key={m.id}
                     type="button"
                     onClick={() => setQrMode(m.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    className={`inline-flex min-w-0 min-h-11 items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                       qrMode === m.id
                         ? 'bg-teal-600 text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -379,7 +383,7 @@ export const QrStudioPage: React.FC = () => {
             </div>
 
             {/* Dynamic Inputs */}
-            <div className="space-y-3 text-xs">
+            <div className="space-y-4 text-sm">
               {qrMode === 'url' && (
                 <div>
                   <label className="text-slate-400 block mb-1">Website URL</label>
@@ -393,24 +397,39 @@ export const QrStudioPage: React.FC = () => {
                 </div>
               )}
               {qrMode === 'wifi' && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div>
-                    <label className="text-slate-400 block mb-1">Network Name (SSID)</label>
-                    <input type="text" value={wifiSsid} onChange={(e) => setWifiSsid(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Network name</label>
+                      <p className="text-[11px] text-slate-500">SSID shown on your Wi-Fi network</p>
+                    </div>
+                    <input type="text" autoComplete="off" value={wifiSsid} onChange={(e) => setWifiSsid(e.target.value)} placeholder="e.g. Home Wi-Fi" className="w-full min-w-0 min-h-11 px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
                   </div>
-                  <div>
-                    <label className="text-slate-400 block mb-1">Password</label>
-                    <input type="text" value={wifiPass} onChange={(e) => setWifiPass(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800" />
+                  <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Wi-Fi password</label>
+                      <p className="text-[11px] text-slate-500">Not needed for an open network</p>
+                    </div>
+                    <div className="relative">
+                      <input type={showWifiPass ? 'text' : 'password'} autoComplete="new-password" value={wifiPass} onChange={(e) => setWifiPass(e.target.value)} disabled={wifiSec === 'nopass'} placeholder="Enter network password" className="w-full min-w-0 min-h-11 px-3 pr-11 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm disabled:opacity-50" />
+                      <button type="button" onClick={() => setShowWifiPass((value) => !value)} disabled={wifiSec === 'nopass'} aria-label={showWifiPass ? 'Hide Wi-Fi password' : 'Show Wi-Fi password'} className="absolute inset-y-0 right-0 px-3 text-slate-500 disabled:opacity-40">
+                        {showWifiPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-slate-400 block mb-1">Security</label>
-                    <select value={wifiSec} onChange={(e) => setWifiSec(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
-                      <option value="WPA">WPA/WPA2</option>
+                  <div className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">Security type</label>
+                      <p className="text-[11px] text-slate-500">Choose how the network is protected</p>
+                    </div>
+                    <select value={wifiSec} onChange={(e) => setWifiSec(e.target.value as 'WPA' | 'WEP' | 'nopass')} className="w-full min-w-0 min-h-11 px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+                      <option value="WPA">WPA / WPA2 / WPA3</option>
                       <option value="WEP">WEP</option>
-                      <option value="nopass">Open (No Password)</option>
+                      <option value="nopass">Open — no password</option>
                     </select>
                   </div>
                 </div>
+                <p className="text-[11px] text-slate-500">Each setting is kept separate. The QR code updates automatically as you edit these fields.</p>
               )}
               {qrMode === 'email' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -461,7 +480,7 @@ export const QrStudioPage: React.FC = () => {
             </div>
 
             {/* Styling & Logo Overlay */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800/70 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/70 text-xs">
               <div>
                 <label className="text-slate-400 block mb-1">Foreground</label>
                 <input type="color" value={fgColor} onChange={(e) => setFgColor(e.target.value)} className="w-full h-9 rounded-lg cursor-pointer" />
@@ -532,14 +551,14 @@ export const QrStudioPage: React.FC = () => {
           </div>
 
           {/* Preview & Export */}
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center space-y-5">
+          <div className="w-full min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center space-y-5">
             {qrPngUrl ? (
               <>
-                <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" style={{ backgroundColor: bgColor }}>
-                  <img src={qrPngUrl} alt="Generated QR code" className="w-60 h-60 object-contain" />
+                <div className="w-full max-w-[min(100%,18rem)] p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" style={{ backgroundColor: bgColor }}>
+                  <img src={qrPngUrl} alt="Generated QR code" className="w-full aspect-square object-contain" />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <div className="flex w-full flex-wrap items-center justify-center gap-2">
                   <a
                     href={qrPngUrl}
                     download={`nova-qr-${qrMode}.png`}
@@ -645,8 +664,8 @@ export const QrStudioPage: React.FC = () => {
 
       {/* SECTION 3: CODE 128 BARCODE GENERATOR */}
       {section === 'barcode' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4 text-xs">
+        <div className="grid min-w-0 grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
+          <div className="min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4 text-sm">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Code 128B Linear Barcode Generator</h2>
             <div>
               <label className="text-slate-400 block mb-1">Barcode Payload (ASCII)</label>
@@ -673,7 +692,7 @@ export const QrStudioPage: React.FC = () => {
             )}
           </div>
 
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center justify-center space-y-4">
+          <div className="min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center justify-center space-y-4">
             {barcodeResult.svg ? (
               <>
                 <iframe
@@ -707,7 +726,7 @@ export const QrStudioPage: React.FC = () => {
 
       {/* SECTION 4: CAMERA QR SCANNER */}
       {section === 'scanner' && (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 max-w-2xl mx-auto space-y-4">
+        <div className="w-full max-w-2xl min-w-0 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 mx-auto space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Camera QR & Barcode Scanner</h2>
