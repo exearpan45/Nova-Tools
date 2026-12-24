@@ -940,3 +940,112 @@ html.light .nova-hero-privacy { color: #475569 !important; }
     transition-property: border-color, box-shadow !important;
   }
 }
+
+
+/* Mini Apps: lightweight glass workspace styling (scoped to the original windows). */
+.mini-app-window {
+  isolation: isolate;
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(245,247,255,.76));
+  border-color: rgba(148,163,184,.34);
+  box-shadow:
+    0 22px 58px rgba(15,23,42,.18),
+    0 4px 14px rgba(15,23,42,.08),
+    inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  animation: mini-app-enter .32s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin: top right;
+  transition: box-shadow .22s ease, border-color .22s ease, background .22s ease;
+}
+.dark .mini-app-window {
+  background: linear-gradient(145deg, rgba(19,29,53,.88), rgba(10,17,34,.86));
+  border-color: rgba(148,163,255,.2);
+  box-shadow:
+    0 24px 64px rgba(0,0,0,.42),
+    0 4px 18px rgba(5,10,25,.28),
+    inset 0 1px 0 rgba(255,255,255,.09);
+}
+.mini-app-window:hover {
+  border-color: color-mix(in srgb, var(--win-accent, #8b5cf6) 48%, transparent);
+  box-shadow: 0 26px 68px rgba(15,23,42,.22), 0 0 0 1px color-mix(in srgb, var(--win-accent, #8b5cf6) 12%, transparent);
+}
+.dark .mini-app-window:hover {
+  box-shadow: 0 26px 68px rgba(0,0,0,.48), 0 0 28px color-mix(in srgb, var(--win-accent, #8b5cf6) 13%, transparent);
+}
+.mini-app-titlebar {
+  background: linear-gradient(110deg, rgba(255,255,255,.78), rgba(241,245,249,.58));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.dark .mini-app-titlebar {
+  background: linear-gradient(110deg, rgba(30,41,70,.78), rgba(13,20,39,.72));
+}
+.mini-app-titlebar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--win-accent, #8b5cf6), transparent);
+  opacity: .42;
+  pointer-events: none;
+}
+.mini-app-titlebar { position: relative; }
+.mini-app-app-icon {
+  background: color-mix(in srgb, var(--win-accent, #8b5cf6) 13%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 18px color-mix(in srgb, var(--win-accent, #8b5cf6) 12%, transparent);
+}
+.mini-app-content {
+  background: linear-gradient(155deg, rgba(255,255,255,.22), transparent 55%);
+}
+.dark .mini-app-content {
+  background: linear-gradient(155deg, rgba(148,163,255,.035), transparent 55%);
+}
+.mini-app-content input:not([type="color"]),
+.mini-app-content textarea,
+.mini-app-content select {
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.mini-app-content input:not([type="color"]):focus,
+.mini-app-content textarea:focus,
+.mini-app-content select:focus {
+  border-color: color-mix(in srgb, var(--win-accent, #8b5cf6) 58%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--win-accent, #8b5cf6) 13%, transparent);
+}
+.mini-app-content button {
+  transition: transform .16s ease, box-shadow .18s ease, border-color .18s ease, filter .18s ease;
+}
+.mini-app-content button:not(:disabled):hover {
+  filter: brightness(1.045);
+}
+.mini-app-content button:not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+}
+.mini-app-window button:focus-visible,
+.mini-app-content input:focus-visible,
+.mini-app-content textarea:focus-visible,
+.mini-app-content select:focus-visible {
+  outline: 2px solid var(--win-accent, #8b5cf6);
+  outline-offset: 2px;
+}
+@keyframes mini-app-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-app-window,
+  .mini-app-content button,
+  .mini-app-content input,
+  .mini-app-content textarea,
+  .mini-app-content select {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 639px) {
+  .mini-app-window {
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    backdrop-filter: blur(12px) saturate(125%);
+  }
+}
