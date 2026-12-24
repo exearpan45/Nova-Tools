@@ -327,7 +327,7 @@ async function run() {
   };
   const assertTextOutput = async (slug: string, sourceText: string, expected: string) => {
     const workspace = await openTool(slug);
-    const input = workspace.locator('textarea[placeholder="Paste or type your text here..."]');
+    const input = workspace.locator('textarea:not([readonly])').first();
     await input.fill(sourceText);
     const output = workspace.locator('textarea[readonly]').first();
     await page.waitForFunction(
