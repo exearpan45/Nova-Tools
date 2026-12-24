@@ -638,7 +638,9 @@ async function run() {
     (document.querySelector('[data-tool-slug="code-playground"] textarea') as HTMLTextAreaElement | null)?.value.includes('Counter App'),
     { timeout: 3000 });
   await playground.getByRole('button', { name: 'Run Preview' }).click();
-  const playgroundFrame = playground.frameLocator('iframe[title="NOVA Code Playground Preview"]');
+  const playgroundFrame = playground
+    .frameLocator('iframe[title="NOVA Code Playground Preview"]')
+    .frameLocator('iframe[title="Playground website preview"]');
   await playgroundFrame.getByRole('button', { name: '+', exact: true }).click();
   await playgroundFrame.locator('#num').filter({ hasText: /^1$/ }).waitFor({ state: 'visible', timeout: 10000 });
 
