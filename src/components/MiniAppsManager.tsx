@@ -18,7 +18,7 @@ interface WindowState {
 const MINI_APP_META: Record<MiniAppId, { title: string; icon: React.ElementType; accent: string }> = {
   calculator: { title: 'Mini Calculator', icon: Calculator, accent: '#06b6d4' },
   notes: { title: 'Quick Notes', icon: StickyNote, accent: '#8b5cf6' },
-  timer: { title: 'Mini Timer', icon: Clock, accent: '#ec4899' },
+  timer: { title: 'Focus Timer', icon: Clock, accent: '#ec4899' },
   color: { title: 'Color Inspector', icon: Palette, accent: '#10b981' },
   converter: { title: 'Unit Converter', icon: ArrowLeftRight, accent: '#f59e0b' },
   stopwatch: { title: 'Mini Stopwatch', icon: Timer, accent: '#0ea5e9' },
