@@ -8,7 +8,7 @@ import { MobileNav } from './components/MobileNav';
 import { Footer } from './components/Footer';
 // Defer optional workspace overlays until the visitor opens them.
 const GlobalSearchModal = React.lazy(() => import('./components/GlobalSearchModal').then((module) => ({ default: module.GlobalSearchModal })));
-const NovaFloatManager = React.lazy(() => import('./components/MiniAppsManager').then((module) => ({ default: module.NovaFloatManager })));
+const MiniAppsManager = React.lazy(() => import('./components/MiniAppsManager').then((module) => ({ default: module.MiniAppsManager })));
 const ExperienceModals = React.lazy(() => import('./components/ExperienceModals').then((module) => ({ default: module.ExperienceModals })));
 import { SmartDropZone } from './components/SmartDropZone';
 import { FeedbackProvider } from './feedback/FeedbackProvider';
@@ -113,6 +113,7 @@ const AppContent: React.FC = () => {
     navigate,
     sidebarCollapsed,
     searchOpen,
+    openMiniApps,
     tourOpen,
     shortcutsOpen,
     notificationsOpen,
@@ -404,7 +405,7 @@ const AppContent: React.FC = () => {
       {/* Optional overlays are downloaded only when the visitor opens them. */}
       <React.Suspense fallback={null}>
         {searchOpen && <GlobalSearchModal />}
-        <NovaFloatManager />
+        {openMiniApps.length > 0 && <MiniAppsManager />}
         {(tourOpen || shortcutsOpen || notificationsOpen) && <ExperienceModals />}
       </React.Suspense>
 
