@@ -150,34 +150,29 @@ async function run() {
       const root = document.querySelector('[data-tool-slug]');
       if (!(root instanceof HTMLElement)) return { controls: ['missing workspace'], buttons: [] };
       const workspaceRoot: HTMLElement = root;
-      function hasName(element: Element): boolean {
-        if ((element.getAttribute('aria-label') || '').trim()) return true;
-        const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
-        if (labelledBy && labelledBy.split(/\\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim())) return true;
-        const wrappingLabel = element.closest('label');
-        if (wrappingLabel && (wrappingLabel.textContent || '').trim()) return true;
-        if (element.id) {
-          const label = workspaceRoot.querySelector(`label[for="${CSS.escape(element.id)}"]`);
-          if (label && (label.textContent || '').trim()) return true;
-        }
-        return false;
-      }
-      function isHidden(element: Element): boolean {
-        const style = window.getComputedStyle(element);
-        return element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden';
-      }
       const controls = Array.from(root.querySelectorAll('input:not([type="hidden"]), select, textarea'))
         .filter((element) => {
-          if (!(element instanceof HTMLElement) || isHidden(element)) return false;
+          const style = window.getComputedStyle(element);
+          if (!(element instanceof HTMLElement) || element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden') return false;
           if (element instanceof HTMLInputElement && ['submit', 'button', 'reset'].includes(element.type) && element.value.trim()) return false;
-          return !hasName(element);
+          const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
+          const hasLabelledBy = labelledBy && labelledBy.split(/\\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim());
+          const wrappingLabel = element.closest('label');
+          const explicitLabel = element.id ? workspaceRoot.querySelector(`label[for="${CSS.escape(element.id)}"]`) : null;
+          return !((element.getAttribute('aria-label') || '').trim() || hasLabelledBy ||
+            (wrappingLabel && (wrappingLabel.textContent || '').trim()) ||
+            (explicitLabel && (explicitLabel.textContent || '').trim()));
         })
         .map((element) => `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}${element.getAttribute('name') ? `[name=${element.getAttribute('name')}]` : ''}`);
       const buttons = Array.from(root.querySelectorAll('button'))
         .filter((element) => {
-          if (isHidden(element)) return false;
+          const style = window.getComputedStyle(element);
+          if (element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden') return false;
           if ((element.textContent || '').trim()) return false;
-          return !hasName(element);
+          const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
+          const hasLabelledBy = labelledBy && labelledBy.split(/\\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim());
+          return !((element.getAttribute('aria-label') || '').trim() || hasLabelledBy ||
+            (element.closest('label') && (element.closest('label')?.textContent || '').trim()));
         })
         .map((element) => element.id || element.getAttribute('title') || element.className.slice(0, 48));
       return { controls, buttons };
