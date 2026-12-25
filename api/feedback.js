@@ -164,26 +164,95 @@ async function feedbackNotificationPreferences() {
   }
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function feedbackCategoryLabel(value) {
+  const labels = {
+    general: "General feedback", bug: "Bug report", feature: "Feature request",
+    praise: "Praise", other: "Other",
+    "found-what-i-needed": "Found what I needed", "missing-tool": "Missing tool",
+    "too-slow": "Performance", confusing: "Ease of use", privacy: "Privacy",
+  };
+  return labels[value] || String(value || "Not specified").replace(/[-_]+/g, " ");
+}
+
 async function sendFeedbackNotification(details) {
   const apiKey = clean(env.RESEND_API_KEY, 500);
   if (!apiKey) return false;
   const preferences = await feedbackNotificationPreferences();
   if (!preferences.enabled || !preferences.email) return false;
+
   const from = clean(env.RESEND_FROM_EMAIL, 254) || "NOVA Tools <onboarding@resend.dev>";
+  const isTool = details.type === "tool";
+  const title = isTool ? "New tool feedback" : "New website feedback";
+  const rating = Math.max(1, Math.min(5, Number(details.rating) || 1));
+  const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+  const ratingLabel = isTool ? "Tool rating" : "Website helpfulness";
+  const submittedDate = new Date(details.submittedAt);
+  const formattedDate = Number.isNaN(submittedDate.getTime())
+    ? String(details.submittedAt || "Not available")
+    : submittedDate.toLocaleString("en-IN", {
+      dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
+    }) + " IST";
+  const safeSection = escapeHtml(details.section || "Website");
+  const safeCategory = escapeHtml(feedbackCategoryLabel(details.category));
+  const safeComment = escapeHtml(details.comment || "No written comment was provided.");
+  const safePage = escapeHtml(details.pagePath || "/");
+  const safeDevice = escapeHtml(details.device || "Unknown");
+  const safeDate = escapeHtml(formattedDate);
+  const safeStars = escapeHtml(stars);
+  const safeRating = escapeHtml(rating + " / 5");
+  const safeTitle = escapeHtml(title);
+
   const text = [
-    "New feedback received on NOVA Tools",
-    "",
-    "Type: " + details.type,
-    "Rating: " + details.rating + " / 5",
-    "Section: " + details.section,
-    "Feedback category: " + (details.category || "Not specified"),
-    "Comment: " + (details.comment || "No written comment"),
-    "Page: " + details.pagePath,
-    "Device: " + details.device,
-    "Submitted: " + details.submittedAt,
-    "",
+    "NOVA TOOLS — FEEDBACK CENTER", title, "",
+    ratingLabel + ": " + rating + " / 5 " + stars,
+    "Section: " + (details.section || "Website"),
+    "Category: " + feedbackCategoryLabel(details.category),
+    "Comment: " + (details.comment || "No written comment was provided."),
+    "Page: " + (details.pagePath || "/"),
+    "Device: " + (details.device || "Unknown"),
+    "Submitted: " + formattedDate, "",
     "Visitor identifiers and IP addresses are intentionally excluded.",
+    "Created and maintained by ARPAN GOSWAMI",
   ].join("\n");
+
+  const html = [
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>',
+    safeTitle,
+    '</title></head><body style="margin:0;padding:0;background:#f3f5fa;font-family:Arial,Helvetica,sans-serif;color:#182033;">',
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">A visitor shared feedback about NOVA Tools. Review the rating and comment.</div>',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f5fa;padding:28px 12px;"><tr><td align="center">',
+    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e5e9f2;border-radius:18px;overflow:hidden;">',
+    '<tr><td style="padding:26px 30px;background:#101522;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>',
+    '<td width="48"><div style="width:42px;height:42px;line-height:42px;text-align:center;border-radius:13px;background:#7958f5;color:#fff;font-size:24px;font-weight:800;">N</div></td>',
+    '<td style="padding-left:12px;"><div style="font-size:16px;letter-spacing:2px;font-weight:800;color:#fff;">NOVA TOOLS</div><div style="margin-top:4px;font-size:10px;letter-spacing:2px;color:#aeb8d2;">FEEDBACK CENTER</div></td>',
+    '<td align="right"><span style="display:inline-block;padding:6px 10px;border:1px solid #3b876c;border-radius:20px;color:#9be4c1;font-size:10px;font-weight:700;">NEW</span></td>',
+    '</tr></table><div style="margin-top:27px;font-size:25px;line-height:32px;font-weight:750;color:#fff;">', safeTitle,
+    '</div><div style="margin-top:7px;font-size:13px;line-height:21px;color:#b8c2d8;">A visitor has submitted feedback. Here are the details.</div></td></tr>',
+    '<tr><td style="padding:26px 30px 10px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.4px;color:#7b8498;text-transform:uppercase;">',
+    ratingLabel,
+    '</div><div style="margin-top:8px;font-size:25px;letter-spacing:3px;color:#e5a329;">', safeStars,
+    '<span style="padding-left:10px;font-size:14px;font-weight:700;letter-spacing:0;color:#263149;">', safeRating, '</span></div></td></tr>',
+    '<tr><td style="padding:16px 30px 8px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.4px;color:#7b8498;text-transform:uppercase;margin-bottom:12px;">Submission details</div>',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8ebf2;border-radius:12px;">',
+    '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;">', isTool ? "Tool" : "Page section", '</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:700;color:#202a40;overflow-wrap:anywhere;">', safeSection, '</td></tr>',
+    '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;">Category</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:700;color:#202a40;">', safeCategory, '</td></tr>',
+    '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;">Device</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:700;color:#202a40;">', safeDevice, '</td></tr>',
+    '<tr><td style="padding:13px 15px;font-size:13px;color:#778196;">Submitted</td><td align="right" style="padding:13px 15px;font-size:13px;font-weight:700;color:#202a40;">', safeDate, '</td></tr></table></td></tr>',
+    '<tr><td style="padding:18px 30px 26px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.4px;color:#7b8498;text-transform:uppercase;margin-bottom:10px;">Visitor comment</div>',
+    '<div style="padding:16px 17px;background:#f6f7fb;border:1px solid #e9ecf4;border-radius:12px;font-size:14px;line-height:23px;color:#29344b;white-space:pre-wrap;overflow-wrap:anywhere;">', safeComment,
+    '</div><div style="margin-top:15px;font-size:12px;line-height:19px;color:#778196;">Page: <span style="color:#39445b;overflow-wrap:anywhere;">', safePage, '</span></div></td></tr>',
+    '<tr><td style="padding:21px 30px;background:#101522;text-align:center;"><div style="font-size:13px;font-weight:800;letter-spacing:2px;color:#fff;">NOVA TOOLS</div>',
+    '<div style="margin-top:7px;font-size:11px;color:#b1bad0;">Created and maintained by ARPAN GOSWAMI</div><div style="margin-top:12px;font-size:10px;line-height:16px;color:#8994ad;">Automated notification · Visitor identifiers and IP addresses are intentionally excluded.</div></td></tr>',
+    '</table><div style="max-width:560px;padding:15px 8px 0;font-size:10px;line-height:16px;color:#929bad;text-align:center;">You received this message because NOVA Tools feedback notifications are enabled for your admin inbox.</div>',
+    '</td></tr></table></body></html>',
+  ].join("");
+
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -191,8 +260,9 @@ async function sendFeedbackNotification(details) {
       body: JSON.stringify({
         from,
         to: [preferences.email],
-        subject: "[NOVA Tools] New " + details.type + " feedback",
+        subject: "[NOVA Tools] New " + details.type + " feedback · " + rating + "/5",
         text,
+        html,
       }),
       signal: AbortSignal.timeout(7000),
     });
