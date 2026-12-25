@@ -116,6 +116,7 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
+                aria-label="Chart title"
                 value={chartTitle}
                 onChange={(e) => setChartTitle(e.target.value)}
                 placeholder="Chart Title"
@@ -480,6 +481,7 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
               </span>
               {toolSlug === 'column-extractor' && parsedData.headers.length > 0 && (
                 <select
+                  aria-label="Column to extract"
                   value={selectedColumn}
                   onChange={(e) => setSelectedColumn(e.target.value)}
                   className="px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
@@ -493,6 +495,7 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
               )}
             </div>
             <textarea
+              aria-label="Input CSV or text data"
               value={csvInput}
               onChange={(e) => setCsvInput(e.target.value)}
               className="w-full h-80 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
@@ -506,6 +509,7 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Result</span>
               <button
+                type="button"
                 onClick={() => handleCopy(resultText)}
                 disabled={!resultText || Boolean(parsedData.error)}
                 className="text-xs flex items-center gap-1.5 text-purple-600 dark:text-purple-400 hover:underline font-medium disabled:opacity-40"
@@ -516,6 +520,9 @@ export const DataTools: React.FC<DataProps> = ({ toolSlug }) => {
             </div>
             <textarea
               readOnly
+              data-action="output"
+              aria-live="polite"
+              aria-label="Transformed data result"
               value={resultText}
               className="w-full h-80 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-purple-600 dark:text-purple-400"
             />

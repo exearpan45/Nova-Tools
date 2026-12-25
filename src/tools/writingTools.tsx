@@ -114,32 +114,40 @@ export const WritingTools: React.FC<WritingProps> = ({ toolSlug }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1" role="toolbar" aria-label="Markdown formatting tools">
               <button
+                type="button"
                 onClick={() => insertSnippet('**', '**')}
                 className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 title="Bold"
+                aria-label="Insert bold text"
               >
                 <Bold className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={() => insertSnippet('*', '*')}
                 className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 title="Italic"
+                aria-label="Insert italic text"
               >
                 <Italic className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={() => insertSnippet('> ')}
                 className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 title="Blockquote"
+                aria-label="Insert blockquote"
               >
                 <Quote className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={() => insertSnippet('`', '`')}
                 className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 title="Code"
+                aria-label="Insert inline code"
               >
                 <Code className="w-3.5 h-3.5" />
               </button>
@@ -150,6 +158,7 @@ export const WritingTools: React.FC<WritingProps> = ({ toolSlug }) => {
           </div>
 
           <textarea
+            aria-label="Markdown document editor"
             value={docText}
             onChange={(e) => setDocText(e.target.value)}
             className="w-full h-96 p-4 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-sm"
@@ -162,6 +171,7 @@ export const WritingTools: React.FC<WritingProps> = ({ toolSlug }) => {
               Formatted Preview
             </span>
             <button
+              type="button"
               onClick={() => handleCopy(renderedHtml)}
               className="text-xs flex items-center gap-1.5 text-sky-500 hover:underline font-medium"
             >
@@ -171,6 +181,8 @@ export const WritingTools: React.FC<WritingProps> = ({ toolSlug }) => {
           </div>
 
           <div
+            role="region"
+            aria-label="Formatted preview"
             className="w-full h-96 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 overflow-y-auto text-xs font-sans shadow-inner"
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderedHtml, { RETURN_TRUSTED_TYPE: true }) as unknown as string }}
           />

@@ -41,6 +41,10 @@ export interface ToolDefinition {
   category?: ToolCategory | string;
   keywords: string[];
   synonyms?: string[];
+  /** Extra search aliases. Optional; search falls back to keywords and synonyms. */
+  aliases?: string[];
+  /** Optional search tags for grouping and discovery. */
+  tags?: string[];
   icon: string;
   illustration?: string;
   popular?: boolean;

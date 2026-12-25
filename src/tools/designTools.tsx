@@ -150,6 +150,7 @@ transition: all 0.2s ease;`;
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(gradientCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
                 >
@@ -158,6 +159,7 @@ transition: all 0.2s ease;`;
               </div>
               <textarea
                 id="gradient-css-output"
+                data-action="output"
                 aria-label="Generated CSS code"
                 readOnly
                 value={gradientCss}
@@ -167,6 +169,8 @@ transition: all 0.2s ease;`;
           </div>
 
           <div
+            role="img"
+            aria-label="Live gradient preview"
             className="w-full h-80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg flex items-center justify-center text-white font-bold text-lg drop-shadow"
             style={{
               background:
@@ -185,8 +189,10 @@ transition: all 0.2s ease;`;
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Backdrop Blur ({glassBlur}px)</label>
+              <label htmlFor="glass-blur" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Backdrop Blur ({glassBlur}px)</label>
               <input
+                id="glass-blur"
+                aria-label={`Backdrop blur: ${glassBlur} pixels`}
                 type="range"
                 min="0"
                 max="40"
@@ -196,8 +202,10 @@ transition: all 0.2s ease;`;
               />
             </div>
             <div>
-              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Background Opacity ({glassOpacity}%)</label>
+              <label htmlFor="glass-opacity" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Background Opacity ({glassOpacity}%)</label>
               <input
+                id="glass-opacity"
+                aria-label={`Background opacity: ${glassOpacity} percent`}
                 type="range"
                 min="5"
                 max="90"
@@ -207,8 +215,10 @@ transition: all 0.2s ease;`;
               />
             </div>
             <div>
-              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Border Opacity ({glassBorderOpacity}%)</label>
+              <label htmlFor="glass-border-opacity" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Border Opacity ({glassBorderOpacity}%)</label>
               <input
+                id="glass-border-opacity"
+                aria-label={`Border opacity: ${glassBorderOpacity} percent`}
                 type="range"
                 min="0"
                 max="80"
@@ -221,6 +231,7 @@ transition: all 0.2s ease;`;
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(glassCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
                 >
@@ -229,6 +240,8 @@ transition: all 0.2s ease;`;
               </div>
               <textarea
                 readOnly
+                data-action="output"
+                aria-label="Generated glassmorphism CSS"
                 value={glassCss}
                 className="w-full h-24 p-2 font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
               />
@@ -236,7 +249,7 @@ transition: all 0.2s ease;`;
           </div>
 
           {/* Frosted Glass Demo Container with Colorful Background Shapes */}
-          <div className="relative w-full h-80 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden flex items-center justify-center p-8">
+          <div role="img" aria-label="Glass card preview over colorful background" className="relative w-full h-80 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden flex items-center justify-center p-8">
             <div className="absolute top-4 left-6 w-32 h-32 rounded-full bg-cyan-500 blur-xl opacity-70" />
             <div className="absolute bottom-4 right-6 w-36 h-36 rounded-full bg-fuchsia-500 blur-xl opacity-70" />
             <div
@@ -263,8 +276,10 @@ transition: all 0.2s ease;`;
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Offset X ({shadowX}px)</label>
+                <label htmlFor="shadow-x" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Offset X ({shadowX}px)</label>
                 <input
+                  id="shadow-x"
+                  aria-label={`Horizontal shadow offset: ${shadowX} pixels`}
                   type="range"
                   min="-50"
                   max="50"
@@ -274,8 +289,10 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Offset Y ({shadowY}px)</label>
+                <label htmlFor="shadow-y" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Offset Y ({shadowY}px)</label>
                 <input
+                  id="shadow-y"
+                  aria-label={`Vertical shadow offset: ${shadowY} pixels`}
                   type="range"
                   min="-50"
                   max="50"
@@ -285,8 +302,10 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Blur Radius ({shadowBlur}px)</label>
+                <label htmlFor="shadow-blur" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Blur Radius ({shadowBlur}px)</label>
                 <input
+                  id="shadow-blur"
+                  aria-label={`Shadow blur radius: ${shadowBlur} pixels`}
                   type="range"
                   min="0"
                   max="100"
@@ -296,8 +315,10 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Spread Radius ({shadowSpread}px)</label>
+                <label htmlFor="shadow-spread" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Spread Radius ({shadowSpread}px)</label>
                 <input
+                  id="shadow-spread"
+                  aria-label={`Shadow spread radius: ${shadowSpread} pixels`}
                   type="range"
                   min="-30"
                   max="50"
@@ -311,6 +332,7 @@ transition: all 0.2s ease;`;
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(shadowCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
                 >
@@ -319,6 +341,8 @@ transition: all 0.2s ease;`;
               </div>
               <textarea
                 readOnly
+                data-action="output"
+                aria-label="Generated box shadow CSS"
                 value={shadowCss}
                 className="w-full h-16 p-2 font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
               />
@@ -343,8 +367,10 @@ transition: all 0.2s ease;`;
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Button Label</label>
+              <label htmlFor="btn-label" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Button Label</label>
               <input
+                id="btn-label"
+                aria-label="Button preview label"
                 type="text"
                 value={btnText}
                 onChange={(e) => setBtnText(e.target.value)}
@@ -353,8 +379,10 @@ transition: all 0.2s ease;`;
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Background Color</label>
+                <label htmlFor="btn-bg-color" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Background Color</label>
                 <input
+                  id="btn-bg-color"
+                  aria-label="Button background color"
                   type="color"
                   value={btnBg}
                   onChange={(e) => setBtnBg(e.target.value)}
@@ -362,8 +390,10 @@ transition: all 0.2s ease;`;
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Text Color</label>
+                <label htmlFor="btn-text-color" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Text Color</label>
                 <input
+                  id="btn-text-color"
+                  aria-label="Button text color"
                   type="color"
                   value={btnTextColor}
                   onChange={(e) => setBtnTextColor(e.target.value)}
@@ -372,8 +402,10 @@ transition: all 0.2s ease;`;
               </div>
             </div>
             <div>
-              <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Border Radius ({btnRadius}px)</label>
+              <label htmlFor="btn-radius" className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Border Radius ({btnRadius}px)</label>
               <input
+                id="btn-radius"
+                aria-label={`Button border radius: ${btnRadius} pixels`}
                 type="range"
                 min="0"
                 max="32"
@@ -386,6 +418,7 @@ transition: all 0.2s ease;`;
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">CSS Code</span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(buttonCss)}
                   className="text-xs text-fuchsia-500 hover:underline font-medium"
                 >
@@ -394,14 +427,16 @@ transition: all 0.2s ease;`;
               </div>
               <textarea
                 readOnly
+                data-action="output"
+                aria-label="Generated button CSS"
                 value={buttonCss}
                 className="w-full h-24 p-2 font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
               />
             </div>
           </div>
 
-          <div className="w-full h-80 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-8">
-            <button
+          <div role="img" aria-label="Generated button preview" className="w-full h-80 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-8">
+            <span
               style={{
                 backgroundColor: btnBg,
                 color: btnTextColor,
@@ -411,7 +446,7 @@ transition: all 0.2s ease;`;
               className="font-semibold text-sm shadow-md hover:opacity-90 active:scale-95 transition-all"
             >
               {btnText}
-            </button>
+            </span>
           </div>
         </div>
       )}

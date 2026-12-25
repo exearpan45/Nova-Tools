@@ -7,8 +7,9 @@ import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import type { ToolSuite } from '../types';
 import { ToolIcon } from '../components/ToolIcon';
 import { ToolVisualCard } from '../components/ToolVisualCard';
-import { searchTools } from '../discovery/toolSearch';
+import { getMeaningfulTokens, searchTools, suggestTools } from '../discovery/toolSearch';
 import { SuiteVisualCard } from '../components/SuiteVisualCard';
+import { SearchHighlight } from '../components/SearchHighlight';
 
 type SortMode = 'recommended' | 'az' | 'za' | 'favorites';
 
@@ -27,29 +28,48 @@ export const ToolsPage: React.FC = () => {
     }
   }, [currentPath]);
 
+  const currentQueryParam = useMemo(() => {
+    try {
+      const search = currentPath.includes('?') ? currentPath.split('?')[1].split('#')[0] : '';
+      return new URLSearchParams(search).get('q') || '';
+    } catch {
+      return '';
+    }
+  }, [currentPath]);
+
   const [selectedSuite, setSelectedSuite] = useState<ToolSuite | 'all'>(() => {
+    if (currentQueryParam) return 'all';
     if (currentSuiteParam) return currentSuiteParam;
     return settings.defaultSuite && settings.defaultSuite !== 'all' ? settings.defaultSuite : 'all';
   });
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => currentQueryParam);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('recommended');
 
   useEffect(() => {
+    if (currentQueryParam) return;
     if (currentSuiteParam) setSelectedSuite(currentSuiteParam);
     else if (!currentPath.includes('suite=')) {
       setSelectedSuite(settings.defaultSuite && settings.defaultSuite !== 'all' ? settings.defaultSuite : 'all');
     }
-  }, [currentSuiteParam, currentPath, settings.defaultSuite]);
+  }, [currentQueryParam, currentSuiteParam, currentPath, settings.defaultSuite]);
+
+  // Deep links from the global search use /tools?q=... so the full directory
+  // opens with that query already searching every active suite.
+  useEffect(() => {
+    if (!currentQueryParam) return;
+    setSearchQuery(currentQueryParam);
+    setFavoritesOnly(false);
+    setSelectedSuite('all');
+  }, [currentQueryParam]);
 
   const results = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    const found = searchTools(tools, searchQuery, { suite: selectedSuite === 'all' ? undefined : selectedSuite, limit: 400 });
-    // Keep the strong matches only, so synonym expansion cannot flood the page.
-    const cutOff = Math.max(60, (found[0]?.score || 0) * 0.35);
-    return found.filter((result) => result.score >= cutOff);
-  }, [searchQuery, selectedSuite, tools]);
+    // Search once across the complete catalogue so a suite filter never hides
+    // a valid match. The UI explains when a selected suite is paused for search.
+    return searchTools(tools, searchQuery, { limit: 500 });
+  }, [searchQuery, tools]);
 
   const filteredTools = useMemo(() => {
     let list = searchQuery.trim()
@@ -78,11 +98,24 @@ export const ToolsPage: React.FC = () => {
     navigate(suiteId === 'all' ? '/tools' : `/tools?suite=${suiteId}`);
   };
 
-  const clearFilters = () => {
+  const clearSearch = () => {
     setSearchQuery('');
+    if (currentQueryParam) {
+      navigate(selectedSuite === 'all' ? '/tools' : `/tools?suite=${selectedSuite}`);
+    }
+  };
+
+  const clearFilters = () => {
+    clearSearch();
     setFavoritesOnly(false);
     setSortMode('recommended');
   };
+
+  const queryTerms = useMemo(() => getMeaningfulTokens(searchQuery), [searchQuery]);
+  const suggestedTools = useMemo(() => {
+    if (!searchQuery.trim() || filteredTools.length > 0) return [];
+    return suggestTools(tools, searchQuery, 4);
+  }, [filteredTools.length, searchQuery, tools]);
 
   const activeSuites = SUITE_LIST.filter((suite) => tools.some((tool) => tool.suite === suite.id));
   const featuredSuites = activeSuites
@@ -114,14 +147,67 @@ export const ToolsPage: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800/80">
-              <button type="button" onClick={() => setViewMode('grid')} aria-label="Grid view" className={`rounded-lg p-1.5 ${viewMode === 'grid' ? 'bg-white text-violet-600 shadow-sm dark:bg-slate-900 dark:text-cyan-300' : 'text-slate-400'}`}><Grid className="h-4 w-4" /></button>
-              <button type="button" onClick={() => setViewMode('list')} aria-label="List view" className={`rounded-lg p-1.5 ${viewMode === 'list' ? 'bg-white text-violet-600 shadow-sm dark:bg-slate-900 dark:text-cyan-300' : 'text-slate-400'}`}><List className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setViewMode('grid')} aria-label="Grid view" className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${viewMode === 'grid' ? 'bg-white text-violet-600 shadow-sm dark:bg-slate-900 dark:text-cyan-300' : 'text-slate-400'}`}><Grid className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setViewMode('list')} aria-label="List view" className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${viewMode === 'list' ? 'bg-white text-violet-600 shadow-sm dark:bg-slate-900 dark:text-cyan-300' : 'text-slate-400'}`}><List className="h-4 w-4" /></button>
             </div>
           </div>
         </div>
       </header>
 
-      {selectedSuite === 'all' && (
+      {selectedSuite !== 'all' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/50">
+          <p className="min-w-0 text-xs text-slate-500 dark:text-slate-400"><span className="font-bold text-slate-800 dark:text-white">{filteredTools.length}</span> {searchQuery.trim() ? 'matching tools across all suites' : 'tools in this suite'}</p>
+          <button type="button" onClick={() => handleSelectSuite('all')} className="min-h-10 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-violet-300 hover:text-violet-600 dark:border-slate-700 dark:text-slate-300">All suites</button>
+        </div>
+      )}
+
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div className="nova-search-field nova-directory-search">
+          <span className="nova-search-field-icon" aria-hidden="true">
+            <Search className="h-4 w-4" />
+          </span>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            aria-label="Search tools by name, task or keyword"
+            placeholder="Search by task, e.g. “make my photo smaller”…"
+            className="nova-search-input"
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="search"
+          />
+          {searchQuery && (
+            <button type="button" onClick={clearSearch} aria-label="Clear search" className="nova-search-icon-btn">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:contents">
+          <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((value) => !value)} className={`inline-flex h-11 min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold ${favoritesOnly ? 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300'}`}>
+            <Star className={`h-3.5 w-3.5 shrink-0 ${favoritesOnly ? 'fill-current' : ''}`} /> Favorites
+          </button>
+          <label className="flex h-11 min-h-11 min-w-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 dark:border-slate-800 dark:bg-slate-900/60">
+            <SlidersHorizontal className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 sm:block" />
+            <span className="sr-only">Sort tools</span>
+            <select aria-label="Sort tools" value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} className="min-w-0 flex-1 border-0 bg-transparent text-[11px] font-semibold text-slate-700 outline-none sm:text-xs dark:text-slate-200">
+              <option value="recommended">Recommended</option>
+              <option value="az">A to Z</option>
+              <option value="za">Z to A</option>
+              <option value="favorites">Favorites first</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {searchQuery.trim() && selectedSuite !== 'all' && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-500/20 bg-violet-50/70 px-4 py-3 text-xs text-slate-600 dark:bg-violet-500/10 dark:text-slate-300">
+          <p className="min-w-0 leading-5">Searching all suites while “{searchQuery.trim()}” is active. The {SUITES_DATA[selectedSuite].name} filter is paused so no match is hidden.</p>
+          <button type="button" onClick={clearSearch} className="min-h-10 rounded-xl border border-violet-300/50 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100/70 dark:text-violet-200 dark:hover:bg-violet-500/15">Clear search &amp; view {SUITES_DATA[selectedSuite].name}</button>
+        </div>
+      )}
+
+      {!searchQuery.trim() && selectedSuite === 'all' && (
         <section className="space-y-3" aria-labelledby="suite-explorer-title">
           <div className="flex items-end justify-between gap-3">
             <div>
@@ -145,54 +231,51 @@ export const ToolsPage: React.FC = () => {
         </section>
       )}
 
-      {selectedSuite !== 'all' && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/50">
-          <p className="text-xs text-slate-500 dark:text-slate-400"><span className="font-bold text-slate-800 dark:text-white">{filteredTools.length}</span> tools in this suite</p>
-          <button type="button" onClick={() => handleSelectSuite('all')} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-violet-300 hover:text-violet-600 dark:border-slate-700 dark:text-slate-300">All suites</button>
-        </div>
-      )}
-
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-        <div className="relative min-w-0">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            aria-label="Search tools by name, task or keyword"
-            placeholder="Search by task, e.g. “make my photo smaller”…"
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-xs text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-violet-400 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
-          />
-          {searchQuery && (
-            <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white"><X className="h-3.5 w-3.5" /></button>
-          )}
-        </div>
-        <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((value) => !value)} className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold ${favoritesOnly ? 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300'}`}>
-          <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-current' : ''}`} /> Favorites
-        </button>
-        <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900/60">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
-          <span className="sr-only">Sort tools</span>
-          <select aria-label="Sort tools" value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} className="border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200">
-            <option value="recommended">Recommended</option>
-            <option value="az">A to Z</option>
-            <option value="za">Z to A</option>
-            <option value="favorites">Favorites first</option>
-          </select>
-        </label>
-      </div>
-
       <p className="text-[11px] text-slate-500 dark:text-slate-400" aria-live="polite">
         Showing {filteredTools.length} of {tools.length} tools{searchQuery ? ` for “${searchQuery}”` : ''}.
       </p>
 
       {filteredTools.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900/40">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-10 text-center dark:border-slate-700 dark:bg-slate-900/40 sm:px-6 sm:py-12">
           <Search className="mx-auto h-7 w-7 text-slate-400" />
           <h2 className="mt-3 text-base font-bold text-slate-800 dark:text-white">No tools found</h2>
-          <p className="mt-1 text-sm text-slate-500">Try a shorter search, another task, or clear the favourites filter.</p>
-          <button type="button" onClick={clearFilters} className="mt-4 rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white">Clear filters</button>
-          <button type="button" onClick={() => navigate('/visual-finder')} className="mt-2 block w-full text-xs font-semibold text-violet-600 dark:text-violet-300">Ask the Visual Finder instead</button>
+          <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">
+            {searchQuery.trim() && suggestedTools.length > 0
+              ? 'No exact match. Try a shorter search, another task, or one of these nearby tools.'
+              : 'Try a shorter search, another task, or clear the favourites filter.'}
+          </p>
+          {suggestedTools.length > 0 && (
+            <div className="mx-auto mt-5 w-full max-w-xl text-left">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-slate-500">Nearby tools</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {suggestedTools.map((tool) => {
+                  const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
+                  return (
+                    <button
+                      key={tool.slug}
+                      type="button"
+                      onClick={() => navigate(`/tools/${tool.slug}`)}
+                      className="flex min-h-14 min-w-0 items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-violet-300 dark:border-slate-700 dark:bg-slate-900/60"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}>
+                        <ToolIcon name={tool.icon} className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold leading-5 text-slate-900 dark:text-white">
+                          <SearchHighlight text={tool.name} terms={queryTerms} />
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-4 text-slate-500 dark:text-slate-400">{tool.description}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={clearFilters} className="min-h-11 rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white">Clear filters</button>
+            <button type="button" onClick={() => navigate('/visual-finder')} className="min-h-11 rounded-xl border border-violet-300/50 px-4 py-2 text-xs font-semibold text-violet-600 dark:text-violet-300">Ask the Visual Finder instead</button>
+          </div>
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid auto-rows-fr grid-cols-1 gap-3 min-[520px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
@@ -222,10 +305,17 @@ export const ToolsPage: React.FC = () => {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}><ToolIcon name={tool.icon} className="h-4 w-4" /></span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">{tool.name}</span>
+                      <span className="text-xs font-bold text-slate-900 group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">
+                        {searchQuery ? <SearchHighlight text={tool.name} terms={queryTerms} /> : tool.name}
+                      </span>
                       <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase" style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}>{suite.name}</span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] text-slate-400">{searchQuery ? reasonBySlug.get(tool.slug) : tool.description}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                      {searchQuery ? <SearchHighlight text={tool.description} terms={queryTerms} /> : tool.description}
+                    </span>
+                    {searchQuery && reasonBySlug.get(tool.slug) && (
+                      <span className="mt-0.5 block text-[10px] font-semibold text-violet-600 dark:text-violet-300">{reasonBySlug.get(tool.slug)}</span>
+                    )}
                   </span>
                 </a>
                 <span className="flex shrink-0 items-center gap-3">

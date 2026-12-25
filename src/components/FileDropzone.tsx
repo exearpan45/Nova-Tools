@@ -38,6 +38,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
 }) => {
   const generatedId = useId();
   const id = inputId || `file-drop-${generatedId}`;
+  const hintId = `${id}-hint`;
   const inputRef = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const [dragging, setDragging] = useState(false);
@@ -63,27 +64,27 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
     if (inputRef.current) inputRef.current.value = '';
   };
 
-  const onDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+  const onDragEnter = (event: React.DragEvent<HTMLLabelElement>) => {
     if (disabled) return;
     event.preventDefault();
     dragDepth.current += 1;
     setDragging(true);
   };
 
-  const onDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+  const onDragOver = (event: React.DragEvent<HTMLLabelElement>) => {
     if (disabled) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
   };
 
-  const onDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+  const onDragLeave = (event: React.DragEvent<HTMLLabelElement>) => {
     if (disabled) return;
     event.preventDefault();
     dragDepth.current = Math.max(0, dragDepth.current - 1);
     if (dragDepth.current === 0) setDragging(false);
   };
 
-  const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
+  const onDrop = (event: React.DragEvent<HTMLLabelElement>) => {
     if (disabled) return;
     event.preventDefault();
     dragDepth.current = 0;
@@ -93,26 +94,21 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
 
   return (
     <div className={className}>
-      <div
+      <label
+        htmlFor={id}
         onDragEnter={onDragEnter}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
+        data-dragging={dragging ? 'true' : undefined}
+        aria-disabled={disabled || undefined}
         className={
-          'rounded-xl border-2 border-dashed transition-colors ' +
+          'nova-dropzone block ' +
           (compact ? 'p-3 sm:p-4 ' : 'p-5 sm:p-6 ') +
-          'focus-within:ring-2 focus-within:ring-cyan-500/50 ' +
-          (disabled ? 'opacity-60 cursor-not-allowed ' : 'cursor-pointer ') +
-          (dragging
-            ? 'border-cyan-500 bg-cyan-500/10 dark:border-cyan-400'
-            : 'border-slate-300 bg-slate-50/60 hover:border-cyan-500 dark:border-slate-700 dark:bg-slate-900/30 dark:hover:border-cyan-400')
+          (disabled ? 'cursor-not-allowed opacity-60 ' : 'cursor-pointer ') +
+          (dragging ? 'is-dragging ' : '') +
+          'focus-within:ring-2 focus-within:ring-cyan-500/50'
         }
-        onClick={(event) => {
-          if (disabled) return;
-          // The label opens the native picker itself, so ignore its bubbled click.
-          if ((event.target as HTMLElement).closest('label')) return;
-          inputRef.current?.click();
-        }}
       >
         <input
           ref={inputRef}
@@ -122,28 +118,29 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           multiple={multiple}
           disabled={disabled}
           className="sr-only"
+          aria-describedby={hintId}
           data-action="input"
           onChange={(event) => handleFiles(event.target.files)}
         />
-        <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-300" aria-hidden="true">
+        <span className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 shadow-inner dark:text-cyan-300" aria-hidden="true">
             <Upload className="h-4 w-4" />
           </span>
           <span className="min-w-0">
-            <label htmlFor={id} className="block cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+            <span className="block text-sm font-semibold text-slate-900 dark:text-white">
               {dragging ? 'Drop file here' : label}
-            </label>
-            <span className="mt-0.5 block text-[11px] leading-5 text-slate-500 dark:text-slate-400">
+            </span>
+            <span id={hintId} className="mt-0.5 block text-[11px] leading-5 text-slate-500 dark:text-slate-400">
               {accept ? `Accepted: ${formatAcceptedTypes(accept)}. ` : ''}
               {maxSizeLabel ? `Max ${maxSizeLabel}. ` : maxSizeBytes ? `Max ${formatFileSize(maxSizeBytes)}. ` : ''}
               {hint}
             </span>
           </span>
-        </div>
-      </div>
+        </span>
+      </label>
       {error && (
-        <p role="alert" className="mt-2 flex items-start gap-2 rounded-lg border border-rose-300/60 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300">
-          <X className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <p role="alert" className="nova-tool-notice nova-tool-notice--error mt-2">
+          <X className="nova-tool-notice-icon" aria-hidden="true" />
           <span>{error}</span>
         </p>
       )}

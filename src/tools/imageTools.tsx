@@ -356,6 +356,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             </div>
             <textarea
               value={svgInput}
+              aria-label="SVG source code"
               onChange={(e) => setSvgInput(e.target.value)}
               className="w-full h-72 font-mono text-xs p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500"
               placeholder="Paste raw <svg> code here..."
@@ -365,7 +366,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Live Scaled Preview
             </span>
-            <div className="h-72 flex items-center justify-center p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950/60 overflow-hidden shadow-inner">
+            <div role="img" aria-label="SVG live preview" className="h-72 flex items-center justify-center p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950/60 overflow-hidden shadow-inner">
               <div
                 className="max-h-full max-w-full flex items-center justify-center"
                 dangerouslySetInnerHTML={{
@@ -393,13 +394,23 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       {/* Upload Dropzone */}
       {!imageSrc ? (
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Choose an image or drop it here"
           onClick={() => fileInputRef.current?.click()}
-          className="group relative flex flex-col items-center justify-center p-6 sm:p-10 md:p-14 border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 cursor-pointer transition-all duration-200 text-center"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className="nova-dropzone group relative flex flex-col items-center justify-center p-6 sm:p-10 md:p-14 border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 cursor-pointer transition-all duration-200 text-center"
         >
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
+            aria-label="Choose image file"
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -415,6 +426,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
           <div className="mt-4 flex items-center gap-2">
             <button
               type="button"
+              data-action="primary"
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-xs"
             >
               Choose Image
@@ -459,6 +471,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => {
                   setQuality(80);
                   setRotation(0);
@@ -479,6 +492,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 Reset adjustments
               </button>
               <button
+                type="button"
                 onClick={() => {
                   if (processedUrl) URL.revokeObjectURL(processedUrl);
                   setImageFile(null);
@@ -579,8 +593,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Width (px)</label>
+                  <label htmlFor="image-resize-width" className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Width (px)</label>
                   <input
+                    id="image-resize-width"
+                    aria-label="Output width in pixels"
                     type="number"
                     value={resizeWidth}
                     onChange={(e) => handleWidthChange(Number(e.target.value))}
@@ -588,8 +604,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Height (px)</label>
+                  <label htmlFor="image-resize-height" className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Height (px)</label>
                   <input
+                    id="image-resize-height"
+                    aria-label="Output height in pixels"
                     type="number"
                     value={resizeHeight}
                     onChange={(e) => handleHeightChange(Number(e.target.value))}
@@ -615,12 +633,15 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
           {(toolSlug === 'image-rotate' || toolSlug === 'image-flip') && (
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-wrap items-center gap-3">
               <button
+                type="button"
                 onClick={() => setRotation((r) => (r + 90) % 360)}
                 className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold flex items-center gap-2 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
               >
                 <RotateCw className="w-4 h-4 text-cyan-500" /> Rotate 90° Clockwise
               </button>
               <button
+                type="button"
+                aria-pressed={flipH}
                 onClick={() => setFlipH((f) => !f)}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
                   flipH ? 'bg-cyan-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
@@ -629,6 +650,8 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 <FlipHorizontal className="w-4 h-4" /> Flip Horizontal
               </button>
               <button
+                type="button"
+                aria-pressed={flipV}
                 onClick={() => setFlipV((f) => !f)}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
                   flipV ? 'bg-cyan-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
@@ -646,6 +669,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 <span className="font-mono text-cyan-500">{blurVal}px</span>
               </div>
               <input
+                aria-label={`Blur intensity: ${blurVal} pixels`}
                 type="range"
                 min="1"
                 max="40"
@@ -670,6 +694,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   />
                   <div className="flex flex-wrap gap-4 text-xs font-mono">
                     <button
+                      type="button"
                       onClick={() => handleCopy(pickedColor.hex)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500"
                     >

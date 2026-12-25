@@ -215,6 +215,8 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
             {Object.entries(UNIT_CATEGORIES).map(([catKey, cat]) => (
               <button
                 key={catKey}
+                type="button"
+                aria-pressed={activeCategory === catKey}
                 onClick={() => handleCategoryChange(catKey)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   activeCategory === catKey
@@ -230,14 +232,17 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-center">
             {/* Value & Source Unit */}
             <div className="md:col-span-2 space-y-1">
-              <label className="text-xs font-semibold text-slate-400 block">From Value</label>
+              <label htmlFor="unit-from-value" className="text-xs font-semibold text-slate-400 block">From Value</label>
               <input
+                id="unit-from-value"
+                aria-label="Value to convert"
                 type="number"
                 value={unitVal}
                 onChange={(e) => setUnitVal(Number(e.target.value))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#16213A] text-slate-900 dark:text-white font-mono"
               />
               <select
+                aria-label="Convert from unit"
                 value={unitFrom}
                 onChange={(e) => setUnitFrom(e.target.value)}
                 className="w-full px-3 py-2 mt-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16213A] text-slate-700 dark:text-slate-200 text-xs font-medium"
@@ -251,9 +256,11 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
             {/* Swap Button */}
             <div className="flex justify-center md:col-span-1 pt-2">
               <button
+                type="button"
                 onClick={handleSwapUnits}
                 className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#16213A] text-slate-600 dark:text-slate-300 hover:text-[#00D9FF] hover:border-[#00D9FF]/40 transition-all cursor-pointer shadow-sm active:scale-95"
                 title="Swap Units"
+                aria-label="Swap from and to units"
               >
                 <ArrowLeftRight className="w-4 h-4" />
               </button>
@@ -261,18 +268,21 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
 
             {/* Target Unit & Result */}
             <div className="md:col-span-2 space-y-1">
-              <label className="text-xs font-semibold text-slate-400 block">Target Value</label>
-              <div className="w-full px-4 py-2.5 rounded-xl border border-[#7657FF]/30 bg-[#7657FF]/10 text-[#00D9FF] font-mono font-bold text-lg truncate flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-400 block">Target Value</span>
+              <div className="w-full px-4 py-2.5 rounded-xl border border-[#7657FF]/30 bg-[#7657FF]/10 text-[#00D9FF] font-mono font-bold text-lg truncate flex items-center justify-between" aria-live="polite">
                 <span>{convertedResult}</span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(String(convertedResult))}
                   className="p-1 hover:text-white transition-colors"
                   title="Copy result"
+                  aria-label="Copy converted value"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
               <select
+                aria-label="Convert to unit"
                 value={unitTo}
                 onChange={(e) => setUnitTo(e.target.value)}
                 className="w-full px-3 py-2 mt-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#16213A] text-slate-700 dark:text-slate-200 text-xs font-medium"
@@ -290,10 +300,12 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
       {toolSlug === 'time-converter' && (
         <div className="p-6 rounded-2xl border border-slate-200 dark:border-[rgba(170,190,255,0.15)] bg-white dark:bg-[#10182B] space-y-6">
           <div>
-            <label className="text-xs font-semibold text-slate-400 block mb-1">
+            <label htmlFor="time-seconds-input" className="text-xs font-semibold text-slate-400 block mb-1">
               Input Duration in Seconds
             </label>
             <input
+              id="time-seconds-input"
+              aria-label="Duration in seconds"
               type="number"
               value={timeSeconds}
               onChange={(e) => setTimeSeconds(Math.max(0, Number(e.target.value)))}
@@ -301,7 +313,7 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite" aria-label="Converted time values">
             {[
               { label: 'Milliseconds', val: timeBreakdown.ms.toLocaleString(), unit: 'ms' },
               { label: 'Minutes', val: timeBreakdown.min, unit: 'min' },
@@ -312,17 +324,19 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               { label: 'Years', val: timeBreakdown.years, unit: 'yrs' },
               { label: 'Raw Seconds', val: timeBreakdown.s.toLocaleString(), unit: 'sec' },
             ].map((t) => (
-              <div
+              <button
                 key={t.label}
+                type="button"
                 onClick={() => handleCopy(String(t.val))}
-                className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 hover:border-[#00D9FF]/40 cursor-pointer transition-all group"
+                className="p-3.5 rounded-xl text-left bg-slate-50 dark:bg-[#16213A] border border-slate-200 dark:border-slate-800 hover:border-[#00D9FF]/40 cursor-pointer transition-all group"
                 title="Click to copy"
+                aria-label={`Copy ${t.label}: ${t.val} ${t.unit}`}
               >
                 <span className="text-[11px] text-slate-400 block">{t.label}</span>
                 <span className="text-base font-bold font-mono text-slate-900 dark:text-white group-hover:text-[#00D9FF] truncate block">
                   {t.val} <span className="text-xs font-normal text-slate-400">{t.unit}</span>
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -333,8 +347,10 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
         <div className="p-6 rounded-2xl border border-slate-200 dark:border-[rgba(170,190,255,0.15)] bg-white dark:bg-[#10182B] space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-400 block mb-1">Minimum</label>
+              <label htmlFor="random-min" className="text-xs font-semibold text-slate-400 block mb-1">Minimum</label>
               <input
+                id="random-min"
+                aria-label="Minimum random number"
                 type="number"
                 value={Number.isFinite(randMin) ? randMin : ''}
                 onChange={(e) => setRandMin(e.target.value === '' ? Number.NaN : Number(e.target.value))}
@@ -342,8 +358,10 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-400 block mb-1">Maximum</label>
+              <label htmlFor="random-max" className="text-xs font-semibold text-slate-400 block mb-1">Maximum</label>
               <input
+                id="random-max"
+                aria-label="Maximum random number"
                 type="number"
                 value={Number.isFinite(randMax) ? randMax : ''}
                 onChange={(e) => setRandMax(e.target.value === '' ? Number.NaN : Number(e.target.value))}
@@ -351,8 +369,10 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-400 block mb-1">Count</label>
+              <label htmlFor="random-count" className="text-xs font-semibold text-slate-400 block mb-1">Count</label>
               <input
+                id="random-count"
+                aria-label="How many random numbers"
                 type="number"
                 min="1"
                 max="50"
@@ -364,6 +384,8 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
           </div>
 
           <button
+            type="button"
+            data-action="primary"
             onClick={handleGenerateRand}
             className="w-full py-3 rounded-xl bg-gradient-to-r from-[#7657FF] to-[#00D9FF] text-white font-semibold text-xs transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
           >
@@ -373,7 +395,7 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
 
           {randError && <p role="alert" className="text-xs font-medium text-rose-500">{randError}</p>}
 
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="flex flex-wrap gap-2 pt-2" aria-live="polite" aria-label="Generated random numbers">
             {randResults.map((n, i) => (
               <span
                 key={i}
@@ -390,10 +412,12 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
       {toolSlug === 'random-choice' && (
         <div className="p-6 rounded-2xl border border-slate-200 dark:border-[rgba(170,190,255,0.15)] bg-white dark:bg-[#10182B] space-y-6">
           <div>
-            <label className="text-xs font-semibold text-slate-400 block mb-1">
+            <label htmlFor="random-choice-values" className="text-xs font-semibold text-slate-400 block mb-1">
               Enter Choices (One per line)
             </label>
             <textarea
+              id="random-choice-values"
+              aria-label="Choices, one per line"
               rows={5}
               value={choiceItems}
               onChange={(e) => setChoiceItems(e.target.value)}
@@ -402,6 +426,8 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
           </div>
 
           <button
+            type="button"
+            data-action="primary"
             onClick={handlePickChoice}
             className="w-full py-3 rounded-xl bg-gradient-to-r from-[#7657FF] to-[#FF4FC8] text-white font-semibold text-xs shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2"
           >
@@ -410,7 +436,7 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
           </button>
 
           {pickedChoice && (
-            <div className="p-6 rounded-2xl bg-[#7657FF]/15 border border-[#7657FF]/30 text-center space-y-1 animate-result-in">
+            <div className="p-6 rounded-2xl bg-[#7657FF]/15 border border-[#7657FF]/30 text-center space-y-1 animate-result-in" role="status" aria-live="polite">
               <span className="text-xs font-semibold uppercase text-slate-400">Selected Choice:</span>
               <div className="text-3xl font-extrabold text-[#00D9FF] font-mono">{pickedChoice}</div>
             </div>
@@ -423,22 +449,22 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
         <div className="p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10182B] space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Amount</label>
-              <input type="number" min="0" value={dataSize} onChange={(e) => setDataSize(e.target.value)} inputMode="decimal" className="w-full min-h-11 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white" />
+              <label htmlFor="data-amount" className="block text-xs font-semibold text-slate-500 mb-1.5">Amount</label>
+              <input id="data-amount" aria-label="Data amount" type="number" min="0" value={dataSize} onChange={(e) => setDataSize(e.target.value)} inputMode="decimal" className="w-full min-h-11 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Input unit</label>
-              <select value={dataUnit} onChange={(e) => setDataUnit(e.target.value as typeof dataUnit)} className="w-full min-h-11 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
+              <label htmlFor="data-unit" className="block text-xs font-semibold text-slate-500 mb-1.5">Input unit</label>
+              <select id="data-unit" aria-label="Data input unit" value={dataUnit} onChange={(e) => setDataUnit(e.target.value as typeof dataUnit)} className="w-full min-h-11 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
                 {(['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const).map((unit) => <option key={unit} value={unit}>{unit}</option>)}
               </select>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2" aria-label="Conversion base">
-            <button type="button" onClick={() => setDataBase(1000)} className={`flex-1 min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${dataBase === 1000 ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Decimal (1000)</button>
-            <button type="button" onClick={() => setDataBase(1024)} className={`flex-1 min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${dataBase === 1024 ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Binary (1024)</button>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Conversion base">
+            <button type="button" aria-pressed={dataBase === 1000} onClick={() => setDataBase(1000)} className={`flex-1 min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${dataBase === 1000 ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Decimal (1000)</button>
+            <button type="button" aria-pressed={dataBase === 1024} onClick={() => setDataBase(1024)} className={`flex-1 min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${dataBase === 1024 ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>Binary (1024)</button>
           </div>
-          {dataBytes === null ? <p className="text-sm text-rose-500">Enter a valid non-negative amount.</p> : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {dataBytes === null ? <p role="alert" className="text-sm text-rose-500">Enter a valid non-negative amount.</p> : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-live="polite" aria-label="Converted data sizes">
               {dataConversions.map(({unit, value}) => (
                 <button type="button" key={unit} onClick={() => handleCopy(Number(value.toPrecision(10)).toString())} className="min-w-0 text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 hover:border-cyan-500/50 transition-colors">
                   <span className="block text-xs text-slate-500">{unit}</span>
@@ -456,8 +482,10 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
       {toolSlug === 'number-base-converter' && (
         <div className="p-6 rounded-2xl border border-slate-200 dark:border-[rgba(170,190,255,0.15)] bg-white dark:bg-[#10182B] space-y-6">
           <div>
-            <label className="text-xs font-semibold text-slate-400 block mb-1">Decimal Input (Base 10)</label>
+            <label htmlFor="base-decimal-input" className="text-xs font-semibold text-slate-400 block mb-1">Decimal Input (Base 10)</label>
             <input
+              id="base-decimal-input"
+              aria-label="Decimal number"
               type="number"
               value={decInput}
               onChange={(e) => setDecInput(e.target.value)}

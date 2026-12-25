@@ -214,12 +214,12 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
   const romanResult = useMemo(() => convertRomanInput(romanInput), [romanInput]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-calculator-workspace="true">
       {/* 1. INTERACTIVE ARITHMETIC / EXPRESSION CALCULATOR */}
       {toolSlug === 'calculator' && (
         <div className="max-w-md mx-auto p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-[rgba(170,190,255,0.15)] bg-white dark:bg-[#10182B] shadow-xl space-y-4">
           {/* Display screen */}
-          <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-right space-y-1 text-white overflow-hidden shadow-inner">
+          <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-right space-y-1 text-white overflow-hidden shadow-inner" aria-live="polite" aria-label="Calculator display">
             <div className="text-xs text-slate-400 font-mono tracking-wider h-5 truncate select-none">
               {calcHistory[0] ? `${calcHistory[0].expr} =` : 'Standard Expression'}
             </div>
@@ -323,6 +323,8 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
               ⌫
             </button>
             <button
+              type="button"
+              data-action="primary"
               onClick={handleCalcEquals}
               className="p-3.5 rounded-xl font-bold bg-gradient-to-r from-[#7657FF] to-[#00D9FF] text-white shadow-md hover:opacity-95 transition-all active:scale-95"
             >
@@ -365,6 +367,8 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
             ].map((m) => (
               <button
                 key={m.id}
+                type="button"
+                aria-pressed={pctMode === m.id}
                 onClick={() => setPctMode(m.id as any)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   pctMode === m.id
@@ -403,7 +407,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
           </div>
 
           {/* Result card */}
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/10 via-[#00D9FF]/10 to-transparent border border-[#7657FF]/25 space-y-2">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/10 via-[#00D9FF]/10 to-transparent border border-[#7657FF]/25 space-y-2" aria-live="polite" aria-label="Percentage result">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
               {percentageResult.label}
             </span>
@@ -459,7 +463,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
           {ageData ? (
             <div className="space-y-4">
               {/* Primary Age Banner */}
-              <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/15 via-[#00D9FF]/10 to-transparent border border-[#7657FF]/30 space-y-2">
+              <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/15 via-[#00D9FF]/10 to-transparent border border-[#7657FF]/30 space-y-2" aria-live="polite" aria-label="Calculated age">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#00D9FF] block">
                   Exact Chronological Age
                 </span>
@@ -608,7 +612,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
                 ${discountCalc.taxAmount.toFixed(2)}
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-[#7657FF]/15 border border-[#7657FF]/30 text-center">
+            <div className="p-4 rounded-xl bg-[#7657FF]/15 border border-[#7657FF]/30 text-center" aria-live="polite" aria-label="Final discounted price">
               <span className="text-xs text-[#00D9FF] font-semibold block mb-1">Final Price</span>
               <span className="text-3xl font-extrabold font-mono text-[#00D9FF]">
                 ${discountCalc.finalTotal.toFixed(2)}
@@ -898,7 +902,7 @@ export const CalculatorTools: React.FC<CalcProps> = ({ toolSlug }) => {
             />
           </div>
 
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/10 to-[#00D9FF]/10 border border-[#7657FF]/30 flex items-center justify-between gap-3">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#7657FF]/10 to-[#00D9FF]/10 border border-[#7657FF]/30 flex items-center justify-between gap-3" aria-live="polite" aria-label="Roman numeral result">
             <div>
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
                 Converted Output

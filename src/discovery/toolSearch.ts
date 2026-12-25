@@ -2,35 +2,42 @@ import type { ToolDefinition } from '../types';
 import { SUITES_DATA } from '../data/suitesData';
 
 /**
- * Local, dependency-free discovery engine. It works on the registered tool
- * catalogue only, so a result can never point to a tool that does not exist.
+ * Local, dependency-free discovery engine.
+ * It works on the registered tool catalogue only, so a result can never point
+ * to a tool that does not exist.
  */
 
 const STOP_WORDS = new Set([
   'a', 'an', 'the', 'i', 'my', 'me', 'we', 'our', 'you', 'your', 'to', 'for', 'of', 'in', 'on',
   'with', 'want', 'wants', 'need', 'needs', 'make', 'makes', 'made', 'how', 'can', 'could',
   'do', 'does', 'please', 'help', 'using', 'use', 'it', 'this', 'that', 'some', 'from', 'into',
-  'is', 'are', 'be', 'and', 'or', 'at', 'by', 'as', 'get', 'give',
+  'is', 'are', 'be', 'and', 'or', 'at', 'by', 'as', 'get', 'give', 'about', 'find', 'show',
 ]);
 
 const SYNONYMS: Record<string, string[]> = {
   photo: ['image', 'picture', 'img', 'photograph'],
-  picture: ['image', 'photo', 'img'],
+  picture: ['image', 'photo', 'img', 'pic'],
+  pic: ['image', 'photo', 'picture'],
   image: ['photo', 'picture', 'img'],
   img: ['image', 'photo'],
   compress: ['shrink', 'reduce', 'smaller', 'optimise', 'optimize', 'resize'],
   smaller: ['compress', 'shrink', 'reduce', 'resize'],
-  shrink: ['compress', 'reduce', 'resize'],
+  shrink: ['compress', 'reduce', 'resize', 'smaller'],
   reduce: ['compress', 'shrink', 'smaller', 'resize', 'convert'],
   resize: ['scale', 'compress', 'smaller', 'dimensions'],
   scale: ['resize', 'dimensions'],
   convert: ['converter', 'transform', 'change'],
   converter: ['convert', 'transform'],
+  transform: ['convert', 'converter'],
   pdf: ['document', 'documents'],
+  document: ['pdf', 'doc', 'file'],
   word: ['docx', 'document', 'doc'],
   docx: ['word', 'document'],
+  doc: ['word', 'document'],
   qr: ['barcode', 'scan', 'code'],
   barcode: ['qr', 'code'],
+  scan: ['qr', 'scanner'],
+  scanner: ['qr', 'scan'],
   json: ['javascript', 'object', 'payload'],
   format: ['beautify', 'pretty', 'prettify', 'formatter'],
   beautify: ['format', 'pretty'],
@@ -42,10 +49,12 @@ const SYNONYMS: Record<string, string[]> = {
   merge: ['combine', 'join', 'append'],
   combine: ['merge', 'join'],
   split: ['separate', 'divide', 'extract'],
+  extract: ['split', 'pull'],
   password: ['passphrase', 'credentials', 'secure'],
+  passphrase: ['password', 'credentials'],
   secure: ['security', 'password', 'encrypt'],
   encrypt: ['cipher', 'secure', 'decrypt'],
-  decrypt: ['decipher', 'decrypt'],
+  decrypt: ['decipher', 'encrypt'],
   text: ['string', 'words', 'content'],
   words: ['word', 'text'],
   count: ['counter', 'calculate', 'number'],
@@ -56,14 +65,18 @@ const SYNONYMS: Record<string, string[]> = {
   timestamp: ['unix', 'epoch', 'date'],
   date: ['timestamp', 'age', 'calendar'],
   time: ['timestamp', 'duration', 'timer'],
+  timer: ['countdown', 'stopwatch', 'pomodoro', 'time'],
+  stopwatch: ['timer', 'clock'],
   audio: ['sound', 'mp3', 'voice'],
   video: ['movie', 'mp4', 'clip'],
   csv: ['spreadsheet', 'table', 'excel'],
   excel: ['csv', 'spreadsheet', 'xlsx'],
+  table: ['csv', 'spreadsheet', 'data'],
   base64: ['encode', 'decode', 'binary'],
-  encode: ['base64', 'encoder'],
-  decode: ['base64', 'decoder'],
+  encode: ['base64', 'encoder', 'decode'],
+  decode: ['base64', 'decoder', 'encode'],
   regex: ['regular', 'expression', 'pattern'],
+  pattern: ['regex', 'match'],
   url: ['link', 'uri', 'website'],
   link: ['url', 'uri'],
   uuid: ['guid', 'identifier', 'id'],
@@ -75,13 +88,16 @@ const SYNONYMS: Record<string, string[]> = {
   tax: ['gst', 'vat', 'sales'],
   gst: ['tax', 'vat'],
   gpa: ['grade', 'cgpa', 'marks'],
+  cgpa: ['gpa', 'grade', 'marks'],
   bmi: ['weight', 'height', 'health'],
   discount: ['sale', 'off', 'savings'],
   random: ['generate', 'shuffle', 'uuid', 'number'],
   generate: ['generator', 'create', 'make'],
   generator: ['generate', 'create'],
+  create: ['make', 'generate', 'build'],
   clean: ['remove', 'strip', 'delete', 'clear'],
   remove: ['delete', 'strip', 'clean', 'deduplicate'],
+  delete: ['remove', 'clear'],
   duplicate: ['dedupe', 'unique', 'remove'],
   sort: ['order', 'arrange', 'alphabetical'],
   compare: ['diff', 'difference', 'match'],
@@ -89,6 +105,7 @@ const SYNONYMS: Record<string, string[]> = {
   markdown: ['md', 'html'],
   html: ['markup', 'web', 'css'],
   css: ['style', 'gradient', 'design'],
+  gradient: ['css', 'color'],
   colorpicker: ['color', 'picker', 'hex'],
   contrast: ['accessibility', 'wcag', 'readability'],
   ip: ['network', 'address', 'subnet'],
@@ -102,7 +119,30 @@ const SYNONYMS: Record<string, string[]> = {
   prime: ['factor', 'number'],
   fraction: ['decimal', 'ratio'],
   percentagecalculator: ['percentage'],
+  bubble: ['sort', 'order'],
+  compressphoto: ['image', 'compress'],
+  spelling: ['spell', 'grammar'],
+  spell: ['spelling', 'grammar'],
+  grammar: ['spelling', 'spell'],
+  voice: ['audio', 'speech'],
+  speech: ['audio', 'voice'],
 };
+
+// Build reverse synonym links once so a keyword used as a query finds tools
+// that list its counterpart in keywords, synonyms, aliases or description.
+const REVERSE_SYNONYMS = new Map<string, string[]>();
+for (const [key, values] of Object.entries(SYNONYMS)) {
+  for (const value of values) {
+    const existing = REVERSE_SYNONYMS.get(value) || [];
+    if (!existing.includes(key)) existing.push(key);
+    REVERSE_SYNONYMS.set(value, existing);
+  }
+}
+
+export function synonymsFor(token: string): string[] {
+  const values = new Set([...(SYNONYMS[token] || []), ...(REVERSE_SYNONYMS.get(token) || [])]);
+  return [...values].filter((value) => value !== token);
+}
 
 const FORMAT_HINTS: Array<{ pattern: RegExp; tokens: string[] }> = [
   { pattern: /\b(compress|shrink|smaller|reduce)\b.*\b(image|photo|picture)\b|\b(image|photo|picture)\b.*\b(compress|shrink|smaller|reduce)\b/i, tokens: ['compress', 'image'] },
@@ -110,9 +150,11 @@ const FORMAT_HINTS: Array<{ pattern: RegExp; tokens: string[] }> = [
   { pattern: /\b(pdf|document)s?\b.*\b(merge|combine|join)\b|\b(merge|combine|join)\b.*\b(pdf|document)s?\b/i, tokens: ['merge', 'pdf'] },
   { pattern: /\b(make|create|generate)\b.*\bqr\b|\bqr\b.*\b(code|generator)\b/i, tokens: ['qr', 'generator'] },
   { pattern: /\b(format|beautify|pretty)\b.*\bjson\b|\bjson\b.*\b(format|beautify|pretty)\b/i, tokens: ['json', 'format'] },
+  { pattern: /\b(compare|difference)\b.*\b(text|files?)\b|\b(text|files?)\b.*\b(compare|difference)\b/i, tokens: ['compare', 'diff', 'text'] },
+  { pattern: /\b(convert|change|transform)\b.*\b(unit|temperature|data|time|number)\b/i, tokens: ['convert', 'converter'] },
 ];
 
-function stem(word: string): string {
+export function stemWord(word: string): string {
   if (word.length <= 4) return word;
   for (const suffix of ['ation', 'ments', 'ment', 'ings', 'ing', 'ies', 'ers', 'er', 'ed', 'es', 's']) {
     if (word.endsWith(suffix) && word.length - suffix.length >= 3) {
@@ -131,16 +173,23 @@ export function normalizeQuery(input: string): string {
     .trim();
 }
 
-export function queryTokens(input: string): string[] {
+/** Meaningful words from a query, in the order the visitor typed them. */
+export function getMeaningfulTokens(input: string): string[] {
   const normalized = normalizeQuery(input);
+  if (!normalized) return [];
   const raw = normalized.split(' ').filter((token) => token && !STOP_WORDS.has(token));
+  return raw.length ? raw : normalized.split(' ').filter(Boolean);
+}
+
+export function queryTokens(input: string): string[] {
+  const meaningful = getMeaningfulTokens(input);
   const tokens = new Set<string>();
-  for (const token of raw) {
+  for (const token of meaningful) {
     tokens.add(token);
-    tokens.add(stem(token));
-    for (const synonym of SYNONYMS[token] || []) {
+    tokens.add(stemWord(token));
+    for (const synonym of synonymsFor(token)) {
       tokens.add(synonym);
-      tokens.add(stem(synonym));
+      tokens.add(stemWord(synonym));
     }
   }
   for (const hint of FORMAT_HINTS) {
@@ -168,20 +217,26 @@ export function levenshtein(a: string, b: string): number {
   return previous[b.length];
 }
 
-function fuzzyAllowance(token: string): number {
+export function fuzzyAllowance(token: string): number {
   if (token.length < 4) return 0;
   return token.length >= 8 ? 2 : 1;
 }
 
-function fieldWords(value: string): string[] {
+export function wordsOf(value: string): string[] {
   return value.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
 }
 
-function wordMatches(token: string, word: string): boolean {
-  if (word === token || stem(word) === stem(token)) return true;
-  if (token.length >= 3 && word.startsWith(token)) return true;
+export function fuzzyMatch(token: string, word: string): boolean {
   const allowance = fuzzyAllowance(token);
-  return allowance > 0 && Math.abs(word.length - token.length) <= allowance && levenshtein(word, token) <= allowance;
+  if (allowance <= 0) return false;
+  if (Math.abs(word.length - token.length) > allowance) return false;
+  return levenshtein(word, token) <= allowance;
+}
+
+export function wordMatches(token: string, word: string): boolean {
+  if (word === token || stemWord(word) === stemWord(token)) return true;
+  if (token.length >= 2 && word.startsWith(token)) return true;
+  return fuzzyMatch(token, word);
 }
 
 export interface ToolSearchResult {
@@ -189,50 +244,122 @@ export interface ToolSearchResult {
   score: number;
   reason: string;
   matched: string[];
+  /** Number of meaningful query tokens that matched this tool. */
+  matchedCount?: number;
 }
 
 interface SearchDocument {
   tool: ToolDefinition;
-  name: string;
+  normalizedName: string;
   keywords: string[];
   description: string;
   category: string;
   suiteName: string;
-  words: string[];
   nameWords: string[];
   keywordWords: string[];
+  categoryWords: string[];
   descriptionWords: string[];
 }
 
 const indexCache = new WeakMap<ToolDefinition[], SearchDocument[]>();
+const resultCache = new WeakMap<ToolDefinition[], Map<string, ToolSearchResult[]>>();
 
 function buildIndex(tools: ToolDefinition[]): SearchDocument[] {
   const cached = indexCache.get(tools);
   if (cached) return cached;
   const docs = tools.map((tool) => {
+    const functional = tool as ToolDefinition & { synonyms?: string[]; aliases?: string[]; tags?: string[] };
     const keywords = [
-      ...tool.keywords,
-      ...((tool as ToolDefinition & { synonyms?: string[] }).synonyms || []),
+      ...(tool.keywords || []),
+      ...(functional.synonyms || []),
+      ...(functional.aliases || []),
     ].filter(Boolean);
-    const suiteName = SUITES_DATA[tool.suite]?.name || tool.suite;
+    const tags = functional.tags || [];
+    const suite = SUITES_DATA[tool.suite];
+    const suiteName = suite?.name || tool.suite;
+    const category = tool.category || '';
+    const suiteDescription = suite?.description || '';
     return {
       tool,
-      name: tool.name,
+      normalizedName: normalizeQuery(tool.name),
       keywords,
-      description: tool.description,
-      category: tool.category || '',
+      description: tool.description || '',
+      category,
       suiteName,
-      words: fieldWords([tool.name, keywords.join(' '), tool.description, tool.category || '', suiteName].join(' ')),
-      nameWords: fieldWords(tool.name),
-      keywordWords: fieldWords(keywords.join(' ')),
-      descriptionWords: fieldWords(tool.description),
+      nameWords: wordsOf(tool.name),
+      keywordWords: wordsOf([...keywords, ...tags].join(' ')),
+      categoryWords: wordsOf([category, suiteName, ...tags].join(' ')),
+      descriptionWords: wordsOf([tool.description || '', suiteDescription].join(' ')),
     };
   });
   indexCache.set(tools, docs);
   return docs;
 }
 
-const cache = new Map<string, ToolSearchResult[]>();
+interface FieldWeights {
+  exact: number;
+  prefix: number;
+  fuzzy: number;
+}
+
+const FIELD_WEIGHTS: Array<{ field: 'name' | 'keyword' | 'category' | 'description'; words: keyof SearchDocument; weights: FieldWeights }> = [
+  { field: 'name', words: 'nameWords', weights: { exact: 180, prefix: 130, fuzzy: 95 } },
+  { field: 'keyword', words: 'keywordWords', weights: { exact: 85, prefix: 62, fuzzy: 52 } },
+  { field: 'category', words: 'categoryWords', weights: { exact: 48, prefix: 34, fuzzy: 0 } },
+  { field: 'description', words: 'descriptionWords', weights: { exact: 30, prefix: 20, fuzzy: 16 } },
+];
+
+interface TokenMatch {
+  score: number;
+  field: 'name' | 'keyword' | 'category' | 'description' | 'none';
+  word: string;
+  fuzzy: boolean;
+}
+
+const NO_MATCH: TokenMatch = { score: 0, field: 'none', word: '', fuzzy: false };
+
+function matchTokenInWords(words: string[], token: string, weights: FieldWeights): { score: number; word: string; fuzzy: boolean } {
+  let best = { score: 0, word: '', fuzzy: false };
+  for (const word of words) {
+    let score = 0;
+    let fuzzy = false;
+    if (word === token || stemWord(word) === stemWord(token)) {
+      score = weights.exact;
+    } else if (token.length >= 2 && word.startsWith(token)) {
+      score = weights.prefix;
+    } else if (weights.fuzzy > 0 && fuzzyMatch(token, word)) {
+      score = weights.fuzzy;
+      fuzzy = true;
+    }
+    if (score > best.score) best = { score, word, fuzzy };
+  }
+  return best;
+}
+
+function bestMatchForToken(doc: SearchDocument, token: string): TokenMatch {
+  let best: TokenMatch = NO_MATCH;
+  for (const { field, words, weights } of FIELD_WEIGHTS) {
+    const match = matchTokenInWords(doc[words] as string[], token, weights);
+    if (match.score > best.score) {
+      best = { score: match.score, field, word: match.word, fuzzy: match.fuzzy };
+    }
+  }
+  return best;
+}
+
+function bestSynonymMatch(doc: SearchDocument, token: string): TokenMatch {
+  let best: TokenMatch = NO_MATCH;
+  for (const synonym of synonymsFor(token)) {
+    for (const { field, words, weights } of FIELD_WEIGHTS) {
+      const match = matchTokenInWords(doc[words] as string[], synonym, weights);
+      const score = Math.round(match.score * 0.58);
+      if (score > best.score) {
+        best = { score, field, word: match.word, fuzzy: match.fuzzy };
+      }
+    }
+  }
+  return best;
+}
 
 export function searchTools(
   tools: ToolDefinition[],
@@ -241,130 +368,177 @@ export function searchTools(
 ): ToolSearchResult[] {
   const normalized = normalizeQuery(rawQuery);
   if (!normalized) return [];
-  const cacheKey = `${normalized}|${options.suite || 'all'}|${tools.length}`;
-  const cached = cache.get(cacheKey);
+  const suiteKey = options.suite || 'all';
+  const limit = Math.max(1, options.limit || 20);
+  const cacheKey = `${rawQuery.trim().toLowerCase()}|${suiteKey}|${limit}`;
+  let toolCache = resultCache.get(tools);
+  if (!toolCache) {
+    toolCache = new Map();
+    resultCache.set(tools, toolCache);
+  }
+  const cached = toolCache.get(cacheKey);
   if (cached) return cached;
 
-  const tokens = queryTokens(rawQuery);
-  const meaningful = normalized.split(' ').filter((token) => !STOP_WORDS.has(token));
+  const meaningful = getMeaningfulTokens(rawQuery);
   const docs = buildIndex(tools).filter((doc) => !options.suite || doc.tool.suite === options.suite);
-  const results: ToolSearchResult[] = [];
+  const scored: Array<{ result: ToolSearchResult; matchedCount: number }> = [];
 
   for (const doc of docs) {
-    const docName = doc.name.toLowerCase();
-    const nameTokens = meaningful.filter((token) => docName.includes(token));
     let score = 0;
     let reason = '';
+    let matchedPrimary = 0;
+    let nameHits = 0;
+    let keywordHits = 0;
+    let categoryHits = 0;
+    let descriptionHits = 0;
+    let fuzzyHits = 0;
+    let synonymHits = 0;
     const matched = new Set<string>();
 
-    if (docName === normalized) {
-      score = 1200;
+    // Whole-name phrase bonuses. Normalised names handle punctuation such as "&".
+    if (doc.normalizedName === normalized) {
+      score += 1400;
       reason = 'Exact tool name match';
-      matched.add(doc.name);
-    } else if (docName.startsWith(normalized)) {
-      score = 760;
+      matched.add(doc.tool.name);
+    } else if (normalized.length >= 3 && doc.normalizedName.startsWith(normalized)) {
+      score += 700;
       reason = 'Tool name starts with your search';
-      matched.add(doc.name);
-    } else if (meaningful.length > 1 && docName.includes(normalized)) {
-      score = 640;
+    } else if (meaningful.length > 1 && doc.normalizedName.includes(normalized)) {
+      score += 600;
       reason = 'Tool name contains your search';
-      matched.add(doc.name);
-    } else if (nameTokens.length === meaningful.length) {
-      score = 560;
+    } else if (meaningful.length > 0 && meaningful.every((token) => doc.nameWords.some((word) => wordMatches(token, word)))) {
+      score += 300;
       reason = 'All words match the tool name';
-      nameTokens.forEach((token) => matched.add(token));
-    } else if (nameTokens.length > 0) {
-      score = 320 + nameTokens.length * 40;
-      reason = 'Partial tool name match';
-      nameTokens.forEach((token) => matched.add(token));
     }
 
-    let keywordHits = 0;
-    let fuzzyHits = 0;
-    for (const token of tokens) {
-      const directKeyword = doc.keywordWords.some((word) => word === token || stem(word) === stem(token));
-      if (directKeyword) keywordHits += 1;
-      else if (doc.keywordWords.some((word) => word.startsWith(token) && token.length >= 3)) keywordHits += 1;
-      else if (fuzzyAllowance(token) > 0) {
-        const fuzzy = [...doc.keywordWords, ...doc.nameWords].find((word) => wordMatches(token, word));
-        if (fuzzy) { fuzzyHits += 1; matched.add(fuzzy); }
+    for (const token of meaningful) {
+      const direct = bestMatchForToken(doc, token);
+      let best = direct;
+      let fromSynonym = false;
+      if (direct.score < 45) {
+        const synonym = bestSynonymMatch(doc, token);
+        if (synonym.score > best.score) {
+          best = synonym;
+          fromSynonym = true;
+        }
       }
-    }
-    if (keywordHits > 0) {
-      score += Math.min(200, keywordHits * 36);
-      reason = reason || 'Matches a tool keyword';
-      keywordHits = Math.min(keywordHits, 3);
-      for (let i = 0; i < keywordHits; i += 1) matched.add(tokens[i] || '');
-    }
-    if (fuzzyHits > 0) {
-      score += fuzzyHits * 90;
-      reason = reason || 'Close spelling match';
-    }
-
-    const descriptionHits = tokens.filter((token) =>
-      token.length >= 3 && doc.descriptionWords.some((word) => wordMatches(token, word))
-    ).length;
-    if (descriptionHits > 0) {
-      score += Math.min(90, descriptionHits * 24);
-      reason = reason || 'Matches the tool description';
+      if (best.score <= 0) continue;
+      matchedPrimary += 1;
+      score += best.score;
+      if (!matched.has(token)) matched.add(token);
+      if (fromSynonym) synonymHits += 1;
+      else if (best.fuzzy) fuzzyHits += 1;
+      if (best.field === 'name') nameHits += 1;
+      else if (best.field === 'keyword') keywordHits += 1;
+      else if (best.field === 'category') categoryHits += 1;
+      else if (best.field === 'description') descriptionHits += 1;
     }
 
-    const suiteHit = tokens.some((token) => fieldWords(doc.suiteName).some((word) => word === token || word.startsWith(token)));
-    const categoryHit = tokens.some((token) => fieldWords(doc.category).some((word) => word === token || word.startsWith(token)));
-    if (suiteHit || categoryHit) {
-      score += 30;
-      reason = reason || 'Matches this category';
+    if (matchedPrimary === 0) continue;
+
+    const coverage = matchedPrimary / meaningful.length;
+    score += Math.round(coverage * 100);
+    if (matchedPrimary === meaningful.length) score += 40;
+
+    if (!reason) {
+      if (fuzzyHits > 0 && nameHits + keywordHits === fuzzyHits) reason = 'Close spelling match';
+      else if (nameHits > 0) reason = keywordHits > 0 ? 'Tool name and keyword match' : 'Tool name match';
+      else if (keywordHits > 0) reason = 'Keyword match';
+      else if (categoryHits > 0) reason = 'Matches this category';
+      else if (descriptionHits > 0) reason = 'Matches the tool description';
+      else if (synonymHits > 0) reason = 'Related by keyword';
     }
 
-    if (score === 0) continue;
-    if (doc.tool.popular || doc.tool.featured) score += 6;
+    if (doc.tool.popular || doc.tool.featured) score += 5;
 
-    results.push({
-      tool: doc.tool,
-      score,
-      reason,
-      matched: [...matched].filter(Boolean).slice(0, 3),
+    scored.push({
+      result: {
+        tool: doc.tool,
+        score,
+        reason,
+        matched: [...matched].filter(Boolean).slice(0, 3),
+        matchedCount: matchedPrimary,
+      },
+      matchedCount: matchedPrimary,
     });
   }
 
-  results.sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name));
-  const limited = results.slice(0, options.limit || 20);
-  if (cache.size > 120) cache.clear();
-  cache.set(cacheKey, limited);
+  // For multi-word searches, prefer tools that match every word. If none do,
+  // fall back to partial matches so natural task phrases still return useful tools.
+  let pool = scored;
+  if (meaningful.length > 1) {
+    const fullMatches = scored.filter((item) => item.matchedCount === meaningful.length);
+    if (fullMatches.length > 0) pool = fullMatches;
+  }
+
+  const results = pool.map((item) => item.result).sort((a, b) =>
+    b.score - a.score
+    || a.tool.name.localeCompare(b.tool.name)
+    || a.tool.slug.localeCompare(b.tool.slug),
+  );
+  const limited = results.slice(0, limit);
+  if (toolCache.size > 180) toolCache.clear();
+  toolCache.set(cacheKey, limited);
   return limited;
 }
 
-/** Nearby tools when nothing matches: same suite first, then editor picks. */
+/** Nearby real tools when nothing matches: close spelling first, then popular picks. */
 export function suggestTools(tools: ToolDefinition[], rawQuery: string, limit = 4): ToolDefinition[] {
-  const tokens = queryTokens(rawQuery);
-  const suites = new Set<string>();
-  for (const tool of tools) {
-    if (tokens.some((token) => fieldWords(tool.name).some((word) => word.startsWith(token) && token.length >= 3))) {
-      suites.add(tool.suite);
+  const tokens = getMeaningfulTokens(rawQuery);
+  const scored = tools.map((tool) => {
+    const functional = tool as ToolDefinition & { synonyms?: string[]; aliases?: string[]; tags?: string[] };
+    const nameWords = wordsOf(tool.name);
+    const keywordWords = wordsOf([
+      ...(tool.keywords || []),
+      ...(functional.synonyms || []),
+      ...(functional.aliases || []),
+      ...(functional.tags || []),
+    ].join(' '));
+    let score = 0;
+    for (const token of tokens) {
+      let best = 0;
+      for (const word of nameWords) {
+        if (word === token || stemWord(word) === stemWord(token)) best = Math.max(best, 36);
+        else if (token.length >= 2 && word.startsWith(token)) best = Math.max(best, 20);
+        else if (fuzzyMatch(token, word)) best = Math.max(best, 16);
+      }
+      for (const word of keywordWords) {
+        if (word === token || stemWord(word) === stemWord(token)) best = Math.max(best, 14);
+        else if (token.length >= 2 && word.startsWith(token)) best = Math.max(best, 9);
+        else if (fuzzyMatch(token, word)) best = Math.max(best, 7);
+      }
+      score += best;
     }
-  }
+    if (tool.popular || tool.featured) score += 1;
+    return { tool, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name));
   const seen = new Set<string>();
   const picks: ToolDefinition[] = [];
-  const add = (tool: ToolDefinition) => {
-    if (seen.has(tool.slug) || picks.length >= limit) return;
+  for (const { tool } of [...scored, ...tools.map((item) => ({ tool: item, score: 0 }))]) {
+    if (seen.has(tool.slug)) continue;
     seen.add(tool.slug);
     picks.push(tool);
-  };
-  tools.filter((tool) => suites.has(tool.suite)).forEach(add);
-  tools.filter((tool) => tool.popular || tool.featured).forEach(add);
-  tools.forEach(add);
+    if (picks.length >= limit) break;
+  }
   return picks;
 }
 
+/**
+ * Plain-field scorer kept for lightweight callers. Every meaningful query token
+ * must match a field; field order acts as a relevance weight.
+ */
 export function scorePlainText(query: string, fields: string[]): number {
   const tokens = queryTokens(query);
   if (!tokens.length) return 0;
   let score = 0;
   for (const token of tokens) {
     const best = fields.reduce((max, field, index) => {
-      const words = fieldWords(field);
-      if (words.some((word) => word === token)) return Math.max(max, 30 - index * 2);
-      if (words.some((word) => word.startsWith(token) && token.length >= 3)) return Math.max(max, 22 - index * 2);
+      const words = wordsOf(field);
+      if (words.some((word) => word === token || stemWord(word) === stemWord(token))) return Math.max(max, 30 - index * 2);
+      if (words.some((word) => word.startsWith(token) && token.length >= 2)) return Math.max(max, 22 - index * 2);
+      if (fuzzyMatch(token, field)) return Math.max(max, 12 - index * 2);
       return max;
     }, 0);
     if (best === 0) return 0;

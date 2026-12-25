@@ -100,6 +100,7 @@ interface NovaContextType {
   clearFocusSessions: () => void;
   recentSearches: string[];
   recordSearchQuery: (q: string) => void;
+  removeRecentSearch: (q: string) => void;
   clearRecentSearches: () => void;
   notifications: NotificationItem[];
   pushNotification: (title: string, message: string, type?: 'info' | 'success' | 'error') => void;
@@ -639,6 +640,18 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const removeRecentSearch = (q: string) => {
+    const cleaned = q.trim().toLowerCase();
+    if (!cleaned) return;
+    setRecentSearches((prev) => {
+      const next = prev.filter((item) => item.toLowerCase() !== cleaned);
+      try {
+        localStorage.setItem('nova_v2_recent_searches', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const clearRecentSearches = () => {
     setRecentSearches([]);
     try {
@@ -851,6 +864,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearFocusSessions,
         recentSearches,
         recordSearchQuery,
+        removeRecentSearch,
         clearRecentSearches,
         notifications,
         pushNotification,

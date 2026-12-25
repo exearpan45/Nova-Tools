@@ -1,6 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, RefreshCw } from 'lucide-react';
-import { copyToClipboard } from '../utils/clipboard';
+import { Play, RefreshCw, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ToolButton, ToolNotice, ToolPanel } from '../components/ToolUI';
+import {
+  ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
+  ToolResultEmptyState, ToolResultHeader, ToolResultMetadata, ToolResultPreview,
+} from '../components/tool-result/ToolResult';
 import { csvToMarkdownTable, jsonToMarkdownTable, jsonToXml, tsvToCsv, xmlToJson } from '../utils/converters';
 import { generatePassphrase, validateCardNumber, validateEmail, validateIban } from '../utils/security';
 
@@ -1256,7 +1260,6 @@ export const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
     [spec],
   );
   const [values, setValues] = useState<Values>(defaults);
-  const [copied, setCopied] = useState(false);
   const [result, setResult] = useState<KitResult | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
@@ -1276,84 +1279,114 @@ export const KitRunner: React.FC<KitRunnerProps> = ({ spec, toolSlug }) => {
   };
   const reset = () => { setValues(defaults); setResult(null); };
 
-  const copy = async () => {
-    if (!result?.value) return;
-    if (await copyToClipboard(result.value)) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    }
-  };
-
+  const resultLabel = result?.label ?? 'Result';
   return (
-    <div ref={wrapperRef} className={PANEL}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {spec.fields.map((field) => (
-          <div key={field.key} className={field.kind === 'textarea' ? 'sm:col-span-2' : undefined}>
-            {field.kind === 'checkbox' ? (
-              <label className="flex items-center gap-2 pt-5 text-sm font-medium text-slate-700 dark:text-slate-200">
-                <input
-                  type="checkbox"
-                  checked={values[field.key] === 'true'}
-                  onChange={(event) => update(field.key, event.target.checked ? 'true' : 'false')}
-                  className="h-4 w-4 rounded border-slate-300 accent-[var(--nova-accent)]"
-                />
-                {field.label}
-              </label>
-            ) : (
-              <>
-                <label className={LABEL} htmlFor={`kit-${field.key}`}>{field.label}</label>
-                {field.kind === 'textarea' ? (
-                  <textarea
-                    id={`kit-${field.key}`} className={INPUT} rows={field.rows ?? 6}
-                    value={values[field.key]} placeholder={field.placeholder}
-                    onChange={(event) => update(field.key, event.target.value)} data-action="input"
-                  />
-                ) : field.kind === 'select' ? (
-                  <select id={`kit-${field.key}`} className={INPUT} value={values[field.key]} onChange={(event) => update(field.key, event.target.value)}>
-                    {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                  </select>
-                ) : (
+    <div ref={wrapperRef} className="nova-kit-runner grid gap-4">
+      <ToolPanel
+        tone="input"
+        title="Inputs"
+        description="Adjust the fields, then run the tool. Nothing leaves this browser tab."
+        icon={<SlidersHorizontal className="h-4 w-4" />}
+        bodyClassName="space-y-4"
+      >
+        <div className="nova-kit-form-grid grid gap-3 sm:grid-cols-2">
+          {spec.fields.map((field) => (
+            <div key={field.key} className={field.kind === 'textarea' ? 'sm:col-span-2' : undefined}>
+              {field.kind === 'checkbox' ? (
+                <label
+                  htmlFor={`kit-${field.key}`}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 dark:border-white/10 dark:text-slate-200"
+                >
                   <input
-                    id={`kit-${field.key}`} className={INPUT}
-                    type={field.kind === 'number' ? 'number' : field.kind === 'color' ? 'color' : field.kind === 'date' ? 'date' : field.kind === 'datetime' ? 'datetime-local' : 'text'}
-                    value={values[field.key]} placeholder={field.placeholder}
-                    min={field.min} max={field.max} step={field.step}
-                    onChange={(event) => update(field.key, event.target.value)} data-action="input"
+                    id={`kit-${field.key}`}
+                    type="checkbox"
+                    checked={values[field.key] === 'true'}
+                    onChange={(event) => update(field.key, event.target.checked ? 'true' : 'false')}
+                    className="h-4 w-4 rounded border-slate-300 accent-[var(--nova-accent)]"
                   />
-                )}
-                {field.hint && <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{field.hint}</p>}
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={BTN} onClick={run}>Run tool</button>
-        <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
-      </div>
-
-      {result && (
-        result.error ? (
-          <p role="alert" className="rounded-xl border border-rose-300/50 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300">{result.value}</p>
-        ) : (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={LABEL + ' mb-0'}>{result.label ?? 'Result'}</span>
-              <div className="flex gap-2">
-                <button type="button" className={BTN2} onClick={copy}>
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
-                <button type="button" className={BTN2} onClick={() => downloadText(`${toolSlug}${outputExtension(toolSlug)}`, result.value)}>
-                  <Download className="h-3.5 w-3.5" /> Download
-                </button>
-              </div>
+                  {field.label}
+                </label>
+              ) : (
+                <>
+                  <label className={LABEL} htmlFor={`kit-${field.key}`}>{field.label}</label>
+                  {field.kind === 'textarea' ? (
+                    <textarea
+                      id={`kit-${field.key}`} className={INPUT} rows={field.rows ?? 6}
+                      value={values[field.key]} placeholder={field.placeholder}
+                      aria-describedby={field.hint ? `kit-${field.key}-hint` : undefined}
+                      onChange={(event) => update(field.key, event.target.value)} data-action="input"
+                    />
+                  ) : field.kind === 'select' ? (
+                    <select
+                      id={`kit-${field.key}`}
+                      className={INPUT}
+                      value={values[field.key]}
+                      aria-describedby={field.hint ? `kit-${field.key}-hint` : undefined}
+                      onChange={(event) => update(field.key, event.target.value)}
+                    >
+                      {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      id={`kit-${field.key}`} className={INPUT}
+                      type={field.kind === 'number' ? 'number' : field.kind === 'color' ? 'color' : field.kind === 'date' ? 'date' : field.kind === 'datetime' ? 'datetime-local' : 'text'}
+                      value={values[field.key]} placeholder={field.placeholder}
+                      min={field.min} max={field.max} step={field.step}
+                      aria-describedby={field.hint ? `kit-${field.key}-hint` : undefined}
+                      onChange={(event) => update(field.key, event.target.value)} data-action="input"
+                    />
+                  )}
+                  {field.hint && <p id={`kit-${field.key}-hint`} className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{field.hint}</p>}
+                </>
+              )}
             </div>
-            <pre data-action="output" className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-white/10 dark:bg-black/40 dark:text-slate-200">{result.value}</pre>
-          </div>
-        )
-      )}
+          ))}
+        </div>
+
+        <div className="nova-kit-actions flex flex-wrap items-center gap-2 pt-1">
+          <ToolButton variant="primary" action="primary" icon={<Play className="h-4 w-4" />} onClick={run}>
+            Run tool
+          </ToolButton>
+          <ToolButton variant="secondary" action="reset" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={reset}>
+            Reset
+          </ToolButton>
+        </div>
+      </ToolPanel>
+
+      <div aria-live="polite">
+        {result?.error ? (
+          <ToolNotice tone="error" title="Could not run this tool">{result.value}</ToolNotice>
+        ) : result ? (
+          <ToolPanel
+            tone="output"
+            title={resultLabel}
+            description="Calculated in this browser tab."
+            icon={<Sparkles className="h-4 w-4" />}
+            actions={(
+              <ToolResultActions label={`${resultLabel} actions`}>
+                <ToolResultCopyButton value={result.value} />
+                <ToolResultDownloadButton
+                  value={result.value}
+                  filename={`${toolSlug}${outputExtension(toolSlug)}`}
+                  label="Download"
+                />
+              </ToolResultActions>
+            )}
+            bodyClassName="space-y-3"
+          >
+            <ToolResultPreview variant="code" output text={result.value} label={resultLabel} />
+            <ToolResultMetadata items={[{ label: 'Characters', value: result.value.length.toLocaleString() }]} />
+          </ToolPanel>
+        ) : (
+          <ToolResultContainer status="idle" label="Result" className="nova-kit-empty">
+            <ToolResultHeader title="Result" description="Your result will appear here." headingLevel={3} />
+            <ToolResultEmptyState
+              title="No result yet"
+              description="Adjust the fields above, then select Run tool."
+            />
+          </ToolResultContainer>
+        )}
+      </div>
     </div>
   );
 };
@@ -1364,9 +1397,9 @@ export const NovaKitTools: React.FC<NovaKitToolsProps> = ({ toolSlug }) => {
   const spec = KIT_SPECS[toolSlug];
   if (!spec) {
     return (
-      <div className={PANEL}>
-        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">This Workshop tool has no handler yet: <code>{toolSlug}</code>.</p>
-      </div>
+      <ToolNotice tone="error" title="Tool unavailable">
+        This Workshop tool has no handler yet: <code>{toolSlug}</code>.
+      </ToolNotice>
     );
   }
   return <KitRunner spec={spec} toolSlug={toolSlug} />;

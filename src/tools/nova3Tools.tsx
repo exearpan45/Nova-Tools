@@ -21,11 +21,11 @@ import {
   type PdfSummary,
 } from '../utils/nova3';
 
-const PANEL = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-white/10 dark:bg-[#08080b]';
+const PANEL = 'nova-tool-panel rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-white/10 dark:bg-[#08080b]';
 const INPUT = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 dark:border-white/10 dark:bg-black/40 dark:text-white';
 const LABEL = 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1';
-const BTN = 'nova-accent-button inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed';
-const BTN2 = 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-[var(--nova-accent)] dark:border-white/10 dark:text-slate-200';
+const BTN = 'nova-accent-button nova-tool-btn nova-tool-btn--primary inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed';
+const BTN2 = 'nova-tool-btn nova-tool-btn--secondary inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-[var(--nova-accent)] dark:border-white/10 dark:text-slate-200';
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const ErrorNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -693,7 +693,7 @@ export const Nova3Tools: React.FC<{ toolSlug: string }> = ({ toolSlug }) => {
   const spec = NOVA3_SPECS[toolSlug];
   if (spec) return <KitRunner spec={spec} toolSlug={toolSlug} />;
   return (
-    <div className={PANEL}>
+    <div className={PANEL} role="alert">
       <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">This NOVA 3.0 tool has no handler yet: <code>{toolSlug}</code>.</p>
     </div>
   );

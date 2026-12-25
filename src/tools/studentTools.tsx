@@ -259,6 +259,8 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
             ].map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                aria-pressed={percMode === tab.id}
                 onClick={() => setPercMode(tab.id as any)}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
                   percMode === tab.id
@@ -273,10 +275,12 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">
+              <label htmlFor="percentage-first-value" className="text-xs text-slate-400 block mb-1">
                 {percMode === 'whatIs' ? 'Percentage (X %)' : 'First Value (X)'}
               </label>
               <input
+                id="percentage-first-value"
+                aria-label={percMode === 'whatIs' ? 'Percentage X' : 'First value X'}
                 type="number"
                 value={pVal1}
                 onChange={(e) => setPVal1(Number(e.target.value))}
@@ -284,10 +288,12 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">
+              <label htmlFor="percentage-second-value" className="text-xs text-slate-400 block mb-1">
                 {percMode === 'whatIs' ? 'Total (Y)' : 'Second Value (Y)'}
               </label>
               <input
+                id="percentage-second-value"
+                aria-label={percMode === 'whatIs' ? 'Total value Y' : 'Second value Y'}
                 type="number"
                 value={pVal2}
                 onChange={(e) => setPVal2(Number(e.target.value))}
@@ -296,7 +302,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20 text-center">
+          <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20 text-center" aria-live="polite" aria-label="Percentage result">
             <span className="text-xs text-violet-600 dark:text-violet-400 font-medium block mb-1">Result</span>
             <span className="text-3xl font-extrabold font-mono text-violet-600 dark:text-violet-400">
               {percMode === 'whatIs'
@@ -315,6 +321,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Courses & Grades</span>
             <button
+              type="button"
               onClick={() =>
                 setCourses([
                   ...courses,
@@ -336,6 +343,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
                 <div className="col-span-6 sm:col-span-5">
                   <input
                     type="text"
+                    aria-label={`Course ${idx + 1} name`}
                     value={course.name}
                     onChange={(e) => {
                       const updated = [...courses];
@@ -348,6 +356,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
                 <div className="col-span-3 sm:col-span-3">
                   <input
                     type="number"
+                    aria-label={`Course ${idx + 1} credits`}
                     min="1"
                     max="10"
                     placeholder="Credits"
@@ -363,6 +372,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
                 <div className="col-span-2 sm:col-span-3">
                   <input
                     type="number"
+                    aria-label={`Course ${idx + 1} grade from 0 to 10`}
                     min="0"
                     max="10"
                     placeholder="Grade (0-10)"
@@ -377,10 +387,12 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
                 </div>
                 <div className="col-span-1 flex justify-end">
                   <button
+                    type="button"
+                    aria-label={`Remove course ${idx + 1}`}
                     onClick={() => setCourses(courses.filter((_, i) => i !== idx))}
                     className="text-slate-400 hover:text-rose-500"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -453,6 +465,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
             <div className="flex flex-col items-center gap-1 w-20">
               <input
                 type="number"
+                aria-label="First fraction numerator"
                 value={num1}
                 onChange={(e) => setNum1(Number(e.target.value))}
                 className="w-full text-center py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold"
@@ -460,6 +473,7 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
               <div className="w-full h-0.5 bg-slate-300 dark:bg-slate-700" />
               <input
                 type="number"
+                aria-label="First fraction denominator"
                 value={den1}
                 onChange={(e) => setDen1(Number(e.target.value))}
                 className="w-full text-center py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold"
@@ -470,6 +484,8 @@ export const StudentTools: React.FC<StudentProps> = ({ toolSlug }) => {
               {(['+', '-', '*', '/'] as const).map((op) => (
                 <button
                   key={op}
+                  type="button"
+                  aria-pressed={fracOp === op}
                   onClick={() => setFracOp(op)}
                   className={`w-8 h-8 rounded-lg font-bold ${
                     fracOp === op ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'

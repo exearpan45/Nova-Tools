@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ToolDefinition, ToolSuite } from '../types';
 import { RefreshCw } from 'lucide-react';
+import { getToolUiProfile } from '../config/toolUiProfiles';
+import { enhanceToolWorkspace } from './workspaceEnhancements';
 import {
   ToolResultContainer, ToolResultError, ToolResultHeader, ToolResultLoading,
 } from '../components/tool-result/ToolResult';
@@ -125,6 +127,20 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   const [attempt, setAttempt] = useState(0);
   const [slow, setSlow] = useState(false);
   const [state, setState] = useState<LoaderState>({ status: 'loading' });
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
+  const uiProfile = getToolUiProfile(tool);
+
+  // Complete missing accessible names on legacy controls after each tool
+  // renders, including controls revealed by conditional UI state.
+  useEffect(() => {
+    if (state.status !== 'ready') return undefined;
+    const root = workspaceRef.current;
+    if (!root) return undefined;
+    enhanceToolWorkspace(root);
+    const observer = new MutationObserver(() => enhanceToolWorkspace(root));
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [state.status, slug]);
 
   useEffect(() => {
     let cancelled = false;
@@ -176,7 +192,12 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   };
 
   return (
-    <div className={`nova-suite-workspace nova-tool-stage nova-suite-${suite}`} data-tool-slug={slug}>
+    <div
+      ref={workspaceRef}
+      className={`nova-suite-workspace nova-tool-stage nova-suite-${suite}`}
+      data-tool-slug={slug}
+      data-tool-profile={uiProfile}
+    >
       {state.status === 'loading' && <ToolLoadingFallback slow={slow} toolName={tool.name} />}
 
       {state.status === 'error' && (

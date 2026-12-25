@@ -153,7 +153,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <label htmlFor="qr-content" className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 QR Content (URL, Text, Wi-Fi)
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -175,6 +175,8 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             </div>
 
             <textarea
+              id="qr-content"
+              aria-label="QR code content"
               value={qrContent}
               onChange={(e) => setQrContent(e.target.value)}
               placeholder="https://..."
@@ -183,9 +185,11 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Foreground</label>
+                <label htmlFor="qr-foreground" className="text-[11px] text-slate-400 block mb-1">Foreground</label>
                 <div className="flex items-center gap-2">
                   <input
+                    id="qr-foreground"
+                    aria-label="QR foreground color"
                     type="color"
                     value={qrDarkColor}
                     onChange={(e) => setQrDarkColor(e.target.value)}
@@ -195,9 +199,11 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
                 </div>
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Background</label>
+                <label htmlFor="qr-background" className="text-[11px] text-slate-400 block mb-1">Background</label>
                 <div className="flex items-center gap-2">
                   <input
+                    id="qr-background"
+                    aria-label="QR background color"
                     type="color"
                     value={qrLightColor}
                     onChange={(e) => setQrLightColor(e.target.value)}
@@ -210,8 +216,10 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="text-xs text-slate-400 block mb-1 font-mono tabular-nums">Pixel Size: {qrSize}px</label>
+                <label htmlFor="qr-size" className="text-xs text-slate-400 block mb-1 font-mono tabular-nums">Pixel Size: {qrSize}px</label>
                 <input
+                  id="qr-size"
+                  aria-label={`QR code size: ${qrSize} pixels`}
                   type="range"
                   min="150"
                   max="600"
@@ -228,6 +236,8 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
                     <button
                       key={lvl}
                       type="button"
+                      aria-pressed={qrEcc === lvl}
+                      aria-label={`Error correction level ${lvl}`}
                       onClick={() => setQrEcc(lvl)}
                       className={`py-1.5 rounded-lg text-xs font-mono font-bold transition-colors ${
                         qrEcc === lvl
@@ -243,7 +253,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             </div>
           </div>
 
-          <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center justify-center space-y-4 shadow-sm min-h-[320px]">
+          <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-col items-center justify-center space-y-4 shadow-sm min-h-[320px]" role="region" aria-label="QR code preview">
             {qrDataUrl && !qrError ? (
               <>
                 <img
@@ -290,10 +300,12 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
       {(toolSlug === 'url-parser' || toolSlug === 'url-shortener-ui') && (
         <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-6">
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label htmlFor="url-parser-input" className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Enter Full URL
             </label>
             <input
+              id="url-parser-input"
+              aria-label="Full URL"
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
@@ -369,7 +381,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
               )}
             </div>
           ) : (
-            <div className="p-3 rounded-lg bg-rose-500/10 text-rose-500 text-xs">{parsedUrl.error}</div>
+            <div role="alert" className="p-3 rounded-lg bg-rose-500/10 text-rose-500 text-xs">{parsedUrl.error}</div>
           )}
         </div>
       )}
@@ -379,10 +391,12 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">
+              <label htmlFor="meta-title" className="text-xs text-slate-400 block mb-1">
                 Page Title <span className={metaTitle.length > 60 ? 'text-amber-500' : ''}>({metaTitle.length}/60)</span>
               </label>
               <input
+                id="meta-title"
+                aria-label="Page title"
                 type="text"
                 value={metaTitle}
                 onChange={(e) => setMetaTitle(e.target.value)}
@@ -390,18 +404,22 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">
+              <label htmlFor="meta-description" className="text-xs text-slate-400 block mb-1">
                 Description <span className={metaDesc.length > 160 ? 'text-amber-500' : ''}>({metaDesc.length}/160 recommended)</span>
               </label>
               <textarea
+                id="meta-description"
+                aria-label="Page description"
                 value={metaDesc}
                 onChange={(e) => setMetaDesc(e.target.value)}
                 className="w-full h-20 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Canonical URL</label>
+              <label htmlFor="meta-url" className="text-xs text-slate-400 block mb-1">Canonical URL</label>
               <input
+                id="meta-url"
+                aria-label="Canonical URL"
                 type="text"
                 value={metaUrl}
                 onChange={(e) => setMetaUrl(e.target.value)}
@@ -409,8 +427,10 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">OpenGraph Image URL</label>
+              <label htmlFor="meta-image" className="text-xs text-slate-400 block mb-1">OpenGraph Image URL</label>
               <input
+                id="meta-image"
+                aria-label="OpenGraph image URL"
                 type="text"
                 value={metaImage}
                 onChange={(e) => setMetaImage(e.target.value)}
@@ -423,6 +443,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Generated HTML</span>
               <button
+                type="button"
                 onClick={() => handleCopy(metaHtml)}
                 className="text-xs flex items-center gap-1.5 text-teal-500 hover:underline font-medium"
               >
@@ -432,6 +453,8 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             </div>
             <textarea
               readOnly
+              data-action="output"
+              aria-label="Generated meta tags HTML"
               value={metaHtml}
               className="w-full h-72 p-3 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200"
             />
@@ -486,6 +509,8 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
           )}
 
           <div
+            role="img"
+            aria-label={`Contrast preview with ratio ${contrastRatio === null ? 'unavailable' : contrastRatio + ' to 1'}`}
             className="p-8 rounded-2xl border shadow-inner flex flex-col items-center justify-center text-center space-y-2"
             style={fgHex && bgHex ? { backgroundColor: bgHex, color: fgHex, borderColor: 'rgba(255,255,255,0.1)' } : { borderColor: 'rgba(148,163,184,0.3)' }}
           >
@@ -541,8 +566,10 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">User Agent</label>
+              <label htmlFor="robots-agent" className="text-xs text-slate-400 block mb-1">User Agent</label>
               <input
+                id="robots-agent"
+                aria-label="Robots user agent"
                 type="text"
                 value={robotAgent}
                 onChange={(e) => setRobotAgent(e.target.value)}
@@ -550,16 +577,20 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Disallowed Paths (one per line)</label>
+              <label htmlFor="robots-disallow" className="text-xs text-slate-400 block mb-1">Disallowed Paths (one per line)</label>
               <textarea
+                id="robots-disallow"
+                aria-label="Disallowed paths, one per line"
                 value={robotDisallow}
                 onChange={(e) => setRobotDisallow(e.target.value)}
                 className="w-full h-32 px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Sitemap URL</label>
+              <label htmlFor="robots-sitemap" className="text-xs text-slate-400 block mb-1">Sitemap URL</label>
               <input
+                id="robots-sitemap"
+                aria-label="Sitemap URL"
                 type="text"
                 value={robotSitemap}
                 onChange={(e) => setRobotSitemap(e.target.value)}
@@ -572,6 +603,7 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">robots.txt File</span>
               <button
+                type="button"
                 onClick={() => handleCopy(robotsTxt)}
                 className="text-xs text-teal-500 hover:underline font-medium"
               >
@@ -580,6 +612,8 @@ export const WebTools: React.FC<WebProps> = ({ toolSlug }) => {
             </div>
             <textarea
               readOnly
+              data-action="output"
+              aria-label="Generated robots.txt file"
               value={robotsTxt}
               className="w-full h-72 p-3 font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60"
             />

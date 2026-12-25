@@ -133,8 +133,58 @@ async function run() {
     }
     assert.equal(await workspace.getAttribute('data-tool-slug'), tool.slug);
     assert.equal((await page.locator('h1').first().innerText()).trim(), tool.name, `Wrong page heading for ${tool.slug}`);
+
+    // Individual tool page UI contract: header, description, workspace shell, profile and named controls.
+    const pageHeader = page.locator('[data-tool-page-header]');
+    assert.equal(await pageHeader.count(), 1, `Missing tool page header for ${tool.slug}`);
+    assert.equal((await pageHeader.locator('h1').innerText()).trim(), tool.name, `Header title mismatch for ${tool.slug}`);
+    const description = (await page.locator('[data-tool-description]').first().innerText()).trim();
+    assert.ok(description.length > 8, `Missing tool description header for ${tool.slug}`);
+    assert.equal(await page.locator('[data-tool-workspace] [data-tool-slug]').count(), 1, `Tool workspace is outside the shared shell for ${tool.slug}`);
+    const profile = await workspace.getAttribute('data-tool-profile');
+    assert.ok(profile && /^(calculator|code|data|document|file|picker|text|visual|workspace)$/.test(profile), `Missing UI profile for ${tool.slug}`);
+    assert.equal(await page.locator('.nova-tool-page').getAttribute('data-tool-ui'), profile, `Page and workspace profile mismatch for ${tool.slug}`);
+
+    const controlAudit = await page.evaluate(async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const root = document.querySelector('[data-tool-slug]');
+      if (!(root instanceof HTMLElement)) return { controls: ['missing workspace'], buttons: [] };
+      const hasName = (element: Element) => {
+        if ((element.getAttribute('aria-label') || '').trim()) return true;
+        const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
+        if (labelledBy && labelledBy.split(/\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim())) return true;
+        const wrappingLabel = element.closest('label');
+        if (wrappingLabel && (wrappingLabel.textContent || '').trim()) return true;
+        if (element.id) {
+          const label = root.querySelector(`label[for="${CSS.escape(element.id)}"]`);
+          if (label && (label.textContent || '').trim()) return true;
+        }
+        return false;
+      };
+      const isHidden = (element: Element) => {
+        const style = window.getComputedStyle(element);
+        return element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden';
+      };
+      const controls = Array.from(root.querySelectorAll('input:not([type="hidden"]), select, textarea'))
+        .filter((element) => {
+          if (!(element instanceof HTMLElement) || isHidden(element)) return false;
+          if (element instanceof HTMLInputElement && ['submit', 'button', 'reset'].includes(element.type) && element.value.trim()) return false;
+          return !hasName(element);
+        })
+        .map((element) => `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}${element.getAttribute('name') ? `[name=${element.getAttribute('name')}]` : ''}`);
+      const buttons = Array.from(root.querySelectorAll('button'))
+        .filter((element) => {
+          if (isHidden(element)) return false;
+          if ((element.textContent || '').trim()) return false;
+          return !hasName(element);
+        })
+        .map((element) => element.id || element.getAttribute('title') || element.className.slice(0, 48));
+      return { controls, buttons };
+    });
+    assert.deepEqual(controlAudit.controls, [], `Unnamed controls on /tools/${tool.slug}: ${controlAudit.controls.join(', ')}`);
+    assert.deepEqual(controlAudit.buttons, [], `Unnamed icon buttons on /tools/${tool.slug}: ${controlAudit.buttons.join(', ')}`);
   }
-  console.log(`Browser route smoke passed: ${TOOLS_DATA.length} registered tool routes.`);
+  console.log(`Browser route smoke passed: ${TOOLS_DATA.length} registered tool routes with shared header, profile, workspace and accessible controls.`);
 
   // Every curated suite should have a crawlable landing page with its own tools.
   for (const suitePage of SUITE_LANDING_PAGES) {
@@ -704,6 +754,63 @@ async function run() {
   await checksum.locator('input[placeholder="Paste checksum to compare..."]').fill(expectedSha256);
   assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
 
+  // Search 2.0: unified global search, keyboard, scopes, fallback, destinations and directory coverage.
+  await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
+  const heroSearchInput = page.getByRole('combobox', { name: 'NOVA Visual Finder search' });
+  await heroSearchInput.waitFor({ state: 'visible' });
+  await heroSearchInput.focus();
+  await page.keyboard.press('Control+k');
+  const globalDialog = page.getByRole('dialog', { name: 'Search NOVA Tools' });
+  await globalDialog.waitFor({ state: 'visible' });
+  const globalInput = page.locator('#nova-global-search-input');
+  assert.equal(await globalInput.evaluate((el) => document.activeElement === el), true,
+    'Global search should focus its input when opened with the keyboard shortcut.');
+  assert.ok(await globalDialog.locator('[role=option]').count() > 0,
+    'Empty global search should show real popular and featured tools.');
+  await globalInput.fill('file studio');
+  await globalDialog.getByRole('option', { name: /File Studio/i }).first().waitFor({ state: 'visible' });
+  assert.match(await globalDialog.locator('[role=option]').first().innerText(), /File Studio/,
+    'File Studio should be the first global result for its own name.');
+  const firstOptionId = await globalInput.getAttribute('aria-activedescendant');
+  await page.keyboard.press('ArrowDown');
+  const nextOptionId = await globalInput.getAttribute('aria-activedescendant');
+  assert.ok(firstOptionId && nextOptionId && firstOptionId !== nextOptionId,
+    'Arrow keys should move the active global search option.');
+  await globalDialog.getByRole('button', { name: 'Image Studio', exact: true }).click();
+  await globalInput.fill('image');
+  await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
+  const scopeBadges = await globalDialog.locator('[role=option] .nova-search-result-badge').allInnerTexts();
+  assert.ok(scopeBadges.length > 0 && scopeBadges.slice(0, 8).every((badge) => badge.trim() === 'Image Studio'),
+    'The suite filter should show only tools from the chosen suite.');
+  await globalInput.fill('json formatter');
+  await globalDialog.getByText('No matches in Image Studio').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('button', { name: 'Search all categories' }).click();
+  await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
+  assert.match(await globalDialog.locator('[role=option] .nova-search-result-title').first().innerText(), /JSON Formatter/i,
+    'Global search should offer matching tools from other categories instead of hiding them.');
+  await globalInput.fill('zzzzqqqxxyy');
+  await globalDialog.getByText('No exact matches for').waitFor({ state: 'visible' });
+  assert.ok(await globalDialog.locator('[role=option]').count() > 0,
+    'An unmatched global query should suggest real nearby tools.');
+  await globalInput.fill('file studio');
+  await globalDialog.getByRole('option', { name: /File Studio/i }).first().click();
+  await page.waitForURL('**/file-studio');
+  assert.ok((await page.locator('h1').first().innerText()).length > 0,
+    'Opening a destination from global search should load its real page.');
+
+  // The tool directory searches all suites while a query is active, and supports ?q= deep links.
+  await page.goto(`${baseUrl}/tools?suite=image`, { waitUntil: 'domcontentloaded' });
+  const directorySearch = page.getByRole('searchbox', { name: 'Search tools by name, task or keyword' });
+  await directorySearch.fill('json formatter');
+  await page.getByRole('heading', { name: /JSON Formatter/i }).first().waitFor({ state: 'visible' });
+  assert.match(await page.locator('body').innerText(), /Searching all suites/,
+    'Directory search should explain that search runs across all suites.');
+  await page.goto(`${baseUrl}/tools?q=word%20counter`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await page.getByRole('searchbox', { name: 'Search tools by name, task or keyword' }).inputValue(), 'word counter',
+    'The directory should restore a search query from the ?q= URL parameter.');
+  await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
+  console.log('Search 2.0 browser checks passed: keyboard, scopes, fallback, destinations and directory coverage.');
+
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await mockOptionalAdminApis(mobile);
@@ -720,14 +827,70 @@ async function run() {
   assert.ok(quickNavOverflow <= 2, `Quick Access navigation caused horizontal overflow of ${quickNavOverflow}px.`);
   console.log('Mobile Quick Access navigation passed at 390px width.');
 
+  // Mobile Search 2.0: full-width input, scrollable filters, readable cards and a safe close button.
+  const mobileSearchButton = mobile.locator('button[aria-label="Search tools"]:visible').first();
+  const mobileSearchButtonBox = await mobileSearchButton.boundingBox();
+  assert.ok(mobileSearchButtonBox && mobileSearchButtonBox.width >= 40 && mobileSearchButtonBox.height >= 40,
+    'The mobile search trigger should be a comfortable touch target.');
+  await mobileSearchButton.click();
+  const mobileSearchDialog = mobile.getByRole('dialog', { name: 'Search NOVA Tools' });
+  await mobileSearchDialog.waitFor({ state: 'visible' });
+  const mobileGlobalInput = mobile.locator('#nova-global-search-input');
+  assert.equal(await mobileGlobalInput.evaluate((el) => document.activeElement === el), true,
+    'Mobile search should focus its input on open.');
+  const mobileSearchMetrics = await mobile.evaluate(() => {
+    const dialog = document.querySelector('.nova-search-dialog');
+    const input = document.querySelector('#nova-global-search-input');
+    const filters = document.querySelector('.nova-search-filters');
+    const dialogRect = dialog?.getBoundingClientRect();
+    const inputRect = input?.getBoundingClientRect();
+    return {
+      dialogWidth: dialogRect?.width || 0,
+      inputWidth: inputRect?.width || 0,
+      filtersScrollable: Boolean(filters && filters.scrollWidth > filters.clientWidth + 2),
+      pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  assert.ok(mobileSearchMetrics.dialogWidth >= 380, `Mobile search dialog should fill the screen width, got ${mobileSearchMetrics.dialogWidth}px.`);
+  assert.ok(mobileSearchMetrics.inputWidth >= 220, `Mobile search input should use the available width, got ${mobileSearchMetrics.inputWidth}px.`);
+  assert.equal(mobileSearchMetrics.filtersScrollable, true, 'Mobile category filters should scroll horizontally.');
+  assert.ok(mobileSearchMetrics.pageOverflow <= 2, 'Opening mobile search should not create horizontal page overflow.');
+  await mobileGlobalInput.fill('photo');
+  await mobileSearchDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
+  const mobileCardMetrics = await mobile.evaluate(() => {
+    const options = Array.from(document.querySelectorAll('.nova-search-dialog [role=option]'));
+    const title = options[0]?.querySelector('.nova-search-result-title');
+    return {
+      count: options.length,
+      minTitleWidth: Math.min(...options.map((option) => option.querySelector('.nova-search-result-title')?.getBoundingClientRect().width || 999)),
+      minOptionHeight: Math.min(...options.map((option) => option.getBoundingClientRect().height)),
+      titleFontSize: title ? parseFloat(getComputedStyle(title).fontSize) : 0,
+      pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  assert.ok(mobileCardMetrics.count > 0, 'Mobile search should show result cards.');
+  assert.ok(mobileCardMetrics.minTitleWidth >= 100, 'Mobile result titles should not wrap one letter per line.');
+  assert.ok(mobileCardMetrics.minOptionHeight >= 44, 'Mobile search results should be comfortable touch targets.');
+  assert.ok(mobileCardMetrics.titleFontSize >= 15, 'Mobile result titles should remain readable.');
+  assert.ok(mobileCardMetrics.pageOverflow <= 2, 'Mobile search results should not create horizontal overflow.');
+  await mobileGlobalInput.fill('zzzzqqqxxyy');
+  await mobileSearchDialog.getByText('No exact matches for').waitFor({ state: 'visible' });
+  await mobileSearchDialog.locator('.nova-search-close').click();
+  await mobileSearchDialog.waitFor({ state: 'hidden' });
+  assert.ok((await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 2,
+    'Closing mobile search should restore a layout without horizontal overflow.');
+  console.log('Mobile Search 2.0 checks passed at 390px width.');
+
   for (const tool of TOOLS_DATA) {
     const route = `/tools/${tool.slug}`;
     await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
     await mobile.waitForSelector(`[data-tool-slug="${tool.slug}"]`);
     const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 2, `Horizontal overflow of ${overflow}px on ${route}`);
+    assert.equal(await mobile.locator('[data-tool-page-header] h1').innerText(), tool.name, `Mobile header mismatch on ${route}`);
+    assert.ok(await mobile.locator('[data-tool-slug]').getAttribute('data-tool-profile'), `Missing mobile UI profile on ${route}`);
   }
-  console.log(`Mobile layout smoke passed: all ${TOOLS_DATA.length} tool routes at 390px width.`);
+  console.log(`Mobile layout smoke passed: all ${TOOLS_DATA.length} tool routes at 390px width with shared header and profile.`);
 
   assert.deepEqual(pageErrors, [], `Unexpected browser runtime errors: ${pageErrors.join(' | ')}`);
   console.log('Browser functional tests passed: password generation, encryption round-trip, file hash, PDF rotation, PDF merge order, image-to-PDF, and mobile layout.');

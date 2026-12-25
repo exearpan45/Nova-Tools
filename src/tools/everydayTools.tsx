@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { ToolField, ToolNotice, ToolPanel } from '../components/ToolUI';
 import {
   ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
   ToolResultHeader, ToolResultMetadata, ToolResultPreview,
@@ -49,16 +50,23 @@ export function downloadText(filename: string, text: string, type = 'text/plain;
 }
 
 export const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`${PANEL} ${className}`}>{children}</div>
+  <ToolPanel tone="input" className={className}>
+    <div className={`${PANEL} !border-0 !bg-transparent !p-0 !shadow-none ${className}`.trim()}>{children}</div>
+  </ToolPanel>
 );
 
-export const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
-  <div>
-    <label className={LABEL}>{label}</label>
-    {children}
-    {hint && <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>}
-  </div>
-);
+export const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => {
+  if (React.isValidElement(children)) {
+    return <ToolField label={label} hint={hint} children={children as React.ReactElement<Record<string, unknown>>} />;
+  }
+  return (
+    <div className="nova-tool-field">
+      <span className="nova-tool-field-label">{label}</span>
+      {children}
+      {hint && <p className="nova-tool-field-hint">{hint}</p>}
+    </div>
+  );
+};
 
 export const Output: React.FC<{ value: string; label?: string; filename?: string; mime?: string; mono?: boolean }> = ({ value, label = 'Result', filename = 'nova-result.txt', mime, mono = true }) => {
   if (!value) return null;
@@ -76,7 +84,7 @@ export const Output: React.FC<{ value: string; label?: string; filename?: string
 };
 
 export const ErrorNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p role="alert" className="rounded-xl border border-rose-300/50 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300">{children}</p>
+  <ToolNotice tone="error">{children}</ToolNotice>
 );
 
 const num = (value: string): number => Number.parseFloat(value);
