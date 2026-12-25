@@ -479,8 +479,10 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
 
           <button
             type="button"
+            data-action="primary"
             onClick={handleEncryptDecrypt}
             disabled={cryptoBusy}
+            aria-busy={cryptoBusy || undefined}
             className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-semibold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <Lock className="w-4 h-4" />
@@ -506,6 +508,9 @@ export const SecurityTools: React.FC<SecurityProps> = ({ toolSlug }) => {
               </div>
               <textarea
                 readOnly
+                data-action="output"
+                aria-live="polite"
+                aria-label="Encryption or decryption result"
                 rows={3}
                 value={cryptoResult}
                 className="w-full p-2.5 font-mono text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"

@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
 import '../styles/nova-tool-redesign.css';
+import '../styles/nova-tool-studio.css';
 import {
-  ArrowLeft, Star, ShieldCheck, Share2, Sparkles, ChevronRight, MessageSquare
+  AlertTriangle, ArrowLeft, BookOpen, ChevronRight, Clock, FileCode, Gauge, HelpCircle,
+  Layers, Lightbulb, ListOrdered, LockKeyhole, MessageSquare, Share2, ShieldCheck, Sparkles,
+  Star, Wrench,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { ToolDefinition } from '../types';
@@ -10,12 +13,14 @@ import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { ToolDispatcher } from '../tools/ToolDispatcher';
 import { copyToClipboard } from '../utils/clipboard';
 import { ToolRating } from '../components/ToolRating';
+import { ToolIcon } from '../components/ToolIcon';
 import { trackToolOpen } from '../utils/analytics';
 import { getToolFaqs, getToolRelatedGuides, getToolRelatedTools } from '../utils/toolContent';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
 import { getToolBreadcrumb } from '../utils/toolBreadcrumb';
 import { loadToolDetail, type ToolDetail } from '../data/toolDetails.generated';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { getToolUiProfile } from '../config/toolUiProfiles';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
@@ -66,6 +71,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
 
   const suite = SUITES_DATA[tool.suite];
   const isFav = isFavorite(tool.slug);
+  const uiProfile = getToolUiProfile(tool);
 
   if (!isAvailable(tool.slug)) {
     return (
@@ -85,6 +91,13 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
   const relatedGuides = getToolRelatedGuides(tool, 3);
   const toolFaqs = getToolFaqs(tool);
 
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
   const handleShare = async () => {
     const copied = await copyToClipboard(window.location.href);
     setCopiedShare(copied);
@@ -96,110 +109,151 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
   };
 
   return (
-    <div className="nova-tool-page space-y-7 sm:space-y-9" data-suite={tool.suite}>
-      {/* Top Breadcrumb & Action Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs">
-          <a
-            href="/"
-            onClick={(event) => { event.preventDefault(); navigate('/'); }}
-            className="text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
+    <div className="nova-tool-page space-y-7 sm:space-y-9" data-suite={tool.suite} data-tool-ui={uiProfile}>
+      {/* Breadcrumb and page actions */}
+      <div className="nova-tool-topbar">
+        <nav aria-label="Breadcrumb">
+          <a href="/" onClick={(event) => { event.preventDefault(); navigate('/'); }}>
             Home
           </a>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
-          <a
-            href="/tools"
-            onClick={(event) => { event.preventDefault(); navigate('/tools'); }}
-            className="flex items-center gap-1 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Tools
+          <span aria-hidden="true">/</span>
+          <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }}>
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Tools
           </a>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
+          <span aria-hidden="true">/</span>
           <a
             href={toolBreadcrumb.path}
             onClick={(event) => { event.preventDefault(); navigate(toolBreadcrumb.path); }}
-            className="font-medium hover:underline"
             style={{ color: suite.accentColor }}
           >
             {toolBreadcrumb.name}
           </a>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
-          <span aria-current="page" className="text-slate-700 dark:text-slate-300 font-semibold">{tool.name}</span>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{tool.name}</span>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="nova-tool-topbar-actions">
           <button
+            type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm"
+            className="nova-tool-action-btn"
+            aria-label={`Share ${tool.name}`}
           >
-            <Share2 className="w-3.5 h-3.5" />
-            {copiedShare ? 'Link Copied!' : shareFailed ? 'Copy failed' : 'Share Tool'}
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span aria-live="polite">{copiedShare ? 'Link copied' : shareFailed ? 'Copy failed' : 'Share tool'}</span>
           </button>
-
           <button
+            type="button"
             onClick={() => toggleFavorite(tool.slug)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm"
+            aria-pressed={isFav}
+            aria-label={isFav ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
+            className={`nova-tool-action-btn ${isFav ? 'is-active' : ''}`.trim()}
           >
-            <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : ''}`} />
-            {isFav ? 'Favorited' : 'Favorite'}
+            <Star className={`h-3.5 w-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : ''}`} aria-hidden="true" />
+            <span>{isFav ? 'Favorited' : 'Favorite'}</span>
           </button>
         </div>
       </div>
 
-      {/* Hero Header for Tool */}
-      <div className="tool-print-header relative isolate overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6"><div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.13) 0%, transparent 70%)' }} />
-        <div className="space-y-1.5 sm:space-y-2">
-          <div className="nova-enter flex items-center gap-2">
-            <span
-              className="px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
-              style={{ backgroundColor: `${suite.accentColor}18`, color: suite.accentColor }}
-            >
-              {suite.name}
-            </span>
-            <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Browser-based tool</span>
+      {/* Tool hero header */}
+      <header className="tool-print-header nova-tool-header" data-tool-page-header>
+        <div className="nova-tool-header-main">
+          <div className="nova-tool-header-copy">
+            <div className="nova-tool-header-eyebrow nova-enter">
+              <span
+                className="nova-tool-pill nova-tool-pill--suite"
+                style={{ color: suite.accentColor, borderColor: `${suite.accentColor}44`, backgroundColor: `${suite.accentColor}16` }}
+              >
+                {suite.name}
+              </span>
+              <span className="nova-tool-pill nova-tool-pill--success">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Browser-based tool
+              </span>
+              <span className="nova-tool-pill">
+                <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+                Free to use
+              </span>
+            </div>
+
+            <div className="nova-tool-title-row">
+              <span className="nova-tool-header-icon" aria-hidden="true">
+                <ToolIcon name={tool.icon} className="h-6 w-6" />
+              </span>
+              <div className="min-w-0">
+                <h1 id="tool-page-title" className="nova-enter">{tool.name}</h1>
+                <p className="nova-tool-header-description nova-enter" data-tool-description>
+                  {tool.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="nova-tool-header-meta nova-enter" data-nova-enter="2">
+              <span>Community rating</span>
+              <ToolRating slug={tool.slug} toolName={tool.name} />
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('nova:feedback:open', { detail: { slug: tool.slug } }))}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-violet-300/70 bg-violet-50 px-3 py-1.5 text-[11px] font-semibold text-violet-700 transition-colors hover:border-violet-400 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
+                aria-label={`Give feedback about ${tool.name}`}
+              >
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                Give feedback
+              </button>
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                Guide below the workspace
+              </span>
             </div>
           </div>
-          <h1 className="nova-enter text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-            {tool.name}
-          </h1>
-          <p className="nova-enter text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed" data-nova-enter="1">
-            {tool.description}
-          </p>
-          <div className="nova-enter pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400" data-nova-enter="2">
-            <span>Community rating</span>
-            <ToolRating slug={tool.slug} toolName={tool.name} />
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('nova:feedback:open', { detail: { slug: tool.slug } }))}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-violet-300/70 bg-violet-50 px-3 py-1.5 text-[11px] font-semibold text-violet-700 transition-colors hover:border-violet-400 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
-              aria-label={`Give feedback about ${tool.name}`}
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Give feedback
-            </button>
+
+          <div className="nova-tool-header-art" aria-hidden="true">
+            <ToolIcon name={tool.icon} className="h-10 w-10" />
           </div>
         </div>
+      </header>
 
-        <div
-          className="hidden sm:flex w-12 h-12 md:w-16 md:h-16 rounded-2xl items-center justify-center shrink-0 shadow-md"
-          style={{ backgroundColor: `${suite.accentColor}20`, color: suite.accentColor }}
-        >
-          <Sparkles className="w-6 h-6 md:w-8 md:h-8" />
-        </div>
-      </div>
+      {/* Section shortcuts */}
+      <nav className="nova-tool-quicknav" aria-label={`${tool.name} page sections`}>
+        <button type="button" onClick={() => scrollToSection('tool-workspace')}>
+          <Wrench className="h-3.5 w-3.5" aria-hidden="true" /> Workspace
+        </button>
+        <button type="button" onClick={() => scrollToSection('tool-guide')}>
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Guide
+        </button>
+        {toolFaqs.length > 0 && (
+          <button type="button" onClick={() => scrollToSection('tool-faqs')}>
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" /> FAQ
+          </button>
+        )}
+        {relatedTools.length > 0 && (
+          <button type="button" onClick={() => scrollToSection('tool-related')}>
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" /> Related tools
+          </button>
+        )}
+      </nav>
 
-      {/* Main Tool Interface */}
-      <section className="nova-tool-workbench" aria-label={`${tool.name} workspace`}>
-        <h2 className="sr-only">Interactive {tool.name} workspace</h2>
-        <div className="nova-enter mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/60 pb-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-violet-600 dark:text-violet-300">NOVA WORKSPACE</p>
-            <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100">Your tools, in one focused workspace</p>
+      {/* Main tool interface */}
+      <section id="tool-workspace" className="nova-tool-workbench" aria-labelledby="tool-workspace-title" data-tool-workspace>
+        <div className="nova-tool-workspace-head nova-enter">
+          <div className="nova-tool-workspace-heading">
+            <span className="nova-tool-workspace-icon" aria-hidden="true">
+              <Wrench className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="nova-tool-workspace-kicker">Interactive workspace</p>
+              <h2 id="tool-workspace-title" className="nova-tool-workspace-title">{tool.name} workspace</h2>
+              <p className="nova-tool-workspace-subtitle">Use the controls below, then review the result in this workspace.</p>
+            </div>
           </div>
-          <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Runs in your browser</span>
+          <div className="nova-tool-workspace-chips">
+            <span className="nova-tool-workspace-chip nova-tool-workspace-chip--success">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Runs in your browser
+            </span>
+            <span className="nova-tool-workspace-chip">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {suite.name}
+            </span>
+          </div>
         </div>
         <ErrorBoundary key={catalogTool.slug} inline toolName={tool.name}>
           <ToolDispatcher tool={tool} />
@@ -207,13 +261,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
       </section>
 
       {/* Search-friendly, practical guide for this specific tool */}
-      <article className="space-y-6 sm:space-y-8" aria-labelledby="tool-guide-title">
-        <header className="max-w-3xl space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-600 dark:text-violet-300">Tool guide</p>
-          <h2 id="tool-guide-title" className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            About the {tool.name}
-          </h2>
-          <p className="text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-300">{tool.description}</p>
+      <article id="tool-guide" className="nova-tool-guide" aria-labelledby="tool-guide-title">
+        <header className="nova-tool-guide-header">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-600 dark:text-violet-300">Tool guide</p>
+            <h2 id="tool-guide-title">About the {tool.name}</h2>
+            <p>{tool.description}</p>
+          </div>
+          <span className="nova-tool-pill">
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Help &amp; tips
+          </span>
         </header>
 
         {detailStatus === 'loading' && (
@@ -228,23 +285,29 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
         )}
 
         {tool.whatItDoes && tool.whatItDoes.length > 0 && (
-          <section className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">What this tool does</h3>
+          <section className="nova-tool-guide-card">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" aria-hidden="true"><BookOpen className="h-4 w-4" /></span>
+              <h3>What this tool does</h3>
+            </div>
             <div className="space-y-3">
               {tool.whatItDoes.map((paragraph, index) => (
-                <p key={index} className="text-sm leading-7 text-slate-600 dark:text-slate-300">{paragraph}</p>
+                <p key={index}>{paragraph}</p>
               ))}
             </div>
           </section>
         )}
 
         {tool.howToUse && tool.howToUse.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/40 p-4 sm:p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">How to use the {tool.name}</h3>
-            <ol className="space-y-3">
+          <section className="nova-tool-guide-card">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" aria-hidden="true"><ListOrdered className="h-4 w-4" /></span>
+              <h3>How to use the {tool.name}</h3>
+            </div>
+            <ol className="nova-tool-guide-steps">
               {tool.howToUse.map((step, index) => (
-                <li key={index} className="flex items-start gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-700 dark:bg-violet-400/15 dark:text-violet-300">{index + 1}</span>
+                <li key={index} className="nova-tool-guide-step">
+                  <span className="nova-tool-guide-step-number" aria-hidden="true">{index + 1}</span>
                   <span>{step}</span>
                 </li>
               ))}
@@ -253,65 +316,86 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
         )}
 
         {tool.example && (
-          <section className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Example</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Input</p>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm font-medium text-slate-800 dark:text-slate-200">{tool.example.input}</p>
+          <section className="nova-tool-guide-card">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" aria-hidden="true"><Lightbulb className="h-4 w-4" /></span>
+              <h3>Example</h3>
+            </div>
+            <div className="nova-tool-example-grid">
+              <div className="nova-tool-example-block">
+                <p className="nova-tool-example-label">Input</p>
+                <p className="nova-tool-example-value">{tool.example.input}</p>
               </div>
-              <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/20 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Expected output</p>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm font-semibold text-slate-900 dark:text-white">{tool.example.output}</p>
+              <div className="nova-tool-example-block nova-tool-example-block--output">
+                <p className="nova-tool-example-label">Expected output</p>
+                <p className="nova-tool-example-value">{tool.example.output}</p>
               </div>
             </div>
-            {tool.example.note && <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">{tool.example.note}</p>}
+            {tool.example.note && <p className="mt-3 text-xs leading-6 text-slate-500 dark:text-slate-400">{tool.example.note}</p>}
           </section>
         )}
 
         {tool.howItWorks && (
-          <section className="space-y-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">How it works</h3>
-            <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{tool.howItWorks}</p>
+          <section className="nova-tool-guide-card">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" aria-hidden="true"><FileCode className="h-4 w-4" /></span>
+              <h3>How it works</h3>
+            </div>
+            <p>{tool.howItWorks}</p>
           </section>
         )}
 
         {tool.useCases && tool.useCases.length > 0 && (
-          <section className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Common use cases</h3>
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <section className="nova-tool-guide-card">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" aria-hidden="true"><Sparkles className="h-4 w-4" /></span>
+              <h3>Common use cases</h3>
+            </div>
+            <ul className="list-disc space-y-2 pl-5">
               {tool.useCases.map((item, index) => <li key={index}>{item}</li>)}
             </ul>
           </section>
         )}
 
         {tool.limitations && tool.limitations.length > 0 && (
-          <section className="space-y-3 rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4 dark:border-amber-900/50 dark:bg-amber-950/15 sm:p-5">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Limitations to know</h3>
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <section className="nova-tool-guide-card nova-tool-guide-card--warning">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" style={{ color: 'var(--nova-warning)' }} aria-hidden="true"><AlertTriangle className="h-4 w-4" /></span>
+              <h3>Limitations to know</h3>
+            </div>
+            <ul className="list-disc space-y-2 pl-5">
               {tool.limitations.map((item, index) => <li key={index}>{item}</li>)}
             </ul>
           </section>
         )}
 
         {tool.privacyInfo && (
-          <section className="rounded-2xl border border-cyan-200/80 dark:border-cyan-900/60 bg-cyan-50/60 dark:bg-cyan-950/15 p-4 sm:p-5 space-y-2">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />Data and privacy notes</h3>
-            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{tool.privacyInfo}</p>
-            <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">For site-wide analytics, advertising, and browser storage details, read the <button type="button" onClick={() => navigate('/privacy-policy')} className="font-semibold text-cyan-700 underline underline-offset-2 dark:text-cyan-300">Privacy Policy</button>.</p>
+          <section className="nova-tool-guide-card nova-tool-guide-card--privacy">
+            <div className="nova-tool-guide-card-head">
+              <span className="nova-tool-guide-card-icon" style={{ color: 'var(--nova-info)' }} aria-hidden="true"><LockKeyhole className="h-4 w-4" /></span>
+              <h3>Data and privacy notes</h3>
+            </div>
+            <p>{tool.privacyInfo}</p>
+            <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+              For site-wide analytics, advertising, and browser storage details, read the{' '}
+              <button type="button" onClick={() => navigate('/privacy-policy')} className="font-semibold text-cyan-700 underline underline-offset-2 dark:text-cyan-300">
+                Privacy Policy
+              </button>.
+            </p>
           </section>
         )}
 
         {toolFaqs.length > 0 && (
-          <section className="space-y-3">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently asked questions</h3>
+          <section id="tool-faqs" className="nova-tool-guide-card space-y-3">
+            <div className="nova-tool-guide-card-head !mb-1">
+              <span className="nova-tool-guide-card-icon" aria-hidden="true"><HelpCircle className="h-4 w-4" /></span>
+              <h3>Frequently asked questions</h3>
+            </div>
             <div className="space-y-2">
               {toolFaqs.map((faq, index) => (
-                <details key={index} className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/40 p-4">
-                  <summary className="cursor-pointer list-none pr-5 text-sm font-semibold text-slate-900 dark:text-white marker:hidden">
-                    {faq.question}
-                  </summary>
-                  <p className="pt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{faq.answer}</p>
+                <details key={index} className="nova-tool-faq">
+                  <summary>{faq.question}</summary>
+                  <p className="nova-tool-faq-body">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -319,22 +403,23 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
         )}
       </article>
 
-      {/* Related Guides */}
+      {/* Related guides */}
       {relatedGuides.length > 0 && (
-        <section className="space-y-3 sm:space-y-4 pt-4 sm:pt-6" aria-labelledby="tool-related-guides-heading">
-          <h2 id="tool-related-guides-heading" className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-            Related guides
-          </h2>
-          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4">
+        <section className="space-y-3 sm:space-y-4 pt-2 sm:pt-3" aria-labelledby="tool-related-guides-heading">
+          <h2 id="tool-related-guides-heading" className="nova-tool-related-title">Related guides</h2>
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
             {relatedGuides.map((guide) => (
               <li key={guide.slug}>
                 <a
                   href={'/guides/' + guide.slug}
                   onClick={(event) => { event.preventDefault(); navigate('/guides/' + guide.slug); }}
-                  className="block h-full rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-3 sm:p-4 hover:border-violet-400/60 transition-all group"
+                  className="nova-tool-nav-card group"
                 >
-                  <span className="block text-xs font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-cyan-200 transition-colors">{guide.title}</span>
-                  <span className="mt-1 block text-[11px] leading-5 text-slate-500 dark:text-slate-400">{guide.description}</span>
+                  <span className="nova-tool-nav-card-icon" aria-hidden="true"><BookOpen className="h-4 w-4" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 transition-colors group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">{guide.title}</span>
+                    <span className="mt-1 block text-[11px] leading-5 text-slate-500 dark:text-slate-400">{guide.description}</span>
+                  </span>
                 </a>
               </li>
             ))}
@@ -342,33 +427,40 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
         </section>
       )}
 
-      {/* Related Suite Tools */}
+      {/* Related suite tools */}
       {relatedTools.length > 0 && (
-        <div className="space-y-3 sm:space-y-4 pt-4 sm:pt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-              Related Tools in {suite.name}
+        <section id="tool-related" className="space-y-3 sm:space-y-4 pt-2 sm:pt-3" aria-labelledby="tool-related-tools-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="tool-related-tools-heading" className="nova-tool-related-title">
+              Related tools in {suite.name}
             </h2>
             <a
               href={suiteRoute}
               onClick={(event) => { event.preventDefault(); navigate(suiteRoute); }}
-              className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:underline dark:text-cyan-300"
             >
-              Explore {suite.name} <ChevronRight className="w-3 h-3" />
+              Explore {suite.name} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
 
-          <ul className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3.5">
             {relatedTools.map((rt) => (
               <li key={rt.slug}>
-                <a href={'/tools/' + rt.slug} onClick={(event) => { event.preventDefault(); navigate('/tools/' + rt.slug); }} className="block h-full p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-cyan-500/40 transition-all group">
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-500 transition-colors line-clamp-1">{rt.name}</h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">{rt.description}</p>
+                <a
+                  href={'/tools/' + rt.slug}
+                  onClick={(event) => { event.preventDefault(); navigate('/tools/' + rt.slug); }}
+                  className="nova-tool-nav-card group"
+                >
+                  <span className="nova-tool-nav-card-icon" aria-hidden="true"><ToolIcon name={rt.icon} className="h-4 w-4" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 transition-colors group-hover:text-violet-600 dark:text-white dark:group-hover:text-cyan-200">{rt.name}</span>
+                    <span className="mt-0.5 block text-[11px] leading-5 text-slate-500 dark:text-slate-400 line-clamp-1 sm:line-clamp-2">{rt.description}</span>
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </div>
   );

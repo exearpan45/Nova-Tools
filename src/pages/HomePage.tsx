@@ -40,7 +40,7 @@ const quickActions = [
 
 export const HomePage: React.FC = () => {
   const { tools } = usePublicToolCatalog();
-  const { navigate, isFavorite, toggleFavorite, recentTools, clearRecent } = useNova();
+  const { navigate, isFavorite, toggleFavorite, recentTools, clearRecent, workflows } = useNova();
   const totalTools = tools.length;
   const [heroPage, setHeroPage] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
@@ -162,7 +162,9 @@ export const HomePage: React.FC = () => {
             <div className="nova-hero-finder-wrap mt-4 sm:mt-5">
               <VisualFinder
                 tools={tools}
+                workflows={workflows}
                 onOpen={(slug) => navigate(`/tools/${slug}`)}
+                onOpenPath={(path) => navigate(path)}
                 variant="hero"
                 showAllLink
                 onOpenAll={() => navigate('/visual-finder')}

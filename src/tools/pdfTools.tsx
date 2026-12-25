@@ -472,16 +472,26 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" aria-busy={isProcessing || undefined} data-pdf-workspace="true">
       {/* Upload Zone */}
       {files.length === 0 ? (
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Choose a file or drop it here"
           onClick={() => fileInputRef.current?.click()}
-          className="group relative flex flex-col items-center justify-center p-10 md:p-14 border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-rose-500 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 cursor-pointer transition-all duration-200"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className="nova-dropzone group relative flex flex-col items-center justify-center p-10 md:p-14 border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-rose-500 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 cursor-pointer transition-all duration-200"
         >
           <input
             ref={fileInputRef}
             type="file"
+            aria-label="Choose file"
             multiple={toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf'}
             accept={
               toolSlug.includes('jpg-to-pdf')
@@ -516,6 +526,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                 Loaded Files ({files.length})
               </span>
               <button
+                type="button"
                 onClick={() => {
                   setFiles([]);
                   // Reset the native picker so the same image can be selected again.
@@ -699,6 +710,8 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                 {[90, 180, 270].map((deg) => (
                   <button
                     key={deg}
+                    type="button"
+                    aria-pressed={rotationAngle === deg}
                     onClick={() => setRotationAngle(deg)}
                     className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                       rotationAngle === deg
@@ -717,7 +730,10 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           {toolSlug.startsWith('pdf-') || toolSlug === 'jpg-to-pdf' ? (
             <div className="flex flex-wrap items-center gap-4">
               <button
+                type="button"
+                data-action="primary"
                 disabled={isProcessing}
+                aria-busy={isProcessing || undefined}
                 onClick={executePdfOperation}
                 className="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium text-sm transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
               >
@@ -755,7 +771,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                 <span className="text-xs text-slate-500 dark:text-slate-400">{resultFileName}</span>
               </div>
               <div className="overflow-hidden rounded-xl border border-emerald-500/30 bg-slate-100 dark:bg-slate-950">
-                <iframe title="Generated PDF full preview" src={resultUrl} className="h-[min(75vh,760px)] min-h-[420px] w-full bg-white" />
+                <iframe title="Generated PDF full preview" src={resultUrl} className="h-[min(75vh,760px)] min-h-[420px] w-full bg-white" aria-label={`Preview of ${resultFileName}`} />
                 <div className="flex justify-end border-t border-slate-200 dark:border-slate-700 p-3">
                   <a href={resultUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-emerald-600 hover:underline">Open result in a new tab</a>
                 </div>

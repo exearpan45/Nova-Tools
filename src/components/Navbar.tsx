@@ -89,7 +89,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="nova-hover-accent group flex w-full max-w-xs items-center justify-between rounded-xl border border-slate-200 bg-slate-100/70 px-3.5 py-2 text-xs text-slate-600 shadow-inner transition-all hover:bg-white dark:border-slate-800/90 dark:bg-slate-900/70 dark:hover:bg-slate-900 lg:max-w-md"
+            className="nova-search-trigger nova-hover-accent group flex w-full max-w-xs items-center justify-between rounded-xl border border-slate-200 bg-slate-100/70 px-3.5 py-2 text-xs text-slate-600 shadow-inner transition-all hover:bg-white dark:border-slate-800/90 dark:bg-slate-900/70 dark:hover:bg-slate-900 lg:max-w-md"
             aria-label="Search tools"
             aria-keyshortcuts="Control+K Meta+K"
           >
@@ -108,7 +108,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="nova-topbar-control nova-hover-accent flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-700 transition hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80 md:hidden"
+            className="nova-search-trigger nova-topbar-control nova-hover-accent flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-700 transition hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80 md:hidden"
             aria-label="Search tools"
             aria-keyshortcuts="Control+K Meta+K"
             title="Search tools"

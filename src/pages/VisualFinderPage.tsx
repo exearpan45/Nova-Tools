@@ -8,7 +8,7 @@ import { VisualFinder } from '../components/VisualFinder';
 import { ToolIcon } from '../components/ToolIcon';
 
 export const VisualFinderPage: React.FC = () => {
-  const { navigate } = useNova();
+  const { navigate, workflows } = useNova();
   const { tools } = usePublicToolCatalog();
 
   const openSuite = (id: string) => {
@@ -39,8 +39,10 @@ export const VisualFinderPage: React.FC = () => {
           <div className="mt-7 text-left">
             <VisualFinder
               tools={tools}
+              workflows={workflows}
               variant="hero"
               onOpen={(slug) => navigate(`/tools/${slug}`)}
+              onOpenPath={(path) => navigate(path)}
               placeholder="I want to reduce the size of my photo without losing quality…"
             />
           </div>

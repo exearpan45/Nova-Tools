@@ -214,12 +214,21 @@ export const PasswordGeneratorTool: React.FC = () => {
   }, [password, includeUpper, includeLower, includeNumbers, includeSymbols, avoidAmbiguous]);
 
   return (
-    <div className="space-y-6">
+    <div className="nova-tool-stack grid gap-4">
       {/* Password Output Box */}
-      <div className="bg-white dark:bg-[#18181b] p-5 rounded-2xl border border-neutral-200/90 dark:border-neutral-800/90 space-y-4 animate-result-in">
+      <section className="nova-tool-panel nova-tool-panel--output bg-white dark:bg-[#18181b] p-5 rounded-2xl border border-neutral-200/90 dark:border-neutral-800/90 space-y-4 animate-result-in" aria-labelledby="password-result-title">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="nova-tool-workspace-kicker">Result</p>
+            <h3 id="password-result-title" className="nova-tool-workspace-title !text-base">Generated password</h3>
+          </div>
+          <span className="nova-tool-pill nova-tool-pill--success"><Shield className="h-3.5 w-3.5" aria-hidden="true" /> Web Crypto</span>
+        </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div
             data-action="output"
+            aria-live="polite"
+            aria-label="Generated password"
             className="flex-1 font-mono text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-wider break-all select-all py-1"
           >
             {password || <span className="text-neutral-400 font-sans text-sm font-normal">Select at least one character type</span>}
@@ -272,30 +281,35 @@ export const PasswordGeneratorTool: React.FC = () => {
             />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Error state */}
       {error && (
-        <div className="p-3.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/30 flex items-center gap-2 text-xs text-red-700 dark:text-red-300">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+        <div role="alert" className="nova-tool-notice nova-tool-notice--error">
+          <AlertCircle className="nova-tool-notice-icon" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Controls & Configuration */}
-      <div className="bg-white dark:bg-[#18181b] p-5 rounded-2xl border border-neutral-200/90 dark:border-neutral-800/90 space-y-5">
+      <section className="nova-tool-panel nova-tool-panel--input bg-white dark:bg-[#18181b] p-5 rounded-2xl border border-neutral-200/90 dark:border-neutral-800/90 space-y-5" aria-labelledby="password-options-title">
+        <div>
+          <p className="nova-tool-workspace-kicker">Options</p>
+          <h3 id="password-options-title" className="nova-tool-workspace-title !text-base">Password options</h3>
+        </div>
         {/* Length Slider */}
         <div className="space-y-2">
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-semibold text-neutral-700 dark:text-neutral-300">
+          <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
+            <label htmlFor="password-length" className="font-semibold text-neutral-700 dark:text-neutral-300">
               Password Length: <span className="font-mono text-blue-600 dark:text-blue-400 font-bold">{length}</span>
-            </span>
-            <div className="flex gap-1">
+            </label>
+            <div className="flex gap-1" role="group" aria-label="Preset password lengths">
               {[8, 12, 16, 24, 32, 64].map((l) => (
                 <button
                   key={l}
                   type="button"
                   onClick={() => setLength(l)}
+                  aria-pressed={length === l}
                   className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer ${
                     length === l
                       ? 'bg-blue-600 text-white font-bold'
@@ -308,10 +322,12 @@ export const PasswordGeneratorTool: React.FC = () => {
             </div>
           </div>
           <input
+            id="password-length"
             type="range"
             min="4"
             max="128"
             value={length}
+            aria-label={`Password length: ${length} characters`}
             onChange={(e) => setLength(parseInt(e.target.value, 10))}
             className="w-full accent-blue-600 cursor-pointer"
           />
@@ -394,7 +410,7 @@ export const PasswordGeneratorTool: React.FC = () => {
             <span>No duplicate characters</span>
           </label>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

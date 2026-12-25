@@ -12,7 +12,7 @@ import { copyToClipboard } from '../utils/clipboard';
 import { trackWorkflowExecuted } from '../utils/analytics';
 
 export const WorkflowsPage: React.FC = () => {
-  const { workflows, addWorkflow, deleteWorkflow, pushNotification, triggerSound } = useNova();
+  const { workflows, addWorkflow, deleteWorkflow, pushNotification, triggerSound, currentPath } = useNova();
   const { showToast } = useToast();
   const [activeWorkflow, setActiveWorkflow] = useState<WorkflowDefinition | null>(null);
   const [isCreating, setIsCreating] = useState<boolean>(false);
@@ -45,6 +45,11 @@ export const WorkflowsPage: React.FC = () => {
   const [newSuite, setNewSuite] = useState<ToolSuite>('image');
   const [selectedToolSlugs, setSelectedToolSlugs] = useState<string[]>([]);
 
+  const requestedWorkflowId = React.useMemo(() => {
+    const search = (currentPath || '').includes('?') ? currentPath.split('?')[1].split('#')[0] : '';
+    return new URLSearchParams(search).get('workflow');
+  }, [currentPath]);
+
   const handleStartWorkflow = (wf: WorkflowDefinition) => {
     setActiveWorkflow(wf);
     setWorkflowInputFile(null);
@@ -61,6 +66,16 @@ export const WorkflowsPage: React.FC = () => {
     setPipelineResult(null);
     setPipelineError(null);
   };
+
+  // Search results open a specific workflow through the ?workflow= query parameter.
+  useEffect(() => {
+    if (!requestedWorkflowId) return;
+    const requested = safeWorkflows.find((wf) => wf.id === requestedWorkflowId);
+    if (requested && activeWorkflow?.id !== requested.id) {
+      handleStartWorkflow(requested);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedWorkflowId, workflows]);
 
   const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

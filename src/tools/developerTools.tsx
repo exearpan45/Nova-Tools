@@ -1288,8 +1288,11 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-xs">
             {/* Tabs */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" role="tablist" aria-label="Code editor panels">
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeEditorTab === 'html'}
                 onClick={() => setActiveEditorTab('html')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeEditorTab === 'html'
@@ -1300,6 +1303,9 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 HTML
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeEditorTab === 'css'}
                 onClick={() => setActiveEditorTab('css')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeEditorTab === 'css'
@@ -1310,6 +1316,9 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 CSS
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeEditorTab === 'js'}
                 onClick={() => setActiveEditorTab('js')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeEditorTab === 'js'
@@ -1320,6 +1329,9 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 JS
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeEditorTab === 'console'}
                 onClick={() => setActiveEditorTab('console')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                   activeEditorTab === 'console'
@@ -1335,6 +1347,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
             {/* Template Selector & Export */}
             <div className="flex items-center gap-2">
               <select
+                aria-label="Load a code playground template"
                 onChange={(e) => loadPlaygroundTemplate(e.target.value as any)}
                 className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none"
               >
@@ -1362,11 +1375,12 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {activeEditorTab.toUpperCase()} Editor
                 </span>
-                <div className="flex items-center gap-2"><button type="button" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" /> Run Preview</button>{previewActive && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
+                <div className="flex items-center gap-2"><button type="button" data-action="primary" onClick={handleRunPreview} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500 transition-colors"><Play className="h-3 w-3" aria-hidden="true" /> Run Preview</button>{previewActive && <button type="button" onClick={handleStopPreview} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Stop</button>}</div>
               </div>
 
               {activeEditorTab === 'html' && (
                 <textarea
+                  aria-label="HTML code editor"
                   value={htmlCode}
                   onChange={(e) => setHtmlCode(e.target.value)}
                   placeholder="Write or paste your HTML here…"
@@ -1376,6 +1390,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
               {activeEditorTab === 'css' && (
                 <textarea
+                  aria-label="CSS code editor"
                   value={cssCode}
                   onChange={(e) => setCssCode(e.target.value)}
                   placeholder="Write or paste your CSS here…"
@@ -1385,6 +1400,7 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
               {activeEditorTab === 'js' && (
                 <textarea
+                  aria-label="JavaScript code editor"
                   value={jsCode}
                   onChange={(e) => setJsCode(e.target.value)}
                   placeholder="Write or paste your JavaScript here…"

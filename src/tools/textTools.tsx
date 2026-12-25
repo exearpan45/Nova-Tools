@@ -194,7 +194,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
   return (
     <div className="space-y-6">
       {/* Real-time Text Statistics Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3" role="group" aria-label="Text statistics">
         <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-[11px] font-medium text-slate-400 block mb-1">Words</span>
           <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
@@ -276,6 +276,8 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             ))}
           </div>
           <button
+            type="button"
+            data-action="primary"
             onClick={generateLorem}
             className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm ml-auto"
           >
@@ -288,10 +290,12 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-500 mr-2">Sort Mode:</span>
           {(['asc', 'desc', 'length', 'shuffle'] as const).map((dir) => (
-            <button
-              key={dir}
-              onClick={() => setSortDirection(dir)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg uppercase tracking-wider transition-colors ${
+                          <button
+                key={dir}
+                type="button"
+                aria-pressed={sortDirection === dir}
+                onClick={() => setSortDirection(dir)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg uppercase tracking-wider transition-colors ${
                 sortDirection === dir
                   ? 'bg-amber-500 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -312,8 +316,10 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Find</label>
+              <label htmlFor="text-find-input" className="text-xs text-slate-400 block mb-1">Find</label>
               <input
+                id="text-find-input"
+                aria-label="Find text or pattern"
                 type="text"
                 value={findStr}
                 onChange={(e) => setFindStr(e.target.value)}
@@ -322,8 +328,10 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
               />
             </div>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Replace With</label>
+              <label htmlFor="text-replace-input" className="text-xs text-slate-400 block mb-1">Replace With</label>
               <input
+                id="text-replace-input"
+                aria-label="Replacement text"
                 type="text"
                 value={replaceStr}
                 onChange={(e) => setReplaceStr(e.target.value)}
@@ -390,6 +398,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
           <div className="space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Original Text</span>
             <textarea
+              aria-label="Original text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Paste or type your original text here…"
@@ -399,6 +408,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
           <div className="space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Modified Text</span>
             <textarea
+              aria-label="Modified text"
               value={secondaryText}
               onChange={(e) => setSecondaryText(e.target.value)}
               placeholder="Enter the text to compare or edit here…"
@@ -415,7 +425,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             {diffResult?.error ? (
               <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">{diffResult.error}</p>
             ) : (
-              <div role="list" aria-label="Text differences" className="max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-2 font-mono text-xs">
+              <div role="list" aria-label="Text differences" aria-live="polite" className="max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-2 font-mono text-xs">
                 {diffResult?.lines.length ? diffResult.lines.map((line, index) => (
                   <div
                     key={index}
@@ -450,6 +460,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
               </button>
             </div>
             <textarea
+              aria-label="Input text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Start typing or paste your text here…"
@@ -482,6 +493,8 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             </div>
             <textarea
               readOnly
+              data-action="output"
+              aria-live="polite"
               value={transformedText}
               aria-label="Processed output"
               placeholder="The result appears here as you type."
@@ -494,8 +507,8 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
       {/* Case Converter Quick Preset Strip */}
       {toolSlug === 'case-converter' && (
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-3">
-            Quick One-Click Transformations
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-3">
+            Quick one-click transformations
           </span>
           <div className="flex flex-wrap gap-2">
             {[
@@ -511,6 +524,7 @@ export const TextTools: React.FC<TextProps> = ({ toolSlug }) => {
             ].map((preset) => (
               <button
                 key={preset.label}
+                type="button"
                 onClick={preset.fn}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-500 hover:text-white transition-colors"
               >
