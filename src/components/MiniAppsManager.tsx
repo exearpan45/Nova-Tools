@@ -725,16 +725,14 @@ export const MiniAppsManager: React.FC = () => {
           <div
             key={id}
             onPointerDown={() => openMiniApp(id)}
-            style={
-              win.maximized
-                ? { zIndex: 45 + stackIdx }
-                : {
-                    zIndex: 45 + stackIdx,
-                    ['--win-x' as any]: `${win.x}px`,
-                    ['--win-y' as any]: `${win.y}px`,
-                  }
-            }
-            className={`pointer-events-auto shadow-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl overflow-hidden flex flex-col transition-shadow ${
+            style={{
+              zIndex: 45 + stackIdx,
+              ['--win-x' as any]: `${win.x}px`,
+              ['--win-y' as any]: `${win.y}px`,
+              ['--win-accent' as any]: meta.accent,
+              animationDelay: `${stackIdx * 55}ms`,
+            }}
+            className={`mini-app-window pointer-events-auto shadow-2xl border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col ${
               win.maximized
                 ? 'fixed inset-4 sm:inset-auto sm:top-20 sm:right-6 sm:w-[460px]'
                 : 'fixed bottom-20 left-3 right-3 sm:bottom-auto sm:right-auto sm:w-[330px] sm:[left:var(--win-x)] sm:[top:var(--win-y)]'
@@ -753,11 +751,11 @@ export const MiniAppsManager: React.FC = () => {
                   origY: win.y,
                 };
               }}
-              className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/80 flex items-center justify-between gap-2 sm:cursor-move select-none"
+              className="mini-app-titlebar px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 sm:cursor-move select-none"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <div
-                  className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+                  className="mini-app-app-icon w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
                   style={{ backgroundColor: `${meta.accent}20`, color: meta.accent }}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -802,7 +800,7 @@ export const MiniAppsManager: React.FC = () => {
               </div>
             </div>
 
-            {!win.minimized && <div className="p-3.5">{renderBody()}</div>}
+            {!win.minimized && <div className="mini-app-content p-3.5">{renderBody()}</div>}
           </div>
         );
       })}

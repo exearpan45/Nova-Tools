@@ -7,6 +7,7 @@ import {
 import { copyToClipboard } from '../utils/clipboard';
 import { extractPaletteFromImageData } from '../utils/imagePalette';
 import { sanitizeSvgPreview } from '../utils/safeHtml';
+import { getImageTargetBytes } from '../utils/imageCompression';
 
 interface ImageProps {
   toolSlug: string;
@@ -28,7 +29,8 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   const [processedHeight, setProcessedHeight] = useState<number>(0);
   const [processError, setProcessError] = useState<string>('');
   const formatPickedRef = useRef<boolean>(false);
-  const [targetSizeValue, setTargetSizeValue] = useState<number>(200);
+  const [targetSizeValue, setTargetSizeValue] = useState<string>('100');
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [compressionMessage, setCompressionMessage] = useState<string>('');
   const processSequenceRef = useRef<number>(0);
@@ -130,20 +132,30 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
 
   const processCanvas = (sourceImg?: HTMLImageElement) => {
     const sequence = ++processSequenceRef.current;
+    setIsProcessing(true);
+    setProcessError('');
     const img = sourceImg || new Image();
     const run = async () => {
       const targetW = toolSlug === 'image-resizer' ? Math.max(1, Math.floor(resizeWidth)) : img.naturalWidth || img.width;
       const targetH = toolSlug === 'image-resizer' ? Math.max(1, Math.floor(resizeHeight)) : img.naturalHeight || img.height;
-      const targetBytes = Math.max(1, targetSizeValue) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
+      const targetBytes = getImageTargetBytes(targetSizeValue, targetSizeUnit);
+      if (toolSlug === 'image-compressor' && targetBytes === null) {
+        setProcessError('Enter a valid target size greater than zero.');
+        setIsProcessing(false);
+        return;
+      }
       const isTargetCompression = toolSlug === 'image-compressor';
 
       // The file already meets the target size: return it unchanged instead of
       // making a new, larger file and calling that compression.
-      if (isTargetCompression && imageFile && imageFile.size <= targetBytes) {
+      if (isTargetCompression && targetBytes !== null && imageFile && imageFile.size <= targetBytes) {
+        if (sequence !== processSequenceRef.current) return;
         setProcessedSize(imageFile.size);
         setProcessedWidth(img.naturalWidth || img.width);
         setProcessedHeight(img.naturalHeight || img.height);
         setCompressionMessage(`This image is already ${formatBytes(imageFile.size)}, below your ${targetSizeValue} ${targetSizeUnit} target. NOVA kept the original file, so quality is unchanged.`);
+        setProcessError('');
+        setIsProcessing(false);
         setProcessedUrl((previous) => {
           if (previous) URL.revokeObjectURL(previous);
           return URL.createObjectURL(imageFile);
@@ -155,8 +167,15 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       let bestWidth = targetW;
       let bestHeight = targetH;
       const baseQuality = Math.min(1, Math.max(0.1, quality / 100));
-      const scaleSteps = isTargetCompression ? [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25] : [1];
-      const qualitySteps = isTargetCompression ? [...new Set([baseQuality, Math.min(baseQuality, 0.75), Math.min(baseQuality, 0.6), Math.min(baseQuality, 0.45), Math.min(baseQuality, 0.3), Math.min(baseQuality, 0.2)])] : [baseQuality];
+      // Keep compression responsive: the previous 9-scale × 6-quality search could
+      // trigger up to 54 expensive canvas encodes for one image.
+      // Four adaptive size passes are enough for practical browser-side compression.
+      const scaleSteps = isTargetCompression ? [1, 0.75, 0.5, 0.35] : [1];
+      // PNG encoders ignore the quality argument, so retrying multiple qualities
+      // only repeats the same expensive encode. JPEG/WebP use at most three passes.
+      const qualitySteps = !isTargetCompression || outputFormat === 'image/png'
+        ? [baseQuality]
+        : [...new Set([baseQuality, Math.min(baseQuality, 0.55), Math.min(baseQuality, 0.3)])];
 
       for (const scale of scaleSteps) {
         const width = Math.max(1, Math.round(targetW * scale));
@@ -188,7 +207,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             bestWidth = width;
             bestHeight = height;
           }
-          if (!isTargetCompression || blob.size <= targetBytes) {
+          if (!isTargetCompression || (targetBytes !== null && blob.size <= targetBytes)) {
             bestBlob = blob;
             bestWidth = width;
             bestHeight = height;
@@ -198,17 +217,20 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         // Release the scratch canvas early; large photos can hold tens of MB.
         canvas.width = 0;
         canvas.height = 0;
-        if (bestBlob && (!isTargetCompression || bestBlob.size <= targetBytes)) break;
+        if (bestBlob && (!isTargetCompression || (targetBytes !== null && bestBlob.size <= targetBytes))) break;
         if (!isTargetCompression) break;
       }
 
-      if (sequence !== processSequenceRef.current || !bestBlob) return;
+      if (sequence !== processSequenceRef.current || !bestBlob) {
+        if (sequence === processSequenceRef.current) setIsProcessing(false);
+        return;
+      }
       setProcessedSize(bestBlob.size);
       setProcessedWidth(bestWidth);
       setProcessedHeight(bestHeight);
       setProcessError('');
       setCompressionMessage(isTargetCompression
-        ? bestBlob.size <= targetBytes
+        ? targetBytes !== null && bestBlob.size <= targetBytes
           ? `Target reached: ${formatBytes(bestBlob.size)} (target ${targetSizeValue} ${targetSizeUnit}). Dimensions may be reduced to meet the size.`
           : `Smallest result found: ${formatBytes(bestBlob.size)}. This image could not reach ${targetSizeValue} ${targetSizeUnit} with the selected format and browser encoder.`
         : '');
@@ -216,9 +238,14 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         if (previous) URL.revokeObjectURL(previous);
         return URL.createObjectURL(bestBlob as Blob);
       });
+      setIsProcessing(false);
     };
 
-    const showError = (error: unknown) => setProcessError(error instanceof Error ? error.message : 'Could not process this image.');
+    const showError = (error: unknown) => {
+      if (sequence !== processSequenceRef.current) return;
+      setProcessError(error instanceof Error ? error.message : 'Could not process this image.');
+      setIsProcessing(false);
+    };
     if (sourceImg) {
       void run().catch(showError);
     } else if (imageSrc) {
@@ -229,7 +256,9 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   };
 
   useEffect(() => {
-    if (imageSrc) {
+    // The compressor runs only when the user explicitly presses its action button.
+    // Other image tools keep their existing live-preview behavior.
+    if (imageSrc && toolSlug !== 'image-compressor') {
       processCanvas();
     }
   }, [imageSrc, quality, outputFormat, resizeWidth, resizeHeight, rotation, flipH, flipV, blurVal, isGrayscale, targetSizeValue, targetSizeUnit, toolSlug]);
@@ -361,7 +390,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       {/* Upload Dropzone */}
       {!imageSrc ? (
         <div
@@ -407,7 +436,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       ) : (
         <div className="space-y-6">
           {/* Controls Bar */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-sm flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
               <span className="font-medium text-slate-900 dark:text-white">
                 Original: {imgNaturalWidth} × {imgNaturalHeight}px ({formatBytes(originalSize)})
@@ -429,7 +458,18 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex w-full flex-col sm:w-auto sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+              {toolSlug === 'image-compressor' && (
+                <button
+                  type="button"
+                  onClick={() => processCanvas()}
+                  disabled={isProcessing || getImageTargetBytes(targetSizeValue, targetSizeUnit) === null}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isProcessing ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {isProcessing ? 'Compressing image…' : processedUrl ? 'Compress Again' : 'Compress Image'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -439,14 +479,15 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   setFlipV(false);
                   setBlurVal(5);
                   setIsGrayscale(toolSlug === 'image-grayscale');
-                  setTargetSizeValue(toolSlug === 'image-compressor' ? 200 : targetSizeValue);
+                  setTargetSizeValue(toolSlug === 'image-compressor' ? '100' : targetSizeValue);
+                  setCompressionMessage('');
                   if (imgNaturalWidth > 0) {
                     setResizeWidth(imgNaturalWidth);
                     setResizeHeight(imgNaturalHeight);
                   }
                   setProcessError('');
                 }}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 Reset adjustments
               </button>
@@ -463,7 +504,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   setProcessError('');
                   if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 Choose Another Image
               </button>
@@ -471,7 +512,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 <a
                   href={processedUrl}
                   download={`nova-${toolSlug}.${outputFormat.split('/')[1]}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs transition-colors shadow-sm"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs transition-colors shadow-sm"
                 >
                   <Download className="w-3.5 h-3.5" /> Download
                 </a>
@@ -507,7 +548,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 className="w-full accent-cyan-500 h-2 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
               />
               {toolSlug === 'image-compressor' && (
-                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
+                <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Target file size</label>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">NOVA will lower quality and, if needed, image dimensions to get as close as possible.</p>
@@ -515,13 +556,16 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                       <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">PNG is lossless, so a target size may not be reachable. Choose WebP or JPEG for a big size drop, or keep PNG to protect transparency.</p>
                     )}
                   </div>
-                  <div className="flex gap-2 items-center">
-                    <input aria-label="Target image size" type="number" min="1" max={targetSizeUnit === 'MB' ? 100 : 102400} value={targetSizeValue} onChange={(e) => setTargetSizeValue(Math.max(1, Number(e.target.value) || 1))} className="w-24 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-                    <select aria-label="Target image size unit" value={targetSizeUnit} onChange={(e) => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  <div className="flex min-w-0 w-full sm:w-auto gap-2 items-center">
+                    <input aria-label="Target image size" type="text" inputMode="decimal" autoComplete="off" placeholder="100" value={targetSizeValue} onChange={(e) => { setTargetSizeValue(e.target.value.replace(/[^0-9.]/g, '')); setCompressionMessage(''); }} className="w-full min-w-0 sm:w-28 flex-1 sm:flex-none px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                    <select aria-label="Target image size unit" value={targetSizeUnit} onChange={(e) => { setTargetSizeUnit(e.target.value as 'KB' | 'MB'); setCompressionMessage(''); }} className="w-20 shrink-0 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                       <option value="KB">KB</option><option value="MB">MB</option>
                     </select>
                   </div>
                 </div>
+              )}
+              {toolSlug === 'image-compressor' && (
+                <p className="pt-1 text-[11px] text-slate-500 dark:text-slate-400">Set your target size above, then use the Compress Image button at the top of this panel. Your original image stays unchanged.</p>
               )}
               <div className="flex flex-wrap items-center gap-2 pt-2">
                 <span className="text-xs text-slate-500 mr-2">Target Format:</span>
@@ -735,7 +779,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">Original</span>
                   <span className="text-[11px] text-slate-500">{imgNaturalWidth} × {imgNaturalHeight}px · {formatBytes(originalSize)}</span>
                 </div>
-                <div className="flex min-h-[320px] items-center justify-center p-3 sm:p-5">
+                <div className="flex min-h-[220px] sm:min-h-[320px] items-center justify-center p-3 sm:p-5">
                   {imageSrc && <img src={imageSrc} alt="Original uploaded image full preview" className="max-h-[620px] max-w-full object-contain" />}
                 </div>
                 {imageSrc && <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3"><a href={imageSrc} target="_blank" rel="noreferrer" className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:underline">Open original at full size</a></div>}
@@ -745,13 +789,13 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{toolSlug === 'color-picker-image' ? 'Color picker canvas' : 'Processed output'}</span>
                   {processedSize > 0 && <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">{formatBytes(processedSize)} output</span>}
                 </div>
-                <div className="flex min-h-[320px] items-center justify-center p-3 sm:p-5">
+                <div className="flex min-h-[220px] sm:min-h-[320px] items-center justify-center p-3 sm:p-5">
                   {toolSlug === 'color-picker-image' ? (
                     <canvas ref={canvasRef} onClick={handleEyedropperCanvasClick} aria-label="Click image to inspect a color" className="max-h-[620px] max-w-full rounded-lg cursor-crosshair shadow-md object-contain" />
                   ) : processedUrl ? (
                     <img src={processedUrl} alt="Processed image full preview" className="max-h-[620px] max-w-full rounded-lg shadow-md object-contain transition-all" />
                   ) : (
-                    <div className="text-xs text-slate-400" role="status">Preparing preview…</div>
+                    <div className="px-3 text-center text-xs text-slate-400" role="status">{toolSlug === 'image-compressor' ? 'Set your target size, then select Compress Image.' : 'Preparing preview…'}</div>
                   )}
                 </div>
                 {processedUrl && <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3"><a href={processedUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:underline">Open processed image at full size</a></div>}
