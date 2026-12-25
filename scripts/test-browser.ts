@@ -337,7 +337,7 @@ async function run() {
 
   const openTool = async (slug: string) => {
     await page.goto(`${baseUrl}/tools/${slug}`, { waitUntil: 'domcontentloaded' });
-    const workspace = page.locator(`[data-tool-slug="${slug}"]`);
+    const workspace = page.locator(`[data-tool-slug="${slug}"]:visible`).first();
     await workspace.waitFor({ state: 'visible' });
     return workspace;
   };
