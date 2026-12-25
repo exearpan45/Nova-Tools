@@ -170,6 +170,14 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function formatFeedbackToolName(value) {
+  return String(value || "Unknown tool")
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 function feedbackCategoryLabel(value) {
   const labels = {
     general: "General feedback", bug: "Bug report", feature: "Feature request",
@@ -198,7 +206,7 @@ async function sendFeedbackNotification(details) {
     : submittedDate.toLocaleString("en-IN", {
       dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
     }) + " IST";
-  const safeSection = escapeHtml(details.section || "Website");
+  const safeSection = escapeHtml(isTool ? formatFeedbackToolName(details.section) : (details.section || "Website"));
   const safeCategory = escapeHtml(feedbackCategoryLabel(details.category));
   const safeComment = escapeHtml(details.comment || "No written comment was provided.");
   const safePage = escapeHtml(details.pagePath || "/");
@@ -240,7 +248,7 @@ async function sendFeedbackNotification(details) {
     '<span style="padding-left:10px;font-size:14px;font-weight:700;letter-spacing:0;color:#263149;">', safeRating, '</span></div></td></tr>',
     '<tr><td style="padding:16px 30px 8px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.4px;color:#7b8498;text-transform:uppercase;margin-bottom:12px;">Submission details</div>',
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8ebf2;border-radius:12px;">',
-    '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;">', isTool ? "Tool" : "Page section", '</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:700;color:#202a40;overflow-wrap:anywhere;">', safeSection, '</td></tr>',
+    '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;vertical-align:middle;">', isTool ? "Tool" : "Page section", '</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;vertical-align:middle;"><span style="display:inline-block;max-width:100%;padding:7px 11px;border:1px solid #e4ddff;border-radius:9px;background:#f3f0ff;color:#5b43c6;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.15px;line-height:18px;text-align:right;overflow-wrap:anywhere;word-break:break-word;">', safeSection, '</span></td></tr>',
     '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;">Category</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:700;color:#202a40;">', safeCategory, '</td></tr>',
     '<tr><td style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;color:#778196;">Device</td><td align="right" style="padding:13px 15px;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:700;color:#202a40;">', safeDevice, '</td></tr>',
     '<tr><td style="padding:13px 15px;font-size:13px;color:#778196;">Submitted</td><td align="right" style="padding:13px 15px;font-size:13px;font-weight:700;color:#202a40;">', safeDate, '</td></tr></table></td></tr>',
