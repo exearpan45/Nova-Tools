@@ -14,7 +14,7 @@ import { ToolVisualCard } from '../components/ToolVisualCard';
 import { CategoryExplorer } from '../components/CategoryExplorer';
 import { LiveCatalog } from '../components/LiveCatalog';
 import type { ToolSuite } from '../types';
-import { CmsContentFeed } from '../components/CmsContentFeed';
+import { HomepageCmsFeed } from '../components/HomepageCmsFeed';
 import { ToolIcon } from '../components/ToolIcon';
 import { getToolVisual, visualSurfaceStyle } from '../discovery/toolVisuals';
 
@@ -314,7 +314,7 @@ export const HomePage: React.FC = () => {
         <span />
       </div>
 
-      <CmsContentFeed variant="home" />
+      <HomepageCmsFeed />
 
       {/* RECENT + EDITOR PICKS */}
       <section className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
