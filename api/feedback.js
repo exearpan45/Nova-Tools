@@ -1,10 +1,8 @@
 import { createHash } from "node:crypto";
 import { notifyAdminActivity } from "../server/activityNotifications.js";
+import { isPayloadTooLarge, isRateLimited } from "./_lib/request-guards.js";
 
 const env = process.env || {};
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_REQUESTS = 40;
-const attempts = new Map();
 
 const DEFAULT_CONFIG = {
   toolFeedbackEnabled: true,
@@ -26,6 +24,11 @@ const WEBSITE_REASONS = [
   "privacy",
   "other",
 ];
+
+let configCache = null;
+let configCacheUntil = 0;
+let notificationPreferencesCache = null;
+let notificationPreferencesCacheUntil = 0;
 
 export function clean(value, max = 200) {
   return typeof value === "string"
@@ -74,18 +77,6 @@ function allowedOrigin(origin) {
   }
 }
 
-function rateLimited(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded || "unknown")
-    .toString().split(",")[0].trim().slice(0, 80);
-  const now = Date.now();
-  const recent = (attempts.get(ip) || []).filter((time) => now - time < WINDOW_MS);
-  if (recent.length >= MAX_REQUESTS) return true;
-  recent.push(now);
-  attempts.set(ip, recent);
-  return false;
-}
-
 function supabaseHeaders() {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   return {
@@ -103,10 +94,12 @@ async function supabaseFetch(pathAndQuery, init = {}) {
   return fetch(url.replace(/\/$/, "") + pathAndQuery, {
     ...init,
     headers: { ...supabaseHeaders(), ...(init.headers || {}) },
+    signal: init.signal || AbortSignal.timeout(5000),
   });
 }
 
 async function readConfig() {
+  if (configCache && Date.now() < configCacheUntil) return configCache;
   try {
     const response = await supabaseFetch(
       "/rest/v1/admin_settings?key=eq.feedback_config&select=value&limit=1",
@@ -118,9 +111,13 @@ async function readConfig() {
     if (typeof value === "string") {
       try { value = JSON.parse(value); } catch { return DEFAULT_CONFIG; }
     }
-    return normaliseConfig(value);
+    configCache = normaliseConfig(value);
+    configCacheUntil = Date.now() + 5000;
+    return configCache;
   } catch {
-    return DEFAULT_CONFIG;
+    configCache = DEFAULT_CONFIG;
+    configCacheUntil = Date.now() + 2000;
+    return configCache;
   }
 }
 
@@ -142,25 +139,39 @@ async function submitToolRating(slug, rating, visitorHash) {
 }
 
 async function feedbackNotificationPreferences() {
+  if (notificationPreferencesCache && Date.now() < notificationPreferencesCacheUntil) {
+    return notificationPreferencesCache;
+  }
   const fallbackEmail = clean(env.RESEND_INBOX_EMAIL, 254) || "exe.arpan45@gmail.com";
   try {
     const response = await supabaseFetch(
       "/rest/v1/admin_settings?key=eq.support_ops_preferences&select=value&limit=1",
       { method: "GET", headers: { Prefer: "return=representation" } }
     );
-    if (!response.ok) return { enabled: true, email: fallbackEmail };
+    if (!response.ok) {
+      notificationPreferencesCache = { enabled: true, email: fallbackEmail };
+      notificationPreferencesCacheUntil = Date.now() + 10000;
+      return notificationPreferencesCache;
+    }
     const rows = await response.json();
     let value = rows?.[0]?.value;
     if (typeof value === "string") {
-      try { value = JSON.parse(value); } catch { return { enabled: true, email: fallbackEmail }; }
+      try { value = JSON.parse(value); } catch { value = null; }
     }
-    if (!value || typeof value !== "object") return { enabled: true, email: fallbackEmail };
-    const enabled = typeof value.emailNotificationsEnabled === "boolean" ? value.emailNotificationsEnabled : true;
-    const configuredEmail = typeof value.notificationEmail === "string" ? value.notificationEmail.trim() : "";
+    const enabled = value && typeof value === "object" && typeof value.emailNotificationsEnabled === "boolean"
+      ? value.emailNotificationsEnabled
+      : true;
+    const configuredEmail = value && typeof value === "object" && typeof value.notificationEmail === "string"
+      ? value.notificationEmail.trim()
+      : "";
     const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(configuredEmail) ? configuredEmail : fallbackEmail;
-    return { enabled, email };
+    notificationPreferencesCache = { enabled, email };
+    notificationPreferencesCacheUntil = Date.now() + 30000;
+    return notificationPreferencesCache;
   } catch {
-    return { enabled: true, email: fallbackEmail };
+    notificationPreferencesCache = { enabled: true, email: fallbackEmail };
+    notificationPreferencesCacheUntil = Date.now() + 10000;
+    return notificationPreferencesCache;
   }
 }
 
@@ -194,7 +205,7 @@ async function sendFeedbackNotification(details) {
         subject: "[NOVA Tools] New " + details.type + " feedback",
         text,
       }),
-      signal: AbortSignal.timeout(7000),
+      signal: AbortSignal.timeout(2500),
     });
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
@@ -228,23 +239,32 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  if (rateLimited(req)) {
+  if (isPayloadTooLarge(req, 8192)) {
+    return res.status(413).json({ error: "Feedback request is too large." });
+  }
+  if (isRateLimited(req, { scope: "feedback", maxRequests: 40 })) {
     return res.status(429).json({ error: "Too many feedback requests. Please try again later." });
   }
 
   const body = typeof req.body === "string"
-    ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })()
-    : (req.body || {});
+    ? (() => { try { return JSON.parse(req.body); } catch { return null; } })()
+    : req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return res.status(400).json({ error: "Invalid request body." });
   }
 
   const type = clean(body.type, 20);
+  if (type !== "tool" && type !== "website") {
+    return res.status(400).json({ error: "Choose a feedback type: tool or website." });
+  }
   const visitorId = clean(body.visitorId, 80);
-  if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(visitorId)) {
     return res.status(400).json({ error: "Invalid visitor identifier." });
   }
   const visitorHash = createHash("sha256").update(visitorId).digest("hex");
+  if (isRateLimited(req, { scope: "feedback-visitor", identifier: visitorHash, maxRequests: 8 })) {
+    return res.status(429).json({ error: "Too many feedback submissions for this visitor. Please try again later." });
+  }
   const device = deviceFromUserAgent(req.headers["user-agent"]);
   const pagePath = clean(body.pagePath, 200) || "/";
   const config = await readConfig();
@@ -273,9 +293,6 @@ export default async function handler(req, res) {
           visitor_hash: visitorHash,
           device_category: device,
           page_path: pagePath,
-          status: "new",
-          internal_note: "",
-          created_at: now,
           updated_at: now,
         }]),
       });
@@ -285,18 +302,20 @@ export default async function handler(req, res) {
         void notifyAdminActivity({ title: "Tool feedback could not be saved", message: "A visitor tried to submit feedback, but NOVA could not save it. The feedback form may be temporarily unavailable. Check the feedback database connection.", severity: "error", relatedType: "system", relatedId: "tool-feedback-storage-error" });
         return res.status(503).json({ error: "Feedback is temporarily unavailable." });
       }
-      const ratingSynced = await submitToolRating(slug, rating, visitorHash);
+      const [ratingSynced, emailSent] = await Promise.all([
+        submitToolRating(slug, rating, visitorHash),
+        sendFeedbackNotification({
+          type: "tool",
+          rating,
+          section: slug,
+          category,
+          comment,
+          pagePath,
+          device,
+          submittedAt: now,
+        }),
+      ]);
       if (!ratingSynced) void notifyAdminActivity({ title: "Community rating sync needs attention", message: "A visitor feedback entry was saved, but its community rating did not sync. Check the rating service before assuming the public average is up to date.", severity: "warning", relatedType: "system", relatedId: "tool-rating-sync-error" });
-      const emailSent = await sendFeedbackNotification({
-        type: "tool",
-        rating,
-        section: slug,
-        category,
-        comment,
-        pagePath,
-        device,
-        submittedAt: now,
-      });
       return res.status(200).json({ success: true, ratingSynced, emailSent });
     }
 
@@ -320,9 +339,6 @@ export default async function handler(req, res) {
           visitor_hash: visitorHash,
           device_category: device,
           page_path: pagePath,
-          status: "new",
-          internal_note: "",
-          created_at: now,
           updated_at: now,
         }]),
       });
@@ -345,7 +361,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, emailSent });
     }
 
-    return res.status(400).json({ error: "Choose a feedback type: tool or website." });
   } catch (error) {
     console.error("NOVA feedback API error:", error);
     void notifyAdminActivity({ title: "NOVA feedback service needs attention", message: "The feedback service encountered a server-side problem while processing a submission. Check the feedback service and database connection.", severity: "error", relatedType: "system", relatedId: "feedback-service-error" });

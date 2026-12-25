@@ -129,6 +129,10 @@ async function main() {
       assert.equal(row.rating, 4);
       assert.equal(row.comment, 'Nice and quick.');
       assert.equal(row.device_category, 'mobile');
+      assert.equal(row.updated_at !== undefined, true);
+      assert.equal('status' in row, false, 'upsert must preserve admin moderation status');
+      assert.equal('internal_note' in row, false, 'upsert must preserve admin notes');
+      assert.equal('created_at' in row, false, 'upsert must preserve the original submission time');
       assert.match(String(row.visitor_hash), /^[0-9a-f]{64}$/);
 
       const rpc = calls.find((call) => call.url.includes('/rpc/submit_tool_rating'));
@@ -159,6 +163,9 @@ async function main() {
       assert.equal(row.helpfulness, 3);
       assert.equal(row.reason, 'missing-tool');
       assert.equal(row.page_path, '/');
+      assert.equal('status' in row, false, 'website upsert must preserve admin moderation status');
+      assert.equal('internal_note' in row, false, 'website upsert must preserve admin notes');
+      assert.equal('created_at' in row, false, 'website upsert must preserve the original submission time');
     });
   });
 

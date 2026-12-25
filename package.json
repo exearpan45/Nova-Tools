@@ -7,7 +7,7 @@
     "audit:registry": "node scripts/audit-tool-registry.mjs",
     "audit:results": "node scripts/audit-tool-results.mjs",
     "audit:seo": "node scripts/audit-seo.mjs",
-    "build": "node scripts/generate-favicons.mjs && npm run generate:catalog && npm run lint && npm run audit:registry && npm run audit:results && npm run test:premium && npm run test:routing && npm run test:titles && npm run test:guides && npm run test:prerender && npm run test:files && npm run test:errors && npm run test:pdf-ops && npm run test:image-meta && npm run test:image-regressions && npm run test:text-transforms && npm run test:dev-codecs && npm run test:converters && npm run test:security && npm run test:existing && npm run test:math && npm run test:theme && npm run test:reveal && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:nova3 && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs && npm run audit:seo",
+    "build": "node scripts/generate-favicons.mjs && npm run generate:catalog && npm run lint && npm run audit:registry && npm run audit:results && npm run test:premium && npm run test:routing && npm run test:titles && npm run test:guides && npm run test:prerender && npm run test:files && npm run test:errors && npm run test:pdf-ops && npm run test:image-meta && npm run test:image-regressions && npm run test:text-transforms && npm run test:dev-codecs && npm run test:converters && npm run test:security && npm run test:existing && npm run test:math && npm run test:theme && npm run test:reveal && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:nova3 && npm run test:feedback && npm run test:feedback:api && npm run test:ratings:api && npm run test:activity:api && npm run test:discovery && npm run test:visuals:api && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs && npm run audit:seo",
     "preaudit:results": "tsx generate-tool-registry.ts",
     "clean": "rm -rf dist server.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -56,7 +56,8 @@
     "test:security": "tsx scripts/test-security.ts",
     "test:existing": "tsx scripts/test-existing-tools.ts",
     "test:files": "tsx scripts/test-file-handoff.ts",
-    "test:errors": "tsx scripts/test-error-experience.ts"
+    "test:errors": "tsx scripts/test-error-experience.ts",
+    "test:ratings:api": "tsx scripts/test-ratings-api.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
