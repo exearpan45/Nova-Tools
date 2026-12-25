@@ -337,7 +337,7 @@ async function run() {
 
   const openTool = async (slug: string) => {
     await page.goto(`${baseUrl}/tools/${slug}`, { waitUntil: 'domcontentloaded' });
-    const workspace = page.locator(`[data-tool-slug="${slug}"]`);
+    const workspace = page.locator(`[data-tool-slug="${slug}"]:visible`).first();
     await workspace.waitFor({ state: 'visible' });
     return workspace;
   };
@@ -720,6 +720,8 @@ async function run() {
   assert.ok(quickNavOverflow <= 2, `Quick Access navigation caused horizontal overflow of ${quickNavOverflow}px.`);
   console.log('Mobile Quick Access navigation passed at 390px width.');
 
+  // Keep mobile overflow coverage for every registered tool route.
+  // This is intentionally exhaustive: desktop route success cannot prove mobile layout safety.
   for (const tool of TOOLS_DATA) {
     const route = `/tools/${tool.slug}`;
     await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
