@@ -720,30 +720,16 @@ async function run() {
   assert.ok(quickNavOverflow <= 2, `Quick Access navigation caused horizontal overflow of ${quickNavOverflow}px.`);
   console.log('Mobile Quick Access navigation passed at 390px width.');
 
-  // Keep full desktop route coverage above, but avoid repeating 331 sequential navigations
-  // on mobile for every PR. Exercise the most-used and layout-sensitive tools here,
-  // including QR Studio, while preserving a focused mobile overflow regression check.
-  const mobileSmokeSlugs = [
-    'qr-generator',
-    'image-compressor',
-    'image-resizer',
-    'jpg-to-pdf',
-    'pdf-merger',
-    'calculator',
-    'password-generator',
-    'json-formatter',
-    'file-hash-checker',
-  ];
-  for (const slug of mobileSmokeSlugs) {
-    const tool = TOOLS_DATA.find((entry) => entry.slug === slug);
-    assert.ok(tool, `Mobile smoke test references an unknown tool: ${slug}`);
-    const route = `/tools/${slug}`;
+  // Keep mobile overflow coverage for every registered tool route.
+  // This is intentionally exhaustive: desktop route success cannot prove mobile layout safety.
+  for (const tool of TOOLS_DATA) {
+    const route = `/tools/${tool.slug}`;
     await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
-    await mobile.waitForSelector(`[data-tool-slug="${slug}"]`);
+    await mobile.waitForSelector(`[data-tool-slug="${tool.slug}"]`);
     const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 2, `Horizontal overflow of ${overflow}px on ${route}`);
   }
-  console.log(`Mobile layout smoke passed: ${mobileSmokeSlugs.length} representative tool routes at 390px width, including QR Studio.`);
+  console.log(`Mobile layout smoke passed: all ${TOOLS_DATA.length} tool routes at 390px width.`);
 
   assert.deepEqual(pageErrors, [], `Unexpected browser runtime errors: ${pageErrors.join(' | ')}`);
   console.log('Browser functional tests passed: password generation, encryption round-trip, file hash, PDF rotation, PDF merge order, image-to-PDF, and mobile layout.');
