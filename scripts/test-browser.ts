@@ -779,7 +779,7 @@ async function run() {
   assert.ok(scopeBadges.length > 0 && scopeBadges.slice(0, 8).every((badge) => badge.trim() === 'Image Studio'),
     'The suite filter should show only tools from the chosen suite.');
   await globalInput.fill('json formatter');
-  await globalDialog.getByText('No matches in Image Studio').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('heading', { name: 'No matches in Image Studio', exact: true }).waitFor({ state: 'visible' });
   await globalDialog.getByRole('button', { name: 'Search all categories' }).click();
   await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
   assert.match(await globalDialog.locator('[role=option] .nova-search-result-title').first().innerText(), /JSON Formatter/i,
