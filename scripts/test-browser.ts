@@ -149,34 +149,30 @@ async function run() {
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const root = document.querySelector('[data-tool-slug]');
       if (!(root instanceof HTMLElement)) return { controls: ['missing workspace'], buttons: [] };
-      const hasName = (element: Element) => {
-        if ((element.getAttribute('aria-label') || '').trim()) return true;
-        const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
-        if (labelledBy && labelledBy.split(/\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim())) return true;
-        const wrappingLabel = element.closest('label');
-        if (wrappingLabel && (wrappingLabel.textContent || '').trim()) return true;
-        if (element.id) {
-          const label = root.querySelector(`label[for="${CSS.escape(element.id)}"]`);
-          if (label && (label.textContent || '').trim()) return true;
-        }
-        return false;
-      };
-      const isHidden = (element: Element) => {
-        const style = window.getComputedStyle(element);
-        return element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden';
-      };
+      const workspaceRoot: HTMLElement = root;
       const controls = Array.from(root.querySelectorAll('input:not([type="hidden"]), select, textarea'))
         .filter((element) => {
-          if (!(element instanceof HTMLElement) || isHidden(element)) return false;
+          const style = window.getComputedStyle(element);
+          if (!(element instanceof HTMLElement) || element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden') return false;
           if (element instanceof HTMLInputElement && ['submit', 'button', 'reset'].includes(element.type) && element.value.trim()) return false;
-          return !hasName(element);
+          const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
+          const hasLabelledBy = labelledBy && labelledBy.split(/\\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim());
+          const wrappingLabel = element.closest('label');
+          const explicitLabel = element.id ? workspaceRoot.querySelector(`label[for="${CSS.escape(element.id)}"]`) : null;
+          return !((element.getAttribute('aria-label') || '').trim() || hasLabelledBy ||
+            (wrappingLabel && (wrappingLabel.textContent || '').trim()) ||
+            (explicitLabel && (explicitLabel.textContent || '').trim()));
         })
         .map((element) => `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}${element.getAttribute('name') ? `[name=${element.getAttribute('name')}]` : ''}`);
       const buttons = Array.from(root.querySelectorAll('button'))
         .filter((element) => {
-          if (isHidden(element)) return false;
+          const style = window.getComputedStyle(element);
+          if (element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden') return false;
           if ((element.textContent || '').trim()) return false;
-          return !hasName(element);
+          const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
+          const hasLabelledBy = labelledBy && labelledBy.split(/\\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim());
+          return !((element.getAttribute('aria-label') || '').trim() || hasLabelledBy ||
+            (element.closest('label') && (element.closest('label')?.textContent || '').trim()));
         })
         .map((element) => element.id || element.getAttribute('title') || element.className.slice(0, 48));
       return { controls, buttons };
@@ -783,7 +779,7 @@ async function run() {
   assert.ok(scopeBadges.length > 0 && scopeBadges.slice(0, 8).every((badge) => badge.trim() === 'Image Studio'),
     'The suite filter should show only tools from the chosen suite.');
   await globalInput.fill('json formatter');
-  await globalDialog.getByText('No matches in Image Studio').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('heading', { name: 'No matches in Image Studio', exact: true }).waitFor({ state: 'visible' });
   await globalDialog.getByRole('button', { name: 'Search all categories' }).click();
   await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
   assert.match(await globalDialog.locator('[role=option] .nova-search-result-title').first().innerText(), /JSON Formatter/i,
