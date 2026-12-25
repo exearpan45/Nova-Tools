@@ -29,7 +29,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   const [processedHeight, setProcessedHeight] = useState<number>(0);
   const [processError, setProcessError] = useState<string>('');
   const formatPickedRef = useRef<boolean>(false);
-  const [targetSizeValue, setTargetSizeValue] = useState<string>('200');
+  const [targetSizeValue, setTargetSizeValue] = useState<string>('100');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [compressionMessage, setCompressionMessage] = useState<string>('');
@@ -167,8 +167,15 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       let bestWidth = targetW;
       let bestHeight = targetH;
       const baseQuality = Math.min(1, Math.max(0.1, quality / 100));
-      const scaleSteps = isTargetCompression ? [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25] : [1];
-      const qualitySteps = isTargetCompression ? [...new Set([baseQuality, Math.min(baseQuality, 0.75), Math.min(baseQuality, 0.6), Math.min(baseQuality, 0.45), Math.min(baseQuality, 0.3), Math.min(baseQuality, 0.2)])] : [baseQuality];
+      // Keep compression responsive: the previous 9-scale × 6-quality search could
+      // trigger up to 54 expensive canvas encodes for one image.
+      // Four adaptive size passes are enough for practical browser-side compression.
+      const scaleSteps = isTargetCompression ? [1, 0.75, 0.5, 0.35] : [1];
+      // PNG encoders ignore the quality argument, so retrying multiple qualities
+      // only repeats the same expensive encode. JPEG/WebP use at most three passes.
+      const qualitySteps = !isTargetCompression || outputFormat === 'image/png'
+        ? [baseQuality]
+        : [...new Set([baseQuality, Math.min(baseQuality, 0.55), Math.min(baseQuality, 0.3)])];
 
       for (const scale of scaleSteps) {
         const width = Math.max(1, Math.round(targetW * scale));
@@ -440,6 +447,17 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             </div>
 
             <div className="flex w-full flex-col sm:w-auto sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+              {toolSlug === 'image-compressor' && (
+                <button
+                  type="button"
+                  onClick={() => processCanvas()}
+                  disabled={isProcessing || getImageTargetBytes(targetSizeValue, targetSizeUnit) === null}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isProcessing ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {isProcessing ? 'Compressing image…' : processedUrl ? 'Compress Again' : 'Compress Image'}
+                </button>
+              )}
               <button
                 onClick={() => {
                   setQuality(80);
@@ -448,7 +466,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   setFlipV(false);
                   setBlurVal(5);
                   setIsGrayscale(toolSlug === 'image-grayscale');
-                  setTargetSizeValue(toolSlug === 'image-compressor' ? '200' : targetSizeValue);
+                  setTargetSizeValue(toolSlug === 'image-compressor' ? '100' : targetSizeValue);
                   setCompressionMessage('');
                   if (imgNaturalWidth > 0) {
                     setResizeWidth(imgNaturalWidth);
@@ -525,7 +543,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                     )}
                   </div>
                   <div className="flex min-w-0 w-full sm:w-auto gap-2 items-center">
-                    <input aria-label="Target image size" type="number" inputMode="decimal" min="0.01" step="any" value={targetSizeValue} onChange={(e) => { setTargetSizeValue(e.target.value); setCompressionMessage(''); }} className="w-full min-w-0 sm:w-28 flex-1 sm:flex-none px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                    <input aria-label="Target image size" type="text" inputMode="decimal" autoComplete="off" placeholder="100" value={targetSizeValue} onChange={(e) => { setTargetSizeValue(e.target.value.replace(/[^0-9.]/g, '')); setCompressionMessage(''); }} className="w-full min-w-0 sm:w-28 flex-1 sm:flex-none px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
                     <select aria-label="Target image size unit" value={targetSizeUnit} onChange={(e) => { setTargetSizeUnit(e.target.value as 'KB' | 'MB'); setCompressionMessage(''); }} className="w-20 shrink-0 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                       <option value="KB">KB</option><option value="MB">MB</option>
                     </select>
@@ -533,18 +551,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 </div>
               )}
               {toolSlug === 'image-compressor' && (
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => processCanvas()}
-                    disabled={isProcessing || getImageTargetBytes(targetSizeValue, targetSizeUnit) === null}
-                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {isProcessing ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                    {isProcessing ? 'Compressing image…' : processedUrl ? 'Compress Again' : 'Compress Image'}
-                  </button>
-                  <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Choose your target size, then run compression. Your original image stays unchanged.</p>
-                </div>
+                <p className="pt-1 text-[11px] text-slate-500 dark:text-slate-400">Set your target size above, then use the Compress Image button at the top of this panel. Your original image stays unchanged.</p>
               )}
               <div className="flex flex-wrap items-center gap-2 pt-2">
                 <span className="text-xs text-slate-500 mr-2">Target Format:</span>
