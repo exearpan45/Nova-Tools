@@ -149,6 +149,7 @@ async function run() {
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const root = document.querySelector('[data-tool-slug]');
       if (!(root instanceof HTMLElement)) return { controls: ['missing workspace'], buttons: [] };
+      const workspaceRoot: HTMLElement = root;
       function hasName(element: Element): boolean {
         if ((element.getAttribute('aria-label') || '').trim()) return true;
         const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
@@ -156,7 +157,7 @@ async function run() {
         const wrappingLabel = element.closest('label');
         if (wrappingLabel && (wrappingLabel.textContent || '').trim()) return true;
         if (element.id) {
-          const label = root.querySelector(`label[for="${CSS.escape(element.id)}"]`);
+          const label = workspaceRoot.querySelector(`label[for="${CSS.escape(element.id)}"]`);
           if (label && (label.textContent || '').trim()) return true;
         }
         return false;
