@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NOVA Float</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="brand">
+      <div class="brand-mark">N</div>
+      <div><strong>NOVA <span>FLOAT</span></strong><small>Small tools. Anywhere.</small></div>
+      <i class="status-dot" aria-label="Ready"></i>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">YOUR MINI WORKSPACE</p>
+      <h1>Stay in your flow.</h1>
+      <p class="sub">Open a compact toolkit on the current page. NOVA Float doesn't read or modify the page content.</p>
+    </section>
+    <div class="tools" aria-label="Available mini apps">
+      <div class="tool"><b class="tool-icon">＋</b><span><strong>Quick Calculator</strong><small>Fast everyday maths</small></span></div>
+      <div class="tool"><b class="tool-icon">◷</b><span><strong>Focus Timer</strong><small>Work and break sessions</small></span></div>
+      <div class="tool"><b class="tool-icon">▤</b><span><strong>Quick Notes</strong><small>Saved on this browser</small></span></div>
+      <div class="tool"><b class="tool-icon">⇄</b><span><strong>Unit Converter</strong><small>Common units, instantly</small></span></div>
+      <div class="tool"><b class="tool-icon">◴</b><span><strong>Stopwatch</strong><small>Time a task or session</small></span></div>
+    </div>
+    <button id="launch" class="launch">Launch on this page <span>↗</span></button>
+    <p id="message" class="message" role="status">Only activates when you press Launch.</p>
+    <footer>Built for focus <span>•</span> No account required</footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
