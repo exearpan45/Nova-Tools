@@ -5,7 +5,7 @@ import { SUITE_LIST } from '../src/data/suitesData';
 import { SUITE_LANDING_PAGES } from '../src/data/suiteLandingPages';
 import { CATEGORY_LANDING_PAGES } from '../src/data/categoryLandingPages';
 import { GUIDE_CATALOG } from '../src/data/guideCatalog.generated';
-import { PRIMARY_NAV, SIDEBAR_SECTIONS } from '../src/config/navigation';
+import { SIDEBAR_SECTIONS } from '../src/config/navigation';
 import {
   getMeaningfulTokens, normalizeQuery, searchTools, suggestTools,
 } from '../src/discovery/toolSearch';
@@ -200,8 +200,8 @@ check('unified search covers all tools, studios, suites, category hubs, workflow
     assert.equal(entry.kind, 'guide');
   }
 
-  // Every primary and sidebar navigation item is included.
-  const navPaths = [...PRIMARY_NAV, ...SIDEBAR_SECTIONS.flatMap((section) => section.items)].map((item) => item.path);
+  // Every sidebar navigation item is included.
+  const navPaths = SIDEBAR_SECTIONS.flatMap((section) => section.items).map((item) => item.path);
   const destinationPaths = new Set(destinations.map((entry) => entry.path));
   for (const path of navPaths) assert.ok(destinationPaths.has(path), `Navigation destination missing from search: ${path}`);
 

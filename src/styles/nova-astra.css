@@ -1,0 +1,219 @@
+/*
+ * NOVA Tools — ASTRA mobile floating assistant.
+ * Compact launcher and bottom-sheet panel on phones; desktop keeps its
+ * existing pill launcher and floating panel.
+ */
+
+.nova-astra-float {
+  position: fixed;
+  right: calc(0.9rem + env(safe-area-inset-right, 0px));
+  bottom: calc(5.95rem + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 1px solid rgba(196, 181, 253, 0.52);
+  border-radius: 9999px;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.36), transparent 42%),
+    linear-gradient(135deg, #6d4aff 0%, #4f46e5 48%, #06b6d4 100%);
+  box-shadow:
+    0 12px 30px -8px rgba(79, 70, 229, 0.68),
+    0 0 20px rgba(118, 87, 255, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.nova-astra-float::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from 120deg, rgba(118, 87, 255, 0.78), rgba(0, 217, 255, 0.62), rgba(236, 72, 153, 0.5), rgba(118, 87, 255, 0.78));
+  filter: blur(7px);
+  opacity: 0.52;
+  animation: nova-astra-breathe 4.2s ease-in-out infinite;
+}
+
+.nova-astra-float.is-hidden {
+  display: none !important;
+}
+
+.nova-astra-float:active {
+  transform: scale(0.93);
+}
+
+.nova-astra-float:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 4px;
+}
+
+.nova-astra-float-core {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nova-astra-float-status {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #6ee7b7;
+  box-shadow: 0 0 0 2px #17112f, 0 0 8px rgba(110, 231, 183, 0.65);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nova-astra-float:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow:
+      0 16px 34px -8px rgba(79, 70, 229, 0.74),
+      0 0 26px rgba(0, 217, 255, 0.42),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+
+.nova-astra-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgba(3, 5, 18, 0.5);
+  animation: nova-astra-fade-in 160ms ease-out;
+}
+
+.nova-astra-panel-wrap {
+  position: fixed;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(5.95rem + env(safe-area-inset-bottom, 0px));
+  z-index: 110;
+  width: auto;
+  max-width: 460px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.nova-astra-panel {
+  position: relative;
+  height: min(76dvh, calc(100dvh - 7.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 680px);
+  min-height: min(300px, calc(100dvh - 7.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  overscroll-behavior: contain;
+  transform-origin: right bottom;
+  animation: nova-astra-sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-astra-sheet-handle {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: 2;
+  width: 2.5rem;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@keyframes nova-astra-breathe {
+  0%, 100% { opacity: 0.44; transform: scale(0.96); }
+  50% { opacity: 0.78; transform: scale(1.04); }
+}
+
+@keyframes nova-astra-sheet-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes nova-astra-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+  .nova-astra-backdrop {
+    display: block;
+  }
+  .nova-astra-panel {
+    border-radius: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .nova-astra-float {
+    display: none;
+  }
+  .nova-astra-backdrop {
+    display: none;
+  }
+  .nova-astra-panel-wrap {
+    left: auto;
+    right: 1.5rem;
+    bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    width: min(460px, calc(100vw - 3rem));
+    max-width: none;
+    margin-inline: 0;
+  }
+  .nova-astra-panel {
+    height: min(760px, calc(100dvh - 3rem - env(safe-area-inset-bottom, 0px)));
+    min-height: min(360px, calc(100dvh - 3rem - env(safe-area-inset-bottom, 0px)));
+  }
+  .nova-astra-sheet-handle {
+    display: none;
+  }
+}
+
+/* Short landscape phones: keep the dot and sheet clear of the bottom dock. */
+@media (max-width: 767px) and (max-height: 480px) {
+  .nova-astra-float {
+    bottom: calc(5.85rem + env(safe-area-inset-bottom, 0px));
+    width: 3rem;
+    height: 3rem;
+  }
+  .nova-astra-panel-wrap {
+    bottom: calc(5.85rem + env(safe-area-inset-bottom, 0px));
+  }
+  .nova-astra-panel {
+    height: min(76dvh, calc(100dvh - 6.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    min-height: min(220px, calc(100dvh - 6.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-astra-float,
+  .nova-astra-panel,
+  .nova-astra-backdrop,
+  .nova-astra-float::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-perf="low"] .nova-astra-float::before {
+  animation: none !important;
+  filter: none !important;
+  opacity: 0.55;
+}
+
+html[data-perf="low"] .nova-astra-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-perf="low"] .nova-astra-float,
+html[data-perf="low"] .nova-astra-panel {
+  transition: none !important;
+}

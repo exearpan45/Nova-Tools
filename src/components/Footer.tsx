@@ -71,7 +71,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="no-print mt-auto w-full border-t border-slate-200/80 bg-white dark:border-white/[.07] dark:bg-[#05070f]">
       <div className="h-px w-full bg-gradient-to-r from-transparent via-violet-500/50 to-cyan-400/30" aria-hidden="true" />
-      <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pb-24 lg:px-8 lg:pb-7">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-40 pt-8 sm:px-6 md:pb-24 lg:px-8 lg:pb-7">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_2.1fr] lg:gap-12">
           {/* Brand + existing verified creator links */}
           <div className="min-w-0">

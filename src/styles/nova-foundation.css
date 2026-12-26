@@ -9,12 +9,6 @@
   --nova-topbar-height: 56px;
 }
 
-@media (min-width: 768px) {
-  :root {
-    --nova-topbar-height: 96px;
-  }
-}
-
 html {
   scroll-padding-top: calc(var(--nova-topbar-height, 56px) + 14px);
 }
@@ -42,8 +36,7 @@ html.amoled .nova-topbar {
   border-color: rgba(255, 255, 255, 0.09);
 }
 
-.nova-topbar-main,
-.nova-topbar-primary > div {
+.nova-topbar-main {
   min-width: 0;
 }
 
@@ -55,101 +48,15 @@ html.amoled .nova-topbar {
   flex-shrink: 0;
 }
 
-.nova-topbar-primary {
-  background: linear-gradient(90deg, rgba(118, 87, 255, 0.045), rgba(0, 217, 255, 0.025));
-}
-
-html.dark .nova-topbar-primary {
-  background: rgba(8, 13, 28, 0.74);
-  border-color: rgba(137, 158, 211, 0.14);
-}
-
-html.amoled .nova-topbar-primary {
-  background: #000000;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-.nova-topnav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.5rem;
-  flex-shrink: 0;
-  padding: 0 0.7rem;
-  border-radius: 0.6rem;
-  color: #5b6478;
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 160ms ease, background-color 160ms ease;
-}
-
-.nova-topnav-link:hover {
-  color: #5b3ff5;
-  background: rgba(118, 87, 255, 0.07);
-}
-
-.nova-topnav-link.is-active {
-  color: #5b3ff5;
-  background: rgba(118, 87, 255, 0.1);
-}
-
-.nova-topnav-link.is-active::after {
-  content: "";
-  position: absolute;
-  right: 0.7rem;
-  bottom: 0;
-  left: 0.7rem;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #7657ff, #00d9ff);
-}
-
-html.dark .nova-topnav-link,
-html.amoled .nova-topnav-link {
-  color: #a5b1cc;
-}
-
-html.dark .nova-topnav-link:hover,
-html.amoled .nova-topnav-link:hover {
-  color: #f5f7ff;
-  background: rgba(139, 92, 246, 0.14);
-}
-
-html.dark .nova-topnav-link.is-active,
-html.amoled .nova-topnav-link.is-active {
-  color: #f5f7ff;
-  background: rgba(118, 87, 255, 0.18);
-}
-
-@media (max-width: 1100px) {
-  .nova-topnav-link {
-    padding: 0 0.52rem;
-    font-size: 11px;
-  }
-  .nova-topnav-link.is-active::after {
-    right: 0.52rem;
-    left: 0.52rem;
-  }
-}
-
-/* Sidebar sits below the full-width top bar on desktop and tablet. */
+/* Sidebar sits below the main NOVA header on desktop and tablet. */
 .nova-sidebar {
-  top: calc(var(--nova-topbar-height, 96px) + env(safe-area-inset-top, 0px));
-  height: calc(100dvh - var(--nova-topbar-height, 96px) - env(safe-area-inset-top, 0px));
+  top: calc(var(--nova-topbar-height, 56px) + env(safe-area-inset-top, 0px));
+  height: calc(100dvh - var(--nova-topbar-height, 56px) - env(safe-area-inset-top, 0px));
 }
 
 .nova-sidebar-kicker {
   min-width: 0;
   white-space: nowrap;
-}
-
-.nova-drawer-primary {
-  background: color-mix(in srgb, var(--nova-bg-surface-2) 55%, transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -362,7 +269,6 @@ html[data-perf] body main .nova-visual-card:focus-within {
    Performance and reduced-motion guards
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .nova-topnav-link,
   .nova-card-icon,
   .nova-card-artwork {
     transition: none !important;
@@ -370,13 +276,11 @@ html[data-perf] body main .nova-visual-card:focus-within {
 }
 
 html[data-perf="low"] .nova-topbar,
-html[data-perf="low"] .nova-topbar-primary,
 html[data-perf="low"] .nova-card-suite-pill {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-html[data-perf="low"] .nova-topnav-link,
 html[data-perf="low"] .nova-card-icon,
 html[data-perf="low"] .nova-card-artwork {
   transition: none !important;
