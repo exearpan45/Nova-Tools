@@ -7,7 +7,6 @@ import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { MiniAppId } from '../types';
-import { PRIMARY_NAV, isPrimaryNavActive } from '../config/navigation';
 
 const isPlainLeftClick = (event: React.MouseEvent<HTMLAnchorElement>) =>
   !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
@@ -215,27 +214,6 @@ export const Navbar: React.FC = () => {
           </button>
         </div>
       </div>
-
-      {/* Desktop primary navigation row */}
-      <nav className="nova-topbar-primary hidden border-t border-slate-200/70 dark:border-slate-800/70 md:block" aria-label="Primary navigation">
-        <div className="mx-auto flex h-10 w-full max-w-[1600px] items-center gap-0.5 overflow-x-auto px-3 no-scrollbar sm:px-5 lg:px-8">
-          {PRIMARY_NAV.map((item) => {
-            const active = isPrimaryNavActive(item.path, currentPath);
-            return (
-              <a
-                key={item.id}
-                href={item.path}
-                onClick={(event) => go(event, item.path)}
-                className={`nova-topnav-link ${active ? 'is-active' : ''}`}
-                aria-current={active ? 'page' : undefined}
-                data-active={active ? 'true' : 'false'}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </div>
-      </nav>
 
       <ScrollProgressBar />
     </header>

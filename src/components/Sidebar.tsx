@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen, Calculator, ChevronLeft, ChevronRight, Code2, Database, Globe, GraduationCap,
-  Image, MessageCircle, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench, X,
+  Image, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench, X,
   type LucideIcon,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
@@ -11,8 +11,6 @@ import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG } from '../data/toolCatalog.gener
 import type { ToolSuite } from '../types';
 import { NovaLogo } from './NovaLogo';
 import {
-  PRIMARY_NAV,
-  PRIMARY_NAV_PATHS,
   SIDEBAR_SECTIONS,
   type SidebarBadgeKey,
   type SidebarNavItem,
@@ -44,16 +42,15 @@ interface ResolvedNavSection extends Omit<SidebarNavSection, 'items'> {
   items: ResolvedNavItem[];
 }
 
-// Primary destinations live in the top bar (desktop) or the top of the mobile
-// drawer. Settings lives on the top-bar control and the mobile dock. Removing
-// them here keeps the rendered chrome free of duplicate destinations.
-const HIDDEN_SECONDARY_PATHS = new Set([...PRIMARY_NAV_PATHS, '/settings']);
+// Settings stays available from the top-bar control on desktop and the mobile
+// dock, so it does not need a second entry inside the Explore sidebar/drawer.
+const NON_SIDEBAR_PATHS = new Set(['/settings']);
 
-function visibleSecondarySections(sections: ResolvedNavSection[]): ResolvedNavSection[] {
+function visibleSidebarSections(sections: ResolvedNavSection[]): ResolvedNavSection[] {
   return sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => !HIDDEN_SECONDARY_PATHS.has(item.path)),
+      items: section.items.filter((item) => !NON_SIDEBAR_PATHS.has(item.path)),
     }))
     .filter((section) => section.items.length > 0);
 }
@@ -198,7 +195,7 @@ interface TooltipState {
 export const Sidebar: React.FC = () => {
   const { currentPath, navigate, sidebarCollapsed, toggleSidebar } = useNova();
   const allSections = useResolvedSections();
-  const sections = useMemo(() => visibleSecondarySections(allSections), [allSections]);
+  const sections = useMemo(() => visibleSidebarSections(allSections), [allSections]);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   useEffect(() => {
@@ -270,7 +267,7 @@ export const Sidebar: React.FC = () => {
 export const MobileSidebar: React.FC = () => {
   const { mobileNavOpen, setMobileNavOpen, currentPath, navigate } = useNova();
   const allSections = useResolvedSections();
-  const sections = useMemo(() => visibleSecondarySections(allSections), [allSections]);
+  const sections = useMemo(() => visibleSidebarSections(allSections), [allSections]);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -354,33 +351,12 @@ export const MobileSidebar: React.FC = () => {
           </button>
         </div>
 
-        <div className="nova-drawer-primary shrink-0 border-b px-3 py-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
-          <SidebarNavList
-            sections={[{ id: 'main', label: 'Navigate', items: PRIMARY_NAV }]}
-            currentPath={currentPath}
-            onNavigate={handleNavigate}
-          />
-        </div>
-
         <div className="nova-sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
           <SidebarNavList
             sections={sections}
             currentPath={currentPath}
             onNavigate={handleNavigate}
           />
-        </div>
-
-        <div className="shrink-0 border-t p-3" style={{ borderColor: 'var(--nova-border-subtle)' }}>
-          <button
-            type="button"
-            onClick={() => {
-              close();
-              window.setTimeout(() => window.dispatchEvent(new Event('nova:open-astra')), 80);
-            }}
-            className="nova-accent-button mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold shadow-sm"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" /> Ask ASTRA
-          </button>
         </div>
       </div>
     </>

@@ -121,6 +121,7 @@ export const NovaHelpBot: React.FC = () => {
   const suiteArea = SUITE_LANDING_PAGES.find((page) => page.path === toolPath);
 
   const [open, setOpen] = useState(false);
+  const [mobileViewport, setMobileViewport] = useState<boolean>(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const [toolDetail, setToolDetail] = useState<ToolDetail>({});
   const [chatMode, setChatMode] = useState(!currentToolBase);
   const [activeTab, setActiveTab] = useState<'guide' | 'specs' | 'faqs'>('guide');
@@ -142,6 +143,8 @@ export const NovaHelpBot: React.FC = () => {
   const [editValue, setEditValue] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!input && inputRef.current) inputRef.current.style.height = 'auto';
@@ -152,6 +155,73 @@ export const NovaHelpBot: React.FC = () => {
   const toolCount = useMemo(() => TOOL_CATALOG.length, []);
   const currentTool = currentToolBase ? { ...currentToolBase, ...toolDetail } : undefined;
   const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (suiteArea ? { title: suiteArea.name, description: suiteArea.description, suite: suiteArea.suite } : undefined) : undefined;
+
+  const openAssistant = () => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+    setChatMode(!currentTool);
+  };
+
+  const closeAssistant = () => {
+    setOpen(false);
+    const previous = previousFocusRef.current;
+    if (previous?.isConnected) {
+      window.setTimeout(() => previous.focus({ preventScroll: true }), 0);
+    }
+  };
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)');
+    const updateViewport = () => setMobileViewport(query.matches);
+    updateViewport();
+    query.addEventListener?.('change', updateViewport);
+    return () => query.removeEventListener?.('change', updateViewport);
+  }, []);
+
+  // Lock the page behind the mobile sheet without changing the desktop panel.
+  useEffect(() => {
+    if (!open || !mobileViewport) return undefined;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [open, mobileViewport]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const panel = panelRef.current;
+    const focusTimer = window.setTimeout(() => panel?.focus({ preventScroll: true }), 40);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeAssistant();
+        return;
+      }
+      if (event.key !== 'Tab' || !mobileViewport || !panel) return;
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, mobileViewport]);
 
   useEffect(() => {
     if (!open || !currentToolBase) return undefined;
@@ -199,17 +269,6 @@ export const NovaHelpBot: React.FC = () => {
     setChatMode(!currentTool);
     setActiveTab('guide');
   }, [currentTool?.slug]);
-
-  // The mobile drawer opens ASTRA through this event so the floating launcher
-  // stays off small screens and never covers tool cards.
-  useEffect(() => {
-    const openAssistant = () => {
-      setOpen(true);
-      setChatMode(!currentTool);
-    };
-    window.addEventListener('nova:open-astra', openAssistant);
-    return () => window.removeEventListener('nova:open-astra', openAssistant);
-  }, [currentTool]);
 
   const updateActive = (updater: (conversation: Conversation) => Conversation) => {
     setConversations((current) => current.map((conversation) => (conversation.id === (active?.id || '')) ? { ...updater(conversation), updated: Date.now() } : conversation));
@@ -413,16 +472,44 @@ export const NovaHelpBot: React.FC = () => {
 
   return (
     <>
-      {!open && (
-        <button onClick={() => { setOpen(true); setChatMode(!currentTool); }} className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] group hidden sm:flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-0 text-white shadow-[0_10px_32px_rgba(79,70,229,0.42)] ring-1 ring-white/15 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 sm:h-auto sm:w-auto sm:px-4 sm:py-3" aria-label="Open ASTRA">
-          <MessageCircle className="h-[18px] w-[18px] sm:h-5 sm:w-5" /><span className="hidden text-sm font-bold sm:inline">ASTRA</span><span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-[#111827] sm:static sm:h-2 sm:w-2 sm:ring-white/20" />
+      <>
+        <button
+          type="button"
+          onClick={openAssistant}
+          className={`nova-astra-float${open ? ' is-hidden' : ''}`}
+          aria-label="Open ASTRA"
+          aria-haspopup="dialog"
+          aria-controls="nova-astra-panel"
+          aria-expanded={open}
+          aria-hidden={open || undefined}
+          tabIndex={open ? -1 : undefined}
+          title="Open ASTRA"
+        >
+          <span className="nova-astra-float-core" aria-hidden="true"><Bot className="h-[22px] w-[22px]" /></span>
+          <span className="nova-astra-float-status" aria-hidden="true" />
         </button>
-      )}
+        <button
+          type="button"
+          onClick={openAssistant}
+          className={`fixed bottom-6 right-6 z-[90] group ${open ? 'hidden' : 'hidden md:flex'} h-auto w-auto items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-4 py-3 text-white shadow-[0_10px_32px_rgba(79,70,229,0.42)] ring-1 ring-white/15 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500`}
+          aria-label="Open ASTRA"
+          aria-haspopup="dialog"
+          aria-controls="nova-astra-panel"
+          aria-expanded={open}
+          aria-hidden={open || undefined}
+          tabIndex={open ? -1 : undefined}
+        >
+          <MessageCircle className="h-5 w-5" /><span className="text-sm font-bold">ASTRA</span><span className="h-2 w-2 rounded-full bg-emerald-300 ring-2 ring-white/20" aria-hidden="true" />
+        </button>
+      </>
 
       {open && (
-        <div className="pointer-events-none fixed z-[110] inset-x-2 bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] mx-auto w-[calc(100vw-1rem)] max-w-[460px] sm:inset-x-auto sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6 sm:mx-0 sm:w-[min(460px,calc(100vw-3rem))]">
-          <section className="pointer-events-auto flex w-full h-[min(76dvh,calc(100dvh-7rem-env(safe-area-inset-bottom,0px)),680px)] min-h-[min(300px,calc(100dvh-7rem-env(safe-area-inset-bottom,0px)))] sm:h-[min(760px,calc(100dvh-3rem-env(safe-area-inset-bottom,0px)))] sm:min-h-[min(360px,calc(100dvh-3rem-env(safe-area-inset-bottom,0px)))] overflow-hidden rounded-[1.65rem] border border-violet-400/25 bg-[#080b16] shadow-[0_28px_90px_rgba(3,5,18,0.78),0_0_34px_rgba(124,58,237,0.12)] ring-1 ring-white/[0.04] flex flex-col text-slate-100" aria-label="ASTRA assistant" role="dialog" aria-modal="false">
-            <header className="shrink-0 px-4 pt-3 pb-3 bg-gradient-to-r from-[#24134d] via-[#20205c] to-[#073c4b] border-b border-white/10 text-white flex items-center justify-between">
+        <>
+          <div className="nova-astra-backdrop" aria-hidden="true" onClick={() => closeAssistant()} />
+          <div className="nova-astra-panel-wrap">
+            <section ref={panelRef} id="nova-astra-panel" tabIndex={-1} className="nova-astra-panel pointer-events-auto flex w-full overflow-hidden rounded-[1.65rem] border border-violet-400/25 bg-[#080b16] shadow-[0_28px_90px_rgba(3,5,18,0.78),0_0_34px_rgba(124,58,237,0.12)] ring-1 ring-white/[0.04] flex-col text-slate-100 focus:outline-none" aria-label="ASTRA assistant" role="dialog" aria-modal={mobileViewport}>
+              <div className="nova-astra-sheet-handle" aria-hidden="true" />
+            <header className="shrink-0 px-4 pt-5 pb-3 md:pt-3 bg-gradient-to-r from-[#24134d] via-[#20205c] to-[#073c4b] border-b border-white/10 text-white flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-400/25 to-cyan-300/15 border border-white/20 shadow-inner flex items-center justify-center"><Bot className="w-4.5 h-4.5" /></div>
                 <div className="min-w-0"><div className="font-bold text-sm">ASTRA</div><div className="text-[10px] text-white/80">Your NOVA companion</div></div>
@@ -432,7 +519,7 @@ export const NovaHelpBot: React.FC = () => {
                 {chatMode && <button onClick={() => setHistoryOpen((value) => !value)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Conversation history" title="History"><History className="w-4 h-4" /></button>}
                 {chatMode && currentTool && <button onClick={() => setChatMode(false)} className="px-2 py-2 rounded-xl text-[11px] font-semibold hover:bg-white/15">Tool guide</button>}
                 {chatMode && <button onClick={clearActive} className="p-2 rounded-xl hover:bg-white/15" aria-label="Clear conversation" title="Clear"><RotateCcw className="w-4 h-4" /></button>}
-                <button onClick={() => setOpen(false)} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close ASTRA"><X className="w-5 h-5" /></button>
+                <button onClick={() => closeAssistant()} className="p-2 rounded-xl hover:bg-white/15" aria-label="Close ASTRA" title="Close ASTRA"><X className="w-5 h-5" /></button>
               </div>
             </header>
 
@@ -688,8 +775,9 @@ export const NovaHelpBot: React.FC = () => {
                 </form>
               </>
             )}
-          </section>
-        </div>
+            </section>
+          </div>
+        </>
       )}
     </>
   );

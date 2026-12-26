@@ -8,12 +8,7 @@ import {
   getCatalogPageItems,
   paginateCatalog,
 } from '../src/utils/catalogPagination';
-import {
-  PRIMARY_NAV,
-  PRIMARY_NAV_PATHS,
-  SIDEBAR_SECTIONS,
-  isPrimaryNavActive,
-} from '../src/config/navigation';
+import { SIDEBAR_SECTIONS } from '../src/config/navigation';
 import { COMPANY, EXPLORE, LEGAL } from '../src/components/Footer';
 import * as ToolResultComponents from '../src/components/tool-result/ToolResult';
 
@@ -86,7 +81,7 @@ check('page number window stays short and keeps first, last and current pages', 
 
 check('sidebar navigation registry keeps every existing destination', () => {
   const requiredPaths = [
-    '/', '/tools', '/visual-finder', '/categories', '/workspace', '/workflows',
+    '/', '/dashboard', '/tools', '/visual-finder', '/categories', '/guides', '/workspace', '/workflows',
     '/file-studio', '/developer-lab', '/design-studio', '/qr-studio', '/focus', '/learning-hub',
     '/browser-utilities', '/clipboard-vault', '/favorites', '/recent', '/changelog', '/settings',
     '/contact', '/about',
@@ -99,29 +94,12 @@ check('sidebar navigation registry keeps every existing destination', () => {
   equal(SIDEBAR_SECTIONS.map((section) => section.id), ['main', 'productivity', 'studios', 'account']);
 });
 
-check('primary navigation keeps the Day 1 destinations without duplicates', () => {
-  const required = [
-    ['Home', '/'],
-    ['Dashboard', '/dashboard'],
-    ['Tools', '/tools'],
-    ['Workspace', '/workspace'],
-    ['What\'s New', '/changelog'],
-    ['Guides', '/guides'],
-    ['About', '/about'],
-    ['Contact', '/contact'],
-  ] as const;
-  equal(PRIMARY_NAV.map((item) => [item.label, item.path]), required.map(([label, path]) => [label, path]));
-  equal(PRIMARY_NAV_PATHS.size, PRIMARY_NAV.length);
-});
-
-check('primary navigation active state handles nested and query routes', () => {
-  assert(isPrimaryNavActive('/', '/'), 'home should be active on /');
-  assert(!isPrimaryNavActive('/', '/tools'), 'home should not be active on /tools');
-  assert(isPrimaryNavActive('/tools', '/tools/image-compressor'), 'tools should stay active on a tool page');
-  assert(isPrimaryNavActive('/tools', '/tools?suite=image'), 'tools should stay active with a suite query');
-  assert(isPrimaryNavActive('/guides', '/guides/some-guide'), 'guides should stay active on a guide page');
-  assert(isPrimaryNavActive('/changelog', '/whats-new'), 'what\'s new should accept its alias');
-  assert(!isPrimaryNavActive('/about', '/about-us/extra'), 'prefix matching should respect path boundaries');
+check('single navigation registry keeps former top-bar destinations without duplicate paths', () => {
+  const requiredPaths = ['/', '/dashboard', '/tools', '/workspace', '/changelog', '/guides', '/about', '/contact'];
+  const items = SIDEBAR_SECTIONS.flatMap((section) => section.items);
+  const paths = items.map((item) => item.path);
+  for (const path of requiredPaths) assert(paths.includes(path), `missing former top-bar destination ${path}`);
+  equal(new Set(paths).size, paths.length);
 });
 
 check('footer groups keep required links, legal pages and no duplicate paths', () => {

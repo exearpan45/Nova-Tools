@@ -9,6 +9,7 @@ import './styles/nova-design-system.css';
 import './styles/nova-premium.css';
 import './styles/nova-search.css';
 import './styles/nova-foundation.css';
+import './styles/nova-astra.css';
 import './styles/performance-adaptive.css';
 import './styles/nova-reveal.css';
 

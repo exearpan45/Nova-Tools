@@ -3,7 +3,7 @@ import { SUITES_DATA, SUITE_LIST } from '../data/suitesData';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { CATEGORY_LANDING_PAGES } from '../data/categoryLandingPages';
 import { GUIDE_CATALOG } from '../data/guideCatalog.generated';
-import { PRIMARY_NAV, SIDEBAR_SECTIONS } from '../config/navigation';
+import { SIDEBAR_SECTIONS } from '../config/navigation';
 import {
   fuzzyMatch,
   getMeaningfulTokens,
@@ -154,21 +154,8 @@ export function getDestinationEntries(tools: ToolDefinition[], workflows: Workfl
     });
   }
 
-  // Guarantee every primary and sidebar navigation item is discoverable even
-  // when a destination is added later without editing the seed list.
-  for (const item of PRIMARY_NAV) {
-    if (seenPaths.has(item.path)) continue;
-    add({
-      id: destinationId(item.path),
-      kind: 'destination',
-      title: item.label,
-      subtitle: `Open ${item.label} in NOVA Tools`,
-      badge: 'Navigate',
-      accentColor: '#7657ff',
-      path: item.path,
-      keywords: ['navigation', 'destination', item.label],
-    });
-  }
+  // Guarantee every sidebar navigation item is discoverable even when a
+  // destination is added later without editing the seed list.
   for (const section of SIDEBAR_SECTIONS) {
     for (const item of section.items) {
       if (seenPaths.has(item.path)) continue;
