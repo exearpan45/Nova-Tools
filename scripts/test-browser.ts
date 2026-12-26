@@ -30,6 +30,12 @@ async function waitForServer() {
   throw new Error('Vite preview server did not become ready within 45 seconds.');
 }
 
+async function installEvaluateNameShim(page: Page) {
+  // tsx/esbuild keepNames can emit __name(...) inside serialized evaluate
+  // callbacks. Define the helper in the page world before app scripts run.
+  await page.addInitScript({ content: 'window.__name = function (fn) { return fn; };' });
+}
+
 async function mockOptionalAdminApis(page: Page) {
   // Vite preview serves the client bundle only; Vercel serverless functions are tested separately.
   // Return empty, valid payloads for optional admin overrides so browser QA measures UI behavior,
@@ -92,6 +98,7 @@ async function run() {
   browser = await chromium.launch({ headless: true });
   // Block the service worker so mocked API routes receive every request in static preview QA.
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
+  await installEvaluateNameShim(page);
   await mockOptionalAdminApis(page);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
@@ -726,9 +733,17 @@ async function run() {
 
   // Security utilities: verify generated output, local hashing and strength feedback.
   const memorablePassword = await openTool('random-password');
+  await page.waitForFunction(
+    () => (document.querySelector('[data-tool-slug="random-password"] span.font-mono.text-lg')?.textContent || '').split('-').length === 4,
+    { timeout: 3000 }
+  );
   const passphraseText = await memorablePassword.locator('span.font-mono.text-lg').innerText();
   assert.equal(passphraseText.split('-').length, 4, 'Memorable password should contain four words by default.');
   await memorablePassword.locator('input[type="range"]').fill('6');
+  await page.waitForFunction(
+    () => (document.querySelector('[data-tool-slug="random-password"] span.font-mono.text-lg')?.textContent || '').split('-').length === 6,
+    { timeout: 3000 }
+  );
   assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('-').length, 6,
     'Memorable password should honor the selected word count.');
   await memorablePassword.getByRole('button', { name: '.', exact: true }).click();
@@ -741,6 +756,10 @@ async function run() {
 
   const strengthChecker = await openTool('password-strength-checker');
   await strengthChecker.locator('input[type="password"]').fill('NOVA-Tools-2026-Strong!');
+  await page.waitForFunction(
+    () => /Very Strong/.test(document.querySelector('[data-tool-slug="password-strength-checker"]')?.textContent || ''),
+    { timeout: 3000 }
+  );
   assert.match(await strengthChecker.innerText(), /Very Strong/, 'Password strength checker should respond to a long mixed-character sample.');
 
   const checksum = await openTool('checksum-generator');
@@ -752,6 +771,10 @@ async function run() {
     { timeout: 3000 }
   ).catch(() => undefined);
   await checksum.locator('input[placeholder="Paste checksum to compare..."]').fill(expectedSha256);
+  await page.waitForFunction(
+    () => /Checksums match perfectly/i.test(document.querySelector('[data-tool-slug="checksum-generator"]')?.textContent || ''),
+    { timeout: 5000 }
+  );
   assert.match(await checksum.innerText(), /Checksums match perfectly/i, 'Checksum verifier should confirm a matching SHA-256 digest.');
 
   // Search 2.0: unified global search, keyboard, scopes, fallback, destinations and directory coverage.
@@ -763,6 +786,10 @@ async function run() {
   const globalDialog = page.getByRole('dialog', { name: 'Search NOVA Tools' });
   await globalDialog.waitFor({ state: 'visible' });
   const globalInput = page.locator('#nova-global-search-input');
+  await page.waitForFunction(
+    () => document.activeElement?.id === 'nova-global-search-input',
+    { timeout: 3000 }
+  );
   assert.equal(await globalInput.evaluate((el) => document.activeElement === el), true,
     'Global search should focus its input when opened with the keyboard shortcut.');
   assert.ok(await globalDialog.locator('[role=option]').count() > 0,
@@ -778,18 +805,24 @@ async function run() {
     'Arrow keys should move the active global search option.');
   await globalDialog.getByRole('button', { name: 'Image Studio', exact: true }).click();
   await globalInput.fill('image');
-  await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
+  await page.waitForFunction(
+    () => {
+      const badges = Array.from(document.querySelectorAll('.nova-search-dialog [role=option] .nova-search-result-badge'));
+      return badges.length > 0 && badges.slice(0, 8).every((badge) => (badge.textContent || '').trim() === 'Image Studio');
+    },
+    { timeout: 3000 }
+  );
   const scopeBadges = await globalDialog.locator('[role=option] .nova-search-result-badge').allInnerTexts();
   assert.ok(scopeBadges.length > 0 && scopeBadges.slice(0, 8).every((badge) => badge.trim() === 'Image Studio'),
     'The suite filter should show only tools from the chosen suite.');
   await globalInput.fill('json formatter');
-  await globalDialog.getByText('No matches in Image Studio').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('heading', { name: 'No matches in Image Studio' }).waitFor({ state: 'visible' });
   await globalDialog.getByRole('button', { name: 'Search all categories' }).click();
   await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
   assert.match(await globalDialog.locator('[role=option] .nova-search-result-title').first().innerText(), /JSON Formatter/i,
     'Global search should offer matching tools from other categories instead of hiding them.');
   await globalInput.fill('zzzzqqqxxyy');
-  await globalDialog.getByText('No exact matches for').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('heading', { name: /No exact matches for/ }).waitFor({ state: 'visible' });
   assert.ok(await globalDialog.locator('[role=option]').count() > 0,
     'An unmatched global query should suggest real nearby tools.');
   await globalInput.fill('file studio');
@@ -813,6 +846,7 @@ async function run() {
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await installEvaluateNameShim(mobile);
   await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
@@ -836,6 +870,10 @@ async function run() {
   const mobileSearchDialog = mobile.getByRole('dialog', { name: 'Search NOVA Tools' });
   await mobileSearchDialog.waitFor({ state: 'visible' });
   const mobileGlobalInput = mobile.locator('#nova-global-search-input');
+  await mobile.waitForFunction(
+    () => document.activeElement?.id === 'nova-global-search-input',
+    { timeout: 3000 }
+  );
   assert.equal(await mobileGlobalInput.evaluate((el) => document.activeElement === el), true,
     'Mobile search should focus its input on open.');
   const mobileSearchMetrics = await mobile.evaluate(() => {
@@ -856,7 +894,13 @@ async function run() {
   assert.equal(mobileSearchMetrics.filtersScrollable, true, 'Mobile category filters should scroll horizontally.');
   assert.ok(mobileSearchMetrics.pageOverflow <= 2, 'Opening mobile search should not create horizontal page overflow.');
   await mobileGlobalInput.fill('photo');
-  await mobileSearchDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
+  await mobile.waitForFunction(
+    () => {
+      const options = Array.from(document.querySelectorAll('.nova-search-dialog [role=option]'));
+      return options.length > 0 && options.some((option) => /photo/i.test(option.textContent || ''));
+    },
+    { timeout: 3000 }
+  );
   const mobileCardMetrics = await mobile.evaluate(() => {
     const options = Array.from(document.querySelectorAll('.nova-search-dialog [role=option]'));
     const title = options[0]?.querySelector('.nova-search-result-title');
@@ -874,7 +918,7 @@ async function run() {
   assert.ok(mobileCardMetrics.titleFontSize >= 15, 'Mobile result titles should remain readable.');
   assert.ok(mobileCardMetrics.pageOverflow <= 2, 'Mobile search results should not create horizontal overflow.');
   await mobileGlobalInput.fill('zzzzqqqxxyy');
-  await mobileSearchDialog.getByText('No exact matches for').waitFor({ state: 'visible' });
+  await mobileSearchDialog.getByRole('heading', { name: /No exact matches for/ }).waitFor({ state: 'visible' });
   await mobileSearchDialog.locator('.nova-search-close').click();
   await mobileSearchDialog.waitFor({ state: 'hidden' });
   assert.ok((await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 2,
