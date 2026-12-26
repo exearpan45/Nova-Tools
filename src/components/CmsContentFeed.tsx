@@ -60,7 +60,7 @@ export const CmsContentFeed: React.FC<CmsContentFeedProps> = ({ variant = 'timel
     return () => { active = false; };
   }, []);
 
-  const visibleItems = variant === 'home' ? items.slice(0, 3) : items;
+  const visibleItems = variant === 'home' ? items.filter((item) => item.featured !== false).slice(0, 3) : items;
   if (!loaded || visibleItems.length === 0) return null;
 
   return (
