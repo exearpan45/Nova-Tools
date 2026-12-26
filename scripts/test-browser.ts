@@ -149,7 +149,7 @@ async function run() {
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const root = document.querySelector('[data-tool-slug]');
       if (!(root instanceof HTMLElement)) return { controls: ['missing workspace'], buttons: [] };
-      const hasName = (element: Element) => {
+      function hasName(element: Element) {
         if ((element.getAttribute('aria-label') || '').trim()) return true;
         const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
         if (labelledBy && labelledBy.split(/\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim())) return true;
@@ -161,7 +161,7 @@ async function run() {
         }
         return false;
       };
-      const isHidden = (element: Element) => {
+      function isHidden(element: Element) {
         const style = window.getComputedStyle(element);
         return element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden';
       };
