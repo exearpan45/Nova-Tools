@@ -92,6 +92,10 @@ async function run() {
   browser = await chromium.launch({ headless: true });
   // Block the service worker so mocked API routes receive every request in static preview QA.
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
+  // tsx/esbuild annotates named callbacks with a helper when serializing page.evaluate().
+  // Playwright evaluates the serialized function in the browser realm, where that helper
+  // is not present unless we provide a tiny identity implementation.
+  await page.addInitScript("globalThis.__name = globalThis.__name || ((target) => target);");
   await mockOptionalAdminApis(page);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
