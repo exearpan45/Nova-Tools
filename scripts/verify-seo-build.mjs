@@ -194,6 +194,9 @@ for (const url of locs) {
 
 // Verify that the initial HTML contains useful, route-specific content rather than an empty SPA mount.
 const homeHtml = read('index.html');
+if (!homeHtml.includes('FAQPage')) {
+  fail('Homepage is missing FAQPage structured data in the prerendered HTML.');
+}
 if (!homeHtml.includes('<h1>Find the tool that fits the job.</h1>') || !homeHtml.includes('/tools/calculator')) {
   fail('Homepage SEO fallback content is missing from the initial HTML.');
 }

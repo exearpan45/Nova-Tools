@@ -10,7 +10,7 @@ import { getToolFaqs, getToolRelatedGuides, getToolRelatedTools } from '../src/u
 import { STATIC_PAGE_SEO_BY_PATH, STATIC_PAGES_SEO } from '../src/data/staticPageSeo';
 import { CATEGORY_LANDING_BY_PATH, CATEGORY_LANDING_PAGES } from '../src/data/categoryLandingPages';
 import { HOMEPAGE_FAQS } from '../src/data/homepageFaqs';
-import { buildRouteSchemas } from '../src/utils/seoStructuredData';
+import { buildRouteSchemas, HOME_DESCRIPTION, HOME_TITLE } from '../src/utils/seoStructuredData';
 import { getToolBreadcrumb } from '../src/utils/toolBreadcrumb';
 import type { ToolSuite } from '../src/types';
 
@@ -725,7 +725,10 @@ export function prerenderRoutes(): void {
   }
 
   // Keep semantic SEO HTML in the response, hidden only until React commits.
-  fs.writeFileSync(indexHtmlPath, withSeoFallback(templateHtml, renderHomeSeoFallback()), 'utf-8');
+  // Also replace the base route JSON-LD so the homepage FAQ schema is present
+  // in the initial HTML, not only after client hydration.
+  const homeHtml = injectSeoMetadata(templateHtml, HOME_TITLE, HOME_DESCRIPTION, `${BASE_URL}/`);
+  fs.writeFileSync(indexHtmlPath, withSeoFallback(homeHtml, renderHomeSeoFallback()), 'utf-8');
 
   // 1. Preserve the dedicated SPA fallback when one exists.
   // This file is intentionally different from the prerendered app shell: it
