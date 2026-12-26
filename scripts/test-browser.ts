@@ -730,18 +730,18 @@ async function run() {
 
   // Security utilities: verify the current random-password tool's character-length control.
   const passwordGenerator = await openTool('random-password');
-  const passwordOutput = passwordGenerator.locator('[data-action="output"]');
-  const initialPassword = (await passwordOutput.innerText()).trim();
+  const randomPasswordOutput = passwordGenerator.locator('[data-action="output"]');
+  const initialPassword = (await randomPasswordOutput.innerText()).trim();
   assert.equal(initialPassword.length, 16, 'Random password should use the default 16-character length.');
   await passwordGenerator.locator('#password-length').fill('6');
   await page.waitForFunction(
     () => document.querySelector('[data-tool-slug="random-password"] [data-action="output"]')?.textContent?.trim().length === 6,
     { timeout: 3000 }
   );
-  assert.equal((await passwordOutput.innerText()).trim().length, 6,
+  assert.equal((await randomPasswordOutput.innerText()).trim().length, 6,
     'Random password should honor the selected character length.');
   await passwordGenerator.getByRole('button', { name: 'Regenerate password' }).click();
-  assert.equal((await passwordOutput.innerText()).trim().length, 6,
+  assert.equal((await randomPasswordOutput.innerText()).trim().length, 6,
     'Regenerating a password should preserve the selected character length.');
 
   const strengthChecker = await openTool('password-strength-checker');
