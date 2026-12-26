@@ -816,13 +816,13 @@ async function run() {
   assert.ok(scopeBadges.length > 0 && scopeBadges.slice(0, 8).every((badge) => badge.trim() === 'Image Studio'),
     'The suite filter should show only tools from the chosen suite.');
   await globalInput.fill('json formatter');
-  await globalDialog.getByText('No matches in Image Studio').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('heading', { name: 'No matches in Image Studio' }).waitFor({ state: 'visible' });
   await globalDialog.getByRole('button', { name: 'Search all categories' }).click();
   await globalDialog.locator('[role=option]').first().waitFor({ state: 'visible' });
   assert.match(await globalDialog.locator('[role=option] .nova-search-result-title').first().innerText(), /JSON Formatter/i,
     'Global search should offer matching tools from other categories instead of hiding them.');
   await globalInput.fill('zzzzqqqxxyy');
-  await globalDialog.getByText('No exact matches for').waitFor({ state: 'visible' });
+  await globalDialog.getByRole('heading', { name: /No exact matches for/ }).waitFor({ state: 'visible' });
   assert.ok(await globalDialog.locator('[role=option]').count() > 0,
     'An unmatched global query should suggest real nearby tools.');
   await globalInput.fill('file studio');
@@ -918,7 +918,7 @@ async function run() {
   assert.ok(mobileCardMetrics.titleFontSize >= 15, 'Mobile result titles should remain readable.');
   assert.ok(mobileCardMetrics.pageOverflow <= 2, 'Mobile search results should not create horizontal overflow.');
   await mobileGlobalInput.fill('zzzzqqqxxyy');
-  await mobileSearchDialog.getByText('No exact matches for').waitFor({ state: 'visible' });
+  await mobileSearchDialog.getByRole('heading', { name: /No exact matches for/ }).waitFor({ state: 'visible' });
   await mobileSearchDialog.locator('.nova-search-close').click();
   await mobileSearchDialog.waitFor({ state: 'hidden' });
   assert.ok((await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 2,
