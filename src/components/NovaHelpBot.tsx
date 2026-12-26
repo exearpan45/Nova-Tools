@@ -7,6 +7,7 @@ import { useNova } from '../context/NovaContext';
 import { TOOL_CATALOG, TOOL_CATALOG_BY_SLUG } from '../data/toolCatalog.generated';
 import { loadToolDetail, type ToolDetail } from '../data/toolDetails.generated';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
+import { getToolFaqs } from '../utils/toolFaqs';
 import { copyToClipboard } from '../utils/clipboard';
 import { runNovaAssistant, type AskMode, type DocContext } from '../features/askNova/assistant';
 import { RichText } from '../features/askNova/RichText';
@@ -154,6 +155,7 @@ export const NovaHelpBot: React.FC = () => {
   const runToken = useRef(0);
   const toolCount = useMemo(() => TOOL_CATALOG.length, []);
   const currentTool = currentToolBase ? { ...currentToolBase, ...toolDetail } : undefined;
+  const currentToolFaqs = currentTool ? getToolFaqs(currentTool) : [];
   const currentArea: AreaContext | undefined = !currentTool ? AREA_CONTEXTS[toolPath] || (suiteArea ? { title: suiteArea.name, description: suiteArea.description, suite: suiteArea.suite } : undefined) : undefined;
 
   const openAssistant = () => {
@@ -640,7 +642,7 @@ export const NovaHelpBot: React.FC = () => {
                     {currentTool.privacyInfo && <div><h3 className="text-[11px] font-bold text-cyan-300 uppercase mb-1">Privacy</h3><p className="text-sm text-slate-300">{currentTool.privacyInfo}</p></div>}
                   </div>}
                   {activeTab === 'faqs' && <div className="space-y-3">
-                    {(currentTool.faqs || []).length ? (currentTool.faqs || []).map((faq, index) => <details key={index} className="group rounded-xl border border-slate-700 bg-slate-900/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-100">{faq.question}</summary><p className="text-sm text-slate-300 mt-3 leading-relaxed">{faq.answer}</p></details>) : <p className="text-sm text-slate-400">No FAQs are listed for this tool yet.</p>}
+                    {currentToolFaqs.length ? currentToolFaqs.map((faq, index) => <details key={index} className="group rounded-xl border border-slate-700 bg-slate-900/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-100">{faq.question}</summary><p className="text-sm text-slate-300 mt-3 leading-relaxed">{faq.answer}</p></details>) : <p className="text-sm text-slate-400">No FAQs are listed for this tool yet.</p>}
                   </div>}
                 </div>
                 <div className="shrink-0 border-t border-slate-800 bg-[#0a172a] px-3 pt-3 pb-[max(0.8rem,env(safe-area-inset-bottom))]">

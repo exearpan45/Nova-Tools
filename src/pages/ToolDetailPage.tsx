@@ -20,6 +20,7 @@ import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
 import { getToolBreadcrumb } from '../utils/toolBreadcrumb';
 import { loadToolDetail, type ToolDetail } from '../data/toolDetails.generated';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { getToolUiProfile } from '../config/toolUiProfiles';
 
 interface ToolDetailPageProps {
@@ -391,14 +392,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
               <span className="nova-tool-guide-card-icon" aria-hidden="true"><HelpCircle className="h-4 w-4" /></span>
               <h3>Frequently asked questions</h3>
             </div>
-            <div className="space-y-2">
-              {toolFaqs.map((faq, index) => (
-                <details key={index} className="nova-tool-faq">
-                  <summary>{faq.question}</summary>
-                  <p className="nova-tool-faq-body">{faq.answer}</p>
-                </details>
-              ))}
-            </div>
+            <FaqAccordion items={toolFaqs} />
           </section>
         )}
       </article>

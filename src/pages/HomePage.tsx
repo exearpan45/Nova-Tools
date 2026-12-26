@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Clock3, GitBranch, History,
+  ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, GitBranch, History,
   ChevronLeft, ChevronRight, LayoutGrid, Search, ShieldCheck, Sparkles, Star, WandSparkles,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
@@ -10,6 +10,7 @@ import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { GUIDE_CATALOG as GUIDES } from '../data/guideCatalog.generated';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { VisualFinder } from '../components/VisualFinder';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { ToolVisualCard } from '../components/ToolVisualCard';
 import { CategoryExplorer } from '../components/CategoryExplorer';
 import { LiveCatalog } from '../components/LiveCatalog';
@@ -490,16 +491,7 @@ export const HomePage: React.FC = () => {
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-700 dark:text-violet-300">Need to know</p>
           <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">Frequently asked questions</h2>
         </div>
-        <div className="space-y-2">
-          {HOMEPAGE_FAQS.map((faq) => (
-            <details key={faq.question} className="group rounded-xl border border-slate-200/80 bg-white/75 px-4 py-3 dark:border-white/10 dark:bg-slate-900/55">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-slate-800 marker:hidden dark:text-slate-100">
-                {faq.question}<ChevronDown className="h-4 w-4 shrink-0 text-violet-500 transition group-open:rotate-180" />
-              </summary>
-              <p className="max-w-3xl pb-1 pt-3 text-xs leading-6 text-slate-500 dark:text-slate-400">{faq.answer}</p>
-            </details>
-          ))}
-        </div>
+        <FaqAccordion items={HOMEPAGE_FAQS} />
       </section>
 
       {/* CTA */}

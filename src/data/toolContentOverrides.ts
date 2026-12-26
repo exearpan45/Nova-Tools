@@ -196,11 +196,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Designed for text input. To encode an image or other file, use Image to Base64 or a dedicated file encoder.',
       'Base64 output is about one third larger than the input bytes and is not encrypted.',
     ],
-    faqs: [
-      { question: 'Does the Base64 Encoder encrypt my text?', answer: 'No. Base64 is reversible encoding, not encryption. Anyone with the encoded string can decode it without a key.' },
-      { question: 'What does the URL-safe option change?', answer: 'It replaces + with - and / with _, and removes trailing = padding so the result can be used in URLs, query strings and token segments.' },
-      { question: 'Can I encode emojis and non-English text?', answer: 'Yes. The text is converted to UTF-8 bytes before encoding, so emojis, accents and non-Latin scripts are preserved correctly.' },
-    ],
     relatedSlugs: ['base64-decoder', 'base64', 'image-base64', 'url-encoder'],
   },
   'base64-decoder': {
@@ -225,12 +220,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Text only. Base64 for images, PDFs or other binary files is rejected because the bytes are not valid UTF-8; use Base64 to Image for image data.',
       'Decoding is not decryption. Base64 has no key and does not protect secrets.',
       'The output is not checked for meaning or safety. Only decode data you are authorised to inspect.',
-    ],
-    faqs: [
-      { question: 'Can this tool decode URL-safe Base64?', answer: 'Yes. It accepts - and _ characters and adds missing = padding before decoding, so standard and URL-safe strings work in the same box.' },
-      { question: 'Why do I get an error for valid-looking Base64?', answer: 'The decoded bytes may not be readable UTF-8 text, or the string may contain characters outside the Base64 alphabet. Binary payloads such as images need a different tool.' },
-      { question: 'Is Base64 decoding the same as decryption?', answer: 'No. Base64 is reversible encoding with no secret key. It does not provide confidentiality or security.' },
-      { question: 'Does my Base64 string leave my device?', answer: 'No. Decoding runs locally in your browser tab and the string is not uploaded or saved by NOVA Tools.' },
     ],
     guideSlugs: ['base64-is-encoding-not-encryption'],
     relatedSlugs: ['base64-encoder', 'base64', 'base64-to-image', 'url-decoder'],
@@ -505,12 +494,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'The encoder accepts text, not file pickers. Use Image to Base64 for image files or Base64 to Image for image data URLs.',
       'Decoding rejects bytes that are not valid UTF-8 text, such as most image or PDF data.',
     ],
-    faqs: [
-      { question: 'Is Base64 encryption?', answer: 'No. Base64 is a reversible encoding that represents bytes as printable ASCII characters. It provides no confidentiality and needs no secret key.' },
-      { question: 'Does the tool support emojis and accented letters?', answer: 'Yes. Text is converted to UTF-8 bytes before encoding, so emojis, accents and non-Latin scripts survive an encode and decode round trip.' },
-      { question: 'What is URL-safe Base64?', answer: 'URL-safe Base64 replaces + with - and / with _, and removes trailing = padding so the value is safer to place in query strings, paths and tokens.' },
-      { question: 'Why does decoding fail with an error?', answer: 'The string may contain characters outside the Base64 alphabet, or the decoded bytes may be binary data rather than readable UTF-8 text. Check the copied value or use Base64 to Image for images.' },
-    ],
     guideSlugs: ['base64-is-encoding-not-encryption'],
     relatedSlugs: ['base64-decoder', 'base64-encoder', 'base64-to-image', 'url-encoder'],
   },
@@ -539,12 +522,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Uses Math.random(), not the Web Crypto API. Do not use it for security tokens, passwords, lotteries or anything that needs audited randomness.',
       'Every line has equal weight; there is no option to give one choice a higher chance, and repeated lines count as separate entries.',
       'Only the most recent pick is shown, and the list is not saved after you close or reload the page.',
-    ],
-    faqs: [
-      { question: 'Does every option have the same chance?', answer: 'Yes. After blank lines are removed, each remaining line has equal probability on every press. If the same text appears twice, it counts as two entries.' },
-      { question: 'Is this random picker suitable for prizes or security?', answer: 'No. It uses Math.random(), which is intended for ordinary selection, not cryptographic or audited draws. Use a verified random source for anything with legal or security value.' },
-      { question: 'Are blank lines or extra spaces counted?', answer: 'Blank lines are ignored, and each line is trimmed before it is added to the pool of choices.' },
-      { question: 'Is the list saved if I close the page?', answer: 'No. The options stay in the current tab only and are cleared when you leave or reload the page.' },
     ],
     guideSlugs: ['pick-a-random-choice-fairly'],
     relatedSlugs: ['random-number', 'random-question-picker', 'username-generator', 'pin-generator'],
@@ -576,12 +553,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'It does not validate SQL syntax, check table or column names, format every dialect-specific command or add indentation inside subqueries.',
       'Keywords that also appear as column names or string values may be uppercased unintentionally.',
     ],
-    faqs: [
-      { question: 'Which SQL dialects does the formatter support?', answer: 'It targets common ANSI-style keywords such as SELECT, FROM, WHERE, JOIN, GROUP BY and ORDER BY. Dialect-specific syntax is left as entered and is not parsed or validated.' },
-      { question: 'Does the formatter check whether my query is valid SQL?', answer: 'No. It formats text with regular expressions and does not connect to a database or check the SQL grammar. Run the query in your database client to validate it.' },
-      { question: 'Will formatting change text inside quotes or comments?', answer: 'It can. Keyword replacements are applied across the whole input, so words like SELECT inside a string literal or comment may be uppercased. Review the result before using it.' },
-      { question: 'Does my query leave my browser?', answer: 'No. Formatting runs locally in your browser tab and the query is not uploaded or stored by NOVA Tools. Avoid pasting live credentials or private data.' },
-    ],
     guideSlugs: ['format-sql-queries'],
     relatedSlugs: ['json-formatter', 'html-formatter', 'csv-to-sql', 'regex-tester'],
   },
@@ -611,12 +582,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Covers 18 common codes only, not every registered HTTP status code or vendor-specific code.',
       'Descriptions are short plain-English summaries for quick reference, not official RFC specification text.',
       'The tool does not send requests, inspect headers or test a live endpoint.',
-    ],
-    faqs: [
-      { question: 'What is the difference between 401 and 403?', answer: '401 Unauthorized means authentication is missing or has failed. 403 Forbidden means the server understood the request but refuses to allow access, often after authentication.' },
-      { question: 'When should I use 301 instead of 302?', answer: 'Use 301 Moved Permanently when a resource has a new permanent address. Use 302 Found for a temporary redirect that may change later.' },
-      { question: 'What does 429 Too Many Requests mean?', answer: 'The client has sent too many requests in a given time. The server is rate limiting the client and may include a Retry-After header.' },
-      { question: 'Does the reference cover every HTTP status code?', answer: 'No. It lists 18 common codes for quick lookup. Check the IANA HTTP Status Code Registry or the relevant RFC for a complete list and formal definitions.' },
     ],
     guideSlugs: ['understand-http-status-codes'],
     relatedSlugs: ['http-header-analyzer', 'url-parser', 'meta-tag-generator', 'user-agent-parser'],
@@ -650,12 +615,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'The Console tab keeps the most recent 50 messages, and a preview that does not report readiness within about eight seconds is stopped.',
       'Browser APIs are supported as your browser allows; code that needs a backend, API keys or local files must be adapted or run elsewhere.',
     ],
-    faqs: [
-      { question: 'Does the preview run automatically as I type?', answer: 'No. Edit your code in the tabs, then select Run Preview to execute the current HTML, CSS and JavaScript together.' },
-      { question: 'Is preview JavaScript isolated from NOVA Tools?', answer: 'Yes. The preview runs in a sandboxed iframe without allow-same-origin, so it cannot access NOVA Tools cookies or browser storage for the main site.' },
-      { question: 'Can I use external libraries?', answer: 'You can reference a library with a script tag if the preview can load it, but there is no package manager or build pipeline. Exported files include only the code you entered.' },
-      { question: 'What does Export .HTML download?', answer: 'A single HTML file containing your HTML, a style block for your CSS and a script block for your JavaScript, suitable for opening directly in a browser.' },
-    ],
     guideSlugs: ['test-html-css-javascript-in-browser'],
     relatedSlugs: ['html-formatter', 'css-formatter', 'javascript-minifier', 'regex-tester'],
   },
@@ -685,12 +644,6 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Holds one checklist at a time. There are no multiple named lists, due dates, reminders, sharing or export options.',
       'Saved only in the current browser. It will not appear in another browser, on another device or in private windows after they close.',
       'Clearing this site’s browser data or using Clear checklist removes the saved items permanently.',
-    ],
-    faqs: [
-      { question: 'Where is my checklist saved?', answer: 'In this browser’s local storage on the current device. It is not sent to a server and is not synced to other devices.' },
-      { question: 'Can I make more than one checklist?', answer: 'No. The tool keeps a single checklist. Clear or edit the list when you want to reuse it for a new job.' },
-      { question: 'Will my checklist still be here after I close the browser?', answer: 'It is restored when you return in the same browser, unless you cleared the list or cleared this site’s browser data.' },
-      { question: 'Can I export or share the list?', answer: 'Not from this tool. You can copy item text manually if you need it elsewhere.' },
     ],
     guideSlugs: ['make-a-checklist-you-will-use'],
     relatedSlugs: ['daily-task-planner', 'pomodoro-timer', 'word-counter', 'text-diff'],
@@ -757,11 +710,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Letters already in uppercase stay unchanged, and numbers, punctuation, spaces and line breaks are left as they are.',
       'It does not fix spacing or title style; use Text Cleaner or Title Case Converter for those jobs.',
     ],
-    faqs: [
-      { question: 'Does the Uppercase Converter change punctuation or line breaks?', answer: 'No. Only letters change. Numbers, spaces, punctuation and line breaks stay exactly where they were.' },
-      { question: 'Will accented or non-English letters work?', answer: 'Letters with Unicode uppercase forms are converted, including common accented Latin letters. Locale-specific rules, such as Turkish i, are not applied.' },
-      { question: 'Is my text sent to a server?', answer: 'No. The conversion runs in your browser tab and the text is not uploaded or saved.' },
-    ],
     guideSlugs: ['change-text-case-and-clean-spacing'],
   },
   'lowercase-converter': {
@@ -774,11 +722,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Uses JavaScript toLowerCase(), so locale-specific rules such as Turkish capital İ are not applied.',
       'Digits, punctuation, spacing and line breaks are unchanged.',
       'It does not trim spaces or fix formatting; combine it with Remove Extra Spaces if needed.',
-    ],
-    faqs: [
-      { question: 'Does the Lowercase Converter change numbers or punctuation?', answer: 'No. Only letters are lowercased. Numbers, punctuation, spaces and line breaks stay as they were.' },
-      { question: 'Does it handle accented letters?', answer: 'Yes for letters with Unicode lowercase forms. Locale-specific rules, such as Turkish İ, are not applied.' },
-      { question: 'Can I download the result?', answer: 'Yes. Use Copy or Download beside the output panel. Everything happens in your browser.' },
     ],
     guideSlugs: ['change-text-case-and-clean-spacing'],
   },
@@ -794,11 +737,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Only Latin-script words are matched, so other scripts keep their original casing.',
       'Acronyms and brand names may be lowercased (for example NASA becomes Nasa), so edit those by hand.',
     ],
-    faqs: [
-      { question: 'Does the Title Case Converter follow AP or Chicago style?', answer: 'No. It capitalises every Latin-script word. Edit short words such as a, of or the by hand if your style guide needs them lowercase.' },
-      { question: 'What happens to acronyms such as NASA?', answer: 'The word is lowercased and then its first letter is capitalised, so NASA becomes Nasa. Change acronyms and brand names back after converting.' },
-      { question: 'Does it work with accented letters?', answer: 'Yes for Latin-script letters such as é, ü and ñ. Words in other scripts are left as entered.' },
-    ],
     guideSlugs: ['change-text-case-and-clean-spacing'],
   },
   'remove-duplicate-lines': {
@@ -813,11 +751,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Keeps the first occurrence and its original position; it does not sort the list.',
       'Matching is exact unless you turn on ignore case or trim; trailing spaces can create different keys when trim is off.',
     ],
-    faqs: [
-      { question: 'Does Remove Duplicate Lines keep the first or last copy?', answer: 'It keeps the first occurrence and drops later duplicates. The original order of the remaining lines is preserved.' },
-      { question: 'Can it ignore capital letters or extra spaces?', answer: 'Yes. Turn on Ignore case to compare without letter case, and Trim lines to remove spaces from both ends before comparing.' },
-      { question: 'Does it sort the list as well?', answer: 'No. It only removes duplicates. Use the Text Sorter when you also want alphabetical or length order.' },
-    ],
     guideSlugs: ['clean-and-sort-text-lines', 'change-text-case-and-clean-spacing'],
   },
   'remove-extra-spaces': {
@@ -830,11 +763,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Collapses runs of spaces and tabs inside each line to one space and trims each line; it does not reflow or wrap paragraphs.',
       'Reduces three or more line breaks to one blank line, but does not convert tabs into indentation or change non-breaking spaces inside a line (use Text Cleaner for those).',
       'Double spaces used deliberately for layout, such as in code or ASCII art, are also collapsed.',
-    ],
-    faqs: [
-      { question: 'Does Remove Extra Spaces change blank lines?', answer: 'A single blank line stays. Runs of three or more line breaks are reduced to one blank line.' },
-      { question: 'Will it fix non-breaking spaces copied from a website?', answer: 'Not inside a line. Use Text Cleaner, which converts non-breaking spaces to normal spaces.' },
-      { question: 'Does it trim every line?', answer: 'Yes. Spaces and tabs at the start and end of each line are removed, and runs inside the line become one space.' },
     ],
     guideSlugs: ['clean-and-sort-text-lines', 'change-text-case-and-clean-spacing'],
   },
@@ -854,11 +782,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Spaces, line breaks and letter case move with the text; there is no option to reverse word order only.',
       'Use it for display or tests, not for security or data encoding.',
     ],
-    faqs: [
-      { question: 'Does Text Reverser reverse word order too?', answer: 'No. The whole string is reversed character by character, so “NOVA Tools” becomes “slooN AVON”.' },
-      { question: 'Why does an emoji look broken after reversing?', answer: 'Some emoji are made from several code points. Reversing code points can split those sequences.' },
-      { question: 'Is the text uploaded?', answer: 'No. The reversal runs in your browser tab and the text is not saved.' },
-    ],
     guideSlugs: ['change-text-case-and-clean-spacing'],
   },
   'text-cleaner': {
@@ -873,11 +796,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Uses pattern replacement, not a full HTML parser or sanitiser. It removes tags, script blocks and style blocks, but it is not a security filter.',
       'Does not format Markdown, fix spelling or collapse every blank line.',
     ],
-    faqs: [
-      { question: 'Does Text Cleaner make pasted HTML safe to insert into a page?', answer: 'No. It strips tags and decodes entities for plain text. Treat the output as text, not as sanitised HTML.' },
-      { question: 'Which HTML entities are decoded?', answer: 'Numeric entities and common named ones such as amp, lt, gt, quot, nbsp, copy, reg, trade, mdash, ndash and hellip. Unknown named entities stay as written.' },
-      { question: 'Will it remove line breaks?', answer: 'No. It trims spaces at the start and end of the whole text. Use Remove Extra Spaces to tidy runs of spaces and blank lines.' },
-    ],
     guideSlugs: ['clean-and-sort-text-lines', 'change-text-case-and-clean-spacing'],
   },
   'find-and-replace': {
@@ -890,11 +808,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Regular-expression mode uses JavaScript syntax and always replaces all matches; only ignore-case is offered as an extra option.',
       'In regex mode, and in case-insensitive mode, replacement text follows JavaScript replacement rules, where a dollar sign followed by an ampersand or a number has special meaning. Use literal case-sensitive mode for plain text replacement.',
       'Complex regular expressions can be slow on long text, and there is no undo history or saved replacement set.',
-    ],
-    faqs: [
-      { question: 'Does Find and Replace replace every match or only the first?', answer: 'It replaces every match. Literal mode changes all exact occurrences, and regex mode uses the global flag.' },
-      { question: 'Why did my replacement text disappear or change?', answer: 'In regex mode, and in case-insensitive mode, dollar signs have special meaning in replacement text: a dollar followed by an ampersand inserts the whole match, and a dollar followed by a number inserts a capture group. Write two dollar signs for a literal dollar, or use literal mode with matching case.' },
-      { question: 'Is my text uploaded?', answer: 'No. Search and replacement happen in your browser and nothing is saved on a server.' },
     ],
     guideSlugs: ['use-regular-expressions-safely', 'change-text-case-and-clean-spacing'],
   },
@@ -909,11 +822,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Accepts strict JSON only: comments, trailing commas and single-quoted keys are rejected.',
       'When an object repeats a key, JSON.parse keeps the last value, so earlier duplicates are not reported.',
     ],
-    faqs: [
-      { question: 'Does the JSON Validator check my schema or required fields?', answer: 'No. It checks JSON syntax and shows the top-level type and a short count. Schema and field rules need a schema validator.' },
-      { question: 'Why is valid JavaScript object text rejected?', answer: 'JSON is stricter than JavaScript. Keys and strings need double quotes, comments are not allowed and trailing commas are invalid.' },
-      { question: 'Where is the syntax error?', answer: 'The error message includes the line and column reported by the browser JSON parser, so you can jump to the problem.' },
-    ],
     guideSlugs: ['format-and-validate-json'],
   },
   'json-minifier': {
@@ -926,11 +834,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Requires strict valid JSON; comments, trailing commas and single quotes cause an error.',
       'Re-stringifies through JSON.parse and JSON.stringify, so duplicate keys keep only the last value and very large numbers may lose precision.',
       'Only removes formatting whitespace; spaces inside strings are preserved and the result is not compressed or encrypted.',
-    ],
-    faqs: [
-      { question: 'Does JSON Minifier validate the input?', answer: 'Yes. It parses with JSON.parse first; invalid JSON shows a syntax error and no compact output.' },
-      { question: 'Will it reduce numbers or change keys?', answer: 'It keeps the parsed value, but duplicate keys collapse to the last value and very large numbers may be reformatted by JavaScript.' },
-      { question: 'Can I minify JSON with single quotes?', answer: 'No. Standard JSON needs double quotes. Replace single quotes before minifying.' },
     ],
     guideSlugs: ['format-and-validate-json'],
   },
@@ -945,11 +848,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'The header is the union of keys in first-seen order; nested objects and arrays are written as JSON text, and missing fields become empty cells.',
       'Generates comma-separated output with standard quoting; very large inputs are limited by browser memory.',
     ],
-    faqs: [
-      { question: 'Can JSON to CSV convert nested objects?', answer: 'Nested objects and arrays are written as JSON text inside a cell. They are not flattened into separate columns.' },
-      { question: 'What if objects have different keys?', answer: 'The header collects every key found, in first-seen order. Missing values in other objects become empty cells.' },
-      { question: 'Does it accept one object instead of an array?', answer: 'Yes. A single plain object becomes one header row and one data row.' },
-    ],
     guideSlugs: ['convert-csv-to-json'],
   },
   'csv-to-json': {
@@ -962,11 +860,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'The first row must be a header with unique, non-empty names, and every row must fit the header width.',
       'Only simple numeric cells are converted to numbers; leading-zero codes such as 007, dates and true/false values stay as strings.',
       'Handles quoted fields, commas and line breaks inside quotes, but does not infer schemas or merge multiple files.',
-    ],
-    faqs: [
-      { question: 'Which cells become numbers?', answer: 'Simple integers and decimals with an optional minus sign. Values such as 007, 1e3, dates and true or false stay as strings.' },
-      { question: 'Why do I get a header error?', answer: 'The first row must have a name for every column and no repeated names. Empty names are rejected.' },
-      { question: 'Does CSV to JSON handle quoted commas?', answer: 'Yes. Fields wrapped in double quotes can contain commas, doubled quotes and line breaks.' },
     ],
     guideSlugs: ['convert-csv-to-json'],
   },
@@ -981,11 +874,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Plus signs stay as plus unless you enable “Treat + as a space”; that option suits form-encoded query strings.',
       'Decodes the whole string with decodeURIComponent, so escaped separators such as %2F become /. Invalid % escapes stop with an error that shows the character position.',
     ],
-    faqs: [
-      { question: 'Should I enable “Treat + as a space”?', answer: 'Only for form-encoded values where plus means a space. In a normal URL path or query, a plus can be a literal plus sign.' },
-      { question: 'Why does the URL Decoder show an error?', answer: 'A % must be followed by two hex digits. The error message gives the position of the broken escape.' },
-      { question: 'Can it list query parameters separately?', answer: 'No. Use the URL Parser to break a URL into its parts and a key-value query table.' },
-    ],
     guideSlugs: ['encode-urls-and-html-entities'],
   },
   'jwt-decoder': {
@@ -998,12 +886,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Does not verify the signature, issuer, audience or trust of the token. Treat every decoded claim as unverified until your server checks it.',
       'Supports compact tokens with two or three dot-separated parts whose header and payload are Base64URL JSON; encrypted JWE tokens with five parts are rejected.',
       'No token is stored, but avoid pasting live production credentials; use a short-lived test token when possible.',
-    ],
-    faqs: [
-      { question: 'Does the JWT Decoder verify the signature?', answer: 'No. It only decodes the header and payload. Your server must verify the signature and claims before trusting a token.' },
-      { question: 'Why does my token show “expired” or no expiry?', answer: 'The exp claim is compared with the current time when present. Tokens without exp are marked as having no expiry claim; that does not make them valid.' },
-      { question: 'Does it support encrypted JWE tokens?', answer: 'No. It expects two or three parts with JSON in the header and payload. Encrypted tokens with five parts are rejected.' },
-      { question: 'Is it safe to paste a real token?', answer: 'Avoid live production secrets. Prefer a short-lived test token, because anyone who holds a valid token may be able to use it.' },
     ],
     guideSlugs: ['base64-is-encoding-not-encryption'],
   },
@@ -1019,11 +901,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Produces escaped text, not a complete HTML document or a security sanitiser.',
       'Encoding is not idempotent: encoding already-encoded text turns & in &amp; into &amp;amp;.',
     ],
-    faqs: [
-      { question: 'Which characters does the HTML Entity Encoder escape?', answer: 'Ampersand, less-than, greater-than, double quote and apostrophe. The apostrophe becomes &#039;.' },
-      { question: 'Does it make text safe for an HTML attribute?', answer: 'Escaping quotes and angle brackets helps text display literally, but treat the output as escaped text and place it only where escaped text belongs.' },
-      { question: 'Why did &amp; become &amp;amp;?', answer: 'The encoder escapes every ampersand, including the one in an existing entity. Decode first or avoid running it twice on the same text.' },
-    ],
     guideSlugs: ['encode-urls-and-html-entities'],
   },
   'html-entity-decoder': {
@@ -1036,11 +913,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Uses the browser DOMParser, so literal HTML tags in the input are treated as markup and removed from the plain-text output; only escaped angle brackets survive as text.',
       'Returns decoded text, not sanitised HTML. Do not paste active or untrusted markup that you plan to insert into a page.',
       'Unknown or invalid entities stay as written; complex malformed markup may decode differently from what you expect.',
-    ],
-    faqs: [
-      { question: 'Does the HTML Entity Decoder decode named and numeric entities?', answer: 'Yes. The browser parser converts named and numeric character references into their text characters.' },
-      { question: 'Why did my HTML tags disappear?', answer: 'Literal tags in the input are parsed as markup, and the tool returns only the text content. To read escaped tags as text, paste entity-escaped markup such as &lt;p&gt;.' },
-      { question: 'Can I put the output straight into a web page as HTML?', answer: 'No. The output is plain text. Sanitise HTML with a trusted library before inserting untrusted content into a page.' },
     ],
     guideSlugs: ['encode-urls-and-html-entities'],
   },
@@ -1060,11 +932,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Characters come from the four ASCII sets shown, and length is limited to 8–128. Non-ASCII characters are not available.',
       'For passwords, use the Password Generator with suitable settings and a password manager.',
     ],
-    faqs: [
-      { question: 'Does Random String Generator use secure randomness?', answer: 'Yes. It uses the browser crypto.getRandomValues() API with rejection sampling rather than Math.random().' },
-      { question: 'Why is one selected character type missing?', answer: 'Each character is chosen independently from the combined pool, so a type can be absent by chance. Generate another string if every type must appear.' },
-      { question: 'Why do I get an error when all sets are cleared?', answer: 'At least one character set is needed to build the pool. Tick uppercase, lowercase, numbers or symbols.' },
-    ],
     guideSlugs: ['generate-uuids-and-timestamps', 'create-unique-passwords'],
   },
   'user-agent-parser': {
@@ -1077,11 +944,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Browser and OS detection is pattern-based for common browsers and platforms; unknown or unusual strings are reported as unknown.',
       'A pasted user-agent string is self-reported and can be spoofed. It is not proof of the device or browser.',
       'Platform, language, cores, screen resolution, colour depth and online status always describe the browser that is open, even when you paste a different user-agent string.',
-    ],
-    faqs: [
-      { question: 'Does the User Agent Parser identify the device accurately?', answer: 'No. It applies simple patterns to common browser and OS strings. A user-agent string is self-reported and can be changed by the browser or user.' },
-      { question: 'Why do screen size and language show my device when I paste a string?', answer: 'Only the browser, OS and engine fields come from the pasted string. The other values are read from the browser that is open.' },
-      { question: 'Is the report uploaded?', answer: 'No. The summary is built in your browser and only leaves the page if you copy and share it.' },
     ],
     guideSlugs: ['understand-http-status-codes'],
   },
@@ -1096,11 +958,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Global matching stops after 500 matches, and the tester does not protect against catastrophic backtracking, so a very complex pattern can freeze the tab.',
       'The replacement preview uses JavaScript replacement rules, where a dollar sign followed by a number inserts a capture group.',
     ],
-    faqs: [
-      { question: 'Which regular expression syntax does Regex Tester use?', answer: 'JavaScript regular expressions. Use only the g, i, m, s and u flags for the same result in your code.' },
-      { question: 'Why are some matches missing?', answer: 'Without the g flag only the first match is found. Even with g, the tester stops after 500 matches as a safety limit.' },
-      { question: 'Why does a pattern freeze the page?', answer: 'Some patterns can backtrack heavily on certain text. The tester has no timeout for that, so simplify the pattern or test shorter text.' },
-    ],
     guideSlugs: ['use-regular-expressions-safely'],
   },
   'cgpa-calculator': {
@@ -1114,11 +971,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Assumes a simple credit-weighted average; retakes, dropped courses, honours weights and rounding policies are not applied.',
       'Course rows stay in page memory only and are lost on reload. Check the result against your official transcript.',
     ],
-    faqs: [
-      { question: 'Can the CGPA Calculator convert a 4.0 GPA?', answer: 'No. It expects grade points on a 0–10 scale. Convert your grades or use the GPA & CGPA Calculator for other scales.' },
-      { question: 'How is the CGPA calculated?', answer: 'Each course credit is multiplied by its grade point, the total is divided by the sum of credits and the result is shown to two decimals.' },
-      { question: 'Are my course rows saved?', answer: 'No. Rows live in page memory and disappear when you reload or leave the page.' },
-    ],
     guideSlugs: ['use-study-tools-for-grades-and-revision'],
   },
   'scientific-calculator': {
@@ -1131,11 +983,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Uses floating-point arithmetic shown to about 12 significant digits; tiny rounding differences are normal and it is not a symbolic algebra system.',
       'Supports the functions and constants exposed by the keypad and keyboard, including sin, cos, tan, log, ln, sqrt, factorial, π and e; it does not draw graphs or handle complex numbers or matrices.',
       'History holds the latest 12 entries and stays in the current tab only; expressions outside a function’s domain show an error.',
-    ],
-    faqs: [
-      { question: 'Does the Scientific Calculator use degrees or radians?', answer: 'You choose DEG or RAD. The current mode applies to trigonometric functions, and you can switch before calculating.' },
-      { question: 'Can I use my keyboard?', answer: 'Yes. Digits, operators, parentheses, Enter, Backspace, Escape and P for π work when you are not typing in another field.' },
-      { question: 'Is the calculation history saved?', answer: 'No. The latest 12 entries stay in the current tab and are lost when you reload or close the page.' },
     ],
     guideSlugs: ['use-study-tools-for-grades-and-revision', 'plan-a-balanced-study-session'],
   },
@@ -1151,11 +998,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Radial mode uses a circle at the centre and hides the angle control.',
       'Outputs a single background declaration without vendor prefixes, and does not check colour contrast; test readability separately.',
     ],
-    faqs: [
-      { question: 'Does the Gradient Generator support more than three colours?', answer: 'No. It builds a gradient from three colour stops. Add extra stops by editing the copied CSS by hand.' },
-      { question: 'Why is the angle control hidden in radial mode?', answer: 'Radial gradients spread from a centre point rather than an angle. The tool uses a circle at the centre for radial output.' },
-      { question: 'Does it check whether text will be readable on the gradient?', answer: 'No. Copy the colours into the WCAG Contrast Checker to test text contrast against each part of the background.' },
-    ],
     guideSlugs: ['build-css-gradients', 'check-colour-contrast'],
   },
   'hash-generator': {
@@ -1168,11 +1010,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Hashes UTF-8 text only; use the File Hash Checker for files.',
       'SHA-1 is included for legacy checks and is not suitable for security decisions.',
       'These are single-pass, unsalted hashes. Do not use them to store passwords; use a password hashing scheme designed for that purpose.',
-    ],
-    faqs: [
-      { question: 'Which hash algorithms does Hash Generator support?', answer: 'SHA-256, SHA-384, SHA-512 and SHA-1. You can copy one digest or copy all four, and toggle uppercase hex.' },
-      { question: 'Can I hash a file here?', answer: 'No. This tool hashes typed text. Use the File Hash Checker to select a local file.' },
-      { question: 'Is SHA-1 safe for security?', answer: 'No. SHA-1 is kept for legacy checksums only. Use SHA-256 or stronger for new work, and never use a plain hash to store passwords.' },
     ],
     guideSlugs: ['check-file-integrity-with-sha256'],
   },
@@ -1201,11 +1038,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'The table is read-only: there is no sorting, column filter, editing or export, and the whole input is kept in page memory.',
       'Wide tables scroll horizontally, and the search is a simple case-insensitive substring match across all cells.',
     ],
-    faqs: [
-      { question: 'Does CSV Viewer handle fields with commas inside quotes?', answer: 'Yes. Quoted fields can contain commas, doubled quotes and line breaks, and they stay in one cell.' },
-      { question: 'Why does CSV Viewer show a header error?', answer: 'The first row must contain a unique name for every column. Empty or repeated header names are rejected.' },
-      { question: 'Can I edit or export the table?', answer: 'No. The viewer is read-only. Use the CSV converters or edit the text in your spreadsheet instead.' },
-    ],
     guideSlugs: ['convert-csv-to-json', 'turn-csv-data-into-a-chart'],
   },
   'readability-checker': {
@@ -1218,12 +1050,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Flesch Reading Ease is designed for English prose; scores for other languages, code, lists or tables are not meaningful.',
       'Syllables are estimated from vowel groups, not from a dictionary, so individual scores can be off by a few points.',
       'A high score does not prove the content is accurate, useful or well organised.',
-    ],
-    faqs: [
-      { question: 'How is the Flesch Reading Ease score calculated?', answer: 'The tool estimates syllables and sentences, then applies 206.835 − 1.015 × words per sentence − 84.6 × syllables per word, clamped to 0–100.' },
-      { question: 'Is the grade level exact?', answer: 'No. Syllable counts are approximate and the grade band is a rough guide for English prose, not a formal reading assessment.' },
-      { question: 'Does the Readability Checker work for other languages?', answer: 'The formula is designed for English. Other languages use different word and syllable rules, so treat the score as unreliable.' },
-      { question: 'Is my draft uploaded?', answer: 'No. The analysis runs in your browser and the text is not saved or sent to a server.' },
     ],
     guideSlugs: ['edit-markdown-and-check-readability', 'count-words-and-characters'],
   },
@@ -1238,11 +1064,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Every draw is independent, so the same number can appear more than once; whole numbers only, inclusive of both bounds, with a count of 1–50.',
       'If the minimum is greater than the maximum, the values are swapped automatically. Results stay in the tab only.',
     ],
-    faqs: [
-      { question: 'Does Random Number Generator include the minimum and maximum?', answer: 'Yes. Both bounds are included, and each draw is a whole number. Repeats are possible because draws are independent.' },
-      { question: 'Is the output suitable for a lottery or security token?', answer: 'No. It uses Math.random(), which is not cryptographically secure. Use a verified random source for anything with legal or security value.' },
-      { question: 'What if I enter the maximum before the minimum?', answer: 'The tool swaps the bounds automatically before drawing numbers.' },
-    ],
     guideSlugs: ['pick-a-random-choice-fairly'],
   },
   'jpg-to-pdf': {
@@ -1255,11 +1076,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Places one image per page at the image’s own pixel size (72 dpi); there are no page size, margin, orientation or fit controls.',
       'JPG and PNG are embedded directly; WebP, GIF, BMP and AVIF are decoded in the browser and embedded as PNG. Animated GIFs use the first frame.',
       'Does not add text or OCR and does not compress image detail; very large batches can use substantial browser memory.',
-    ],
-    faqs: [
-      { question: 'Which image formats can Image to PDF use?', answer: 'JPG, PNG, WebP, GIF, BMP and AVIF. JPG and PNG are embedded directly; the other formats are decoded and embedded as PNG.' },
-      { question: 'Can I change page order before converting?', answer: 'Yes. Use the move up and move down buttons in the loaded file list before you convert; each image becomes one page.' },
-      { question: 'Can I choose A4 size or add margins?', answer: 'No. Each PDF page uses the image’s own pixel dimensions at 72 dpi. Resize or add margins to the images first if you need a fixed page size.' },
     ],
     guideSlugs: ['convert-images-to-pdf'],
   },
@@ -1275,11 +1091,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Angles are 90, 180 or 270 degrees clockwise and are added to each page’s existing rotation; enter 1-based pages or ranges such as 1, 3, 5-8.',
       'Password-protected or damaged PDFs may not open, and the original file is never changed.',
     ],
-    faqs: [
-      { question: 'Can I rotate only some pages?', answer: 'Yes. Enter individual page numbers or ranges such as 1, 3, 5-8. Other pages keep their current rotation.' },
-      { question: 'Does rotating a page reduce its quality?', answer: 'No. The tool changes the page rotation value without rasterising the page, so its content is preserved.' },
-      { question: 'Is the angle added to the current rotation?', answer: 'Yes. A 90-degree rotation is added to each selected page’s existing rotation, and the total wraps within 360 degrees.' },
-    ],
     guideSlugs: ['split-rotate-and-remove-pdf-pages'],
   },
   'pdf-page-extractor': {
@@ -1294,11 +1105,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Page numbers are 1-based and ranges include both ends; an invalid or out-of-range token stops the operation instead of being skipped.',
       'Creates a new PDF and leaves the source unchanged; password-protected or damaged files may fail, and no OCR is performed.',
     ],
-    faqs: [
-      { question: 'Can I extract non-adjacent pages?', answer: 'Yes. Combine single pages and ranges with commas, such as 1, 3, 5-8. Pages are placed in their original document order.' },
-      { question: 'What happens if one page number is outside the PDF?', answer: 'The tool rejects the whole selection with a message showing the valid page range, so it does not produce a partial file by mistake.' },
-      { question: 'Does extraction change my original PDF?', answer: 'No. It creates a new PDF for download and leaves the source file unchanged.' },
-    ],
     guideSlugs: ['extract-pages-from-pdf', 'split-rotate-and-remove-pdf-pages'],
   },
   'pdf-page-deleter': {
@@ -1312,11 +1118,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Works on one PDF and requires at least one page to remain; deleting every page is rejected.',
       'Page numbers refer to the original document and can be single pages or ranges; selected pages are removed from highest to lowest index.',
       'Creates a new file and leaves the original unchanged; password-protected or damaged PDFs may fail.',
-    ],
-    faqs: [
-      { question: 'Can I delete several pages at once?', answer: 'Yes. Enter single pages or ranges such as 1, 3, 5-8. All matching pages are removed from the new copy.' },
-      { question: 'Why can I not delete every page?', answer: 'A PDF must keep at least one page. If you want to remove everything, delete the file instead of processing it here.' },
-      { question: 'Do the page numbers change after deletion?', answer: 'The numbers you type refer to the original PDF. The tool removes pages from the end first so earlier selections stay correct.' },
     ],
     guideSlugs: ['split-rotate-and-remove-pdf-pages'],
   },
@@ -1338,11 +1139,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Reads the whole file on your device, so very large files can take a while; the file is not uploaded.',
       'A matching hash only proves the bytes match the expected value. It does not prove a file is safe or malware-free.',
     ],
-    faqs: [
-      { question: 'Which hashes does File Hash Checker show?', answer: 'It shows SHA-256 and SHA-1 hex fingerprints for the selected file. Use SHA-256 when comparing modern checksums.' },
-      { question: 'Is my file uploaded?', answer: 'No. The file is read and hashed on your device, and only you can copy the digest.' },
-      { question: 'Does a matching hash mean the file is safe?', answer: 'No. It means the bytes match the expected hash. Only compare against a checksum you trust, and use a security scanner for unknown files.' },
-    ],
     guideSlugs: ['check-file-integrity-with-sha256', 'check-files-before-sharing'],
   },
   'file-size-checker': {
@@ -1357,11 +1153,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'The MIME type is whatever the browser reports and can be empty or wrong; use File Type Inspector with caution and a security scanner for unknown files.',
       'Human-readable sizes use 1024-based units and two decimals, and the last-modified value comes from the file’s local metadata.',
     ],
-    faqs: [
-      { question: 'Does File Size Inspector read the file contents?', answer: 'No. It reads size, name, type and last-modified values from the browser File API without opening the contents.' },
-      { question: 'Why is KB calculated as 1024 bytes?', answer: 'The readable size uses 1024-based units (KB, MB, GB) with two decimals. Raw bytes are shown alongside so there is no ambiguity.' },
-      { question: 'Is the file uploaded?', answer: 'No. Only local metadata is read in your browser.' },
-    ],
     guideSlugs: ['check-files-before-sharing'],
   },
   'file-type-detector': {
@@ -1374,11 +1165,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Metadata only: it does not inspect magic bytes, so a renamed file or missing MIME type can give a misleading result.',
       'The reported type is a browser hint, not proof of the file’s true format or safety.',
       'Not a virus or security scan; verify unknown or untrusted files with dedicated tools.',
-    ],
-    faqs: [
-      { question: 'Does File Type Inspector check the real file format?', answer: 'No. It shows the MIME type the browser reports from the filename or OS, not magic-byte signatures inside the file.' },
-      { question: 'Why is the MIME type empty or application/octet-stream?', answer: 'The browser or operating system may not know the type. A missing or generic type does not prove the file is dangerous or safe.' },
-      { question: 'Is the file uploaded?', answer: 'No. The browser supplies the metadata locally and the file is not sent anywhere.' },
     ],
     guideSlugs: ['check-files-before-sharing'],
   },
@@ -1395,11 +1181,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Has four fixed modes: X% of Y, X is what % of Y, % increase/decrease from X to Y, and % difference; it is not a general equation solver.',
       'In increase/decrease mode, X is the starting value and cannot be zero. Difference mode divides by the average of the absolute values.',
       'Mode one shows the raw result; the other modes round to two decimals, and no currency, tax or rounding rules are applied.',
-    ],
-    faqs: [
-      { question: 'What is the difference between percentage change and percentage difference?', answer: 'Percentage change compares Y with the starting value X. Percentage difference compares the gap with the average of the two absolute values, so neither value is treated as the starting point.' },
-      { question: 'Why do I get “N/A” in increase/decrease mode?', answer: 'The starting value X is zero, so percentage change cannot be calculated. Use difference mode instead.' },
-      { question: 'Does Percentage Calculator round the result?', answer: 'Mode one shows the raw result; the other modes round to two decimals.' },
     ],
     guideSlugs: ['calculate-percentages-ages-and-discounts'],
   },
@@ -1425,11 +1206,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'For a 29 February birthday, the next-birthday count rolls to 1 March in non-leap years.',
       'Shows years, months, days, total days, hours and minutes and days until the next birthday; it does not produce a months-and-days countdown to the birthday or account for time zones at birth.',
     ],
-    faqs: [
-      { question: 'Does Age Calculator handle leap-year birthdays?', answer: 'Yes for the age in years, months and days. In non-leap years, the next-birthday date for 29 February becomes 1 March.' },
-      { question: 'What is the difference between the as-of date and today?', answer: 'You choose the as-of date. Set it to a past or future date to find age at that point; it cannot be before the birth date.' },
-      { question: 'Does it count months and days until my next birthday?', answer: 'No. It shows days until the next birthday only.' },
-    ],
     guideSlugs: ['calculate-percentages-ages-and-discounts'],
   },
   'discount-calculator': {
@@ -1452,11 +1228,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Supports a percentage discount only; there is no fixed-amount (“$ off”) option, no stacked discounts and no quick preset buttons.',
       'Applies sales tax after the discount, on the reduced price, and always labels values with a dollar sign rather than another currency.',
       'Does not round to the nearest cent until display, check regional tax rules or include shipping and other fees.',
-    ],
-    faqs: [
-      { question: 'Is sales tax applied before or after the discount?', answer: 'After. Tax is calculated on the discounted price, then added to give the final total.' },
-      { question: 'Can I enter a fixed dollar discount?', answer: 'No. Discount is a percentage of the original price. Convert a fixed amount to a percentage first if needed.' },
-      { question: 'Can I stack two discounts?', answer: 'No. The tool handles one percentage discount at a time. Apply the second discount to the final price in a second calculation.' },
     ],
     guideSlugs: ['calculate-percentages-ages-and-discounts'],
   },
@@ -1482,12 +1253,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Adult categories only: under 18.5 is underweight, 18.5–24.9 normal, 25–29.9 overweight and 30 or above obese; athletes, pregnancy and some health conditions need different assessment.',
       'BMI is a rough screening measure, not a diagnosis or medical advice.',
     ],
-    faqs: [
-      { question: 'How do I enter height in feet and inches?', answer: 'Convert to total inches first (for example, 5 ft 9 in = 69 in) and use Imperial (lbs, in). Separate feet and inches fields are not available.' },
-      { question: 'Does BMI Calculator show a healthy weight range or growth chart?', answer: 'No. It shows only the BMI score and category for the entered height and weight.' },
-      { question: 'Is the BMI result suitable for children?', answer: 'No. These categories are for adults. Children and teenagers need age- and sex-specific assessment by a health professional.' },
-      { question: 'Is BMI a diagnosis?', answer: 'No. It is a quick screening estimate that does not measure body fat directly.' },
-    ],
     guideSlugs: ['how-bmi-is-calculated'],
   },
   'case-converter': {
@@ -1501,11 +1266,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Offers six presets only: UPPERCASE, lowercase, Title Case, camelCase, snake_case and kebab-case. Sentence case and CONSTANT_CASE are separate tools.',
       'Each preset rewrites the input box in place, so there is no undo button; paste a fresh copy if you want to keep the original.',
       'snake_case and kebab-case replace spaces, then strip punctuation other than the target separator; camelCase works best on plain Latin-script words.',
-    ],
-    faqs: [
-      { question: 'Does Case Converter include Sentence case or CONSTANT_CASE?', answer: 'No. This page has six presets: UPPERCASE, lowercase, Title Case, camelCase, snake_case and kebab-case. Use the dedicated converter tools for other styles.' },
-      { question: 'Can I undo a preset?', answer: 'No. Each preset replaces the text in the input box. Keep a copy of the original or paste it again if you need to compare.' },
-      { question: 'How do I save the converted text?', answer: 'After applying a preset, use Copy or Download under the editor panel to save the text shown there.' },
     ],
     guideSlugs: ['change-text-case-and-clean-spacing'],
   },
@@ -1531,11 +1291,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Indentation is fixed at two spaces; there is no 4-space or tab option and no separate Format and Minify buttons — use the checkbox.',
       'Sorting is recursive for nested objects but does not reorder array items, and very large numbers may lose precision.',
     ],
-    faqs: [
-      { question: 'Can I choose 4 spaces or tabs?', answer: 'No. Indentation is two spaces. Tick the minify checkbox to get a single-line result instead.' },
-      { question: 'Does it validate JSON before formatting?', answer: 'Yes. The input is parsed with JSON.parse, and syntax errors show a line and column instead of formatted output.' },
-      { question: 'Does Sort keys A–Z change array order?', answer: 'No. Object keys are sorted recursively; array items keep their original order.' },
-    ],
     guideSlugs: ['format-and-validate-json'],
   },
   'uuid-generator': {
@@ -1559,11 +1314,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Always outputs canonical lowercase hyphenated UUID v4 strings; there are no uppercase, no-hyphen or brace options and no file export.',
       'Batch count is limited to 1–50, and a new batch replaces the previous output, so copy any values you want to keep.',
       'UUIDs are random identifiers, not secrets. Do not use them as authentication tokens or passwords.',
-    ],
-    faqs: [
-      { question: 'Is UUID Generator random and secure?', answer: 'Yes. It calls crypto.randomUUID(), which uses the browser cryptographic random generator. A UUID identifies data; it is not a secret token.' },
-      { question: 'Can I generate UUIDs without hyphens or in uppercase?', answer: 'No. Output is the standard lowercase 8-4-4-4-12 hyphenated form. Convert the text afterwards if another format is required.' },
-      { question: 'How many UUIDs can I generate at once?', answer: 'From 1 to 50 per batch. Re-Generate replaces the batch, and there is no file export.' },
     ],
     guideSlugs: ['generate-uuids-and-timestamps'],
   },
@@ -1589,11 +1339,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Milliseconds are assumed when the absolute value is at least 1e12, so very large seconds values would be read as milliseconds; values outside the valid date range show an error.',
       'No live ticking clock or pause control: use Current Epoch Time to fill a fresh value, and the date picker uses your local timezone.',
     ],
-    faqs: [
-      { question: 'Does Timestamp Converter show a live ticking clock?', answer: 'No. It converts the value you enter or fill with Current Epoch Time. There is no ticking clock or pause control.' },
-      { question: 'How does it decide between seconds and milliseconds?', answer: 'If the absolute value is 1e12 or more (13 or more digits), it is treated as milliseconds; smaller values are treated as seconds.' },
-      { question: 'Which timezone does the date picker use?', answer: 'Your browser’s local timezone. The result cards also show UTC and ISO 8601 so you can compare.' },
-    ],
     guideSlugs: ['generate-uuids-and-timestamps'],
   },
   'url-encoder': {
@@ -1617,11 +1362,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Encoding only: this page has no decode mode, no query-parameter table and no URL cleanup. Use URL Decoder or URL Parser for those tasks.',
       'Component mode encodes separators such as /, ? and #; full-URL mode keeps them and other characters allowed by encodeURI, so it is not suitable for a single query value that contains & or #.',
       'Output is percent-encoded text, not a shortened link or security guarantee; validate URLs before using user input.',
-    ],
-    faqs: [
-      { question: 'What is the difference between the two modes?', answer: 'Component mode uses encodeURIComponent and escapes separators such as / ? & and #. Full-URL mode uses encodeURI and keeps URL structure characters.' },
-      { question: 'Can I decode an encoded URL here?', answer: 'No. This page only encodes. Use the URL Decoder to decode percent-encoded text.' },
-      { question: 'Does it split query parameters into a table?', answer: 'No. Use the URL Parser for a component breakdown and query key-value table.' },
     ],
     guideSlugs: ['encode-urls-and-html-entities'],
   },
@@ -1647,11 +1387,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Checks cover 12+ characters, upper and lower case, numbers, symbols, no spaces, common passwords, triple repeats and simple sequences; it cannot detect all patterns, names or breached passwords.',
       'The guess estimate is a coarse band, from seconds or less to centuries, and should not be quoted as a precise cracking time.',
     ],
-    faqs: [
-      { question: 'Does Password Strength Checker send my password anywhere?', answer: 'No. The check runs in your browser tab, the field is masked and nothing is stored or uploaded. For real accounts, still use a password manager.' },
-      { question: 'Is the entropy score exact?', answer: 'No. It is an upper bound based on length and the character sets used, with reductions for a few weak patterns. It can overestimate unusual or predictable passwords.' },
-      { question: 'What weaknesses does the checklist look for?', answer: 'At least 12 characters, upper and lower case, numbers, symbols, no spaces, common-password matches, runs of the same character three times and simple sequences such as 1234, abcd or qwerty.' },
-    ],
     guideSlugs: ['create-unique-passwords'],
   },
   'image-compressor': {
@@ -1676,11 +1411,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'PNG is lossless, so a KB/MB target may not be reachable; JPEG output fills transparent areas with white, and re-encoding can lose detail.',
       'Target-size mode reduces quality and may shrink dimensions in steps; if the original is already under target, it is kept unchanged, and if no result is smaller than the original, the original is returned.',
     ],
-    faqs: [
-      { question: 'Can Image Compressor hit an exact target size?', answer: 'It tries lower quality levels and smaller scales and stops at the first result at or below the target. If none reaches it, you get the smallest result it found and a message saying so. PNG is lossless and may not get small enough.' },
-      { question: 'Why did the output keep the original image dimensions?', answer: 'Quality alone was enough to reach the target, or the target was met without reducing size. The status line tells you whether dimensions were reduced.' },
-      { question: 'What happens to transparent areas in JPEG output?', answer: 'JPEG does not support transparency, so transparent areas are filled with white. Choose PNG or WebP to keep transparency.' },
-    ],
     guideSlugs: ['compress-images-for-web', 'resize-images-without-distortion'],
   },
   'image-resizer': {
@@ -1703,11 +1433,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'One image at a time, output in JPEG, PNG or WebP; there is no crop, rotate or batch resize on this page.',
       'Width and height are clamped to 1–20,000 pixels. Upscaling works but does not add detail, and the browser interpolates pixels.',
       'JPEG output fills transparency with white, and PNG output can be much larger than the source; check the reported output size before downloading.',
-    ],
-    faqs: [
-      { question: 'Does Image Resizer keep the aspect ratio?', answer: 'Yes when Maintain aspect ratio is ticked: changing width updates height, and changing height updates width. Untick it to set both independently.' },
-      { question: 'Can I resize an image larger than the original?', answer: 'Yes, up to 20,000 pixels on each side, but the browser only interpolates pixels and cannot add real detail. A warning appears when the size exceeds the original.' },
-      { question: 'Can I crop or rotate the image here?', answer: 'No. This page resizes only. Use the separate image crop or rotate tools for those changes.' },
     ],
     guideSlugs: ['resize-images-without-distortion', 'compress-images-for-web'],
   },
@@ -1732,11 +1457,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Password-protected, corrupted or zero-page files cause the merge to stop with an error, and the whole file is read into browser memory.',
       'Copies pages into a new PDF; outlines, forms, attachments, tags and some metadata may not survive the copy, and the originals are unchanged.',
     ],
-    faqs: [
-      { question: 'Can I change the order of files before merging?', answer: 'Yes. Use the up and down arrows beside each loaded file. Pages are merged in the order shown in the list.' },
-      { question: 'Why does PDF Merger say I need two files?', answer: 'Merging joins two or more PDFs. For a single document, use PDF Splitter, Extract Pages or Remove Pages instead.' },
-      { question: 'Are bookmarks and forms preserved?', answer: 'Not guaranteed. The tool copies pages into a new PDF, so outlines, form fields, attachments or tags may be lost. Check the merged result before sharing.' },
-    ],
     guideSlugs: ['merge-pdf-files-in-order'],
   },
   'pdf-splitter': {
@@ -1759,11 +1479,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'One PDF at a time; encrypted, damaged or empty PDFs may fail to open.',
       'Page numbers are 1-based and ranges include both ends; duplicated or out-of-range selections are rejected rather than skipped, and output order is ascending, not the order typed.',
       'Separate mode creates one file per selected page, so choosing many pages creates many downloads; the source file is never changed.',
-    ],
-    faqs: [
-      { question: 'What is the difference between the two split modes?', answer: 'Combined mode puts all selected pages into one PDF. Separate mode creates one PDF for each selected page, each with its own download button.' },
-      { question: 'Can I split pages into two-chunk files?', answer: 'Not in one step. This splitter either keeps all selected pages together or makes one file per page. Select the pages for one chunk, download it, then process the other chunk.' },
-      { question: 'Does PDF Splitter upload my file?', answer: 'No. Pages are read and written in your browser, and the source document is not uploaded or changed.' },
     ],
     guideSlugs: ['extract-pages-from-pdf', 'split-rotate-and-remove-pdf-pages'],
   },
@@ -1789,11 +1504,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Does not add transparency; the JPEG’s pixels are encoded as they are. The quality slider has no effect on PNG output.',
       'One image at a time, and the format buttons also allow JPEG or WebP if you change the target; pick PNG for an actual PNG file.',
     ],
-    faqs: [
-      { question: 'Does JPG to PNG improve image quality?', answer: 'No. It preserves the decoded pixels in a lossless PNG, but detail already lost to JPEG compression cannot be recovered.' },
-      { question: 'Will the PNG file be smaller than the JPG?', answer: 'Usually not. PNG is lossless, so photos often become much larger. Keep the JPG when file size matters.' },
-      { question: 'Does converting to PNG add transparency?', answer: 'No. Opaque JPEG pixels stay opaque. Remove or mask the background with an image editor if you need transparency.' },
-    ],
     guideSlugs: ['choose-jpeg-png-webp-avif', 'compress-images-for-web'],
   },
   'png-to-jpg': {
@@ -1817,11 +1527,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Lossy conversion: text, sharp edges and fine gradients can show JPEG artifacts, and re-encoding cannot add detail.',
       'Transparency is flattened onto white, so transparent logos or cut-outs lose their alpha channel.',
       'Output is not guaranteed to be smaller than the PNG; the quality slider affects JPEG and WebP but not PNG.',
-    ],
-    faqs: [
-      { question: 'What happens to transparent parts of my PNG?', answer: 'They are filled with white before JPEG encoding, because JPEG has no transparency. Choose JPEG or flatten onto a different colour in an editor if you need another background.' },
-      { question: 'Will PNG to JPG always reduce file size?', answer: 'No. Photos usually shrink at moderate quality, but flat graphics, screenshots and sharp text can look worse or even become larger. Check the reported output size.' },
-      { question: 'Which quality setting should I use?', answer: 'Around 80–90 keeps good visual quality for most photos. Lower values shrink the file further but add visible artifacts.' },
     ],
     guideSlugs: ['choose-jpeg-png-webp-avif', 'compress-images-for-web'],
   },
@@ -1847,11 +1552,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'A target may not be reached; when no result is smaller than the source, the original file is returned and the status explains why.',
       'One PDF at a time, and encrypted or damaged PDFs may not open. Rasterized output can look softer at the lowest quality levels.',
     ],
-    faqs: [
-      { question: 'What does preserve-text mode do?', answer: 'It resaves the PDF with object streams and keeps text and vector content intact. Size savings are usually modest; if the result is not smaller, the original is kept.' },
-      { question: 'What is rasterized compression?', answer: 'Each page is rendered to an image at decreasing quality and resolution, then rebuilt as a PDF. It can shrink scanned files much more, but text becomes unselectable and it supports up to 80 pages.' },
-      { question: 'Why did my PDF come back unchanged?', answer: 'The result was not smaller than the original, or the original already met your target. NOVA returns the original and says so instead of giving you a larger file.' },
-    ],
     guideSlugs: ['reduce-pdf-file-size'],
   },
   'meta-tag-generator': {
@@ -1875,11 +1575,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Does not output a <link rel="canonical"> tag even though the field is labelled Canonical URL: that value only fills og:url and twitter:url.',
       'Does not generate JSON-LD, robots directives, favicons or other structured data, and shows no live search or social preview.',
       'Only warns about length; it does not validate URLs, check duplicate tags or verify the snippet after you paste it.',
-    ],
-    faqs: [
-      { question: 'Does Meta Tag Generator create a canonical link tag?', answer: 'No. The Canonical URL field fills og:url and twitter:url. Add <link rel="canonical" href="…"> to your <head> yourself.' },
-      { question: 'Which social platforms do the tags cover?', answer: 'Open Graph tags (og:type, og:url, og:title, og:description, og:image) and Twitter Card tags using summary_large_image.' },
-      { question: 'Does it show a live Google or Facebook preview?', answer: 'No. It shows the generated HTML and character counters. Preview the result in the platform’s own debugger after publishing.' },
     ],
     guideSlugs: ['write-meta-tags-and-robots-txt'],
   },
@@ -1905,11 +1600,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'If the Disallow list is empty, it writes a bare “Disallow:” line, which allows all paths rather than blocking them.',
       'robots.txt is a crawl hint, not access control or a noindex directive. It does not hide pages from search results if other sites link to them.',
     ],
-    faqs: [
-      { question: 'Does robots.txt stop a page from appearing in Google?', answer: 'No. It guides crawlers. Use a noindex directive on the page itself to keep it out of search results, and do not rely on robots.txt for privacy.' },
-      { question: 'Can I add Allow rules or multiple user-agent groups?', answer: 'Not in this generator. It outputs one User-agent group with Disallow lines and an optional Sitemap line. Edit the copied text by hand for other directives.' },
-      { question: 'What happens if I leave the disallow list empty?', answer: 'The output includes a bare “Disallow:” line, which allows crawlers to access the site.' },
-    ],
     guideSlugs: ['write-meta-tags-and-robots-txt'],
   },
   'markdown-editor': {
@@ -1934,12 +1624,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Does not support Markdown tables, images, links, fenced code blocks, numbered lists, nested lists or reference-style links; link and table syntax stays as plain text.',
       'Toolbar buttons append sample text at the end instead of formatting a selection, and the document is not saved — reloading loses your text.',
     ],
-    faqs: [
-      { question: 'Which Markdown syntax is supported?', answer: 'Headings (#, ##, ###), blockquotes, bold, italics, inline code, unordered list items starting with “- ” and paragraphs separated by blank lines.' },
-      { question: 'Can I insert links, images or tables?', answer: 'No. Those Markdown features are not parsed and stay as plain text. Use a full Markdown editor if you need them.' },
-      { question: 'Do the toolbar buttons wrap my selected text?', answer: 'No. Each button appends a short sample snippet such as **sample** to the end of the document for you to edit.' },
-      { question: 'Is the Markdown saved?', answer: 'No. The editor keeps your text in the tab only; reload or close loses it. Use Copy HTML or copy the Markdown before leaving.' },
-    ],
     guideSlugs: ['edit-markdown-and-check-readability'],
   },
   'chart-generator': {
@@ -1963,11 +1647,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Values are parsed with parseFloat and clamped at 0, so negative or non-numeric entries become 0; donut charts drop zero-value slices and do not use the colour palette.',
       'Single series only, no axis labels, and the chart title and colour choice are not saved. PNG export is fixed at 920 × 520 with a white background.',
     ],
-    faqs: [
-      { question: 'Which CSV format does Chart Generator expect?', answer: 'A header row plus two columns: label in the first column and a number in the second. Extra columns are ignored.' },
-      { question: 'Can I use negative numbers?', answer: 'No. Values below zero are shown as zero, and non-numeric cells are also treated as zero.' },
-      { question: 'What is the difference between SVG and PNG export?', answer: 'SVG is scalable vector markup; PNG is a 920 × 520 raster image with a white background. Use SVG for crisp scaling and PNG for places that need a bitmap.' },
-    ],
     guideSlugs: ['turn-csv-data-into-a-chart', 'convert-csv-to-json'],
   },
   'file-inspector': {
@@ -1990,11 +1669,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Checksums are computed over the whole file; SHA-1 is for legacy comparison only, and the browser-reported MIME type is a hint, not magic-byte detection.',
       'Very large files must be read into memory for hashing, which can take time or fail on low-memory devices. A matching hash does not prove a file is safe.',
     ],
-    faqs: [
-      { question: 'How much of the file is shown in the hex dump?', answer: 'The first 4,096 bytes (4 KB), formatted as 16 bytes per row. The viewer shows 16 rows per page with previous and next controls.' },
-      { question: 'Which checksums does File Inspector compute?', answer: 'SHA-256, SHA-384 and SHA-1 over the whole file. Use SHA-256 or SHA-384 for integrity checks and treat SHA-1 as legacy only.' },
-      { question: 'Does File Inspector upload my file?', answer: 'No. The file is read, hashed and displayed in your browser and is never sent to a server.' },
-    ],
     guideSlugs: ['check-file-integrity-with-sha256', 'check-files-before-sharing'],
   },
   'periodic-table': {
@@ -2016,11 +1690,6 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
       'Reference grid only: 118 elements with search and category filtering plus a detail card; there are no quizzes, trend graphs or isotope lists.',
       'Values are standard reference data for mass, electron configuration, phase, electronegativity and discovery year; some synthetic or radioactive elements have approximate or unavailable values.',
       'Search matches element name, symbol or atomic number only, not category text or electron configuration.',
-    ],
-    faqs: [
-      { question: 'How many elements does the Periodic Table include?', answer: 'All 118 confirmed elements, from hydrogen to oganesson, arranged in the standard 18-column layout with the lanthanides and actinides set below.' },
-      { question: 'What can I search for?', answer: 'Element name, chemical symbol or atomic number, for example “iron”, “Fe” or “26”. Category filters are separate chips.' },
-      { question: 'Are the element values suitable for exams?', answer: 'They are standard reference values for general study. For precise calculations, check the data sheet or textbook specified by your course.' },
     ],
     guideSlugs: ['use-study-tools-for-grades-and-revision'],
   },

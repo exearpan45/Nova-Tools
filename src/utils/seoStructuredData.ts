@@ -4,6 +4,7 @@ import { GUIDE_CATALOG as GUIDES } from '../data/guideCatalog.generated';
 import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
 import { CATEGORY_LANDING_BY_PATH } from '../data/categoryLandingPages';
 import { STATIC_PAGE_SEO_BY_PATH } from '../data/staticPageSeo';
+import { HOMEPAGE_FAQS } from '../data/homepageFaqs';
 import { getToolFaqs } from './toolFaqs';
 import { getToolBreadcrumb } from './toolBreadcrumb';
 import { HOME_DESCRIPTION, SITE_NAME, SITE_URL } from './seoConstants';
@@ -181,7 +182,7 @@ export function buildCategoryLandingSchemas(path: string, canonicalUrl: string, 
 }
 
 export function buildHomeSchemas(canonicalUrl: string): Schema[] {
-  return [
+  const schemas: Schema[] = [
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
@@ -197,6 +198,9 @@ export function buildHomeSchemas(canonicalUrl: string): Schema[] {
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
   ];
+  const faqs = faqSchema(HOMEPAGE_FAQS);
+  if (faqs) schemas.push(faqs);
+  return schemas;
 }
 
 export function buildStaticPageSchemas(path: string, description: string, canonicalUrl: string): Schema[] {

@@ -87,6 +87,8 @@ check('injectSeoMetadata keeps dollar patterns in meta tags and FAQ JSON-LD', ()
   const faqAnswer = 'Copy keeps ' + DOLLAR_PATTERNS;
   const tool = {
     ...base,
+    // Use a slug without an authored FAQ override so this fixture's FAQ copy is the visible source.
+    slug: 'dollar-test-tool',
     name: 'Dollar Test Tool',
     description,
     seoTitle: title,
@@ -94,7 +96,7 @@ check('injectSeoMetadata keeps dollar patterns in meta tags and FAQ JSON-LD', ()
     whatItDoes: ['Copy ' + DOLLAR_PATTERNS],
     faqs: [{ question: 'Why $& and $1?', answer: faqAnswer }],
   };
-  const canonicalUrl = `https://nova-tools-dun.vercel.app/tools/${base.slug}`;
+  const canonicalUrl = `https://nova-tools-dun.vercel.app/tools/${tool.slug}`;
 
   const html = injectSeoMetadata(template, title, description, canonicalUrl, tool);
   const escapedTitle = 'Dollar $&amp; title with &#39;quote&#39;';

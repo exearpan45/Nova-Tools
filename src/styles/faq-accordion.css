@@ -1,0 +1,193 @@
+/* NOVA TOOLS — shared FAQ accordion (homepage, suites, categories, tools) */
+
+.nova-faq-list {
+  --faq-bg: color-mix(in srgb, #ffffff 88%, transparent);
+  --faq-bg-open: #ffffff;
+  --faq-border: color-mix(in srgb, #94a3b8 34%, transparent);
+  --faq-border-open: color-mix(in srgb, #7657ff 42%, #cbd5e1);
+  --faq-text: #0f172a;
+  --faq-muted: #475569;
+  --faq-hover: color-mix(in srgb, #7657ff 5%, transparent);
+  --faq-icon-bg: color-mix(in srgb, #7657ff 8%, transparent);
+  --faq-accent: var(--nova-accent, #7657ff);
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.dark .nova-faq-list {
+  --faq-bg: #08080c;
+  --faq-bg-open: #0d0d14;
+  --faq-border: rgba(255, 255, 255, 0.09);
+  --faq-border-open: color-mix(in srgb, var(--faq-accent) 52%, rgba(255, 255, 255, 0.12));
+  --faq-text: #f5f7ff;
+  --faq-muted: #b9bfd0;
+  --faq-hover: rgba(255, 255, 255, 0.035);
+  --faq-icon-bg: color-mix(in srgb, var(--faq-accent) 12%, transparent);
+}
+
+.nova-faq-item {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--faq-border);
+  border-radius: 1rem;
+  background: var(--faq-bg);
+  transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.nova-faq-item[open] {
+  border-color: var(--faq-border-open);
+  background: var(--faq-bg-open);
+  box-shadow: 0 18px 40px -32px color-mix(in srgb, var(--faq-accent) 60%, transparent);
+}
+
+.nova-faq-list .nova-faq-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+  min-height: 3rem;
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  color: var(--faq-text);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease;
+}
+
+.nova-faq-list .nova-faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.nova-faq-list .nova-faq-summary:hover {
+  background: var(--faq-hover);
+}
+
+.nova-faq-list .nova-faq-summary:focus-visible {
+  outline: 2px solid var(--faq-accent);
+  outline-offset: -2px;
+}
+
+.nova-faq-question {
+  min-width: 0;
+  color: var(--faq-text);
+  font-size: 0.93rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+.nova-faq-indicator {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-top: 0.02rem;
+  border: 1px solid var(--faq-border);
+  border-radius: 999px;
+  color: var(--faq-accent);
+  background: var(--faq-icon-bg);
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 200ms ease, border-color 200ms ease;
+}
+
+.nova-faq-indicator svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.nova-faq-item[open] .nova-faq-indicator {
+  transform: rotate(180deg);
+  border-color: color-mix(in srgb, var(--faq-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--faq-accent) 16%, transparent);
+}
+
+.nova-faq-content {
+  min-width: 0;
+}
+
+.nova-faq-list .nova-faq-answer {
+  max-width: 74ch;
+  padding: 0 1.05rem 1.05rem;
+  color: var(--faq-muted);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.nova-faq-item[open] .nova-faq-answer {
+  animation: nova-faq-reveal 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes nova-faq-reveal {
+  from { opacity: 0; transform: translateY(-0.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Progressive height animation for browsers that support ::details-content. */
+@supports selector(::details-content) {
+  .nova-faq-item {
+    interpolate-size: allow-keywords;
+  }
+
+  .nova-faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size 260ms cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 260ms allow-discrete;
+  }
+
+  .nova-faq-item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .nova-faq-list {
+    gap: 0.55rem;
+  }
+
+  .nova-faq-list .nova-faq-summary {
+    gap: 0.7rem;
+    min-height: 2.85rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .nova-faq-question {
+    font-size: 0.89rem;
+    line-height: 1.45;
+  }
+
+  .nova-faq-list .nova-faq-answer {
+    padding: 0 0.9rem 0.95rem;
+    font-size: 0.845rem;
+    line-height: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-faq-item,
+  .nova-faq-list .nova-faq-summary,
+  .nova-faq-indicator,
+  .nova-faq-item::details-content {
+    transition: none !important;
+  }
+
+  .nova-faq-item[open] .nova-faq-answer {
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .nova-faq-item,
+  .nova-faq-indicator {
+    border-color: CanvasText;
+  }
+
+  .nova-faq-list .nova-faq-summary:focus-visible {
+    outline-color: Highlight;
+  }
+}

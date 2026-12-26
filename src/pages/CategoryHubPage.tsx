@@ -4,6 +4,7 @@ import { SUITES_DATA } from '../data/suitesData';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { ToolVisualCard } from '../components/ToolVisualCard';
 import { ToolIcon } from '../components/ToolIcon';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { useNova } from '../context/NovaContext';
 
 interface CategoryHubPageProps {
@@ -109,14 +110,7 @@ export const CategoryHubPage: React.FC<CategoryHubPageProps> = ({ category, suit
       {faqs.length > 0 && (
         <section aria-labelledby="category-faq-heading" className="space-y-3">
           <h2 id="category-faq-heading" className="text-xl font-bold text-slate-900 dark:text-white">Frequently asked questions</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {faqs.map((faq) => (
-              <article key={faq.question} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/50">
-                <h3 className="font-semibold text-slate-900 dark:text-white">{faq.question}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{faq.answer}</p>
-              </article>
-            ))}
-          </div>
+          <FaqAccordion items={faqs} />
         </section>
       )}
 

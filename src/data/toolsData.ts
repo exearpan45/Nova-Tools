@@ -4,6 +4,7 @@ import { NOVA_KIT_TOOLS } from './novaKitToolsData';
 import { NOVA_LAB_TOOLS } from './novaLabToolsData';
 import { NOVA3_TOOLS } from './nova3ToolsData';
 import { TOOL_CONTENT_OVERRIDES, TOOL_GUIDE_SLUGS, PRIORITY_B_ENHANCEMENTS } from './toolContentOverrides';
+import { TOOL_FAQS } from './faqs';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   // Calculators
@@ -36,20 +37,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Calculations are evaluated using a custom tokenizer and the Shunting-yard algorithm that converts expressions into Reverse Polish Notation (RPN). It strictly avoids JavaScript\'s eval() function to ensure total safety and deterministic precision.',
     privacyInfo: 'All calculations are executed directly on your device CPU in local browser memory. No formulas, expressions, or numbers are ever sent over the internet or saved to remote databases.',
-    faqs: [
-      {
-        question: 'Can I use my physical computer keyboard?',
-        answer: 'Yes. You can use number keys 0–9, decimal point (.), +, -, *, /, parenthesis (), Enter or = to calculate, Backspace to delete, and Escape to clear.'
-      },
-      {
-        question: 'Does this calculator evaluate expressions safely?',
-        answer: 'Yes. Calculations are performed using a deterministic mathematical parser without unsafe eval() or Function constructors.'
-      },
-      {
-        question: 'Is my calculation history saved permanently?',
-        answer: 'No. History is kept only in volatile browser state during your active session. When you refresh or close the tab, the history is wiped clean.'
-      }
-    ],
     relatedSlugs: ['percentage-calculator', 'age-calculator', 'bmi-calculator']
   },
   {
@@ -80,20 +67,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses standard mathematical formulas: P = (X / 100) * Y for percentage of a number; Ratio = (X / Y) * 100 for percent representation; Relative Change = ((V2 - V1) / |V1|) * 100 for percentage increase/decrease; and Difference = (|V1 - V2| / ((V1 + V2) / 2)) * 100.',
     privacyInfo: 'Your financial amounts, numbers, and calculation entries are processed strictly in your local browser runtime. Nothing is logged, tracked, or sent to any server.',
-    faqs: [
-      {
-        question: 'What is the difference between percentage change and percentage difference?',
-        answer: 'Percentage change compares a newer value against a specific initial reference value (showing growth or reduction). Percentage difference compares two values where neither is considered the baseline, dividing by their average.'
-      },
-      {
-        question: 'How do I calculate a discount?',
-        answer: 'Use the Percentage of a Number mode (e.g. 20% of $150 = $30 discount) or Percentage Decrease mode to see the final price directly.'
-      },
-      {
-        question: 'Does the tool handle negative numbers or decimals?',
-        answer: 'Yes, full decimal precision and negative numbers are supported across all percentage scenarios.'
-      }
-    ],
     relatedSlugs: ['calculator', 'age-calculator', 'unit-converter']
   },
   {
@@ -125,20 +98,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Evaluates chronological age by stepping through calendar year boundaries, exact days in each elapsed calendar month, and leap years according to the Gregorian calendar (years divisible by 4, except century years not divisible by 400). Next birthday countdown accounts for leap year birthdays (Feb 29).',
     privacyInfo: 'Your birth date is sensitive personal data. NOVA TOOLS computes your age entirely within your browser\'s local JavaScript engine. Your date of birth is never uploaded, tracked, or stored in cookies or remote databases.',
-    faqs: [
-      {
-        question: 'Does this calculator accurately handle leap years?',
-        answer: 'Yes. The algorithm considers leap years (such as 2000, 2020, 2024, 2028) and variable month lengths (28, 29, 30, or 31 days) for mathematically exact results.'
-      },
-      {
-        question: 'What happens if someone was born on February 29?',
-        answer: 'For leap-day birthdays, the calculator determines the next birthday on February 28 or March 1 in non-leap years, and February 29 in leap years.'
-      },
-      {
-        question: 'Is any personal information retained?',
-        answer: 'No. As soon as you navigate away, the date selection is discarded from memory.'
-      }
-    ],
     relatedSlugs: ['time-converter', 'calculator', 'bmi-calculator']
   },
   {
@@ -170,20 +129,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Calculates BMI using standard international formulas: Metric = weight (kg) / [height (m)]²; Imperial = 703 * weight (lbs) / [height (inches)]². The result is matched to WHO standards: Underweight (< 18.5), Normal weight (18.5–24.9), Overweight (25.0–29.9), and Obese (≥ 30.0).',
     privacyInfo: 'Important: BMI is a general screening formula and NOT a medical diagnosis. It does not measure body fat directly or distinguish between muscle mass and adipose tissue. All inputs remain exclusively in local browser RAM and are never recorded.',
-    faqs: [
-      {
-        question: 'Is BMI a diagnostic tool?',
-        answer: 'No. BMI is a screening metric. It does not account for muscle mass, bone density, age, sex, or ethnic differences. Consult a licensed medical professional for comprehensive health evaluations.'
-      },
-      {
-        question: 'Why do athletes often have higher BMI scores?',
-        answer: 'Muscle tissue is significantly denser than fat. Athletic individuals with high muscle mass may be classified as overweight by BMI formulas despite having low body fat.'
-      },
-      {
-        question: 'Are my height and weight stored?',
-        answer: 'No. Your measurements are evaluated solely in client-side memory and are cleared when the page is closed.'
-      }
-    ],
     relatedSlugs: ['calculator', 'unit-converter', 'age-calculator']
   },
 
@@ -217,20 +162,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses high-precision rational conversion constants. The source value is normalized to a standard SI base unit (meters for length, grams for weight, square meters for area, liters for volume), and then converted into the target unit, minimizing rounding distortion.',
     privacyInfo: 'All conversion mathematics run client-side. No units, quantities, or entries are transmitted across any network.',
-    faqs: [
-      {
-        question: 'Which measurement systems are supported?',
-        answer: 'Both the International System of Units (SI Metric) and US Customary / Imperial systems are fully supported across all categories.'
-      },
-      {
-        question: 'How accurate are the conversion results?',
-        answer: 'Calculations use double-precision floating point math and standard international scientific conversion ratios.'
-      },
-      {
-        question: 'Can I swap source and target units?',
-        answer: 'Yes, click the Swap button between the unit selectors to immediately reverse the conversion.'
-      }
-    ],
     relatedSlugs: ['temperature-converter', 'data-converter', 'time-converter']
   },
   {
@@ -261,20 +192,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Conversions use exact thermodynamic equations: °F = (°C * 9/5) + 32; °C = (°F - 32) * 5/9; K = °C + 273.15; °C = K - 273.15. Physical lower bounds (Absolute Zero at 0 K, -273.15 °C, -459.67 °F) are checked and highlighted.',
     privacyInfo: 'Computations run entirely in your local browser runtime. Zero data is recorded or sent over the web.',
-    faqs: [
-      {
-        question: 'What is Absolute Zero?',
-        answer: 'Absolute zero is the theoretical point where thermodynamic entropy and molecular motion reach their minimum: 0 Kelvin (-273.15 °C or -459.67 °F).'
-      },
-      {
-        question: 'Why doesn\'t Kelvin use the degree (°) symbol?',
-        answer: 'Kelvin is an absolute thermodynamic temperature scale rather than a relative scale, so its unit is simply the kelvin (K), without the degree symbol.'
-      },
-      {
-        question: 'Can I input negative values?',
-        answer: 'Yes, negative temperatures are supported down to absolute zero.'
-      }
-    ],
     relatedSlugs: ['unit-converter', 'time-converter', 'data-converter']
   },
   {
@@ -306,20 +223,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Converts the entered value to raw bytes via value * (base^power), where base is 1024 in Binary mode and 1000 in Decimal mode. It then computes exact ratios across all target tiers with customizable precision.',
     privacyInfo: 'All storage calculations happen locally in JavaScript memory. No filenames, file sizes, or inputs leave your computer.',
-    faqs: [
-      {
-        question: 'What is the difference between GB and GiB?',
-        answer: 'A Gigabyte (GB) uses the decimal system (10^9 = 1,000,000,000 bytes). A Gibibyte (GiB) uses the binary system (2^30 = 1,073,741,824 bytes). Operating systems frequently use binary calculations while labeling them GB.'
-      },
-      {
-        question: 'Why does my 512 GB SSD show less space in Windows?',
-        answer: 'Storage drives are manufactured and marketed using decimal 1000-byte multipliers (512,000,000,000 bytes). Windows reports free space using binary 1024-byte dividers, resulting in ~476.8 GiB.'
-      },
-      {
-        question: 'Does this tool support bits as well as bytes?',
-        answer: 'Yes, 1 Byte equals 8 bits. The tool focuses on byte storage denominations commonly seen in operating systems and drive specifications.'
-      }
-    ],
     relatedSlugs: ['unit-converter', 'time-converter', 'json-formatter']
   },
   {
@@ -350,20 +253,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The algorithm converts the source duration into base milliseconds, then applies exact mathematical divisors (1,000 ms/sec, 60 sec/min, 60 min/hr, 24 hr/day, 7 days/wk) to calculate all equivalent units simultaneously.',
     privacyInfo: 'Processed 100% on-device in browser memory. No information is transmitted or recorded.',
-    faqs: [
-      {
-        question: 'How are months and years calculated?',
-        answer: 'Because months vary from 28 to 31 days, standard long-term astronomical constants are applied: 30.4375 days per average month and 365.25 days per calendar year (incorporating leap years).'
-      },
-      {
-        question: 'Can I enter fractions of an hour or day?',
-        answer: 'Yes. Entering decimal numbers such as 0.75 hours immediately displays 45 minutes.'
-      },
-      {
-        question: 'Is there a limit on duration size?',
-        answer: 'The converter handles micro-durations up to astronomical scales with double-precision floating point accuracy.'
-      }
-    ],
     relatedSlugs: ['unit-converter', 'age-calculator', 'data-converter']
   },
 
@@ -397,20 +286,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses the browser\'s native window.crypto.getRandomValues() Web Cryptography API. This taps directly into your operating system kernel entropy pool (/dev/urandom on Unix/Linux/macOS or CryptGenRandom on Windows). It avoids predictable pseudo-random Math.random() implementations.',
     privacyInfo: 'CRITICAL SECURITY GUARANTEE: Generated passwords are NEVER stored, NEVER logged, and NEVER transmitted over a network. Passwords are never saved to localStorage or cookies. As soon as you refresh or close the browser tab, the generated password is permanently erased from RAM.',
-    faqs: [
-      {
-        question: 'Is this safer than generating passwords on a server?',
-        answer: 'Yes. Generating passwords on a remote server requires transmitting the secret over the internet where it could be logged or intercepted. Client-side generation with Web Crypto never leaves your device.'
-      },
-      {
-        question: 'Are generated passwords saved in my browser history?',
-        answer: 'No. Passwords exist exclusively in local transient state variables and are never stored in localStorage, cookies, or browser history.'
-      },
-      {
-        question: 'What is a recommended password length?',
-        answer: 'Modern security standards (such as NIST) recommend at least 16 characters mixing letters, digits, and symbols to resist brute-force computational cracking.'
-      }
-    ],
     relatedSlugs: ['qr-generator', 'base64', 'json-formatter']
   },
   {
@@ -442,20 +317,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses client-side QR encoding libraries to convert string characters into a standard 2D matrix with Reed-Solomon error correction codes. The pixels are rendered directly onto an HTML5 <canvas> element. Clicking download calls canvas.toDataURL() entirely in local browser memory.',
     privacyInfo: 'Many commercial QR generators route your links through their own tracking servers to collect user analytics. NOVA TOOLS encodes your raw text or link directly into the QR matrix inside your browser. No server is ever contacted.',
-    faqs: [
-      {
-        question: 'Do these QR codes ever expire?',
-        answer: 'No. Because your exact URL or text is encoded directly into the graphic without third-party redirect links, the QR code remains functional indefinitely.'
-      },
-      {
-        question: 'Is there any scan limit?',
-        answer: 'None. You can print, share, or scan the downloaded QR code an unlimited number of times.'
-      },
-      {
-        question: 'What types of data can I encode?',
-        answer: 'You can encode website URLs (https://...), plain text messages, email links (mailto:...), phone numbers (tel:...), Wi-Fi network strings, and more.'
-      }
-    ],
     relatedSlugs: ['password-generator', 'word-counter', 'base64']
   },
 
@@ -488,20 +349,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The tool uses Unicode-aware regular expression word boundaries (\\b\\S+\\b) to identify discrete words while ignoring trailing whitespace. Sentences are parsed using punctuation delimiters (. ! ?), and reading time is derived using wordCount / 200.',
     privacyInfo: 'Your essays, articles, and confidential drafts are processed strictly in your local browser runtime. Text is never sent to external servers, logged, or used for AI model training.',
-    faqs: [
-      {
-        question: 'How is reading time calculated?',
-        answer: 'Reading time is calculated using the widely accepted standard average reading speed of 200 words per minute for silent adult reading.'
-      },
-      {
-        question: 'Are hyphenated words counted as one word or two?',
-        answer: 'Standard hyphenated compound words (like "well-known") are counted as a single word following conventional publishing guidelines.'
-      },
-      {
-        question: 'Is my written content saved anywhere?',
-        answer: 'No. All processing happens in local browser memory. When you clear the box or leave the page, the content is discarded.'
-      }
-    ],
     relatedSlugs: ['character-counter', 'case-converter', 'json-formatter']
   },
   {
@@ -532,20 +379,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Evaluates each character against Unicode regular expressions (\\p{L} for letters, \\p{N} for digits, \\s for whitespace, and punctuation tests) to ensure exact counting across multi-lingual alphabets and emojis without fragmentation.',
     privacyInfo: 'All text analysis executes entirely on your device. Zero characters are transmitted across any network.',
-    faqs: [
-      {
-        question: 'How are emojis counted?',
-        answer: 'Modern emojis and surrogate pairs are handled safely so that composite glyphs are counted accurately without corrupting character indices.'
-      },
-      {
-        question: 'What is the SMS character segment limit?',
-        answer: 'A standard single SMS message in GSM-7 encoding contains up to 160 characters. Messages exceeding this are concatenated into multi-part segments.'
-      },
-      {
-        question: 'Can I count lines and paragraphs?',
-        answer: 'Yes, line break (\\n) counts and paragraph counts are updated in real time.'
-      }
-    ],
     relatedSlugs: ['word-counter', 'case-converter', 'base64']
   },
   {
@@ -577,20 +410,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Splits strings into discrete token words by parsing whitespace, underscores, hyphens, and existing camelCase boundaries. It then reconstructs the string by applying uppercase/lowercase rules to each word token and joining with target delimiters.',
     privacyInfo: 'All text transformations occur locally in your browser\'s memory. No text is sent to any external server.',
-    faqs: [
-      {
-        question: 'What is the difference between camelCase and PascalCase?',
-        answer: 'camelCase begins with a lowercase letter and capitalizes subsequent words (e.g. myVariableName). PascalCase capitalizes the first letter of every word, including the first (e.g. MyVariableName).'
-      },
-      {
-        question: 'How does Sentence case work?',
-        answer: 'Sentence case capitalizes the first character of the text and any character following a sentence-ending period, exclamation mark, or question mark, keeping remaining letters lowercase.'
-      },
-      {
-        question: 'Can I convert code identifiers between snake_case and camelCase?',
-        answer: 'Yes, the tokenizer recognizes existing underscores and converts them smoothly into camelCase or kebab-case.'
-      }
-    ],
     relatedSlugs: ['word-counter', 'character-counter', 'json-formatter']
   },
 
@@ -626,20 +445,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses the browser\'s native JSON.parse() engine to strictly validate syntax and structure, followed by JSON.stringify(obj, null, indent) for beautification or JSON.stringify(obj) for minification. Unsafe eval() or arbitrary code execution is strictly prohibited.',
     privacyInfo: 'JSON payloads frequently contain proprietary configurations, API tokens, database schemas, or customer records. NOVA TOOLS processes all JSON 100% locally in your browser memory. Your data never touches any external server or telemetry service.',
-    faqs: [
-      {
-        question: 'Does this formatter execute arbitrary JavaScript?',
-        answer: 'No. The tool uses standard native JSON.parse(), which parses pure JSON data without executing JavaScript code.'
-      },
-      {
-        question: 'Why does my JSON fail validation?',
-        answer: 'Standard JSON requires double quotes around all keys and string values. Single quotes, trailing commas after the last item, and unquoted keys are invalid in standard JSON.'
-      },
-      {
-        question: 'Is there a file size limit?',
-        answer: 'The formatter can handle large multi-megabyte JSON payloads comfortably within standard browser memory limits.'
-      }
-    ],
     relatedSlugs: ['base64', 'case-converter', 'word-counter']
   },
   {
@@ -671,20 +476,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses the browser\'s standard TextEncoder and TextDecoder APIs combined with btoa() and atob(). Rather than naive binary string conversions that crash on multi-byte UTF-8 code points, it streams UTF-8 byte arrays directly through a safe translation layer.',
     privacyInfo: 'All Base64 encoding and decoding operations happen locally on your device CPU. No strings, tokens, or decoded payloads are ever transmitted across the internet.',
-    faqs: [
-      {
-        question: 'Is Base64 encryption?',
-        answer: 'No. Base64 is an encoding format designed to represent binary data as safe ASCII text for network protocols. It does not provide confidentiality or cryptographic security.'
-      },
-      {
-        question: 'Why do other Base64 tools fail on emojis or accents?',
-        answer: 'Standard browser btoa() throws an exception when encountering characters with code points above Latin1 (0xFF). NOVA TOOLS uses a UTF-8 byte pipeline that seamlessly supports all international alphabets and emojis.'
-      },
-      {
-        question: 'What happens if I try to decode an invalid Base64 string?',
-        answer: 'The tool catches the decode error and displays a clear message asking you to verify that your input is a valid Base64 string.'
-      }
-    ],
     relatedSlugs: ['json-formatter', 'password-generator', 'qr-generator']
   },
   {
@@ -716,16 +507,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses client-side proportional arithmetic: savings = (price * discount) / 100. Price after discount = price - savings. Final price = price after discount + (price after discount * tax / 100). Deterministic float rounding prevents floating-point inaccuracies.',
     privacyInfo: 'All price entries and calculations remain 100% private in local browser memory. No figures are ever stored on servers or logged.',
-    faqs: [
-      {
-        question: 'How do I calculate multiple discounts (stacked discounts)?',
-        answer: 'You can calculate the first discount, then enter the resulting "Price Before Tax" as your new original price for the second discount.'
-      },
-      {
-        question: 'Does this support fixed dollar discounts?',
-        answer: 'Yes. Simply toggle the "$ Off" button next to the discount input.'
-      }
-    ],
     relatedSlugs: ['percentage-calculator', 'calculator', 'bmi-calculator']
   },
   {
@@ -757,16 +538,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses the browser\'s native crypto.randomUUID() API or crypto.getRandomValues() CSPRNG. It enforces Version 4 (0100 in high bits of octet 7) and Variant 10 (10 in high bits of octet 9) conforming strictly to RFC 4122.',
     privacyInfo: 'All UUIDs are generated locally on your device CPU. No generated identifiers are transmitted to any server or recorded.',
-    faqs: [
-      {
-        question: 'Are these UUIDs collision-proof?',
-        answer: 'Yes. With 122 bits of entropy, the probability of generating a duplicate Version 4 UUID across billions of generated keys is astronomically close to zero.'
-      },
-      {
-        question: 'What is the difference between UUID and GUID?',
-        answer: 'GUID (Globally Unique Identifier) is Microsoft\'s term for standard RFC 4122 UUIDs. They are structurally identical.'
-      }
-    ],
     relatedSlugs: ['password-generator', 'qr-generator', 'base64']
   },
   {
@@ -798,16 +569,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses the browser\'s JavaScript Date engine with epoch mathematics (time in milliseconds since midnight UTC on January 1, 1970). UTC strings and local timezone offsets are computed deterministically.',
     privacyInfo: 'All timestamp conversions run entirely on your local machine. No dates, times, or timestamps leave your browser.',
-    faqs: [
-      {
-        question: 'Does this support milliseconds?',
-        answer: 'Yes. The converter automatically detects 10-digit inputs as seconds and 13-digit inputs as milliseconds.'
-      },
-      {
-        question: 'What is Unix Epoch time?',
-        answer: 'Unix epoch time is the number of seconds that have elapsed since January 1, 1970 (UTC), excluding leap seconds.'
-      }
-    ],
     relatedSlugs: ['time-converter', 'age-calculator']
   },
   {
@@ -840,16 +601,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Splits text by newline regex (\\r?\\n), maps items through JavaScript Intl.Collator with numeric collation enabled for natural order, and utilizes ES6 Set collections for O(N) deduplication.',
     privacyInfo: 'All text sorting and line manipulation happen locally inside your browser. No text is ever transmitted over the network.',
-    faqs: [
-      {
-        question: 'What is natural sort?',
-        answer: 'Natural sort orders numbers logically (e.g. 1, 2, 10) instead of ASCII character order (1, 10, 2).'
-      },
-      {
-        question: 'Can I reverse the lines in a list?',
-        answer: 'Yes. Click "Reverse Lines" to invert the list from bottom to top.'
-      }
-    ],
     relatedSlugs: ['word-counter', 'character-counter', 'case-converter']
   },
   {
@@ -881,16 +632,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Uses browser-native encodeURIComponent, decodeURIComponent, encodeURI, and decodeURI functions along with standard URLSearchParams for query string decomposition.',
     privacyInfo: 'All URL encoding, decoding, and parsing happen locally on your device. No URLs, tokens, or query strings are sent to any remote server.',
-    faqs: [
-      {
-        question: 'When should I use "Component" vs "Full URI"?',
-        answer: 'Use "Component" when encoding a specific parameter value or text string containing delimiters like & or =. Use "Full URI" when encoding an entire web address so http:// and / slashes are preserved.'
-      },
-      {
-        question: 'Does this tool support international characters?',
-        answer: 'Yes. All non-ASCII characters and UTF-8 multi-byte characters are encoded into standard percent-encoded octets.'
-      }
-    ],
     relatedSlugs: ['base64', 'json-formatter', 'uuid-generator']
   },
   {
@@ -922,11 +663,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The browser decodes the selected image, draws it to an HTML canvas, and exports candidate blobs with the Canvas API. For target-size compression it tests several quality and scale settings, then keeps the best candidate produced by the browser.',
     privacyInfo: 'The selected image is processed in your browser using canvas operations. The image is not intentionally uploaded to a NOVA Tools application server.',
-    faqs: [
-      { question: 'Will compression always reduce the file size?', answer: 'No. Some images or output settings may not produce a smaller file. Compare the resulting size before downloading.' },
-      { question: 'Does the tool overwrite my original image?', answer: 'No. It creates a separate downloadable result; your source file on the device is left unchanged.' },
-      { question: 'Can I choose the quality?', answer: 'Use the quality and output controls shown by the tool. Lower quality can reduce file size but may also make visual artefacts more noticeable.' }
-    ],
     relatedSlugs: ['image-resizer', 'image-base64']
   },
   {
@@ -958,11 +694,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The browser decodes the source image, calculates the requested dimensions, draws the image onto an HTML canvas, and exports the canvas as a new image blob in the selected format.',
     privacyInfo: 'Image resizing is performed locally in the browser using the Canvas API. The source image is not intentionally uploaded to a NOVA Tools application server.',
-    faqs: [
-      { question: 'Can I resize an image without stretching it?', answer: 'Yes. Enable the aspect-ratio lock so the other dimension updates proportionally when you change width or height.' },
-      { question: 'Does resizing replace the original file?', answer: 'No. The tool creates a separate output file for download and does not overwrite the source file on your device.' },
-      { question: 'Does resizing increase image quality?', answer: 'No. Increasing dimensions cannot recreate detail that was not present in the source. Use dimensions appropriate for the intended display size.' }
-    ],
     relatedSlugs: ['image-compressor', 'image-rotate']
   },
   {
@@ -994,11 +725,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The browser reads each selected file as an ArrayBuffer. PDF-lib loads the source documents, copies their pages into a new PDFDocument, and saves the resulting PDF as a downloadable Blob.',
     privacyInfo: 'PDF processing is performed in the browser with PDF-lib. The selected documents are not intentionally uploaded to a NOVA Tools application server.',
-    faqs: [
-      { question: 'Can I merge more than two PDF files?', answer: 'Yes. Select the PDF files you want to combine; the tool processes the selected documents into one output.' },
-      { question: 'Are the original PDFs changed?', answer: 'No. The merger creates a new output document and leaves the source files on your device unchanged.' },
-      { question: 'Why might a PDF fail to merge?', answer: 'A file may be damaged, password-protected, or use features the PDF parser cannot read. Try opening the source file in a PDF reader first.' }
-    ],
     relatedSlugs: ['pdf-splitter', 'pdf-page-extractor']
   },
   {
@@ -1030,11 +756,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The browser reads the PDF file, PDF-lib loads the source document, and the requested 1-based page numbers are converted to zero-based page indices. Those pages are copied into a new PDFDocument and saved as a downloadable Blob.',
     privacyInfo: 'Page extraction is performed locally in the browser with PDF-lib. The source document is not intentionally uploaded to a NOVA Tools application server.',
-    faqs: [
-      { question: 'Can I extract a range of pages?', answer: 'Yes. Use a range such as 5-8, or combine individual pages and ranges with commas.' },
-      { question: 'Does the tool delete pages from my original PDF?', answer: 'No. It creates a separate PDF containing the pages you requested. Your original file remains unchanged.' },
-      { question: 'What if I enter a page number that is not in the PDF?', answer: 'Only valid page numbers within the document can be extracted. Check the page count and correct the range if no valid pages are selected.' }
-    ],
     relatedSlugs: ['pdf-merger', 'pdf-page-extractor']
   },
   {
@@ -1066,11 +787,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'Both text inputs are held in browser state and passed to the tool comparison logic. The interface presents the original and modified versions together so changes can be inspected without sending the text to a remote processing service.',
     privacyInfo: 'Text comparison runs in the browser. The text you enter is not intentionally uploaded to a NOVA Tools application server.',
-    faqs: [
-      { question: 'Can I compare two long text blocks?', answer: 'Yes. Paste the two versions into their respective fields and inspect the comparison workspace.' },
-      { question: 'Does the tool change either source text?', answer: 'No. The inputs remain available for editing and the comparison does not overwrite your original files.' },
-      { question: 'Is the comparison a substitute for reviewing code?', answer: 'No. A diff helps locate changes, but you should still inspect context and test important code or configuration edits.' }
-    ],
     relatedSlugs: ['text-sorter', 'case-converter']
   },
   {
@@ -1102,11 +818,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     },
     howItWorks: 'The generator selects words and sentence fragments from its built-in placeholder-text vocabulary, then assembles them into the requested number of paragraphs, sentences, or words locally in the browser.',
     privacyInfo: 'Text generation runs locally in the browser and does not require you to upload a document or provide an account.',
-    faqs: [
-      { question: 'Is Lorem Ipsum suitable for published website copy?', answer: 'No. It is placeholder text for design and layout testing. Replace it with accurate, meaningful content before publishing.' },
-      { question: 'Can I generate words instead of paragraphs?', answer: 'Yes. Choose the words option and set the amount with the count control.' },
-      { question: 'Can I use the generated text in a mockup?', answer: 'Yes. It is intended for temporary layouts, prototypes, and visual testing.' }
-    ],
     relatedSlugs: ['word-counter', 'readability-checker']
   },
   {
@@ -1739,12 +1450,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Calculates entropy E = L * log2(R) where L is password length and R is the total character pool size based on character variety.",
   privacyInfo: "Tested entirely on your local CPU. Passwords are never sent to external servers or logged.",
-  faqs: [
-    {
-      question: "Are my passwords transmitted anywhere?",
-      answer: "No. Evaluation runs completely offline inside your browser memory using local JavaScript."
-    }
-  ],
   relatedSlugs: [
     "password-generator",
     "random-password",
@@ -1784,12 +1489,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Utilizes crypto.subtle.digest with the standard SHA-256 algorithm.",
   privacyInfo: "All hashing calculations are performed in your local browser.",
-  faqs: [
-    {
-      question: "What is a checksum used for?",
-      answer: "Checksums allow you to verify that a file or message has not been altered or corrupted in transit."
-    }
-  ],
   relatedSlugs: [
     "hash-generator",
     "file-hash-checker",
@@ -1829,12 +1528,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses window.crypto.getRandomValues to sample unbiased entries from an curated word dictionary.",
   privacyInfo: "Generated passphrases remain strictly in browser volatile memory.",
-  faqs: [
-    {
-      question: "Why are passphrases safer than complex random symbols?",
-      answer: "Length provides massive entropy. A 4-word passphrase typically provides over 50 bits of entropy while remaining easy to remember."
-    }
-  ],
   relatedSlugs: [
     "password-generator",
     "password-strength-checker",
@@ -1875,12 +1568,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Derives a 256-bit key from the passphrase using PBKDF2 with SHA-256 and 100,000 iterations, then performs authenticated AES-GCM encryption.",
   privacyInfo: "Processing is 100% client-side via window.crypto.subtle. No keys or plaintexts leave your browser.",
-  faqs: [
-    {
-      question: "Can anyone decrypt my message without the passphrase?",
-      answer: "No. AES-GCM with a 256-bit key is computationally infeasible to break without knowing the password."
-    }
-  ],
   relatedSlugs: [
     "password-generator",
     "hash-generator",
@@ -1920,12 +1607,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Directly computes standard CSS box-shadow declarations and renders them on an interactive canvas card.",
   privacyInfo: "All design adjustments are calculated locally.",
-  faqs: [
-    {
-      question: "Does this shadow support inset mode?",
-      answer: "Yes, toggle the inset checkbox to create pressed or recessed inner shadow effects."
-    }
-  ],
   relatedSlugs: [
     "gradient-generator",
     "border-radius-generator",
@@ -1965,12 +1646,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Calculates CSS pixel values and applies them in real-time to the preview element.",
   privacyInfo: "Local in-browser styling calculator.",
-  faqs: [
-    {
-      question: "Can I use this for button styling?",
-      answer: "Yes, you can configure both button padding and border radius together."
-    }
-  ],
   relatedSlugs: [
     "box-shadow-generator",
     "css-button-generator",
@@ -2010,12 +1685,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Combines CSS backdrop-filter with semi-transparent rgba() colors for hardware-accelerated glass effects.",
   privacyInfo: "Runs completely client-side in your browser.",
-  faqs: [
-    {
-      question: "Is backdrop-filter widely supported?",
-      answer: "Yes, modern Chrome, Safari, Edge, and Firefox all support backdrop-filter with hardware acceleration."
-    }
-  ],
   relatedSlugs: [
     "box-shadow-generator",
     "gradient-generator",
@@ -2055,12 +1724,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Computes CSS layout and color declarations and binds them directly to the live preview button.",
   privacyInfo: "Client-side only utility.",
-  faqs: [
-    {
-      question: "Can I customize hover states?",
-      answer: "Yes, the generated CSS includes smooth transition rules so you can add hover opacity effortlessly."
-    }
-  ],
   relatedSlugs: [
     "border-radius-generator",
     "gradient-generator",
@@ -2101,12 +1764,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Formula: Sum(Credits * Grade) / Sum(Credits).",
   privacyInfo: "Academic data is processed locally in volatile browser memory.",
-  faqs: [
-    {
-      question: "Can I add or remove courses?",
-      answer: "Yes, you can add as many courses as needed or delete courses with 1 click."
-    }
-  ],
   relatedSlugs: [
     "cgpa-calculator",
     "scientific-calculator",
@@ -2146,12 +1803,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses client-side setInterval timers with second-level countdown accuracy.",
   privacyInfo: "Runs locally with zero external network tracking.",
-  faqs: [
-    {
-      question: "Can I pause the timer during a session?",
-      answer: "Yes, click Pause at any time to freeze the countdown, then click Start to resume."
-    }
-  ],
   relatedSlugs: [
     "stopwatch",
     "time-converter",
@@ -2191,12 +1842,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses high-precision interval timing in local browser JavaScript.",
   privacyInfo: "Timing data is maintained only in local browser state.",
-  faqs: [
-    {
-      question: "Does the stopwatch keep running if I switch tabs?",
-      answer: "Yes, the timer continues tracking elapsed time in your active browser window."
-    }
-  ],
   relatedSlugs: [
     "pomodoro-timer",
     "time-converter",
@@ -2237,12 +1882,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Applies standard fraction arithmetic rules and Euclid’s algorithm for greatest common divisor simplification.",
   privacyInfo: "Calculations run 100% on your device.",
-  faqs: [
-    {
-      question: "Does it automatically reduce fractions to lowest terms?",
-      answer: "Yes, the result is always simplified to its lowest terms alongside its decimal equivalent."
-    }
-  ],
   relatedSlugs: [
     "calculator",
     "percentage-calculator",
@@ -2282,12 +1921,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Splits text by newline and uses Math.random() over array indices.",
   privacyInfo: "Lists are processed locally and are never stored or uploaded.",
-  faqs: [
-    {
-      question: "Can I use this for giveaways or student calling?",
-      answer: "Yes, it provides an unbiased random pick every time you click the button."
-    }
-  ],
   relatedSlugs: [
     "random-choice",
     "random-number",
@@ -2328,12 +1961,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses the browser standard WHATWG URL API for robust URL decomposition.",
   privacyInfo: "URLs are parsed locally in browser memory and are never fetched over the network.",
-  faqs: [
-    {
-      question: "Does this tool remove tracking tags like utm_source?",
-      answer: "Yes, it provides a Cleaned URL feature that automatically strips utm_source, fbclid, and gclid parameters."
-    }
-  ],
   relatedSlugs: [
     "url-encoder",
     "url-decoder",
@@ -2373,12 +2000,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Formats standard HTML metadata elements and handles XML/HTML character escaping.",
   privacyInfo: "All metadata is generated client-side.",
-  faqs: [
-    {
-      question: "What is the recommended description length?",
-      answer: "Search engines typically display the first 150–160 characters of a meta description."
-    }
-  ],
   relatedSlugs: [
     "robots-txt-generator",
     "url-parser",
@@ -2418,12 +2039,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Computes relative luminance for each color using the standard sRGB gamma-expansion formula.",
   privacyInfo: "Runs in local JavaScript.",
-  faqs: [
-    {
-      question: "What contrast ratio is required for body text?",
-      answer: "WCAG Level AA requires a contrast ratio of at least 4.5:1 for normal body text."
-    }
-  ],
   relatedSlugs: [
     "gradient-generator",
     "color-picker-image",
@@ -2463,12 +2078,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Parses path lines and formats directives according to the standard robots exclusion protocol.",
   privacyInfo: "Generated locally on your device.",
-  faqs: [
-    {
-      question: "Where should the robots.txt file be placed?",
-      answer: "It must be uploaded directly to the root directory of your domain (e.g. https://yourdomain.com/robots.txt)."
-    }
-  ],
   relatedSlugs: [
     "meta-tag-generator",
     "url-parser",
@@ -2508,12 +2117,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Draws the image onto an HTML5 2D canvas and exports via canvas.toBlob() with image/png MIME type.",
   privacyInfo: "Images never leave your computer or device.",
-  faqs: [
-    {
-      question: "Will converting a JPG to PNG improve image quality?",
-      answer: "No, PNG cannot restore detail already lost to JPEG compression, but it prevents any further loss during future edits."
-    }
-  ],
   relatedSlugs: [
     "png-to-jpg",
     "webp-to-png",
@@ -2552,12 +2155,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Fills the canvas background with solid white before drawing the PNG to prevent dark transparency artifacts.",
   privacyInfo: "Processed locally in browser memory.",
-  faqs: [
-    {
-      question: "What happens to transparent backgrounds?",
-      answer: "Since JPEG does not support transparency, transparent areas are automatically rendered with a clean white fill."
-    }
-  ],
   relatedSlugs: [
     "jpg-to-png",
     "webp-to-jpg",
@@ -2596,12 +2193,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Decodes the WebP bitmap through native browser image decoders and exports as PNG.",
   privacyInfo: "100% private in-browser conversion.",
-  faqs: [
-    {
-      question: "Does this preserve transparent layers?",
-      answer: "Yes, PNG preserves all alpha transparency from the original WebP."
-    }
-  ],
   relatedSlugs: [
     "webp-to-jpg",
     "jpg-to-png",
@@ -2639,12 +2230,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses HTML5 canvas image decoding with adjustable JPEG encoder quality factors.",
   privacyInfo: "No server uploads. Entirely processed on your local CPU.",
-  faqs: [
-    {
-      question: "Can I convert multiple formats?",
-      answer: "Yes, NOVA TOOLS supports conversions across JPG, PNG, and WebP."
-    }
-  ],
   relatedSlugs: [
     "webp-to-png",
     "png-to-jpg",
@@ -2683,12 +2268,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Applies CSS canvas filter grayscale(100%) and renders the result to an exportable blob.",
   privacyInfo: "Zero server communication. Runs offline.",
-  faqs: [
-    {
-      question: "Does this alter my original file on disk?",
-      answer: "No, your original file remains untouched. The converted image is saved as a new file."
-    }
-  ],
   relatedSlugs: [
     "image-blur",
     "image-compressor",
@@ -2728,12 +2307,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Employs hardware-accelerated canvas filter blur() functions.",
   privacyInfo: "All image rendering happens locally.",
-  faqs: [
-    {
-      question: "Can I adjust the blur strength?",
-      answer: "Yes, use the slider to control the radius anywhere from a subtle 1px to heavy 40px blur."
-    }
-  ],
   relatedSlugs: [
     "image-grayscale",
     "image-compressor",
@@ -2772,12 +2345,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Applies canvas context rotation transformations and exports a clean output file.",
   privacyInfo: "Completely private client-side processing.",
-  faqs: [
-    {
-      question: "Does rotating reduce photo quality?",
-      answer: "No, rotation maintains the full pixel data and resolution."
-    }
-  ],
   relatedSlugs: [
     "image-flip",
     "image-resizer",
@@ -2817,12 +2384,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses canvas ctx.scale(-1, 1) or ctx.scale(1, -1) coordinate flipping.",
   privacyInfo: "Local device processing only.",
-  faqs: [
-    {
-      question: "Can I flip and rotate an image at the same time?",
-      answer: "Yes, flip and rotation controls can be combined seamlessly."
-    }
-  ],
   relatedSlugs: [
     "image-rotate",
     "image-resizer",
@@ -2862,12 +2423,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Reads pixel data using canvas getImageData(x, y, 1, 1) and formats RGB channels.",
   privacyInfo: "All image sampling happens in local browser memory.",
-  faqs: [
-    {
-      question: "Does it work with high-resolution photos?",
-      answer: "Yes, it accurately maps canvas coordinate clicks to full natural image dimensions."
-    }
-  ],
   relatedSlugs: [
     "color-palette-generator",
     "hex-color-tools",
@@ -2907,12 +2462,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Samples pixel distribution, quantizes color values into buckets, and returns the top frequency clusters.",
   privacyInfo: "Local in-browser color extraction.",
-  faqs: [
-    {
-      question: "Can I copy individual colors from the palette?",
-      answer: "Yes, clicking on any swatch immediately copies its HEX code to your clipboard."
-    }
-  ],
   relatedSlugs: [
     "color-picker-image",
     "gradient-generator",
@@ -2952,12 +2501,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Reads the binary file stream via FileReader.readAsDataURL().",
   privacyInfo: "Images remain entirely local.",
-  faqs: [
-    {
-      question: "When should I use Base64 images?",
-      answer: "Base64 is great for small icons, offline web pages, or email templates where external image requests are blocked."
-    }
-  ],
   relatedSlugs: [
     "base64",
     "base64-encoder",
@@ -2997,12 +2540,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Validates vector markup, applies DOMPurify sanitization, and renders into an isolated container.",
   privacyInfo: "Zero remote server processing.",
-  faqs: [
-    {
-      question: "Is it safe to paste untrusted SVG code?",
-      answer: "Yes, all vector markup is sanitized with DOMPurify to strip any embedded script tags."
-    }
-  ],
   relatedSlugs: [
     "image-base64",
     "html-formatter",
@@ -3043,12 +2580,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Rebuilds document cross-reference streams and compresses internal streams using pdf-lib.",
   privacyInfo: "All PDF processing happens 100% inside your browser. No files are uploaded.",
-  faqs: [
-    {
-      question: "Are my confidential documents uploaded to any server?",
-      answer: "No. All decompression and compression runs locally on your machine."
-    }
-  ],
   relatedSlugs: [
     "pdf-merger",
     "pdf-splitter",
@@ -3088,12 +2619,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Splits input by line breaks, filters empty rows, and picks an element via Math.floor(Math.random() * length).",
   privacyInfo: "Executed purely client-side.",
-  faqs: [
-    {
-      question: "How many items can I enter?",
-      answer: "You can enter as many choices as you want, with no arbitrary limits."
-    }
-  ],
   relatedSlugs: [
     "random-number",
     "random-question-picker",
@@ -3133,12 +2658,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses JavaScript native parseInt(val, 10).toString(radix) conversions.",
   privacyInfo: "Processed locally in browser memory.",
-  faqs: [
-    {
-      question: "Does it support large integers?",
-      answer: "Yes, standard integer range up to Number.MAX_SAFE_INTEGER is fully supported."
-    }
-  ],
   relatedSlugs: [
     "unit-converter",
     "data-converter",
@@ -3179,12 +2698,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Parses Markdown syntax and sanitizes the generated HTML markup using DOMPurify.",
   privacyInfo: "Documents are processed locally in your browser session.",
-  faqs: [
-    {
-      question: "Can I export the rendered HTML?",
-      answer: "Yes, click Copy HTML to copy the sanitized HTML markup directly to your clipboard."
-    }
-  ],
   relatedSlugs: [
     "readability-checker",
     "word-counter",
@@ -3224,12 +2737,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Performs regex normalization: lowercases, removes non-alphanumeric chars, and replaces spaces with single hyphens.",
   privacyInfo: "Runs in local memory.",
-  faqs: [
-    {
-      question: "Why are clean URL slugs important for SEO?",
-      answer: "Clean slugs improve search engine ranking and make links easy for users to read and share."
-    }
-  ],
   relatedSlugs: [
     "case-converter",
     "url-parser",
@@ -3269,12 +2776,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Tokenizes HTML tag open/close boundaries and manages indentation depth levels.",
   privacyInfo: "Code is processed locally and never transmitted.",
-  faqs: [
-    {
-      question: "Does this handle self-closing tags?",
-      answer: "Yes, void tags such as <input>, <img>, <meta>, and <br> are detected so indentation remains accurate."
-    }
-  ],
   relatedSlugs: [
     "css-formatter",
     "json-formatter",
@@ -3314,12 +2815,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Parses CSS tokens, normalizes punctuation spacing, and inserts standardized indentation.",
   privacyInfo: "Local in-browser formatter.",
-  faqs: [
-    {
-      question: "Can this beautify minified CSS?",
-      answer: "Yes, it breaks minified one-line CSS into clear, readable multi-line rules."
-    }
-  ],
   relatedSlugs: [
     "html-formatter",
     "json-formatter",
@@ -3359,12 +2854,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Identifies standard ANSI SQL keywords using regex boundaries and structures clauses with line breaks.",
   privacyInfo: "Database queries and schema names remain 100% private in browser memory.",
-  faqs: [
-    {
-      question: "Does this tool connect to my database?",
-      answer: "No. It is a pure text syntax formatter that never connects to or executes against any database."
-    }
-  ],
   relatedSlugs: [
     "json-formatter",
     "html-formatter",
@@ -3404,12 +2893,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Maintains an offline reference catalog of IETF RFC HTTP status codes.",
   privacyInfo: "Runs entirely offline with zero network requests.",
-  faqs: [
-    {
-      question: "What is the difference between 401 and 403?",
-      answer: "401 Unauthorized means the client has not authenticated, while 403 Forbidden means the identity is known but lacks permission."
-    }
-  ],
   relatedSlugs: [
     "url-parser",
     "meta-tag-generator",
@@ -3450,12 +2933,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses standard formulas: GST = (Amount * Rate) / 100 for exclusive, and GST = Amount - (Amount / (1 + Rate / 100)) for inclusive.",
   privacyInfo: "All financial calculations run locally.",
-  faqs: [
-    {
-      question: "What is the difference between GST inclusive and exclusive?",
-      answer: "GST Exclusive means the rate is added on top of your base price. GST Inclusive means the entered price already contains the tax amount."
-    }
-  ],
   relatedSlugs: [
     "discount-calculator",
     "percentage-calculator",
@@ -3495,12 +2972,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Formula: EMI = [P * r * (1 + r)^n] / [(1 + r)^n - 1] where r is monthly interest and n is total months.",
   privacyInfo: "Your financial information is processed strictly on your local device.",
-  faqs: [
-    {
-      question: "Does this use the standard reducing balance method?",
-      answer: "Yes, this uses the industry-standard reducing balance amortization formula used by banks."
-    }
-  ],
   relatedSlugs: [
     "gst-calculator",
     "percentage-calculator",
@@ -3540,12 +3011,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Computes timestamp delta and iterates calendar days to accurately classify business vs weekend days.",
   privacyInfo: "Dates are processed locally in your browser.",
-  faqs: [
-    {
-      question: "Does it count business days excluding weekends?",
-      answer: "Yes, it counts Monday through Friday as business days and separates weekend days."
-    }
-  ],
   relatedSlugs: [
     "age-calculator",
     "time-converter",
@@ -3585,12 +3050,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: "Uses subtractive notation lookup maps for integers to Roman, and lookahead accumulation for Roman to integers.",
   privacyInfo: "Runs in local memory.",
-  faqs: [
-    {
-      question: "What is the maximum supported number?",
-      answer: "Standard Roman numeral notation supports numbers from 1 up to 3999 (MMMCMXCIX)."
-    }
-  ],
   relatedSlugs: [
     'calculator',
     'number-base-converter',
@@ -3624,12 +3083,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: 'Assembles an HTML document with embedded styles and scripts inside a sandboxed iframe attribute and bridges console output safely via window.postMessage.',
   privacyInfo: 'All code editing and execution happens locally in your browser with zero external requests.',
-  faqs: [
-    {
-      question: 'Is user JavaScript isolated from NOVA TOOLS?',
-      answer: 'Yes. The preview iframe runs under sandbox="allow-scripts allow-modals" without allow-same-origin, preventing access to main app storage.'
-    }
-  ],
   relatedSlugs: [
     'html-formatter',
     'css-formatter',
@@ -3662,12 +3115,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: 'Uses File.arrayBuffer(), crypto.subtle.digest(), and Uint8Array byte formatting to render hexadecimal offsets alongside printable ASCII characters.',
   privacyInfo: 'Files are read strictly in local RAM and are never uploaded anywhere.',
-  faqs: [
-    {
-      question: 'Does the File Inspector upload large files to a server?',
-      answer: 'No. File metadata, cryptographic hashes, and the hex dump are computed completely offline in your browser memory.'
-    }
-  ],
   relatedSlugs: [
     'hash-generator',
     'file-type-detector',
@@ -3700,12 +3147,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: 'Parses CSV rows in memory, computes normalized plot coordinates or SVG arc paths, and serializes the SVG DOM for vector or canvas-backed PNG download.',
   privacyInfo: 'Spreadsheet and chart data remain strictly inside your browser.',
-  faqs: [
-    {
-      question: 'Can I export charts with transparent vector scalability?',
-      answer: 'Yes. Clicking SVG exports pure scalable vector markup, while PNG renders a crisp 920x520 raster image.'
-    }
-  ],
   relatedSlugs: [
     'csv-viewer',
     'csv-to-json',
@@ -3738,12 +3179,6 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
   },
   howItWorks: 'Combines an offline dataset of all 118 IUPAC elements mapped to exact 18-column periodic coordinates with real-time filtering.',
   privacyInfo: 'All element data is bundled locally and works offline with zero network calls.',
-  faqs: [
-    {
-      question: 'Are all 118 elements up to Oganesson included?',
-      answer: 'Yes, every element from Hydrogen (1) through Oganesson (118) is included with electron configuration, phase, and group/period data.'
-    }
-  ],
   relatedSlugs: [
     'scientific-calculator',
     'unit-converter',
@@ -3853,6 +3288,7 @@ export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYD
     };
     return {
       ...merged,
+      faqs: TOOL_FAQS[tool.slug] ?? merged.faqs ?? [],
       guideSlugs: merged.guideSlugs || TOOL_GUIDE_SLUGS[tool.slug],
       // Every tool needs a specific, unique social/search title and a real
       // description. Older records keep their authored copy.

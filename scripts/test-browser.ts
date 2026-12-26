@@ -305,6 +305,10 @@ async function run() {
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 2),
     'Homepage should not overflow horizontally at 390px.');
+  const faqSummaryHeight = await faq.locator('summary').evaluate((element) => element.getBoundingClientRect().height);
+  assert.ok(faqSummaryHeight >= 44, `Homepage FAQ summary should be a comfortable touch target, got ${faqSummaryHeight}px.`);
+  assert.equal(await faq.evaluate((element) => (element as HTMLDetailsElement).open), true,
+    'Homepage FAQ should remain open after resizing to mobile.');
   await page.setViewportSize({ width: 1365, height: 900 });
 
   // PRD compatibility route should resolve to the existing canonical image-to-PDF tool.
