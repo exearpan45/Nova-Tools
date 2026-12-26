@@ -9,6 +9,7 @@ type CmsEntry = {
   excerpt?: string;
   body?: string;
   featured?: boolean;
+  status?: 'published' | 'unpublished';
   publishedAt: string;
 };
 
@@ -46,7 +47,7 @@ export const CmsContentFeed: React.FC<CmsContentFeedProps> = ({ variant = 'timel
         const data: unknown = await response.json();
         if (!Array.isArray(data)) throw new Error('Invalid public CMS index');
         const valid = (data as CmsEntry[])
-          .filter((item) => item && typeof item.slug === 'string' && typeof item.title === 'string')
+          .filter((item) => item && typeof item.slug === 'string' && typeof item.title === 'string' && item.status !== 'unpublished')
           .sort((a, b) => Date.parse(b.publishedAt || '') - Date.parse(a.publishedAt || ''));
         if (active) setItems(valid);
       } catch {
