@@ -728,20 +728,21 @@ async function run() {
   assert.ok((await fileInspector.innerText()).includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
     'File inspector should compute the correct SHA-256 hash for the uploaded file.');
 
-  // Security utilities: verify generated output, local hashing and strength feedback.
-  const memorablePassword = await openTool('random-password');
-  const passphraseText = await memorablePassword.locator('span.font-mono.text-lg').innerText();
-  assert.equal(passphraseText.split('-').length, 4, 'Memorable password should contain four words by default.');
-  await memorablePassword.locator('input[type="range"]').fill('6');
-  assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('-').length, 6,
-    'Memorable password should honor the selected word count.');
-  await memorablePassword.getByRole('button', { name: '.', exact: true }).click();
+  // Security utilities: verify the current random-password tool's character-length control.
+  const passwordGenerator = await openTool('random-password');
+  const passwordOutput = passwordGenerator.locator('[data-action="output"]');
+  const initialPassword = (await passwordOutput.innerText()).trim();
+  assert.equal(initialPassword.length, 16, 'Random password should use the default 16-character length.');
+  await passwordGenerator.locator('#password-length').fill('6');
   await page.waitForFunction(
-    () => document.querySelector('[data-tool-slug="random-password"] span.font-mono.text-lg')?.textContent?.split('.').length === 6,
+    () => document.querySelector('[data-tool-slug="random-password"] [data-action="output"]')?.textContent?.trim().length === 6,
     { timeout: 3000 }
   );
-  assert.equal((await memorablePassword.locator('span.font-mono.text-lg').innerText()).split('.').length, 6,
-    'Memorable password should regenerate when the separator changes.');
+  assert.equal((await passwordOutput.innerText()).trim().length, 6,
+    'Random password should honor the selected character length.');
+  await passwordGenerator.getByRole('button', { name: 'Regenerate password' }).click();
+  assert.equal((await passwordOutput.innerText()).trim().length, 6,
+    'Regenerating a password should preserve the selected character length.');
 
   const strengthChecker = await openTool('password-strength-checker');
   await strengthChecker.locator('input[type="password"]').fill('NOVA-Tools-2026-Strong!');
