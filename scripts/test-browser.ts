@@ -149,19 +149,20 @@ async function run() {
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const root = document.querySelector('[data-tool-slug]');
       if (!(root instanceof HTMLElement)) return { controls: ['missing workspace'], buttons: [] };
-      const hasName = (element: Element) => {
+      const workspaceRoot = root;
+      function hasName(element: Element) {
         if ((element.getAttribute('aria-label') || '').trim()) return true;
         const labelledBy = (element.getAttribute('aria-labelledby') || '').trim();
         if (labelledBy && labelledBy.split(/\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim())) return true;
         const wrappingLabel = element.closest('label');
         if (wrappingLabel && (wrappingLabel.textContent || '').trim()) return true;
         if (element.id) {
-          const label = root.querySelector(`label[for="${CSS.escape(element.id)}"]`);
+          const label = workspaceRoot.querySelector(`label[for="${CSS.escape(element.id)}"]`);
           if (label && (label.textContent || '').trim()) return true;
         }
         return false;
       };
-      const isHidden = (element: Element) => {
+      function isHidden(element: Element) {
         const style = window.getComputedStyle(element);
         return element.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden';
       };
