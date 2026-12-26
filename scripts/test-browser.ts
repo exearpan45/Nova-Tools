@@ -30,6 +30,12 @@ async function waitForServer() {
   throw new Error('Vite preview server did not become ready within 45 seconds.');
 }
 
+async function installEvaluateNameShim(page: Page) {
+  // tsx/esbuild keepNames can emit __name(...) inside serialized evaluate
+  // callbacks. Define the helper in the page world before app scripts run.
+  await page.addInitScript({ content: 'window.__name = function (fn) { return fn; };' });
+}
+
 async function mockOptionalAdminApis(page: Page) {
   // Vite preview serves the client bundle only; Vercel serverless functions are tested separately.
   // Return empty, valid payloads for optional admin overrides so browser QA measures UI behavior,
@@ -92,6 +98,7 @@ async function run() {
   browser = await chromium.launch({ headless: true });
   // Block the service worker so mocked API routes receive every request in static preview QA.
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
+  await installEvaluateNameShim(page);
   await mockOptionalAdminApis(page);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(message.text()); });
@@ -813,6 +820,7 @@ async function run() {
 
   // Mobile smoke: key workspaces must not create horizontal document overflow.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await installEvaluateNameShim(mobile);
   await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
