@@ -388,4 +388,4 @@ for (const [label, html] of [['homepage', homeHtml], ['tools directory', toolsDi
 }
 
 
-console.log(`[SEO VERIFY] PASS: ${locs.length} sitemap URLs have matching prerendered pages and canonicals; robots, sitemap XML, origin, and ${htmlFiles.length} HTML files verified.`);
+console.log(`[SEO VERIFY] PASS: ${locs.length} sitemap URLs have matching prerendered pages and canonicals; robots, sitemap XML, origin, and all ${htmlFiles.length} .html files in dist/ verified (indexable pages plus the Google site-verification file; see docs/NOVA-3.0-TEST-REPORT.md).`);

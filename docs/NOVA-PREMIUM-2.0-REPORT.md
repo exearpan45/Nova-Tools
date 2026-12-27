@@ -1,5 +1,14 @@
 # NOVA Tools — Premium Experience 2.0 Delivery Report
 
+> **Historical report (2026-12-19).** The delivery facts below are kept as written for that date.
+> Where it says "36 PASS, 295 PARTIAL, 0 FAIL", that was the QA report on 2026-12-19 (most tools had
+> route/render checks only). **Current status (2026-12-27):** all 331 registered tools have their own
+> browser QA case and the canonical full run is 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED
+> (162/162 Kit/Lab tools PASS); `npm run build` exits 0; SEO audit passes with 412 sitemap URLs,
+> 420 pages and 421 `.html` files in `dist/` (the 421st is the Google site-verification file, not a page).
+> See `docs/NOVA-3.0-TEST-REPORT.md` and `docs/NOVA-3.0-TOOL-STATUS.md`. Production deployment and
+> Google indexing were not verified in the 2026-12-27 round.
+
 Date: 2026-12-19  
 Production URL: https://nova-tools-dun.vercel.app  
 Verified release commit: `7f01e26` (code commit `bf9c55d` plus clean-build fix)

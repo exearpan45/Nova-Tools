@@ -193,3 +193,41 @@ export function decodeJwt(token: string): JwtResult {
     return { ...empty, error: 'This token could not be decoded. The header or payload is not valid Base64 JSON.' };
   }
 }
+
+const SQL_KEYWORDS = [
+  'SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'JOIN', 'LEFT JOIN', 'RIGHT JOIN',
+  'INNER JOIN', 'OUTER JOIN', 'ON', 'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT',
+  'OFFSET', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'CREATE TABLE',
+  'DROP TABLE', 'ALTER TABLE', 'AS', 'DISTINCT', 'UNION', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',
+];
+
+// Longest first, and applied in one pass: a separate "JOIN" pass used to run
+// after "LEFT JOIN" and split the already-placed "LEFT JOIN" onto two lines.
+const SQL_MAIN_CLAUSES = [
+  'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN', 'OUTER JOIN', 'GROUP BY', 'ORDER BY',
+  'SELECT', 'FROM', 'WHERE', 'HAVING', 'LIMIT', 'JOIN', 'ON', 'SET', 'VALUES',
+];
+
+const SQL_CLAUSE_PATTERN = new RegExp(`\\s*\\b(${SQL_MAIN_CLAUSES.join('|')})\\b\\s*`, 'g');
+
+/**
+ * Light SQL formatter: upper-cases keywords and starts each main clause on a
+ * new line. It does not parse strings or comments, so it is deliberately
+ * limited to tidying short queries.
+ *
+ * The whitespace patterns must be written with "\\s" inside the template
+ * literal. A single "\s" collapses to a plain "s" and the pattern then eats
+ * stray "s" characters next to keywords, leaving double and trailing spaces.
+ */
+export function formatSql(source: string): string {
+  let sql = source;
+  for (const keyword of SQL_KEYWORDS) {
+    sql = sql.replace(new RegExp(`\\b${keyword}\\b`, 'gi'), keyword);
+  }
+  sql = sql.replace(SQL_CLAUSE_PATTERN, `\n$1 `);
+  return sql
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/g, ''))
+    .join('\n')
+    .trim();
+}

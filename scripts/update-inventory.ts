@@ -1,4 +1,4 @@
-import { writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { TOOLS_DATA } from '../src/data/toolsData';
 import { NOVA_KIT_TOOLS } from '../src/data/novaKitToolsData';
@@ -92,17 +92,37 @@ for (const tool of NOVA_KIT_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/t
 for (const tool of NOVA_LAB_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-novalab.ts');
 for (const tool of NOVA3_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-nova3.ts');
 
+// The canonical browser QA report (npm run qa:tools) is the strongest evidence:
+// when a tool's recorded case passes, it is browser tested regardless of older lists.
+const qaReportPath = resolve('qa/tool-qa-report.json');
+const qaReport = existsSync(qaReportPath) ? JSON.parse(readFileSync(qaReportPath, 'utf8')) : null;
+type QaRecord = { status: string; detail?: string };
+const qaBySlug = new Map<string, QaRecord>((qaReport?.tools ?? []).map((item: QaRecord & { slug: string }) => [item.slug, item]));
+const qaDate = qaReport?.generatedAt ? String(qaReport.generatedAt).slice(0, 10) : '';
+let qaRunNote = '';
+if (qaReport) {
+  const counts = qaReport.counts ?? {};
+  qaRunNote = `Browser QA run ${String(qaReport.generatedAt).slice(0, 16).replace('T', ' ')} UTC: ${counts.tested ?? 0} of ${counts.total ?? 0} tools tested — ${counts.pass ?? 0} PASS, ${counts.fail ?? 0} FAIL, ${counts.partial ?? 0} PARTIAL, ${counts.notTested ?? 0} NOT TESTED.`;
+}
+
 const inventory = TOOLS_DATA.map((tool, index) => {
   const browserEvidence = browserVerified[tool.slug];
   const automatedTest = automatedTestBySlug.get(tool.slug);
   const pendingNote = awaitingBrowserVerification[tool.slug];
-  const status = browserEvidence
+  const qaCase = qaBySlug.get(tool.slug);
+  const qaPassed = qaCase?.status === 'PASS';
+  const qaFailed = Boolean(qaCase) && !qaPassed;
+  const status = qaPassed
     ? 'VERIFIED — BROWSER TESTED'
-    : automatedTest
-      ? 'VERIFIED — AUTOMATED TEST'
-      : pendingNote
-        ? 'NEEDS_TESTING — AWAITING BROWSER TEST'
-        : 'NEEDS_TESTING — ROUTE VERIFIED';
+    : qaFailed
+      ? 'NEEDS_FIX — QA FAIL'
+      : browserEvidence
+        ? 'VERIFIED — BROWSER TESTED'
+        : automatedTest
+          ? 'VERIFIED — AUTOMATED TEST'
+          : pendingNote
+            ? 'NEEDS_TESTING — AWAITING BROWSER TEST'
+            : 'NEEDS_TESTING — ROUTE VERIFIED';
 
   return {
     id: index + 1,
@@ -112,23 +132,35 @@ const inventory = TOOLS_DATA.map((tool, index) => {
     suite: tool.suite,
     status,
     implementationFile: componentBySuite[tool.suite] || 'src/tools/developerTools.tsx',
-    functionalTestLocation: browserEvidence
+    functionalTestLocation: qaPassed
+      ? browserTestLocation[tool.slug] || 'scripts/qa/tool-qa-cases.ts'
+      : qaFailed
+        ? 'scripts/qa/tool-qa-cases.ts (failing case — see qa/tool-qa-report.json)'
+        : browserEvidence
       ? browserTestLocation[tool.slug] || 'scripts/test-browser.ts'
       : automatedTest
         ? automatedTest
         : pendingNote
           ? 'scripts/test-pdf-page-ranges.ts (parser unit tests only)'
           : null,
-    lastValidationResult: browserEvidence
+    lastValidationResult: qaPassed
+      ? `Browser QA PASS (${qaDate}): ${qaCase?.detail ?? 'recorded case passed'}. ${qaRunNote}`
+      : qaFailed
+        ? `Browser QA ${qaCase?.status} (${qaDate}): ${qaCase?.detail ?? 'see report'}. ${qaRunNote}`
+        : browserEvidence
       ? `Latest CI Chromium browser workflow passed: ${browserEvidence}`
       : automatedTest
         ? `Automated test passed in ${automatedTest}; browser interaction QA is still separate.`
         : pendingNote
           ? `Desktop/mobile route smoke passed. ${pendingNote}`
           : 'Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.',
-    action: browserEvidence || automatedTest ? 'MAINTAIN' : pendingNote ? 'VERIFY' : 'AUDIT',
+    action: qaPassed ? 'MAINTAIN' : qaFailed ? 'FIX' : browserEvidence || automatedTest ? 'MAINTAIN' : pendingNote ? 'VERIFY' : 'AUDIT',
     actualFunctionality: tool.description,
-    detectedBugs: browserEvidence
+    detectedBugs: qaPassed
+      ? 'No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted.'
+      : qaFailed
+        ? `Recorded browser QA failure: ${qaCase?.detail ?? 'see qa/tool-qa-report.json'}`
+        : browserEvidence
       ? 'No regression detected in the tested workflow; broader edge-case coverage remains part of the full audit.'
       : automatedTest
         ? 'Automated checks cover the main operation and invalid input; browser interaction and mobile layout still need a separate QA pass.'
@@ -142,3 +174,45 @@ const automatedVerifiedCount = inventory.filter((item) => item.status === 'VERIF
 const awaiting = inventory.filter((item) => item.status === 'NEEDS_TESTING — AWAITING BROWSER TEST').length;
 const routeVerified = inventory.filter((item) => item.status === 'NEEDS_TESTING — ROUTE VERIFIED').length;
 console.log(`Updated inventory.json: ${inventory.length} tools; ${browserVerifiedCount} browser-tested; ${automatedVerifiedCount} automated-tested; ${awaiting} awaiting browser tests; ${routeVerified} route-verified with functional audit pending.`);
+
+// Keep docs/NOVA-3.0-TOOL-STATUS.md in step with the inventory and the QA report.
+const registry = JSON.parse(readFileSync(resolve('public/registry/tools.json'), 'utf8'));
+const statusOrder = [...new Set(inventory.map((item) => item.status))];
+const suiteCounts = new Map<string, number>();
+for (const item of inventory) suiteCounts.set(item.suite, (suiteCounts.get(item.suite) ?? 0) + 1);
+const statusDoc = [
+  '# NOVA Tools 3.0 — Tool Status',
+  '',
+  `Generated: ${qaDate || new Date().toISOString().slice(0, 10)}`,
+  `Total tools: **${inventory.length}**`,
+  '',
+  `Registry version: \`${registry.registryVersion}\``,
+  '',
+  '> Generated by `npm run inventory:refresh` from `inventory.json` and `qa/tool-qa-report.json`. Do not edit by hand.',
+  '',
+  '## Status counts',
+  '',
+  '| Status | Count |',
+  '| --- | ---: |',
+  ...statusOrder.map((status) => `| ${status} | ${inventory.filter((item) => item.status === status).length} |`),
+  `| **Total** | **${inventory.length}** |`,
+  '',
+  qaRunNote ? `${qaRunNote}` : 'No browser QA report was found when this file was generated.',
+  '',
+  'Status meanings: **VERIFIED — BROWSER TESTED** means the tool has its own recorded browser case that passed in the latest full QA run (or an earlier scripted Chromium check). **VERIFIED — AUTOMATED TEST** means a Node test covers the main operation but no browser case passed. **NEEDS_TESTING** rows are not verified. **NEEDS_FIX — QA FAIL** means the recorded browser case failed; see `qa/tool-qa-report.json` for the detail.',
+  '',
+  '## Tools by suite',
+  '',
+  '| Suite | Tools |',
+  '| --- | ---: |',
+  ...[...suiteCounts.entries()].sort((a, b) => b[1] - a[1]).map(([suite, count]) => `| ${suite} | ${count} |`),
+  '',
+  '## All tools',
+  '',
+  '| # | Tool | Slug | Suite | Status | Test location | Action |',
+  '| ---: | --- | --- | --- | --- | --- | --- |',
+  ...inventory.map((item) => `| ${item.id} | ${item.name.replace(/\|/g, '\\|')} | \`${item.slug}\` | ${item.suite} | ${item.status} | ${item.functionalTestLocation ?? '—'} | ${item.action} |`),
+  '',
+].join('\n');
+writeFileSync(resolve('docs/NOVA-3.0-TOOL-STATUS.md'), statusDoc, 'utf8');
+console.log('Updated docs/NOVA-3.0-TOOL-STATUS.md');

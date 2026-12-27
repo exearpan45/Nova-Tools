@@ -226,8 +226,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         return;
       }
       setProcessedSize(bestBlob.size);
-      setProcessedWidth(bestWidth);
-      setProcessedHeight(bestHeight);
+      // A 90°/270° rotation swaps the canvas dimensions; report the real output size.
+      const dimsSwapped = rotation % 180 !== 0;
+      setProcessedWidth(dimsSwapped ? bestHeight : bestWidth);
+      setProcessedHeight(dimsSwapped ? bestWidth : bestHeight);
       setProcessError('');
       setCompressionMessage(isTargetCompression
         ? targetBytes !== null && bestBlob.size <= targetBytes

@@ -3,6 +3,7 @@ import {
   ArrowLeftRight, Clock, Dice5, Shuffle, Binary, Hash, Check, Copy, RefreshCw
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
+import { DATA_UNITS, convertBytes, formatDataValue, toBytes, type DataBase, type DataUnit } from '../utils/dataUnits';
 
 interface UtilityProps {
   toolSlug: string;
@@ -170,21 +171,10 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
 
   // Digital storage unit converter
   const [dataSize, setDataSize] = useState<string>('1024');
-  const [dataUnit, setDataUnit] = useState<'B' | 'KB' | 'MB' | 'GB' | 'TB' | 'PB'>('KB');
-  const [dataBase, setDataBase] = useState<1000 | 1024>(1024);
-  const dataBytes = useMemo(() => {
-    const value = Number(dataSize);
-    if (!Number.isFinite(value) || value < 0) return null;
-    const exponent = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'].indexOf(dataUnit);
-    return value * Math.pow(dataBase, exponent);
-  }, [dataSize, dataUnit, dataBase]);
-  const dataConversions = useMemo(() => {
-    if (dataBytes === null) return [];
-    return ['B', 'KB', 'MB', 'GB', 'TB', 'PB'].map((unit, exponent) => ({
-      unit,
-      value: dataBytes / Math.pow(dataBase, exponent),
-    }));
-  }, [dataBytes, dataBase]);
+  const [dataUnit, setDataUnit] = useState<DataUnit>('KB');
+  const [dataBase, setDataBase] = useState<DataBase>(1024);
+  const dataBytes = useMemo(() => toBytes(Number(dataSize), dataUnit, dataBase), [dataSize, dataUnit, dataBase]);
+  const dataConversions = useMemo(() => (dataBytes === null ? [] : convertBytes(dataBytes, dataBase)), [dataBytes, dataBase]);
 
   // ================= 4. NUMBER BASE CONVERTER =================
   const [decInput, setDecInput] = useState<string>('255');
@@ -455,7 +445,7 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
             <div>
               <label htmlFor="data-unit" className="block text-xs font-semibold text-slate-500 mb-1.5">Input unit</label>
               <select id="data-unit" aria-label="Data input unit" value={dataUnit} onChange={(e) => setDataUnit(e.target.value as typeof dataUnit)} className="w-full min-h-11 px-3 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
-                {(['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const).map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                {DATA_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
               </select>
             </div>
           </div>
@@ -468,7 +458,7 @@ export const UtilityTools: React.FC<UtilityProps> = ({ toolSlug }) => {
               {dataConversions.map(({unit, value}) => (
                 <button type="button" key={unit} onClick={() => handleCopy(Number(value.toPrecision(10)).toString())} className="min-w-0 text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 hover:border-cyan-500/50 transition-colors">
                   <span className="block text-xs text-slate-500">{unit}</span>
-                  <span className="block mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white break-all">{Number(value.toPrecision(8)).toLocaleString('en-US', { maximumSignificantDigits: 8 })}</span>
+                  <span className="block mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white break-all">{formatDataValue(value)}</span>
                   <span className="block mt-1 text-[10px] text-cyan-600 dark:text-cyan-400">Tap to copy</span>
                 </button>
               ))}

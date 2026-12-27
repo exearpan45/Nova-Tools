@@ -1,5 +1,37 @@
 # NOVA Tools — progress
 
+## NOVA 3.0 final verification — release candidate (2026-12-27)
+
+### Verified results
+
+| Check | Result |
+| --- | --- |
+| Registered tools | 331 across 13 suites (registry `ea960ed59087`) |
+| Functional QA cases | 332 (331 unique tool slugs; `number-base-converter` has a duplicate case) |
+| Canonical full browser QA (`scripts/qa-tools.ts`, Chromium 156, production build) | **331 tested · 331 PASS · 0 FAIL · 0 PARTIAL · 0 BLOCKED · 0 NOT TESTED**, 0 console errors |
+| Kit/Lab | 162 of 162 (66 NOVA Kit + 96 NOVA Lab; 156 KitRunner + 6 file cases) PASS |
+| `npm run audit:results` | 331 tools, 13 suites, 0 defects, 331 QA PASS |
+| `npm run inventory:refresh` | 331 tools, 331 `VERIFIED — BROWSER TESTED` |
+| `npm run build` (final, after all script edits) | Exit 0 — all test scripts, prerender, SEO verify and SEO audit pass |
+| `npm run lint` / `npm run lint:browser` | Pass (exit 0) |
+| SEO (local build) | 412 sitemap URLs, 420 pages, 421 `.html` files (incl. Google verification file), 412 unique titles/descriptions/H1s, crawlable links home 331 / directory 331 |
+
+Run window 2026-12-27 07:59:20–08:08:43 UTC; reports `qa/tool-qa-report.json` and `public/qa/tool-qa-summary.json` share the timestamp `2026-12-27T08:08:43.536Z`. Full details: `docs/NOVA-3.0-TEST-REPORT.md`.
+
+### Changes in this verification round
+
+- Fixed the `image-rotate` output width/height readout (`src/tools/imageTools.tsx`, 90°/270° swap).
+- Added one browser QA case per registered tool: KitRunner cases generated from `compute()` by `scripts/qa/gen-kit-case-data.ts` (deterministic replay; random `passphrase-generator` checked by stable suffix + length window; browser-only `heading-structure-checker` output overridden explicitly), hand-written cases for the rest.
+- Triaged and fixed the six cases that failed the first full run — all were stale test cases, not product defects.
+- `scripts/update-inventory.ts` now reads `qa/tool-qa-report.json` and writes both `inventory.json` and `docs/NOVA-3.0-TOOL-STATUS.md`.
+- `scripts/qa-tools.ts` removes a tool's stale failure screenshot when it passes; first-run failure screenshots are archived in `qa/evidence-superseded/2026-12-27-run1/`.
+- `scripts/verify-seo-build.mjs` wording now distinguishes all `.html` files (421) from indexable pages (420).
+
+### Not done (unchanged limits)
+
+- No production deployment, no Git commit/push (workspace is not a Git repository), no Supabase/Google changes, no Google Search Console indexing check.
+- QA is one scripted main-operation case per tool plus the Node regression scripts; it is not an exhaustive edge-case suite.
+
 ## Batch 2 of the platform programme — NOVA Lab (2026-12-11)
 
 ### Added: 96 working tools

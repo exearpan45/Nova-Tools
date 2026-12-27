@@ -1,5 +1,20 @@
 # NOVA Tools — QA report (14 December 2026)
 
+## NOVA 3.0 final browser QA (27 December 2026) — current
+
+- **Canonical run:** 2026-12-27 07:59–08:08 UTC, production build in `dist/` served by `node scripts/qa-server.mjs`, Chromium 156 headless shell (Playwright 1.66.1).
+- **Result:** 331 tools tested — **331 PASS, 0 FAIL, 0 PARTIAL, 0 BLOCKED, 0 NOT TESTED**; 0 console errors; route, render, interactive, console, mobile (375 × 780 overflow ≤ 2 px) and interaction checks all true for every tool.
+- **Cases:** 332 functional cases in `scripts/qa/tool-qa-cases.ts` covering all 331 unique tool slugs (one duplicated case: `number-base-converter`).
+- **Kit/Lab:** 162 of 162 tools verified (66 NOVA Kit + 96 NOVA Lab; 156 KitRunner cases + 6 file-based cases), 0 failures.
+- **Six cases fixed from the first full run (325/6):** `image-compressor`, `pdf-merger`, `code-playground`, `heading-structure-checker`, `passphrase-generator`, `pdf-metadata-editor` — all PASS in the canonical run (details in `docs/NOVA-3.0-TEST-REPORT.md`).
+- **Reports:** `qa/tool-qa-report.json` and `public/qa/tool-qa-summary.json` share the run timestamp `2026-12-27T08:08:43.536Z`. `inventory.json` and `docs/NOVA-3.0-TOOL-STATUS.md` record 331/331 `VERIFIED — BROWSER TESTED`.
+- **SEO (local build validation only):** 412 sitemap URLs; 420 pages (412 sitemap + 8 intentional `noindex` pages); 421 `.html` files in `dist/` (the 420 pages plus `google59e2f90a746b25bd.html`, a Google site-verification file — not a page, not in the sitemap); 412 unique titles, descriptions and H1s; crawlable tool links home 331 / directory 331.
+- **Not verified:** production deployment and live-site smoke tests were not run; Google Search Console indexing was not checked. The workspace is not a Git repository.
+
+## NOVA 3.0 browser QA (18 December 2026) — historical, superseded
+
+> **Superseded by the 27 December 2026 run above.** The counts below describe this earlier run only (interaction cases existed for 22 tools; the rest had route/render checks only). The current canonical report is 331 PASS / 0 FAIL / 0 PARTIAL / 0 NOT TESTED.
+
 ## NOVA 3.0 browser QA (18 December 2026)
 
 - Registry: 331 tools.
