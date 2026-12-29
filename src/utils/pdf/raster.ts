@@ -24,6 +24,11 @@ export const RASTER_GRADES: ReadonlyArray<{ scale: number; quality: number }> = 
   { scale: 0.36, quality: 0.36 },
   { scale: 0.3, quality: 0.3 },
   { scale: 0.25, quality: 0.24 },
+  // Extra-small grades for strict targets on large scanned/photo-heavy PDFs.
+  // These are available only in the explicitly opt-in raster mode.
+  { scale: 0.2, quality: 0.2 },
+  { scale: 0.15, quality: 0.15 },
+  { scale: 0.1, quality: 0.1 },
 ];
 
 /** Upper bound on the number of probes a binary search over the ladder performs. */
@@ -169,9 +174,10 @@ export async function compressPdfRaster(
   let bestFit: { index: number; bytes: Uint8Array } | null = null;
   let smallest: { index: number; bytes: Uint8Array } | null = null;
 
-  const renderGrade = async (index: number, probe: number): Promise<Uint8Array> => {
+  const renderGrade = async (index: number, probe: number): Promise<{ bytes: Uint8Array | null; lowerBoundBytes: number; exceededTargetEarly: boolean }> => {
     const grade = RASTER_GRADES[index];
     const output = await PDFDocument.create();
+    let encodedImageBytes = 0;
     for (let pageNumber = 1; pageNumber <= pages; pageNumber += 1) {
       throwIfCancelled(signal);
       const sourcePage = await sourcePdf.getPage(pageNumber);
@@ -191,6 +197,22 @@ export async function compressPdfRaster(
         await sourcePage.render({ canvasContext: context as CanvasRenderingContext2D, viewport }).promise;
         throwIfCancelled(signal);
         const jpeg = await encodeJpeg(canvas, grade.quality);
+        encodedImageBytes += jpeg.byteLength;
+        // JPEG streams alone are a strict lower bound for the final PDF size.
+        // Stop failed high-quality probes as soon as that lower bound exceeds
+        // the target; only the final (smallest) grade must render every page.
+        if (encodedImageBytes > options.targetBytes && index < RASTER_GRADES.length - 1) {
+          onProgress?.({
+            phase: 'raster',
+            message: `Target exceeded at page ${pageNumber} of ${pages}; trying a smaller quality level…`,
+            percent: Math.round((((probe - 1) + pageNumber / pages) / MAX_RASTER_PROBES) * 90),
+            attempt: probe,
+            attempts: MAX_RASTER_PROBES,
+            page: pageNumber,
+            pages,
+          });
+          return { bytes: null, lowerBoundBytes: encodedImageBytes, exceededTargetEarly: true };
+        }
         const image = await output.embedJpg(jpeg);
         const outputPage = output.addPage([base.width, base.height]);
         outputPage.drawImage(image, { x: 0, y: 0, width: base.width, height: base.height });
@@ -210,7 +232,7 @@ export async function compressPdfRaster(
       });
     }
     throwIfCancelled(signal);
-    return output.save({ useObjectStreams: true });
+    return { bytes: await output.save({ useObjectStreams: true }), lowerBoundBytes: encodedImageBytes, exceededTargetEarly: false };
   };
 
   let lo = 0;
@@ -221,7 +243,19 @@ export async function compressPdfRaster(
       throwIfCancelled(signal);
       const index = nextRasterProbe(lo, hi);
       probe += 1;
-      const bytes = await renderGrade(index, probe);
+      const rendered = await renderGrade(index, probe);
+      if (rendered.exceededTargetEarly) {
+        attempts.push({
+          index,
+          scale: RASTER_GRADES[index].scale,
+          quality: RASTER_GRADES[index].quality,
+          bytes: rendered.lowerBoundBytes,
+          exceededTargetEarly: true,
+        });
+        lo = index + 1;
+        continue;
+      }
+      const bytes = rendered.bytes!;
       const size = bytes.byteLength;
       attempts.push({ index, scale: RASTER_GRADES[index].scale, quality: RASTER_GRADES[index].quality, bytes: size });
       if (!smallest || size < smallest.bytes.byteLength) smallest = { index, bytes };
