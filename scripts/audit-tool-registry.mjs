@@ -8,6 +8,9 @@ const source = registrySources[0].source;
 // suite component to the dedicated FileInspectorTool implementation.
 const fileInspectorSource = readFileSync(resolve('src/tools/fileInspectorTools.tsx'), 'utf8');
 const delegatedFileInspectorSlugs = new Set(['file-hash-checker', 'file-size-checker', 'file-type-detector']);
+// The numbered/Bates/page-size PDF tools are delegated from NOVA Lab to the
+// shared LabPdfTool component, which owns their per-slug handlers.
+const labPdfSource = readFileSync(resolve('src/tools/novaLabPdfTools.tsx'), 'utf8');
 const entryPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"]/g;
 const entries = registrySources.flatMap(({ file, source: text }) => [...text.matchAll(entryPattern)]
   .map((match) => ({ file, id: match[1], slug: match[2], name: match[3], description: match[4] })));
@@ -104,7 +107,7 @@ for (const suite of declaredSuites) {
 const implementationPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"][\s\S]*?category:\s*['"]([^'"]+)['"]/g;
 const implementationEntries = registrySources.flatMap(({ file, source: text }) => [...text.matchAll(implementationPattern)]
   .map((match) => ({ file, id: match[1], slug: match[2], name: match[3], category: match[5] })));
-const explicitSuiteBlock = source.match(/\(\(\{([\s\S]*?)\}\s+as Record<string, ToolSuite>\)\[tool\.id\]/);
+const explicitSuiteBlock = source.match(/\(\(\{([\s\S]*?)\}\)\s+as Record<string, ToolSuite>\)\[tool\.id\]/);
 const explicitSuiteMap = new Map(
   explicitSuiteBlock
     ? [...explicitSuiteBlock[1].matchAll(/['"]([^'"]+)['"]:\s*['"]([^'"]+)['"]/g)].map((match) => [match[1], match[2]])
@@ -164,7 +167,10 @@ for (const tool of implementationEntries) {
     && component.includes('isFileInspectorSlug')
     && component.includes('FileInspectorTool')
     && fileInspectorSource.includes(`'${tool.slug}'`);
-  if (!sharedTextStatistics && !delegatedFileInspector && !component.includes(`'${tool.slug}'`) && !component.includes(`"${tool.slug}"`)) {
+  const delegatedLabPdf = component.includes('LAB_PDF_SLUGS')
+    && component.includes('LabPdfTool')
+    && labPdfSource.includes(`'${tool.slug}'`);
+  if (!sharedTextStatistics && !delegatedFileInspector && !delegatedLabPdf && !component.includes(`'${tool.slug}'`) && !component.includes(`"${tool.slug}"`)) {
     errors.push(`No tool-specific handler reference found for ${tool.slug} in suite ${suite}`);
   }
 }
