@@ -118,8 +118,12 @@ interface NovaContextType {
   setNotificationsOpen: (open: boolean) => void;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
+  /** First dropped file (kept for single-file consumers). */
   smartDropFile: File | null;
   setSmartDropFile: (file: File | null) => void;
+  /** Every file in the current drop, in order. */
+  smartDropFiles: File[];
+  setSmartDropFiles: (files: File[]) => void;
   pwaInstallPrompt: any;
   installPwa: () => void;
   currentPath: string;
@@ -284,7 +288,9 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tourOpen, setTourOpen] = useState<boolean>(false);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
   const [notificationsOpen, setNotificationsOpen] = useState<boolean>(false);
-  const [smartDropFile, setSmartDropFile] = useState<File | null>(null);
+  const [smartDropFiles, setSmartDropFiles] = useState<File[]>([]);
+  const smartDropFile = smartDropFiles[0] ?? null;
+  const setSmartDropFile = (file: File | null) => setSmartDropFiles(file ? [file] : []);
   const [pwaInstallPrompt, setPwaInstallPrompt] = useState<any>(null);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
@@ -884,6 +890,8 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSearchOpen,
         smartDropFile,
         setSmartDropFile,
+        smartDropFiles,
+        setSmartDropFiles,
         pwaInstallPrompt,
         installPwa,
         currentPath,

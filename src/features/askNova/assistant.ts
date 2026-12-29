@@ -20,6 +20,14 @@ export interface DocContext {
   kind: string;
   text: string;
   rows?: string[][];
+  /** Total pages in a PDF, when the uploaded document is a PDF. */
+  pages?: number;
+  /** Number of PDF pages whose text was actually indexed. */
+  indexedPages?: number;
+  /** True when only part of the uploaded document was indexed. */
+  truncated?: boolean;
+  /** User-facing explanation of what was omitted from a partial extraction. */
+  notice?: string | null;
 }
 
 export interface NovaResult {
