@@ -5,7 +5,7 @@ import {
   Download, Upload, FileCode, Layers, AlertCircle, Eye, Binary, Maximize2
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
-import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, validateJson } from '../utils/devCodecs';
+import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, formatSql, validateJson } from '../utils/devCodecs';
 import { csvToJson, jsonToCsv } from '../utils/converters';
 import { parseEpochInput, parseUserAgent } from '../utils/toolValidation';
 import { buildPlaygroundDocument } from '../utils/playground';
@@ -532,28 +532,8 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
             .trim();
           return { outputText: formatted, error: null };
         }
-        case 'sql-formatter': {
-          const keywords = [
-            'SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'JOIN', 'LEFT JOIN', 'RIGHT JOIN',
-            'INNER JOIN', 'OUTER JOIN', 'ON', 'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT',
-            'OFFSET', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'CREATE TABLE',
-            'DROP TABLE', 'ALTER TABLE', 'AS', 'DISTINCT', 'UNION', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END'
-          ];
-          let sql = inputVal;
-          for (const kw of keywords) {
-            const regex = new RegExp(`\\b${kw}\\b`, 'gi');
-            sql = sql.replace(regex, kw);
-          }
-          const mainClauses = [
-            'SELECT', 'FROM', 'WHERE', 'GROUP BY', 'HAVING', 'ORDER BY', 'LIMIT',
-            'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN', 'JOIN', 'SET', 'VALUES'
-          ];
-          for (const clause of mainClauses) {
-            const re = new RegExp(`\s*\\b(${clause})\\b\s*`, 'g');
-            sql = sql.replace(re, `\n$1 `);
-          }
-          return { outputText: sql.trim(), error: null };
-        }
+        case 'sql-formatter':
+          return { outputText: formatSql(inputVal), error: null };
         default:
           return { outputText: inputVal, error: null };
       }

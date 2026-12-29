@@ -4,7 +4,9 @@ import { renderToString } from 'react-dom/server';
 import { PDFDocument } from 'pdf-lib';
 import { NOVA_LAB_TOOLS } from '../src/data/novaLabToolsData';
 import { TOOLS_DATA } from '../src/data/toolsData';
-import { FILE_SLUGS, LAB_SPECS, NovaLabTools, readPdfPageSizes, stampPdf } from '../src/tools/novaLabTools';
+import { FILE_SLUGS, LAB_SPECS, NovaLabTools } from '../src/tools/novaLabTools';
+import { LAB_PDF_SLUGS } from '../src/tools/novaLabPdfTools';
+import { batesNumberPdf, numberPdfPages, reportPdfPageSizes } from '../src/utils/pdf/lab';
 
 let checks = 0;
 const ok = (label: string, condition: boolean) => {
@@ -17,8 +19,8 @@ console.log('NOVA Lab tool tests');
 
 const registry = TOOLS_DATA.filter((tool) => NOVA_LAB_TOOLS.some((lab) => lab.slug === tool.slug));
 ok(`registry has all ${NOVA_LAB_TOOLS.length} Lab tools`, registry.length === NOVA_LAB_TOOLS.length);
-ok('every Lab tool has exactly one handler', registry.every((tool) => Boolean(LAB_SPECS[tool.slug]) || FILE_SLUGS.has(tool.slug)));
-ok('no handler is orphaned', [...Object.keys(LAB_SPECS), ...FILE_SLUGS].every((slug) => registry.some((tool) => tool.slug === slug)));
+ok('every Lab tool has exactly one handler', registry.every((tool) => Boolean(LAB_SPECS[tool.slug]) || FILE_SLUGS.has(tool.slug) || (LAB_PDF_SLUGS as readonly string[]).includes(tool.slug)));
+ok('no handler is orphaned', [...Object.keys(LAB_SPECS), ...FILE_SLUGS, ...LAB_PDF_SLUGS].every((slug) => registry.some((tool) => tool.slug === slug)));
 ok('all ids and slugs are unique', new Set(registry.map((tool) => tool.id)).size === registry.length && new Set(registry.map((tool) => tool.slug)).size === registry.length);
 ok('no Lab slug repeats an earlier tool', new Set(TOOLS_DATA.map((tool) => tool.slug)).size === TOOLS_DATA.length);
 ok('every tool has usable guide metadata', registry.every((tool) => tool.description.length >= 18 && (tool.howToUse?.length ?? 0) >= 2 && Boolean(tool.example) && Boolean(tool.privacyInfo)));
@@ -44,7 +46,7 @@ const run = (slug: string, overrides: Record<string, string> = {}): string => {
 const cases: [string, string, Record<string, string>?][] = [
   ['pdf-page-number-preview', 'Page 1 of 8'],
   ['pdf-print-margin-calculator', '190 × 277 mm'],
-  ['pdf-booklet-page-order', 'Sheet 1: front 8 and 1'],
+  ['pdf-booklet-page-order', 'Sheet 1: front 8 | 1, back 2 | 7'],
   ['pdf-page-scale-calculator', '94.1%'],
   ['pdf-pages-per-sheet-calculator', '4 pages per sheet'],
   ['pdf-print-bleed-calculator', '216 × 303 mm'],
@@ -158,27 +160,28 @@ for (const slug of ['pdf-print-margin-calculator', 'cagr-like', 'gpa-from-credit
 }
 ok('empty input is rejected before a result is shown', true);
 
-// The PDF page numbering really writes into the file.
+// The PDF page numbering really writes into the file (engine operations).
 const source = await PDFDocument.create();
 source.addPage([595, 842]);
 source.addPage([595, 842]);
 source.addPage([595, 842]);
 const original = await source.save();
-const numbered = await stampPdf(original.buffer.slice(original.byteOffset, original.byteOffset + original.byteLength) as ArrayBuffer, {
-  mode: 'number', position: 'bottom-center', start: 1, size: 11, style: 'page-of',
+const asBuffer = (bytes: Uint8Array): ArrayBuffer => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+const numbered = await numberPdfPages({
+  bytes: asBuffer(original), pattern: 'Page {n} of {total}', start: 1, position: 'bottom-center', marginPt: 24, fontSize: 11,
 });
-ok('page numbering keeps every page', numbered.pages === 3);
-const reloaded = await PDFDocument.load(numbered);
+ok('page numbering keeps every page', numbered.pages === 3 && numbered.stampedPages === 3 && numbered.verifiedStamps === 3);
+const reloaded = await PDFDocument.load(new Uint8Array(numbered.bytes));
 ok('the numbered PDF opens again', reloaded.getPageCount() === 3);
-ok('the numbered PDF is larger than the source', numbered.length > original.length);
+ok('the numbered PDF is larger than the source', numbered.outputBytes > original.length);
 
-const bates = await stampPdf(original.buffer.slice(original.byteOffset, original.byteOffset + original.byteLength) as ArrayBuffer, {
-  mode: 'bates', start: 7, size: 10, prefix: 'CASE-', suffix: '', digits: 6,
+const bates = await batesNumberPdf({
+  bytes: asBuffer(original), prefix: 'CASE-', suffix: '', start: 7, digits: 6, position: 'bottom-right', marginPt: 24, fontSize: 10,
 });
-ok('Bates numbering writes a new file', bates.length > original.length && bates.pages === 3);
+ok('Bates numbering writes a new file', bates.outputBytes > original.length && bates.pages === 3 && bates.firstLabel === 'CASE-000007' && bates.lastLabel === 'CASE-000009');
 
-const sizes = await readPdfPageSizes(original.buffer.slice(original.byteOffset, original.byteOffset + original.byteLength) as ArrayBuffer);
-ok('page size report reads A4', Math.round(sizes[0].width) === 595 && Math.round(sizes[0].height) === 842);
+const sizes = await reportPdfPageSizes({ bytes: asBuffer(original) });
+ok('page size report reads A4', sizes.pages === 3 && Math.round(sizes.perPage[0].widthPt) === 595 && Math.round(sizes.perPage[0].heightPt) === 842 && sizes.perPage[0].paper === 'A4');
 
 // Render every tool on the server; results run only in the browser.
 let rendered = 0;

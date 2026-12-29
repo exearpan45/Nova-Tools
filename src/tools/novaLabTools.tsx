@@ -158,7 +158,7 @@ export const LAB_SPECS: Record<string, KitSpec> = {
       for (let sheet = 0; sheet < pages / 4; sheet += 1) {
         const front = [pages - sheet * 2, 1 + sheet * 2];
         const back = [2 + sheet * 2, pages - 1 - sheet * 2];
-        sheets.push(`Sheet ${sheet + 1}: front ${front[0]} and ${front[1]}, back ${back[0]} and ${back[1]}`);
+        sheets.push(`Sheet ${sheet + 1}: front ${front[0]} | ${front[1]}, back ${back[0]} | ${back[1]}`);
       }
       return [`${pages} pages on ${pages / 4} sheets (padded to a multiple of four).`, '', ...sheets, '', 'Print double-sided, flip on the short edge, then fold in the middle.'].join('\n');
     },

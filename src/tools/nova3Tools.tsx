@@ -6,12 +6,14 @@ import {
 } from '../components/tool-result/ToolResult';
 import { FileDropzone } from '../components/FileDropzone';
 import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
+import { ToolPanel } from '../components/ToolUI';
+import { PdfJobCancelled, PdfJobError, PdfJobProgress, PdfJobReportCard, PdfJobStatus, usePdfJob } from '../components/PdfJobUI';
+import { runPdfJob } from '../utils/pdf/client';
+import type { BlankPagesResult, CompareResult } from '../utils/pdf/types';
 import { KitRunner, type KitSpec } from './novaKitTools';
 import {
   analyzeHttpHeaders,
   buildOpenGraphPreview,
-  classifyPdfPage,
-  comparePdfStructure,
   extractTemplateVariables,
   formatMeetingNotes,
   formatToml,
@@ -19,10 +21,16 @@ import {
   parseResponsiveWidths,
   parseSpriteLayout,
   renderTextTemplate,
-  type PdfSummary,
 } from '../utils/nova3';
 
 const PANEL = 'nova-tool-panel rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 dark:border-white/10 dark:bg-[#08080b]';
+
+/** Same shell and field helpers as the other PDF tools, so inputs look identical everywhere. */
+const Panel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <ToolPanel tone="input">
+    <div className={`${PANEL} !border-0 !bg-transparent !p-0 !shadow-none`}>{children}</div>
+  </ToolPanel>
+);
 const INPUT = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 dark:border-white/10 dark:bg-black/40 dark:text-white';
 const LABEL = 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1';
 const BTN = 'nova-accent-button nova-tool-btn nova-tool-btn--primary inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed';
@@ -64,325 +72,391 @@ function useObjectUrl() {
 
 /* ------------------------------ PDF metadata ------------------------------ */
 
-const PdfMetadataEditorTool: React.FC = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [meta, setMeta] = useState({ title: '', author: '', subject: '', keywords: '', creator: '', producer: '' });
-  const [current, setCurrent] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
-  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
-  const [downloadUrl, setDownloadUrl] = useObjectUrl();
-  const [downloadName, setDownloadName] = useState('');
+type MetaKey = 'title' | 'author' | 'subject' | 'keywords' | 'creator' | 'producer';
+type MetaValues = Record<MetaKey, string>;
+const EMPTY_META: MetaValues = { title: '', author: '', subject: '', keywords: '', creator: '', producer: '' };
+const META_INPUTS: { key: MetaKey; label: string; id: string; placeholder: string; hint?: string }[] = [
+  { key: 'title', label: 'Title', id: 'pdf-meta-title', placeholder: 'e.g. Annual Report 2027' },
+  { key: 'author', label: 'Author', id: 'pdf-meta-author', placeholder: 'Person or organisation' },
+  { key: 'subject', label: 'Subject', id: 'pdf-meta-subject', placeholder: 'What the document is about' },
+  { key: 'keywords', label: 'Keywords', id: 'pdf-meta-keywords', placeholder: 'report, finance, 2027', hint: 'Separate keywords with commas.' },
+  { key: 'creator', label: 'Creator', id: 'pdf-meta-creator', placeholder: 'App that created the document' },
+  { key: 'producer', label: 'Producer', id: 'pdf-meta-producer', placeholder: 'App that produced the PDF' },
+];
+function saveBlob(filename: string, data: BlobPart, type: string) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
-  const pick = async (next: File | undefined) => {
-    setError(''); setMessage(''); setDownloadUrl(''); setDownloadName('');
-    if (!next) { setFile(null); return; }
-    if (next.size > MAX_FILE_BYTES) { setError('Use a PDF smaller than 50 MB.'); setFile(null); return; }
-    if (next.type !== 'application/pdf' && !next.name.toLowerCase().endsWith('.pdf')) { setError('Choose a PDF file.'); setFile(null); return; }
-    try {
-      const { PDFDocument } = await import('pdf-lib');
-      const doc = await PDFDocument.load(await next.arrayBuffer(), { ignoreEncryption: true });
-      const nextMeta = {
-        title: doc.getTitle() || '',
-        author: doc.getAuthor() || '',
-        subject: doc.getSubject() || '',
-        keywords: (doc.getKeywords() || '').toString(),
-        creator: doc.getCreator() || '',
-        producer: doc.getProducer() || '',
-      };
-      setFile(next);
-      setMeta(nextMeta);
-      setCurrent([
-        `Pages: ${doc.getPageCount()}`,
-        `Title: ${nextMeta.title || '(empty)'}`,
-        `Author: ${nextMeta.author || '(empty)'}`,
-        `Subject: ${nextMeta.subject || '(empty)'}`,
-        `Keywords: ${nextMeta.keywords || '(empty)'}`,
-        `Creator: ${nextMeta.creator || '(empty)'}`,
-        `Producer: ${nextMeta.producer || '(empty)'}`,
-      ].join('\n'));
-    } catch (caught) {
-      setFile(null);
-      setError(caught instanceof Error ? `Could not read this PDF: ${caught.message}` : 'Could not read this PDF.');
-    }
+const pageList = (pages: number[]) => (pages.length ? pages.map((page) => `Page ${page}`).join(', ') : 'None');
+
+const PdfMetadataEditorTool: React.FC = () => {
+  const job = usePdfJob();
+  const [file, setFile] = useState<File | null>(null);
+  const [pages, setPages] = useState(0);
+  const [meta, setMeta] = useState<MetaValues>(EMPTY_META);
+  const [original, setOriginal] = useState<MetaValues | null>(null);
+  const [updateDate, setUpdateDate] = useState(true);
+
+  const dirtyFields = original ? META_INPUTS.filter(({ key }) => meta[key] !== original[key]).map(({ key }) => key) : [];
+
+  const onFile = async (next: File | undefined) => {
+    if (!next) return;
+    job.reset();
+    setFile(null); setOriginal(null); setPages(0); setMeta(EMPTY_META);
+    const info = await job.run(async (ctx) => {
+      ctx.setProgress(3, 'Reading the document information…');
+      const bytes = await next.arrayBuffer();
+      return runPdfJob('inspectPdf', { bytes }, { signal: ctx.signal, onProgress: ctx.onProgress });
+    });
+    if (!info) return;
+    const stored: MetaValues = { title: info.title, author: info.author, subject: info.subject, keywords: info.keywords, creator: info.creator, producer: info.producer };
+    setFile(next); setPages(info.pages); setOriginal(stored); setMeta(stored);
   };
 
-  const run = async () => {
-    if (!file) { setError('Choose a PDF file first.'); return; }
-    setBusy(true); setError(''); setMessage('');
-    setOpStatus('running');
-    setOpProgress({ stage: 'Loading PDF metadata', percent: null, detail: file.name });
-    try {
-      const { PDFDocument } = await import('pdf-lib');
-      const doc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
-      setOpProgress({ stage: 'Writing updated metadata', percent: 70, detail: file.name });
-      doc.setTitle(meta.title.trim());
-      doc.setAuthor(meta.author.trim());
-      doc.setSubject(meta.subject.trim());
-      doc.setKeywords(meta.keywords.split(',').map((item) => item.trim()).filter(Boolean));
-      doc.setCreator(meta.creator.trim());
-      doc.setProducer(meta.producer.trim());
-      const bytes = await doc.save();
-      const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
-      const name = file.name.replace(/\.pdf$/i, '') + '-metadata.pdf';
-      setDownloadUrl(URL.createObjectURL(blob));
-      setDownloadName(name);
-      setMessage(`Updated metadata and saved a new PDF (${formatBytes(blob.size)}). The original file is unchanged.`);
-      setOpStatus('success');
-      setOpProgress({ stage: 'Updated PDF ready', percent: 100, detail: file.name });
-    } catch (caught) {
-      setError(caught instanceof Error ? `Could not update this PDF: ${caught.message}` : 'Could not update this PDF.');
-      setOpStatus('error');
-      setOpProgress({ stage: 'Could not update PDF', percent: null, detail: caught instanceof Error ? caught.message : 'Could not update this PDF.' });
-    } finally {
-      setBusy(false);
-    }
+  const save = async () => {
+    if (job.busy) return;
+    if (!file) { job.setError('Choose a PDF file first.'); return; }
+    if (!dirtyFields.length && !updateDate) {
+      job.setError('Nothing has changed yet. Edit at least one field (or tick "Update the Modified date to now") and save again.');
+      return;    }
+    const source = file;
+    const fields = { ...meta };
+    const result = await job.run(async (ctx) => {
+      ctx.setProgress(3, 'Reading the file…');
+      const bytes = await source.arrayBuffer();
+      return runPdfJob('editPdfMetadata', { bytes, fields, updateModifiedDate: updateDate }, { signal: ctx.signal, onProgress: ctx.onProgress });
+    });
+    if (!result) return;
+    const downloadName = source.name.replace(/\.pdf$/i, '') + '-metadata.pdf';
+    saveBlob(downloadName, new Uint8Array(result.bytes), 'application/pdf');
+    // Show exactly what was stored (whitespace collapsed, keywords de-duplicated).
+    const stored: MetaValues = { title: result.stored.title, author: result.stored.author, subject: result.stored.subject, keywords: result.stored.keywords, creator: result.stored.creator, producer: result.stored.producer };
+    setMeta(stored); setOriginal(stored);
+    const count = result.changedFields.length;
+    job.setReport({
+      label: 'Metadata report',
+      originalBytes: result.originalBytes,
+      outputBytes: result.outputBytes,
+      verifiedPages: result.verifiedPages,
+      pagesLabel: 'Pages verified',
+      notes: [
+        `Updated: ${result.changedFields.join(', ')}.`,
+        'The saved file was re-opened and all six fields (title, author, subject, keywords, creator, producer) read back as requested, with the page count unchanged.',
+        ...(result.hasXmp ? ['This PDF also contains an XMP metadata stream. XMP is not changed by this tool, and some viewers show XMP in preference to the document information edited here.'] : []),
+        'Only the document information (Info dictionary) was written. Page content, bookmarks, form fields and attachments were not touched. The original PDF was not changed.',
+      ],
+    });
+    job.setStatus(`Saved "${downloadName}" with ${count} change${count === 1 ? '' : 's'}. The original PDF was not changed.`);
   };
 
   const reset = () => {
-    setFile(null); setMeta({ title: '', author: '', subject: '', keywords: '', creator: '', producer: '' });
-    setCurrent(''); setMessage(''); setError(''); setDownloadUrl(''); setDownloadName('');
+    job.reset();
+    setFile(null); setOriginal(null); setPages(0); setMeta(EMPTY_META); setUpdateDate(true);
   };
 
   return (
-    <div className={PANEL}>
-      <div>
-        <FileDropzone inputId="pdf-meta-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
-        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The file stays on your device. Nothing is uploaded.'}</p>
-      </div>
-      {current && <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-white/10 dark:bg-black/40 dark:text-slate-300">{current}</pre>}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {([
-          ['title', 'Title'], ['author', 'Author'], ['subject', 'Subject'], ['keywords', 'Keywords (comma separated)'], ['creator', 'Creator'], ['producer', 'Producer'],
-        ] as const).map(([key, label]) => (
-          <div key={key}>
-            <label className={LABEL} htmlFor={`pdf-meta-${key}`}>{label}</label>
-            <input id={`pdf-meta-${key}`} className={INPUT} value={meta[key]} onChange={(event) => setMeta((old) => ({ ...old, [key]: event.target.value }))} />
+    <Panel>
+      <FileDropzone inputId="pdf-meta-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact disabled={job.busy} onFiles={([next]) => onFile(next)} />
+      {job.busy && <PdfJobProgress job={job} label="Metadata editor" />}
+      <PdfJobError message={job.error} />
+      <PdfJobCancelled visible={job.cancelled}>Cancelled. No file was saved and your original PDF was not changed.</PdfJobCancelled>
+      {file && !job.busy && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-white/10 dark:bg-white/5">
+            <span className="min-w-0 break-all font-semibold text-slate-700 dark:text-slate-200">{file.name}</span>
+            <span className="text-slate-500 dark:text-slate-400">{formatBytes(file.size)} · {pages} page{pages === 1 ? '' : 's'}</span>
           </div>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
-        <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
-      </div>
-      {opProgress && (
-        <ProcessingProgress
-          data={opProgress}
-          status={opStatus}
-          title={opStatus === 'running' ? 'Updating PDF' : opStatus === 'success' ? 'PDF ready' : 'Update failed'}
-          delayMs={200}
-        />
-      )}
-      {error && <ErrorNote>{error}</ErrorNote>}
-      {message && !error && (
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">{message}</p>
-          {downloadUrl && <a className={BTN2} href={downloadUrl} download={downloadName}><Download className="h-3.5 w-3.5" /> Download {downloadName}</a>}
-        </div>
-      )}
-    </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {META_INPUTS.map(({ key, label, id, placeholder, hint }) => {
+              const changed = dirtyFields.includes(key);
+              return (
+                <div key={key}>
+                  <label className={`${LABEL} flex items-center gap-2`} htmlFor={id}>
+                    <span>{label}</span>
+                    {changed && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">Changed</span>}
+                  </label>
+                  <input
+                    id={id}
+                    className={INPUT}
+                    value={meta[key]}
+                    placeholder={placeholder}
+                    maxLength={key === 'keywords' || key === 'subject' ? 500 : 300}
+                    onChange={(event) => setMeta((old) => ({ ...old, [key]: event.target.value }))}
+                  />
+                  {hint && <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>}
+                </div>
+              );
+            })}
+          </div>
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300" htmlFor="pdf-meta-update-date">
+            <input id="pdf-meta-update-date" type="checkbox" checked={updateDate} onChange={(event) => setUpdateDate(event.target.checked)} /> Update the Modified date to now
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={BTN} onClick={save} disabled={job.busy} data-action="primary">
+              <Upload className="h-3.5 w-3.5" /> Save metadata and download
+            </button>
+            <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
+          </div>
+        </>      )}
+      <PdfJobStatus message={job.busy ? '' : job.status} />
+      <PdfJobReportCard report={job.report} />
+      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
+        Edits the document information stored in the PDF (Info dictionary): title, author, subject, keywords, creator and producer. XMP metadata streams, bookmarks, form fields and page content are not changed. The result downloads as a new file (&lt;name&gt;-metadata.pdf) and the original PDF is not changed. Processing happens locally in your browser; the file is never uploaded.
+      </p>
+    </Panel>
   );
 };
 
 /* --------------------------- PDF page comparison -------------------------- */
 
-async function readPdfSummary(file: File): Promise<PdfSummary> {
-  const { PDFDocument } = await import('pdf-lib');
-  const doc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
-  return {
-    pages: doc.getPages().map((page) => {
-      const { width, height } = page.getSize();
-      return { width, height, rotation: page.getRotation().angle };
-    }),
-    metadata: {
-      title: doc.getTitle() || '',
-      author: doc.getAuthor() || '',
-      subject: doc.getSubject() || '',
-      keywords: (doc.getKeywords() || '').toString(),
-      creator: doc.getCreator() || '',
-      producer: doc.getProducer() || '',
-    },
-  };
+function comparisonReport(r: CompareResult, firstLabel: string, secondLabel: string): string {
+  const lines: string[] = [];
+  lines.push(`First: ${firstLabel} (${r.firstPages} page${r.firstPages === 1 ? '' : 's'}, ${formatBytes(r.firstBytes)}, PDF ${r.firstVersion})`);
+  lines.push(`Second: ${secondLabel} (${r.secondPages} page${r.secondPages === 1 ? '' : 's'}, ${formatBytes(r.secondBytes)}, PDF ${r.secondVersion})`);
+  lines.push('');
+  lines.push(`Pages compared: ${r.pages.length} — fully identical: ${r.identicalPages}`);
+  lines.push(`Page differences (size or rotation, or page only in one file): ${r.geometryDifferingPages}`);
+  lines.push(`Text differences (normalised whitespace): ${r.textCompared ? r.textDifferingPages : 'not compared'}`);
+  lines.push(`Metadata differences: ${r.metadataDiffs.length} of ${r.metadataFieldsCompared} fields`);
+  lines.push('');
+  lines.push('Pages:');
+  const differing = r.pages.filter((page) => page.status !== 'same');
+  if (!differing.length) lines.push('  Every page matches in size, rotation and text.');
+  for (const page of differing) {
+    const parts: string[] = [];
+    if (page.status === 'only-first') parts.push('only in the first PDF');
+    else if (page.status === 'only-second') parts.push('only in the second PDF');
+    if (page.geometryDiffs.length) parts.push(page.geometryDiffs.join('; '));
+    if (page.text === 'different') parts.push(`text differs (${page.firstTextChars} → ${page.secondTextChars} characters)`);
+    lines.push(`  Page ${page.page}: ${parts.join(' · ')}`);
+  }
+  lines.push('');
+  lines.push('Document information:');
+  if (!r.metadataDiffs.length) lines.push(`  All ${r.metadataFieldsCompared} fields match.`);
+  for (const diff of r.metadataDiffs) lines.push(`  ${diff.field}: "${diff.first || '(not set)'}" → "${diff.second || '(not set)'}"`);
+  lines.push('');
+  lines.push(`Compared: page count, each page's width, height and rotation, ${r.metadataFieldsCompared} document-information fields (Title, Author, Subject, Keywords, Creator, Producer, Created, Modified) and each page's text.`);
+  lines.push(r.textNote);
+  lines.push('Nothing was uploaded and neither PDF was changed.');
+  return lines.join('\n');
 }
 
 const PdfPageComparisonTool: React.FC = () => {
+  const job = usePdfJob();
   const [first, setFirst] = useState<File | null>(null);
   const [second, setSecond] = useState<File | null>(null);
-  const [result, setResult] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
-  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
-
+  const [result, setResult] = useState<CompareResult | null>(null);
+  const [names, setNames] = useState({ first: '', second: '' });
   const pick = (which: 'first' | 'second', next: File | undefined) => {
-    setError(''); setResult('');
+    job.reset(); setResult(null);
     if (!next) { if (which === 'first') setFirst(null); else setSecond(null); return; }
-    if (next.size > MAX_FILE_BYTES) { setError('Use PDFs smaller than 50 MB.'); return; }
-    if (next.type !== 'application/pdf' && !next.name.toLowerCase().endsWith('.pdf')) { setError('Choose PDF files only.'); return; }
+    if (next.size > MAX_FILE_BYTES) { job.setError(`"${next.name}" is larger than 50 MB. Use PDFs smaller than 50 MB.`); return; }
+    if (next.type !== 'application/pdf' && !next.name.toLowerCase().endsWith('.pdf')) { job.setError(`"${next.name}" is not a PDF. Choose PDF files only.`); return; }
     if (which === 'first') setFirst(next); else setSecond(next);
   };
 
-  const run = async () => {
-    if (!first || !second) { setError('Choose both PDF files first.'); return; }
-    setBusy(true); setError(''); setResult('');
-    setOpStatus('running');
-    setOpProgress({ stage: 'Reading both PDFs', percent: null, detail: `${first.name} and ${second.name}`, fileIndex: 1, fileTotal: 2, fileName: first.name });
-    try {
-      const [a, b] = await Promise.all([readPdfSummary(first), readPdfSummary(second)]);
-      setOpProgress({ stage: 'Comparing page structure and metadata', percent: 80, detail: `${a.pages.length} pages vs ${b.pages.length} pages` });
-      setResult(`First: ${first.name}\nSecond: ${second.name}\n\n${comparePdfStructure(a, b)}`);
-      setOpStatus('success');
-      setOpProgress({ stage: 'Comparison ready', percent: 100, detail: 'Report is ready to copy or download' });
-    } catch (caught) {
-      setError(caught instanceof Error ? `Could not compare these PDFs: ${caught.message}` : 'Could not compare these PDFs.');
-      setOpStatus('error');
-      setOpProgress({ stage: 'Comparison failed', percent: null, detail: caught instanceof Error ? caught.message : 'Could not compare these PDFs.' });
-    } finally {
-      setBusy(false);
-    }
-  };
+  const compare = async () => {
+    if (job.busy) return;
+    if (!first || !second) { job.setError('Choose both PDF files first.'); return; }
+    const a = first; const b = second;
+    setResult(null);
+    const res = await job.run(async (ctx) => {
+      ctx.setProgress(2, 'Reading both files…');
+      const [firstBytes, secondBytes] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
+      return runPdfJob('comparePdfDocuments', { first: firstBytes, second: secondBytes }, { signal: ctx.signal, onProgress: ctx.onProgress });
+    });
+    if (!res) return;
+    setResult(res); setNames({ first: a.name, second: b.name });
+    job.setStatus(`Compared ${res.pages.length} page position${res.pages.length === 1 ? '' : 's'}: ${res.identicalPages} identical, ${res.pages.length - res.identicalPages} with differences. Neither PDF was changed.`);  };
 
-  const reset = () => { setFirst(null); setSecond(null); setResult(''); setError(''); };
+  const swap = () => { job.reset(); setResult(null); setFirst(second); setSecond(first); };
+  const reset = () => { job.reset(); setFirst(null); setSecond(null); setResult(null); };
+
+  const card = (which: 'first' | 'second', file: File | null) => (
+    <div>
+      <FileDropzone
+        inputId={which === 'first' ? 'pdf-compare-first' : 'pdf-compare-second'}
+        label={which === 'first' ? 'First PDF (original)' : 'Second PDF (changed)'}
+        accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact disabled={job.busy}
+        onFiles={([next]) => pick(which, next)}
+      />
+      <p className="mt-1 break-all text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'No file chosen yet.'}</p>
+    </div>
+  );
+
+  const report = useMemo(() => (result ? comparisonReport(result, names.first, names.second) : ''), [result, names]);
 
   return (
-    <div className={PANEL}>
+    <Panel>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <FileDropzone inputId="pdf-compare-first" label="First PDF" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick('first', next)} />
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{first ? `${first.name} · ${formatBytes(first.size)}` : 'Choose a PDF.'}</p>
-        </div>
-        <div>
-          <FileDropzone inputId="pdf-compare-second" label="Second PDF" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick('second', next)} />
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{second ? `${second.name} · ${formatBytes(second.size)}` : 'Choose a PDF.'}</p>
-        </div>
+        {card('first', first)}
+        {card('second', second)}
       </div>
-      {opProgress && (
-        <ProcessingProgress
-          data={opProgress}
-          status={opStatus}
-          title={opStatus === 'running' ? 'Comparing PDFs' : opStatus === 'success' ? 'Comparison ready' : 'Comparison failed'}
-          delayMs={200}
-        />
-      )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
-        <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
+        <button type="button" className={BTN} onClick={compare} disabled={job.busy} data-action="primary">
+          <Upload className="h-3.5 w-3.5" /> {job.busy ? 'Comparing…' : 'Compare PDFs'}
+        </button>
+        <button type="button" className={BTN2} onClick={swap} disabled={job.busy || (!first && !second)}><RefreshCw className="h-3.5 w-3.5" /> Swap</button>
+        <button type="button" className={BTN2} onClick={reset} disabled={job.busy}>Reset</button>
       </div>
-      {error && <ErrorNote>{error}</ErrorNote>}
-      <OutputBlock value={result} label="Comparison" filename="pdf-comparison.txt" />
-    </div>
+      {job.busy && <PdfJobProgress job={job} label="PDF comparison" />}
+      <PdfJobError message={job.error} />
+      <PdfJobCancelled visible={job.cancelled}>Cancelled. Nothing was compared or changed.</PdfJobCancelled>
+      <PdfJobStatus message={job.busy ? '' : job.status} />
+      {result && !job.busy && (
+        <section
+          aria-label="Comparison result"
+          data-identical-pages={result.identicalPages}
+          data-differing-pages={result.pages.length - result.identicalPages}
+          data-text-compared={String(result.textCompared)}
+          className="space-y-3 rounded-xl border border-slate-200 p-4 text-xs dark:border-white/10"
+        >
+          <div>
+            <span className={LABEL}>Result</span>
+            <p className="text-lg font-bold text-slate-900 dark:text-white">
+              {result.pages.length - result.identicalPages === 0 && result.metadataDiffs.length === 0
+                ? 'No differences found'
+                : `${result.pages.length - result.identicalPages} page position${result.pages.length - result.identicalPages === 1 ? '' : 's'} differ · ${result.metadataDiffs.length} metadata field${result.metadataDiffs.length === 1 ? '' : 's'} differ`}
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {([
+              ['Pages (first vs second)', `${result.firstPages} vs ${result.secondPages}`],
+              ['Identical pages', String(result.identicalPages)],
+              ['Page size/rotation differences', String(result.geometryDifferingPages)],
+              ['Text differences', result.textCompared ? String(result.textDifferingPages) : 'Not compared'],
+              ['Metadata differences', `${result.metadataDiffs.length} of ${result.metadataFieldsCompared}`],
+              ['PDF version', `${result.firstVersion} vs ${result.secondVersion}`],
+            ] as [string, string][]).map(([label, value]) => (
+              <div key={label} className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-white/5">
+                <dt className="text-[11px] text-slate-500 dark:text-slate-400">{label}</dt>
+                <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <span className={LABEL}>Pages</span>
+            {result.pages.every((page) => page.status === 'same') ? (
+              <p className="text-slate-600 dark:text-slate-300">Every page matches in size, rotation and text.</p>
+            ) : (
+              <ul className="space-y-1 text-slate-700 dark:text-slate-200">
+                {result.pages.filter((page) => page.status !== 'same').map((page) => (
+                  <li key={page.page} className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-semibold">Page {page.page}</span>
+                    {page.status === 'only-first' && <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] text-rose-600 dark:text-rose-400">only in the first PDF</span>}
+                    {page.status === 'only-second' && <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] text-sky-600 dark:text-sky-400">only in the second PDF</span>}
+                    {page.geometryDiffs.map((diff) => (
+                      <span key={diff} className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-400">{diff}</span>
+                    ))}
+                    {page.text === 'different' && (
+                      <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] text-violet-700 dark:text-violet-300">text differs ({page.firstTextChars} → {page.secondTextChars} characters)</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <span className={LABEL}>Document information</span>
+            {result.metadataDiffs.length === 0 ? (
+              <p className="text-slate-600 dark:text-slate-300">All {result.metadataFieldsCompared} fields match (Title, Author, Subject, Keywords, Creator, Producer, Created, Modified).</p>
+            ) : (
+              <ul className="space-y-1 text-slate-700 dark:text-slate-200">
+                {result.metadataDiffs.map((diff) => (
+                  <li key={diff.field} className="break-words [overflow-wrap:anywhere]">
+                    <span className="font-semibold">{diff.field}:</span> “{diff.first || 'not set'}” → “{diff.second || 'not set'}”
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="leading-5 text-slate-500 dark:text-slate-400">
+            Compared: page count, each page’s width, height and rotation, {result.metadataFieldsCompared} document-information fields, and each page’s text. {result.textNote}
+          </p>
+        </section>
+      )}
+      <OutputBlock value={result && !job.busy ? report : ''} label="Text report" filename="pdf-comparison.txt" />
+      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
+        Compares two PDFs page by page for structure, metadata and text. It does not compare images, fonts, vector graphics, layout positions or rendered appearance, and neither file is uploaded or changed.
+      </p>
+    </Panel>
   );
 };
 
 /* ------------------------- PDF blank page detector ------------------------ */
 
 const PdfBlankPageDetectorTool: React.FC = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [result, setResult] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
-  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
-
-  const pick = (next: File | undefined) => {
-    setError(''); setResult('');
-    if (!next) { setFile(null); return; }
-    if (next.size > MAX_FILE_BYTES) { setError('Use a PDF smaller than 50 MB.'); setFile(null); return; }
-    if (next.type !== 'application/pdf' && !next.name.toLowerCase().endsWith('.pdf')) { setError('Choose a PDF file.'); setFile(null); return; }
-    setFile(next);
+  const job = usePdfJob();
+  const [result, setResult] = useState<{ name: string; size: number; scan: BlankPagesResult } | null>(null);
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    job.reset();
+    setResult(null);
+    // Runs in the shared PDF worker with pdf.js; the file never leaves this device.
+    const scan = await job.run(async (ctx) => {
+      ctx.setProgress(3, 'Reading the PDF…');
+      const bytes = await file.arrayBuffer();
+      return runPdfJob('detectBlankPages', { bytes }, { signal: ctx.signal, onProgress: ctx.onProgress });
+    });
+    if (scan) setResult({ name: file.name, size: file.size, scan });
   };
 
-  const run = async () => {
-    if (!file) { setError('Choose a PDF file first.'); return; }
-    setBusy(true); setError(''); setResult('');
-    setOpStatus('running');
-    setOpProgress({ stage: 'Loading PDF', percent: null, detail: file.name });
-    try {
-      const [pdfjsLib, workerAsset] = await Promise.all([
-        import('pdfjs-dist'),
-        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-      ]);
-      pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
-      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-      const total = pdf.numPages;
-      const limit = Math.min(total, 100);
-      const imageOps = new Set([
-        pdfjsLib.OPS.paintImageXObject,
-        pdfjsLib.OPS.paintInlineImageXObject,
-        pdfjsLib.OPS.paintImageMaskXObject,
-      ].filter((value) => typeof value === 'number'));
-      const blank: number[] = [];
-      const imageOnly: number[] = [];
-      const textPages: number[] = [];
-      setOpProgress({ stage: 'Scanning pages for blank content', percent: 0, page: 1, pageTotal: total, detail: file.name });
-      for (let pageNumber = 1; pageNumber <= limit; pageNumber += 1) {
-        if (pageNumber === 1 || pageNumber % 5 === 0 || pageNumber === limit) {
-          setOpProgress({
-            stage: 'Scanning pages for blank content',
-            percent: Math.min(95, Math.round(((pageNumber - 1) / Math.max(1, limit)) * 95)),
-            page: pageNumber,
-            pageTotal: total,
-            detail: file.name,
-          });
-        }
-        const page = await pdf.getPage(pageNumber);
-        const content = await page.getTextContent();
-        const textLength = content.items.map((item) => ('str' in item ? item.str : '')).join('').replace(/\s+/g, '').length;
-        const operators = await page.getOperatorList();
-        const imageCount = operators.fnArray.reduce((count: number, fn: number) => count + (imageOps.has(fn) ? 1 : 0), 0);
-        const kind = classifyPdfPage(textLength, imageCount);
-        if (kind === 'likely-blank') blank.push(pageNumber);
-        else if (kind === 'image-only') imageOnly.push(pageNumber);
-        else textPages.push(pageNumber);
-      }
-      pdf.destroy();
-      const lines = [
-        `Pages checked: ${limit} of ${total}`,
-        `Likely blank: ${blank.length ? blank.join(', ') : 'none'}`,
-        `Image-only (not blank): ${imageOnly.length ? imageOnly.join(', ') : 'none'}`,
-        `Pages with text: ${textPages.length}`,
-        '',
-        'A page is marked likely blank when it has no selectable text and no image drawing operation. Scanned pages are not OCRed. Check the PDF visually before deleting pages.',
-      ];
-      if (total > limit) lines.push(`Only the first ${limit} pages were checked.`);
-      setResult(lines.join('\n'));
-      setOpStatus('success');
-      setOpProgress({ stage: 'Blank page scan complete', percent: 100, page: limit, pageTotal: total, detail: `${blank.length} likely blank page(s) found` });
-    } catch (caught) {
-      setError(caught instanceof Error ? `Could not scan this PDF: ${caught.message}` : 'Could not scan this PDF.');
-      setOpStatus('error');
-      setOpProgress({ stage: 'Scan failed', percent: null, detail: caught instanceof Error ? caught.message : 'Could not scan this PDF.' });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const reset = () => { setFile(null); setResult(''); setError(''); };
-
+  const scan = result?.scan;
   return (
-    <div className={PANEL}>
-      <div>
-        <FileDropzone inputId="pdf-blank-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
-        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The file stays on your device. Nothing is uploaded.'}</p>
-      </div>
-      {opProgress && (
-        <ProcessingProgress
-          data={opProgress}
-          status={opStatus}
-          title={opStatus === 'running' ? 'Scanning PDF pages' : opStatus === 'success' ? 'Scan complete' : 'Scan failed'}
-          delayMs={200}
-        />
+    <Panel>
+      <FileDropzone inputId="pdf-blank-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact disabled={job.busy} onFiles={([file]) => onFile(file)} />
+      {job.busy && <PdfJobProgress job={job} label="Blank page scan" />}
+      <PdfJobError message={job.error} />
+      <PdfJobCancelled visible={job.cancelled}>Cancelled. Nothing was saved and your original PDF was not changed.</PdfJobCancelled>
+      {scan && result && !job.busy && (
+        <section
+          aria-label="Blank page scan result"
+          data-blank-pages={JSON.stringify(scan.blankPages)}
+          data-pages-checked={scan.pagesChecked}
+          className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10"
+        >
+          <div>
+            <span className={LABEL}>Likely blank pages</span>
+            {scan.blankPages.length ? (
+              <>
+                <p className="text-4xl font-bold nova-accent-text" data-blank-count={scan.blankPages.length}>{scan.blankPages.length}</p>
+                <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100">Likely blank: {scan.blankPages.map((page) => `Page ${page}`).join(', ')}</p>
+              </>
+            ) : (
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No pages look blank.</p>
+            )}
+            <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">{result.name} · {formatBytes(result.size)}</p>
+          </div>
+          <dl className="divide-y divide-slate-100 text-xs dark:divide-white/5">
+            {([
+              ['Pages checked', `${scan.pagesChecked} of ${scan.totalPages}${scan.truncated ? ` (only the first ${scan.pagesChecked} pages were scanned)` : ''}`],
+              ['Likely blank', pageList(scan.blankPages)],
+              ['Image-only pages (not blank)', pageList(scan.imageOnlyPages)],
+              ['Drawing-only pages (not blank)', pageList(scan.drawingOnlyPages)],
+              ['Pages with selectable text', String(scan.textPageCount)],
+            ] as [string, string][]).map(([label, value]) => (
+              <div key={label} className="flex flex-wrap justify-between gap-2 py-2">
+                <dt className="font-semibold text-slate-500 dark:text-slate-400">{label}</dt>
+                <dd className="break-words text-right text-slate-800 dark:text-slate-100 [overflow-wrap:anywhere]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
+            A page is marked likely blank when it has no selectable text, no images and no vector drawing commands. Scanned pages count as image pages, and a page that only draws a background shape is listed as drawing-only, not blank. Pages are never removed or changed — preview any page before removing it, for example with PDF Page Deleter.
+          </p>
+        </section>
       )}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Scanning…' : 'Run tool'}</button>
-        <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
-      </div>
-      {error && <ErrorNote>{error}</ErrorNote>}
-      <OutputBlock value={result} label="Blank page report" filename="pdf-blank-pages.txt" />
-    </div>
-  );
+      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
+        Scans every page for text, images and vector drawings and reports pages where nothing is drawn. This is a heuristic check: scanned pages are not OCRed and nothing is deleted. Read locally in your browser; the file is not uploaded and is never changed.
+      </p>
+    </Panel>  );
 };
 
 /* --------------------------- Sprite sheet generator ----------------------- */

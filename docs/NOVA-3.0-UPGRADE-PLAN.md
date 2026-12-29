@@ -2,6 +2,14 @@
 
 Generated: 2026-12-18
 
+> **Status update (2026-12-27).** This plan is kept as written on 2026-12-18. Its browser-testing
+> figures ("36 PASS, 295 PARTIAL") are superseded: every registered tool now has its own browser QA
+> case and the final canonical run is **331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED**, including
+> **162/162 Kit/Lab** tools. The final production build exits 0 and the local SEO audit passes
+> (412 sitemap URLs, 420 pages, 421 `.html` files including the Google site-verification file).
+> Production deployment, Git history and Google Search Console indexing remain unverified.
+> See `docs/NOVA-3.0-TEST-REPORT.md`.
+
 ## Goal
 
 Improve the existing NOVA Tools platform without replacing working tools, adding fake processing, or duplicating tools that already exist. Work is split into small, reversible stages. The rollback point is the Git tag `pre-nova-3.0-upgrade` at commit `587442f`.
@@ -18,7 +26,7 @@ Improve the existing NOVA Tools platform without replacing working tools, adding
 | F | Ask NOVA, Workspace, Flow and Quick Actions | Not changed | Existing implementations were preserved. | Further upgrades need separate scoped work and browser tests. |
 | G | Add about 30 new tools | Partial | Added 11 genuinely missing tools. Documented 19 proposals that already exist or overlap existing tools. | Add only new, non-duplicate tools after checking the registry. |
 | H | Performance, privacy, accessibility and SEO | Partial | New tools load in a separate lazy chunk; PDF and image libraries load on demand; SEO build verifier passes for 331 tools; reduced-motion check added; dependency audit has 0 vulnerabilities. | Browser performance profiling, mobile screenshots and a full accessibility audit. |
-| I | Full regression testing | Partial | Typecheck, registry audit, unit tests, production build, sitemap and SEO verification pass. Browser QA passed for the 11 new tools, 11 fixed older tools and the Live Code Playground under the production CSP, including a 375 px overflow check. QA report: 36 PASS, 295 PARTIAL, 0 FAIL. | Browser interaction QA for the remaining 138 route-verified tools and the 2 PDF tools awaiting a browser file test. |
+| I | Full regression testing | Partial | Typecheck, registry audit, unit tests, production build, sitemap and SEO verification pass. Browser QA passed for the 11 new tools, 11 fixed older tools and the Live Code Playground under the production CSP, including a 375 px overflow check. QA report at that date: 36 PASS, 295 PARTIAL, 0 FAIL (superseded 2026-12-27: 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED). | Browser interaction QA for the remaining 138 route-verified tools and the 2 PDF tools awaiting a browser file test. |
 | J | Production release and final report | Blocked | Production build is ready in `dist/`. | Deployment needs the owner’s Vercel/GitHub credentials. No deployment was claimed. |
 
 ## New tools added

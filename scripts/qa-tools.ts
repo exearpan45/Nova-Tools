@@ -19,7 +19,7 @@
  * first, then point QA_BASE_URL at that server.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium, type Page } from 'playwright';
@@ -32,9 +32,19 @@ type Status = 'PASS' | 'PARTIAL' | 'FAIL' | 'NOT TESTED';
 const BASE_URL = (process.env.QA_BASE_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const LIMIT = Number(process.env.QA_LIMIT || 0);
 const ONLY_SLUG = process.env.QA_SLUG || '';
+const ONLY_SLUGS = (process.env.QA_SLUGS || '').split(',').map((slug) => slug.trim()).filter(Boolean);
 const ONLY_SUITE = process.env.QA_SUITE || '';
 const OUT_DIR = resolve('qa');
 const PUBLIC_SUMMARY = resolve('public/qa/tool-qa-summary.json');
+/**
+ * A filtered run (QA_SLUG, QA_SLUGS, QA_SUITE or QA_LIMIT) only covers part of
+ * the registry, so it must not overwrite the full canonical report. Set
+ * QA_REPORT_DIR to keep its output somewhere else.
+ */
+const REPORT_DIR = process.env.QA_REPORT_DIR ? resolve(process.env.QA_REPORT_DIR) : OUT_DIR;
+const SUMMARY_FILE = process.env.QA_REPORT_DIR
+  ? resolve(process.env.QA_REPORT_DIR, 'tool-qa-summary.json')
+  : PUBLIC_SUMMARY;
 
 const CASES = new Map(QA_CASES.map((item) => [item.slug, item]));
 
@@ -56,6 +66,28 @@ interface ToolResult {
   detail: string;
   consoleErrors: string[];
   durationMs: number;
+  /** Page URL and retained screenshot for anything that did not pass. */
+  url?: string;
+  screenshot?: string;
+}
+
+
+/**
+ * Launch the QA browser. The bundled Playwright Chromium is preferred; when it
+ * is not installed (for example on a lean workspace image) fall back to the
+ * system Chromium headless shell, or to QA_CHROMIUM_PATH when it is set.
+ */
+async function launchBrowser() {
+  const explicit = process.env.QA_CHROMIUM_PATH;
+  const systemShell = '/usr/lib/chromium/chromium-headless-shell';
+  if (explicit) return chromium.launch({ headless: true, executablePath: explicit });
+  try {
+    return await chromium.launch({ headless: true });
+  } catch (error) {
+    if (!existsSync(systemShell)) throw error;
+    console.warn(`QA: bundled Playwright browser unavailable, using ${systemShell}`);
+    return chromium.launch({ headless: true, executablePath: systemShell });
+  }
 }
 
 async function makeFixtures(): Promise<QaFixtures> {
@@ -91,6 +123,7 @@ async function makeFixtures(): Promise<QaFixtures> {
 function toolFilter(): typeof TOOLS_DATA {
   let tools = TOOLS_DATA;
   if (ONLY_SLUG) tools = tools.filter((tool) => tool.slug === ONLY_SLUG);
+  if (ONLY_SLUGS.length) tools = tools.filter((tool) => ONLY_SLUGS.includes(tool.slug));
   if (ONLY_SUITE) tools = tools.filter((tool) => tool.suite === ONLY_SUITE);
   if (LIMIT > 0) tools = tools.slice(0, LIMIT);
   return tools;
@@ -134,7 +167,8 @@ async function checkTool(
   };
 
   try {
-    const response = await page.goto(`${BASE_URL}/tools/${tool.slug}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    result.url = `${BASE_URL}/tools/${tool.slug}`;
+    const response = await page.goto(result.url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     result.checks.route = Boolean(response && response.ok());
 
     const wrapper = `[data-tool-slug="${tool.slug}"]`;
@@ -187,6 +221,23 @@ async function checkTool(
     result.detail = error instanceof Error ? error.message.slice(0, 200) : 'Unknown failure';
     result.status = 'FAIL';
   } finally {
+    // Evidence for anything that did not pass: a screenshot next to the report.
+    // Focused runs use their own QA_REPORT_DIR, so the canonical qa/ folder is
+    // only touched by a full run.
+    try {
+      const evidenceDir = resolve(REPORT_DIR, 'evidence');
+      const shot = resolve(evidenceDir, `${tool.slug}.png`);
+      if (result.status !== 'PASS') {
+        mkdirSync(evidenceDir, { recursive: true });
+        await page.screenshot({ path: shot });
+        result.screenshot = `evidence/${tool.slug}.png`;
+      } else {
+        // A passing tool must not keep a screenshot from an earlier failing run.
+        rmSync(shot, { force: true });
+      }
+    } catch {
+      /* a screenshot failure must not hide the QA result */
+    }
     page.off('console', onConsole);
     page.off('pageerror', onPageError);
     result.durationMs = Date.now() - startedAt;
@@ -199,7 +250,7 @@ async function main() {
   const tools = toolFilter();
   const allTools = TOOLS_DATA.length;
   const fixtures = await makeFixtures();
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const results: ToolResult[] = [];
@@ -240,8 +291,8 @@ async function main() {
     notTested,
   };
 
-  mkdirSync(OUT_DIR, { recursive: true });
-  writeFileSync(resolve(OUT_DIR, 'tool-qa-report.json'), JSON.stringify(report, null, 2));
+  mkdirSync(REPORT_DIR, { recursive: true });
+  writeFileSync(resolve(REPORT_DIR, 'tool-qa-report.json'), JSON.stringify(report, null, 2));
 
   const summary = {
     generatedAt: report.generatedAt,
@@ -249,10 +300,13 @@ async function main() {
     counts,
     failures: results.filter((item) => item.status === 'FAIL'),
     partialTools: results.filter((item) => item.status === 'PARTIAL').map((item) => item.slug),
+    evidence: results
+      .filter((item) => item.screenshot)
+      .map((item) => ({ slug: item.slug, status: item.status, screenshot: item.screenshot })),
     notTestedSlugs: notTested.map((item) => item.slug),
   };
   mkdirSync(resolve('public/qa'), { recursive: true });
-  writeFileSync(PUBLIC_SUMMARY, JSON.stringify(summary, null, 2));
+  writeFileSync(SUMMARY_FILE, JSON.stringify(summary, null, 2));
 
   console.log('\nQA summary:', counts);
   if (counts.fail > 0) {

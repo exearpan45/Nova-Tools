@@ -2,7 +2,7 @@
  * Developer codec checks: JSON, Base64, URL, hashes and JWT.
  * Run: npx tsx scripts/test-dev-codecs.ts
  */
-import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, hashText, validateJson } from '../src/utils/devCodecs';
+import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson, formatSql, hashText, validateJson } from '../src/utils/devCodecs';
 
 let failures = 0;
 const check = async (label: string, run: () => Promise<void> | void) => {
@@ -115,6 +115,22 @@ await check('JWT decoder reads header, payload and expiry warning', () => {
 await check('JWT decoder rejects a malformed token', () => {
   const result = decodeJwt('abc');
   if (!result.error) throw new Error('expected an error');
+});
+
+await check('SQL formatter puts clauses on new lines with single spaces', () => {
+  equal(formatSql('select id from users where id=1'), 'SELECT id\nFROM users\nWHERE id=1');
+});
+
+await check('SQL formatter keeps words that contain "s" intact', () => {
+  // Regression: the clause pattern once used "\s" in a template literal, which
+  // became a literal "s" and ate the s in "users" / "status".
+  equal(formatSql('select status from users where status = 1'), 'SELECT status\nFROM users\nWHERE status = 1');
+});
+
+await check('SQL formatter handles joins and leaves no trailing spaces', () => {
+  const formatted = formatSql('select u.id, o.total from users u left join orders o on o.user_id = u.id order by o.total');
+  equal(formatted, 'SELECT u.id, o.total\nFROM users u\nLEFT JOIN orders o\nON o.user_id = u.id\nORDER BY o.total');
+  if (/[ \t]$/m.test(formatted)) throw new Error('expected no trailing spaces');
 });
 
 if (failures > 0) {

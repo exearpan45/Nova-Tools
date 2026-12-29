@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T07:34:37.233Z",
+  "generatedAt": "2026-12-29T15:18:17.731Z",
   "upgrade": "NOVA Tools — Premium Experience 2.0",
   "source": "public/registry/tools.json",
   "method": {
@@ -10,44 +10,43 @@
   },
   "totals": {
     "toolsAudited": 331,
-    "suites": 14,
+    "suites": 13,
     "toolsWithDetectedInput": 331,
     "toolsWithDetectedOutput": 331,
-    "toolsWhoseImplementationFileUsesSharedResultComponents": 62,
+    "toolsWhoseImplementationFileUsesSharedResultComponents": 11,
     "confirmedFixes": 0,
     "needsIndividualReview": 0
   },
   "categories": {
-    "calculator": 99,
-    "conversion": 48,
-    "specialized": 5,
+    "calculator": 100,
+    "conversion": 42,
+    "specialized": 7,
     "qr": 1,
     "text": 42,
     "developer": 77,
-    "image": 27,
-    "pdf-document": 22,
+    "image": 30,
+    "pdf-document": 25,
     "file-utility": 2,
-    "productivity": 8
+    "productivity": 5
   },
   "suites": {
-    "calculators": 39,
-    "utility": 6,
-    "security": 5,
-    "web": 5,
-    "text": 16,
-    "developer": 37,
-    "image": 27,
-    "pdf": 22,
-    "student": 32,
+    "calculators": 51,
+    "utility": 16,
+    "security": 9,
+    "web": 7,
+    "text": 27,
+    "developer": 41,
+    "image": 30,
+    "pdf": 25,
+    "student": 34,
     "design": 5,
     "data": 17,
     "writing": 3,
-    "everyday": 51,
     "kit": 66
   },
   "qaCoverage": {
-    "pass": 36,
-    "partial": 295,
+    "pass": 331,
+    "partial": 0,
     "fail": 0,
     "note": "Partial means the route and basic rendering were checked, but the full input → output → copy/download workflow still needs individual browser verification. It is not a confirmed bug."
   },
@@ -206,7 +205,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -231,7 +230,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -261,7 +260,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -291,7 +290,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -307,6 +306,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value"
       ],
@@ -319,9 +319,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -337,6 +338,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "image-or-canvas-preview"
       ],
@@ -350,7 +352,7 @@
         "error-state"
       ],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -366,6 +368,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -397,6 +400,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -412,7 +416,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -428,6 +432,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -455,7 +460,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -476,7 +480,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -490,7 +495,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -511,9 +515,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -538,7 +543,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -550,7 +555,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -571,7 +575,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -585,7 +590,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -606,7 +610,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -624,6 +629,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -639,7 +645,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -651,7 +657,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -672,9 +677,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -686,7 +692,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -706,7 +711,9 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
+      "statePatterns": [
+        "loading-state"
+      ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
@@ -719,7 +726,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -739,7 +745,9 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
+      "statePatterns": [
+        "loading-state"
+      ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
@@ -752,8 +760,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -783,8 +791,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -802,7 +810,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -818,6 +826,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -833,7 +842,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -849,6 +858,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -864,7 +874,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -876,7 +886,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -897,9 +906,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -924,7 +934,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -949,7 +959,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -965,6 +975,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel"
       ],
       "actionPatterns": [
@@ -973,7 +984,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -985,7 +996,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1006,7 +1016,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1024,6 +1035,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value",
         "computed-result-value"
@@ -1064,7 +1076,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1094,7 +1106,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1110,6 +1122,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1125,7 +1138,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1141,6 +1154,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1156,7 +1170,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1172,6 +1186,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1187,7 +1202,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1203,6 +1218,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1218,7 +1234,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1234,6 +1250,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1249,7 +1266,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1265,6 +1282,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1296,6 +1314,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1311,7 +1330,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1327,6 +1346,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -1342,7 +1362,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1354,7 +1374,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1375,9 +1394,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1389,7 +1409,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1410,9 +1429,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1424,7 +1444,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1445,9 +1464,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1459,7 +1479,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1480,9 +1499,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1494,7 +1514,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1515,7 +1534,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1529,7 +1549,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1550,7 +1569,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1564,7 +1584,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1585,9 +1604,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1599,7 +1619,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1620,9 +1639,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1634,7 +1654,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1655,9 +1674,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1669,7 +1689,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1690,9 +1709,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1704,7 +1724,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1725,9 +1744,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1739,7 +1759,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1760,7 +1779,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1774,8 +1794,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1793,7 +1813,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1805,8 +1825,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1824,7 +1844,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1836,8 +1856,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1855,7 +1875,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1867,8 +1887,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1886,7 +1906,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1898,8 +1918,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1917,7 +1937,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1929,8 +1949,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1948,7 +1968,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1960,8 +1980,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -1979,7 +1999,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -1995,6 +2015,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value"
       ],
@@ -2007,9 +2028,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2025,6 +2047,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value"
       ],
@@ -2037,9 +2060,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2055,6 +2079,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value"
       ],
@@ -2067,9 +2092,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2085,6 +2111,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value"
       ],
@@ -2097,9 +2124,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2115,6 +2143,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel"
       ],
       "actionPatterns": [
@@ -2123,7 +2152,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2139,6 +2168,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel"
       ],
       "actionPatterns": [
@@ -2147,7 +2177,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2163,6 +2193,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel"
       ],
       "actionPatterns": [
@@ -2171,7 +2202,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2187,6 +2218,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel"
       ],
       "actionPatterns": [
@@ -2195,7 +2227,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2220,7 +2252,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2245,7 +2277,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2270,7 +2302,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2295,7 +2327,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2320,7 +2352,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2336,6 +2368,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "image-or-canvas-preview"
       ],
@@ -2349,7 +2382,7 @@
         "error-state"
       ],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2365,6 +2398,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "image-or-canvas-preview"
       ],
@@ -2394,6 +2428,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "image-or-canvas-preview"
       ],
@@ -2423,6 +2458,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "image-or-canvas-preview"
       ],
@@ -2448,7 +2484,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2468,8 +2503,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2481,7 +2518,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2501,8 +2537,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2514,7 +2552,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2534,8 +2571,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2547,7 +2586,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2567,8 +2605,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2580,7 +2620,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2600,8 +2639,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2613,7 +2654,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2633,8 +2673,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2646,7 +2688,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2666,8 +2707,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2679,7 +2722,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2699,8 +2741,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2712,7 +2756,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2732,8 +2775,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2745,7 +2790,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2765,8 +2809,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2778,7 +2824,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2798,8 +2843,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2811,7 +2858,6 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2831,8 +2877,10 @@
         "alert-region",
         "error-state"
       ],
-      "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [
+        "loading-state"
+      ],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2844,8 +2892,8 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "file-picker",
-        "form-fields"
+        "form-fields",
+        "drag-and-drop"
       ],
       "outputPatterns": [
         "image-or-canvas-preview"
@@ -2863,7 +2911,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2893,7 +2941,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2947,7 +2995,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2963,6 +3011,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "computed-result-value"
       ],
@@ -2978,7 +3027,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -2990,7 +3039,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3011,9 +3059,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3025,7 +3074,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3046,9 +3094,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3060,7 +3109,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3081,9 +3129,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3095,7 +3144,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3116,9 +3164,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3143,7 +3192,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3168,7 +3217,7 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3230,7 +3279,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3251,7 +3299,8 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3265,7 +3314,6 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
-        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3286,9 +3334,10 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3304,6 +3353,7 @@
         "form-fields"
       ],
       "outputPatterns": [
+        "marked-output",
         "pre-or-result-panel",
         "prominent-result-value",
         "computed-result-value"
@@ -3320,7 +3370,7 @@
       "statePatterns": [
         "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -3345,24 +3395,25 @@
       ],
       "errorPatterns": [],
       "statePatterns": [],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "sentence-case-converter",
       "name": "Sentence Case Converter",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3371,32 +3422,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "text-repeater",
       "name": "Text Repeater",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3405,32 +3454,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "word-frequency-counter",
       "name": "Word Frequency Counter",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3439,32 +3486,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "line-numbering-tool",
       "name": "Line Numbering Tool",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3473,32 +3518,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "email-extractor",
       "name": "Email Extractor",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3507,32 +3550,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "url-extractor",
       "name": "URL Extractor",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3541,32 +3582,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "remove-punctuation",
       "name": "Remove Punctuation",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3575,32 +3614,31 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "css-minifier",
       "name": "CSS Minifier",
-      "suite": "everyday",
+      "suite": "developer",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3610,31 +3648,32 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "javascript-minifier",
       "name": "JavaScript Minifier",
-      "suite": "everyday",
+      "suite": "developer",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3644,31 +3683,32 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "xml-formatter",
       "name": "XML Formatter",
-      "suite": "everyday",
+      "suite": "developer",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3678,31 +3718,32 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "html-to-text",
       "name": "HTML to Text",
-      "suite": "everyday",
+      "suite": "developer",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -3712,643 +3753,516 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "simple-interest-calculator",
       "name": "Simple Interest Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "compound-interest-calculator",
       "name": "Compound Interest Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "profit-loss-calculator",
       "name": "Profit and Loss Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "average-calculator",
       "name": "Average Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "ratio-calculator",
       "name": "Ratio Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "percentage-change-calculator",
       "name": "Percentage Change Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "prime-number-checker",
       "name": "Prime Number Checker",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "factorial-calculator",
       "name": "Factorial Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "gcd-lcm-calculator",
       "name": "GCD and LCM Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "number-to-words",
       "name": "Number to Words",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "scientific-notation-converter",
       "name": "Scientific Notation Converter",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "calculators",
+      "category": "calculator",
+      "implementationFile": "src/tools/calculatorTools.tsx",
+      "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "working-days-calculator",
       "name": "Working Days Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "pressure-converter",
       "name": "Pressure Converter",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "energy-converter",
       "name": "Energy Converter",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "power-converter",
       "name": "Power Converter",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "angle-converter",
       "name": "Angle Converter",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "frequency-converter",
       "name": "Frequency Converter",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "fuel-economy-converter",
       "name": "Fuel Economy Converter",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "word-density-checker",
       "name": "Word Density Checker",
-      "suite": "everyday",
+      "suite": "text",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -4357,66 +4271,56 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "unit-price-calculator",
       "name": "Unit Price Calculator",
-      "suite": "everyday",
+      "suite": "calculators",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/calculatorTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
-        "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "base64-to-image",
       "name": "Base64 to Image",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "image",
+      "category": "image",
+      "implementationFile": "src/tools/imageTools.tsx",
+      "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "inline-result-panel"
       ],
       "actionPatterns": [
         "copy",
@@ -4426,31 +4330,31 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "favicon-generator",
       "name": "Favicon Generator",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "image",
+      "category": "image",
+      "implementationFile": "src/tools/imageTools.tsx",
+      "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "inline-result-panel"
       ],
       "actionPatterns": [
         "copy",
@@ -4460,31 +4364,31 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "image-metadata-viewer",
       "name": "Image Metadata Viewer",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "image",
+      "category": "image",
+      "implementationFile": "src/tools/imageTools.tsx",
+      "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
         "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "pre-or-result-panel",
+        "image-or-canvas-preview",
+        "inline-result-panel"
       ],
       "actionPatterns": [
         "copy",
@@ -4494,31 +4398,28 @@
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "pdf-page-counter",
       "name": "PDF Page Counter",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "pdf",
+      "category": "pdf-document",
+      "implementationFile": "src/tools/pdfTools.tsx",
+      "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "image-or-canvas-preview"
       ],
       "actionPatterns": [
         "copy",
@@ -4527,32 +4428,29 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "pdf-metadata-viewer",
       "name": "PDF Metadata Viewer",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "pdf",
+      "category": "pdf-document",
+      "implementationFile": "src/tools/pdfTools.tsx",
+      "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "image-or-canvas-preview"
       ],
       "actionPatterns": [
         "copy",
@@ -4561,32 +4459,29 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "pdf-watermark",
       "name": "PDF Watermark Tool",
-      "suite": "everyday",
-      "category": "conversion",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Converted value or text with units and copy action",
+      "suite": "pdf",
+      "category": "pdf-document",
+      "implementationFile": "src/tools/pdfTools.tsx",
+      "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
-        "textarea",
         "form-fields",
-        "input-marker"
+        "drag-and-drop"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "image-or-canvas-preview"
       ],
       "actionPatterns": [
         "copy",
@@ -4595,270 +4490,245 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "world-clock",
       "name": "World Clock",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "countdown-timer",
       "name": "Countdown Timer",
-      "suite": "everyday",
+      "suite": "utility",
       "category": "calculator",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/utilityTools.tsx",
       "recommendedLayout": "Prominent numeric result with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "pin-generator",
       "name": "PIN Generator",
-      "suite": "everyday",
-      "category": "productivity",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Result panel, list or live summary with relevant actions",
+      "suite": "security",
+      "category": "specialized",
+      "implementationFile": "src/tools/securityTools.tsx",
+      "recommendedLayout": "Tool-specific result layout using the shared NOVA result surface",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "username-generator",
       "name": "Username Generator",
-      "suite": "everyday",
-      "category": "productivity",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Result panel, list or live summary with relevant actions",
+      "suite": "security",
+      "category": "specialized",
+      "implementationFile": "src/tools/securityTools.tsx",
+      "recommendedLayout": "Tool-specific result layout using the shared NOVA result surface",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "random-date-generator",
       "name": "Random Date Generator",
-      "suite": "everyday",
-      "category": "productivity",
-      "implementationFile": "src/tools/everydayTools.tsx",
-      "recommendedLayout": "Result panel, list or live summary with relevant actions",
+      "suite": "utility",
+      "category": "conversion",
+      "implementationFile": "src/tools/utilityTools.tsx",
+      "recommendedLayout": "Converted value or text with units and copy action",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "inline-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "sitemap-xml-generator",
       "name": "Sitemap XML Generator",
-      "suite": "everyday",
+      "suite": "web",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/webTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "image-or-canvas-preview"
       ],
       "actionPatterns": [
         "copy",
         "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "utm-builder",
       "name": "UTM Builder",
-      "suite": "everyday",
+      "suite": "web",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/webTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "image-or-canvas-preview"
       ],
       "actionPatterns": [
         "copy",
         "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "rot13-converter",
       "name": "ROT13 Converter",
-      "suite": "everyday",
+      "suite": "text",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -4867,32 +4737,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "morse-code-converter",
       "name": "Morse Code Converter",
-      "suite": "everyday",
+      "suite": "text",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -4901,32 +4769,30 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "binary-text-converter",
       "name": "Binary to Text Converter",
-      "suite": "everyday",
+      "suite": "text",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/textTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -4935,151 +4801,126 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
+        "alert-region"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
+        "empty-guidance"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "hmac-generator",
       "name": "HMAC Generator",
-      "suite": "everyday",
+      "suite": "security",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/securityTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "crc32-checksum",
       "name": "CRC32 Checksum",
-      "suite": "everyday",
+      "suite": "security",
       "category": "developer",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/securityTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "marked-output",
+        "pre-or-result-panel",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
         "alert-region",
-        "shared-error",
         "error-state"
       ],
       "statePatterns": [
         "empty-guidance",
-        "shared-result-container"
+        "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "checklist-maker",
       "name": "Checklist Maker",
-      "suite": "everyday",
+      "suite": "student",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/studentTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
     {
       "slug": "daily-task-planner",
       "name": "Daily Task Planner",
-      "suite": "everyday",
+      "suite": "student",
       "category": "text",
-      "implementationFile": "src/tools/everydayTools.tsx",
+      "implementationFile": "src/tools/studentTools.tsx",
       "recommendedLayout": "Text result with copy and export actions",
       "inputPatterns": [
         "textarea",
-        "form-fields",
-        "input-marker"
+        "form-fields"
       ],
       "outputPatterns": [
-        "shared-result-preview"
+        "prominent-result-value",
+        "computed-result-value"
       ],
       "actionPatterns": [
         "copy",
-        "download",
-        "reset-or-clear",
-        "regenerate-or-refresh"
+        "reset-or-clear"
       ],
-      "errorPatterns": [
-        "alert-region",
-        "shared-error",
-        "error-state"
-      ],
-      "statePatterns": [
-        "empty-guidance",
-        "shared-result-container"
-      ],
-      "qaStatus": "PARTIAL",
+      "errorPatterns": [],
+      "statePatterns": [],
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5097,7 +4938,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5108,13 +4949,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5132,7 +4973,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5143,13 +4984,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5167,7 +5008,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5178,13 +5019,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5202,7 +5043,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5213,13 +5054,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5237,7 +5078,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5248,13 +5089,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5272,7 +5113,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5283,13 +5124,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5307,7 +5148,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5318,13 +5159,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5342,7 +5183,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5353,13 +5194,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5377,7 +5218,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5388,13 +5229,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5412,7 +5253,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5423,13 +5264,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5447,7 +5288,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5458,13 +5299,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5482,7 +5323,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5493,13 +5334,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5517,7 +5358,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5528,13 +5369,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5552,7 +5393,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5563,13 +5404,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5587,7 +5428,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5598,13 +5439,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5622,7 +5463,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5633,13 +5474,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5657,7 +5498,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5668,13 +5509,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5692,7 +5533,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5703,13 +5544,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5727,7 +5568,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5738,13 +5579,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5762,7 +5603,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5773,13 +5614,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5797,7 +5638,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5808,13 +5649,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5832,7 +5673,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5843,13 +5684,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5867,7 +5708,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5878,13 +5719,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5902,7 +5743,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5913,13 +5754,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5937,7 +5778,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5948,13 +5789,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -5972,7 +5813,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -5983,13 +5824,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6007,7 +5848,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6018,13 +5859,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6042,7 +5883,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6053,13 +5894,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6077,7 +5918,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6088,13 +5929,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6112,7 +5953,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6123,13 +5964,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6147,7 +5988,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6158,13 +5999,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6182,7 +6023,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6193,13 +6034,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6217,7 +6058,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6228,13 +6069,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6252,7 +6093,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6263,13 +6104,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6287,7 +6128,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6298,13 +6139,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6322,7 +6163,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6333,13 +6174,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6357,7 +6198,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6368,13 +6209,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6392,7 +6233,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6403,13 +6244,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6427,7 +6268,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6438,13 +6279,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6462,7 +6303,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6473,13 +6314,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6497,7 +6338,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6508,13 +6349,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6532,7 +6373,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6543,13 +6384,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6567,7 +6408,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6578,13 +6419,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6602,7 +6443,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6613,13 +6454,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6637,7 +6478,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6648,13 +6489,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6672,7 +6513,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6683,13 +6524,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6707,7 +6548,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6718,13 +6559,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6742,7 +6583,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6753,13 +6594,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6777,7 +6618,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6788,13 +6629,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6812,7 +6653,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6823,13 +6664,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6847,7 +6688,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6858,13 +6699,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6882,7 +6723,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6893,13 +6734,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6917,7 +6758,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6928,13 +6769,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6952,7 +6793,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6963,13 +6804,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -6987,7 +6828,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -6998,13 +6839,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7022,7 +6863,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7033,13 +6874,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7057,7 +6898,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7068,13 +6909,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7092,7 +6933,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7103,13 +6944,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7127,7 +6968,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7138,13 +6979,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7162,7 +7003,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7173,13 +7014,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7197,7 +7038,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7208,13 +7049,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7232,7 +7073,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7243,13 +7084,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7267,7 +7108,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7278,13 +7119,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7302,7 +7143,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7313,13 +7154,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7337,7 +7178,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7348,13 +7189,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7372,7 +7213,7 @@
         "guided-runner"
       ],
       "outputPatterns": [
-        "marked-output",
+        "shared-result-preview",
         "pre-or-result-panel",
         "guided-runner"
       ],
@@ -7383,13 +7224,13 @@
         "regenerate-or-refresh"
       ],
       "errorPatterns": [
-        "alert-region",
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance"
+        "empty-guidance",
+        "shared-result-container"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7427,7 +7268,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7465,7 +7306,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7503,7 +7344,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7541,7 +7382,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7579,7 +7420,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7617,7 +7458,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7655,7 +7496,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7693,7 +7534,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7731,7 +7572,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7769,7 +7610,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7807,7 +7648,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7845,7 +7686,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7883,7 +7724,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7921,7 +7762,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7959,7 +7800,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -7997,7 +7838,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8035,7 +7876,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8073,7 +7914,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8111,7 +7952,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8149,7 +7990,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8187,7 +8028,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8225,7 +8066,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8263,7 +8104,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8301,7 +8142,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8339,7 +8180,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8377,7 +8218,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8415,7 +8256,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8453,7 +8294,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8491,7 +8332,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8529,7 +8370,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8567,7 +8408,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8605,7 +8446,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8643,7 +8484,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8681,7 +8522,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8719,7 +8560,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8757,7 +8598,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8795,7 +8636,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8833,7 +8674,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8871,7 +8712,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8909,7 +8750,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8947,7 +8788,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -8985,7 +8826,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9023,7 +8864,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9061,7 +8902,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9099,7 +8940,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9137,7 +8978,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9175,7 +9016,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9213,7 +9054,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9251,7 +9092,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9289,7 +9130,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9327,7 +9168,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9365,7 +9206,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9403,7 +9244,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9441,7 +9282,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9479,7 +9320,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9517,7 +9358,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9555,7 +9396,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9593,7 +9434,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9631,7 +9472,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9669,7 +9510,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9707,7 +9548,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9745,7 +9586,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9783,7 +9624,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9821,7 +9662,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9859,7 +9700,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9897,7 +9738,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9935,7 +9776,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -9973,7 +9814,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10011,7 +9852,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10049,7 +9890,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10087,7 +9928,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10125,7 +9966,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10163,7 +10004,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10201,7 +10042,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10239,7 +10080,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10277,7 +10118,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10315,7 +10156,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10353,7 +10194,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10391,7 +10232,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10429,7 +10270,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10467,7 +10308,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10505,7 +10346,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10543,7 +10384,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10581,7 +10422,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10619,7 +10460,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10657,7 +10498,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10695,7 +10536,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10733,7 +10574,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10771,7 +10612,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10809,7 +10650,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10847,7 +10688,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10885,7 +10726,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10923,7 +10764,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10961,7 +10802,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10999,7 +10840,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -11037,7 +10878,7 @@
         "empty-guidance",
         "loading-state"
       ],
-      "qaStatus": "PARTIAL",
+      "qaStatus": "PASS",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -11057,9 +10898,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11097,9 +10938,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11137,9 +10978,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11177,9 +11018,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11217,9 +11058,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11257,9 +11098,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11297,9 +11138,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11337,9 +11178,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11377,9 +11218,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11417,9 +11258,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11457,9 +11298,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
