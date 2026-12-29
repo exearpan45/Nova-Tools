@@ -1,0 +1,244 @@
+/* Shared processing progress surface. Adapts to NOVA themes and AMOLED panels. */
+.nova-progress {
+  --nova-progress-accent: var(--nova-studio-accent, var(--nova-accent, #22d3ee));
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--nova-progress-accent) 26%, var(--nova-border, rgba(148, 163, 184, 0.28)));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--nova-bg-surface, #ffffff) 92%, var(--nova-progress-accent) 8%);
+  color: var(--nova-text-primary, #0f172a);
+}
+
+html[data-theme='dark'] .nova-progress,
+html[data-theme='amoled'] .nova-progress,
+html.dark .nova-progress,
+html.amoled .nova-progress,
+.dark .nova-progress {
+  background: #0a0a10;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+html[data-theme='amoled'] .nova-progress,
+html.amoled .nova-progress,
+html[data-amoled='true'] .nova-progress {
+  background: #08080c;
+}
+
+.nova-progress--error {
+  border-color: rgba(244, 63, 94, 0.35);
+  background: color-mix(in srgb, var(--nova-bg-surface, #ffffff) 92%, #f43f5e 8%);
+}
+
+.nova-progress--success {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.nova-progress--cancelled {
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+.nova-progress-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.nova-progress-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--nova-progress-accent) 14%, transparent);
+  color: var(--nova-progress-accent);
+}
+
+.nova-progress--success .nova-progress-icon {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.nova-progress--error .nova-progress-icon {
+  background: rgba(244, 63, 94, 0.14);
+  color: #f43f5e;
+}
+
+.nova-progress-icon-svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.nova-progress-icon-svg.is-spinning {
+  animation: nova-progress-spin 900ms linear infinite;
+}
+
+.nova-progress-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.nova-progress-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nova-progress-stage {
+  margin: 0.12rem 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: color-mix(in srgb, currentColor 78%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.nova-progress-percent {
+  font-variant-numeric: tabular-nums;
+  color: var(--nova-progress-accent);
+}
+
+.nova-progress-elapsed {
+  flex: 0 0 auto;
+  padding: 0.22rem 0.5rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.nova-progress-track {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.nova-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nova-progress-accent) 78%, #ffffff), var(--nova-progress-accent));
+  transition: width 180ms linear;
+}
+
+.nova-progress-track.is-indeterminate .nova-progress-fill {
+  width: 38%;
+  animation: nova-progress-slide 1.35s ease-in-out infinite;
+}
+
+.nova-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  opacity: 0.82;
+}
+
+.nova-progress-detail,
+.nova-progress-counts {
+  overflow-wrap: anywhere;
+}
+
+.nova-progress-counts {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.nova-progress-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.nova-progress-note.is-error {
+  color: #e11d48;
+}
+
+html[data-theme='dark'] .nova-progress-note.is-error,
+html[data-theme='amoled'] .nova-progress-note.is-error,
+html.dark .nova-progress-note.is-error,
+html.amoled .nova-progress-note.is-error,
+.dark .nova-progress-note.is-error {
+  color: #fda4af;
+}
+
+.nova-progress-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nova-progress-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-progress-cancel:hover {
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #e11d48;
+}
+
+.nova-progress-cancel:focus-visible {
+  outline: 2px solid var(--nova-progress-accent);
+  outline-offset: 2px;
+}
+
+@keyframes nova-progress-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes nova-progress-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
+
+@media (max-width: 480px) {
+  .nova-progress {
+    padding: 0.8rem;
+  }
+  .nova-progress-actions {
+    justify-content: stretch;
+  }
+  .nova-progress-cancel {
+    width: 100%;
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-progress-icon-svg.is-spinning,
+  .nova-progress-track.is-indeterminate .nova-progress-fill {
+    animation: none;
+  }
+  .nova-progress-track.is-indeterminate .nova-progress-fill {
+    width: 100%;
+    opacity: 0.55;
+  }
+  .nova-progress-fill {
+    transition: none;
+  }
+}

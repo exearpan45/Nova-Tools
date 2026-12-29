@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { FileDropzone } from '../components/FileDropzone';
+import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
 import { aspectRatio, readImageDpi } from '../utils/imageMeta';
 import { ToolField, ToolNotice, ToolPanel } from '../components/ToolUI';
@@ -349,15 +350,25 @@ export const PdfPageCountTool: React.FC = () => {
   const [result, setResult] = useState<{ pages: number; size: number; name: string } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true); setError(''); setResult(null);
+    setOpStatus('running');
+    setOpProgress({ stage: 'Opening PDF', percent: null, detail: file.name });
     try {
       const { PDFDocument } = await loadPdfLib();
+      setOpProgress({ stage: 'Counting pages', percent: 70, detail: file.name });
       const doc = await PDFDocument.load(await file.arrayBuffer());
-      setResult({ pages: doc.getPageCount(), size: file.size, name: file.name });
+      const pages = doc.getPageCount();
+      setResult({ pages, size: file.size, name: file.name });
+      setOpStatus('success');
+      setOpProgress({ stage: 'Page count ready', percent: 100, detail: `${pages} page${pages === 1 ? '' : 's'}` });
     } catch {
       setError('This PDF could not be opened. It may be encrypted, damaged, or not a PDF file.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Could not open PDF', percent: null, detail: file.name });
     } finally {
       setBusy(false);
     }
@@ -365,7 +376,14 @@ export const PdfPageCountTool: React.FC = () => {
   return (
     <Panel>
       <FileDropzone label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
-      {busy && <p className="text-xs text-slate-500">Reading PDF pages…</p>}
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Reading PDF' : opStatus === 'success' ? 'PDF read' : 'Could not read PDF'}
+          delayMs={150}
+        />
+      )}
       {error && <ErrorNote>{error}</ErrorNote>}
       {result && (
         <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
@@ -424,16 +442,28 @@ export const PdfWatermarkTool: React.FC = () => {
   const [diagonal, setDiagonal] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const apply = async () => {
     if (!file) { setError('Choose a PDF file first.'); return; }
     if (!text.trim()) { setError('Enter the watermark text.'); return; }
     setBusy(true); setError('');
+    setOpStatus('running');
+    setOpProgress({ stage: 'Loading PDF', percent: null, detail: file.name });
     try {
       const { PDFDocument, StandardFonts, degrees, rgb } = await loadPdfLib();
       const doc = await PDFDocument.load(await file.arrayBuffer());
       const font = await doc.embedFont(StandardFonts.HelveticaBold);
       const color = rgb(0.55, 0.55, 0.6);
-      doc.getPages().forEach((page) => {
+      const pages = doc.getPages();
+      pages.forEach((page, index) => {
+        setOpProgress({
+          stage: 'Adding watermark to pages',
+          percent: Math.min(95, Math.round((index / Math.max(1, pages.length)) * 90)),
+          page: index + 1,
+          pageTotal: pages.length,
+          detail: file.name,
+        });
         const { width, height } = page.getSize();
         const textWidth = font.widthOfTextAtSize(text, size);
         const textHeight = font.heightAtSize(size);
@@ -447,11 +477,16 @@ export const PdfWatermarkTool: React.FC = () => {
           rotate: diagonal ? degrees(45) : degrees(0),
         });
       });
+      setOpProgress({ stage: 'Building watermarked PDF', percent: 96, detail: `${pages.length} page(s)` });
       const bytes = await doc.save();
       const output = new Uint8Array(bytes);
       saveBlob(file.name.replace(/\.pdf$/i, '') + '-watermarked.pdf', output, 'application/pdf');
+      setOpStatus('success');
+      setOpProgress({ stage: 'Watermarked PDF ready', percent: 100, detail: `${pages.length} page(s) watermarked and downloaded` });
     } catch {
       setError('The watermark could not be added. The PDF may be encrypted or damaged.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Watermark failed', percent: null, detail: 'The PDF may be encrypted or damaged.' });
     } finally {
       setBusy(false);
     }
@@ -465,6 +500,14 @@ export const PdfWatermarkTool: React.FC = () => {
         <Field label="Opacity"><input type="range" min={0.05} max={0.8} step={0.05} className="w-full" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></Field>
       </div>
       <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"><input type="checkbox" checked={diagonal} onChange={(e) => setDiagonal(e.target.checked)} /> Diagonal placement</label>
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Adding watermark' : opStatus === 'success' ? 'Watermarked PDF ready' : 'Watermark failed'}
+          delayMs={150}
+        />
+      )}
       {error && <ErrorNote>{error}</ErrorNote>}
       <button type="button" className={BTN} onClick={apply} disabled={busy} data-action="primary">{busy ? 'Adding watermark…' : 'Add watermark and download'}</button>
       <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Each page receives the same text, centred in the page. The result downloads as a new file; your original PDF is not changed.</p>

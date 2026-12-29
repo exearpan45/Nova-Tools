@@ -10,6 +10,8 @@ import { SUITES_DATA } from '../data/suitesData';
 import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { copyToClipboard } from '../utils/clipboard';
 import { trackWorkflowExecuted } from '../utils/analytics';
+import { FileDropzone } from '../components/FileDropzone';
+import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 
 export const WorkflowsPage: React.FC = () => {
   const { workflows, addWorkflow, deleteWorkflow, pushNotification, triggerSound, currentPath } = useNova();
@@ -31,8 +33,18 @@ export const WorkflowsPage: React.FC = () => {
   } | null>(null);
   const [pipelineError, setPipelineError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
+  const runStartedAtRef = useRef<number>(0);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (executingStep < 0) return undefined;
+    const timer = window.setInterval(() => {
+      setElapsedMs(Date.now() - runStartedAtRef.current);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [executingStep]);
 
   // Local storage may contain workflows created by older app versions. Keep the
   // route render-safe when those saved records are incomplete or have stale suites.
@@ -65,6 +77,9 @@ export const WorkflowsPage: React.FC = () => {
     setStepLogs([]);
     setPipelineResult(null);
     setPipelineError(null);
+    setOpProgress(null);
+    setOpStatus('running');
+    setElapsedMs(0);
   };
 
   // Search results open a specific workflow through the ?workflow= query parameter.
@@ -77,20 +92,19 @@ export const WorkflowsPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedWorkflowId, workflows]);
 
-  const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleImageFilesSelected = (files: File[]) => {
+    const file = files[0];
     if (!file) return;
     setWorkflowInputFile(file);
     setPipelineError(null);
+    setPipelineResult(null);
   };
 
-  const handlePdfFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+  const handlePdfFilesSelected = (files: File[]) => {
     if (files.length === 0) return;
     const invalid = files.find((file) => file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'));
     if (invalid) {
       setPipelineError('Please select PDF files only.');
-      e.target.value = '';
       return;
     }
     setWorkflowPdfFiles(files);
@@ -105,12 +119,17 @@ export const WorkflowsPage: React.FC = () => {
     if (!activeWorkflow) return;
     setPipelineError(null);
     setPipelineResult(null);
+    setOpStatus('running');
+    setElapsedMs(0);
+    runStartedAtRef.current = Date.now();
+    setOpProgress({ stage: 'Preparing pipeline', percent: null, detail: activeWorkflow.title });
 
     const builtInWorkflowIds = new Set(['wf-web-image-optimizer', 'wf-pdf-bundle', 'wf-developer-cleaner', 'wf-data-pipeline']);
     const effectiveCategory = activeWorkflow.category;
 
     if (!builtInWorkflowIds.has(activeWorkflow.id) && !['image', 'pdf', 'developer', 'data'].includes(effectiveCategory)) {
       setPipelineError('Automatic memory execution is supported for Image, PDF, Developer JSON, and Data CSV flows.');
+      setOpProgress(null);
       return;
     }
 
@@ -133,6 +152,7 @@ export const WorkflowsPage: React.FC = () => {
         const originalSize = workflowInputFile.size;
         currentStepIdx = 0;
         setExecutingStep(0);
+        setOpProgress({ stage: 'Decoding image', percent: null, detail: workflowInputFile.name });
         logs[0] = { stepIndex: 0, status: 'running', message: 'Scaling dimensions to max 1280px...' };
         setStepLogs([...logs]);
 
@@ -170,6 +190,7 @@ export const WorkflowsPage: React.FC = () => {
 
         currentStepIdx = Math.min(1, logs.length - 1);
         setExecutingStep(currentStepIdx);
+        setOpProgress({ stage: 'Encoding WebP', percent: 70, detail: `${w}×${h}px, quality 80%`, fileIndex: 1, fileTotal: 1, fileName: workflowInputFile.name });
         logs[currentStepIdx] = { stepIndex: currentStepIdx, status: 'running', message: 'Compressing & encoding WebP...' };
         setStepLogs([...logs]);
 
@@ -192,6 +213,8 @@ export const WorkflowsPage: React.FC = () => {
           originalSize,
           finalSize: blob.size,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `${Math.round(blob.size / 1024)} KB WebP ready to download` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         pushNotification('Flow Completed', `${activeWorkflow.title} succeeded.`, 'success');
@@ -208,12 +231,23 @@ export const WorkflowsPage: React.FC = () => {
         // Load the PDF engine only when a PDF workflow is actually executed.
         // This keeps the workflows route safe for static rendering and lighter to open.
         const { PDFDocument } = await import('pdf-lib');
+        setOpProgress({ stage: 'Loading PDF engine', percent: null, detail: workflowPdfFiles[0]?.name });
         const merged = await PDFDocument.create();
-        for (const file of workflowPdfFiles) {
+        for (let index = 0; index < workflowPdfFiles.length; index += 1) {
+          const file = workflowPdfFiles[index];
+          setOpProgress({
+            stage: 'Merging PDF documents',
+            percent: Math.min(95, Math.round((index / workflowPdfFiles.length) * 90)),
+            detail: `Adding ${file.name}`,
+            fileName: file.name,
+            fileIndex: index + 1,
+            fileTotal: workflowPdfFiles.length,
+          });
           const sourcePdf = await PDFDocument.load(await file.arrayBuffer());
           const pages = await merged.copyPages(sourcePdf, sourcePdf.getPageIndices());
           pages.forEach((page) => merged.addPage(page));
         }
+        setOpProgress({ stage: 'Building merged PDF', percent: 96, detail: `${merged.getPageCount()} pages` });
         const bytes = await merged.save();
         const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
         const blobUrl = URL.createObjectURL(blob);
@@ -227,6 +261,8 @@ export const WorkflowsPage: React.FC = () => {
           originalSize: totalInputSize,
           finalSize: blob.size,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `${merged.getPageCount()} merged pages ready to download` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         pushNotification('PDF Flow Complete', `Merged ${merged.getPageCount()} pages locally.`, 'success');
@@ -238,6 +274,7 @@ export const WorkflowsPage: React.FC = () => {
         if (!raw) throw new Error('Please input JSON text to execute this pipeline.');
 
         setExecutingStep(0);
+        setOpProgress({ stage: 'Validating JSON syntax', percent: null, detail: `${raw.length} characters` });
         logs[0] = { stepIndex: 0, status: 'running', message: 'Validating JSON syntax...' };
         setStepLogs([...logs]);
 
@@ -267,6 +304,8 @@ export const WorkflowsPage: React.FC = () => {
           originalSize: raw.length,
           finalSize: minified.length,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `Minified JSON ready (${minified.length} characters)` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         return;
@@ -277,6 +316,7 @@ export const WorkflowsPage: React.FC = () => {
         if (!raw) throw new Error('Please enter CSV rows to execute this pipeline.');
 
         setExecutingStep(0);
+        setOpProgress({ stage: 'Cleaning CSV rows', percent: null, detail: `${raw.length} characters` });
         const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         if (lines.length < 2) throw new Error('CSV must contain a header row and at least one data row.');
 
@@ -310,6 +350,8 @@ export const WorkflowsPage: React.FC = () => {
           originalSize: raw.length,
           finalSize: jsonOut.length,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `${records.length} JSON objects ready` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         return;
@@ -317,6 +359,8 @@ export const WorkflowsPage: React.FC = () => {
     } catch (err: any) {
       setExecutingStep(-1);
       setPipelineError(err.message || 'An error occurred during pipeline execution.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Pipeline failed', percent: null, detail: err.message || 'An error occurred during pipeline execution.' });
       trackWorkflowExecuted(activeWorkflow.id, 'error');
       logs[currentStepIdx] = {
         stepIndex: currentStepIdx,
@@ -508,21 +552,26 @@ export const WorkflowsPage: React.FC = () => {
           {/* Pipeline Input */}
           <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
             {activeWorkflow.category === 'image' ? (
-              <div onClick={() => fileInputRef.current?.click()} className="p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500 rounded-xl cursor-pointer text-center">
-                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelected} className="hidden" />
-                <FileImage className="w-8 h-8 text-cyan-500 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                  {workflowInputFile ? workflowInputFile.name : 'Choose an image file to process'}
-                </p>
-              </div>
+              <FileDropzone
+                inputId="workflow-image-file"
+                label={workflowInputFile ? workflowInputFile.name : 'Choose an image file or drop it here'}
+                hint="PNG, JPG or WebP. Scaled to max 1280px and encoded to WebP locally."
+                accept="image/*"
+                maxSizeBytes={50 * 1024 * 1024}
+                compact={!!workflowInputFile}
+                onFiles={handleImageFilesSelected}
+              />
             ) : activeWorkflow.category === 'pdf' ? (
-              <div onClick={() => fileInputRef.current?.click()} className="p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500 rounded-xl cursor-pointer text-center">
-                <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" multiple onChange={handlePdfFilesSelected} className="hidden" />
-                <FileText className="w-8 h-8 text-rose-500 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                  {workflowPdfFiles.length ? `${workflowPdfFiles.length} PDF files selected` : 'Choose at least two PDF files to merge'}
-                </p>
-              </div>
+              <FileDropzone
+                inputId="workflow-pdf-files"
+                label={workflowPdfFiles.length ? `${workflowPdfFiles.length} PDF files selected` : 'Choose at least two PDF files to merge'}
+                hint="Select two or more PDF files. Order follows your selection."
+                accept="application/pdf,.pdf"
+                multiple
+                maxSizeBytes={100 * 1024 * 1024}
+                compact={workflowPdfFiles.length > 0}
+                onFiles={handlePdfFilesSelected}
+              />
             ) : (
               <textarea
                 value={workflowInputText}
@@ -543,6 +592,16 @@ export const WorkflowsPage: React.FC = () => {
                   Retry Step
                 </button>
               </div>
+            )}
+
+            {opProgress && (
+              <ProcessingProgress
+                data={opProgress}
+                status={opStatus}
+                title={opStatus === 'running' ? 'Running pipeline' : opStatus === 'success' ? 'Pipeline complete' : 'Pipeline failed'}
+                elapsedMs={elapsedMs}
+                delayMs={200}
+              />
             )}
 
             <div className="flex items-center justify-between">

@@ -5,6 +5,7 @@ import {
   ToolResultHeader, ToolResultMetadata, ToolResultPreview,
 } from '../components/tool-result/ToolResult';
 import { FileDropzone } from '../components/FileDropzone';
+import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { KitRunner, type KitSpec } from './novaKitTools';
 import {
   analyzeHttpHeaders,
@@ -70,6 +71,8 @@ const PdfMetadataEditorTool: React.FC = () => {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const [downloadUrl, setDownloadUrl] = useObjectUrl();
   const [downloadName, setDownloadName] = useState('');
 
@@ -109,9 +112,12 @@ const PdfMetadataEditorTool: React.FC = () => {
   const run = async () => {
     if (!file) { setError('Choose a PDF file first.'); return; }
     setBusy(true); setError(''); setMessage('');
+    setOpStatus('running');
+    setOpProgress({ stage: 'Loading PDF metadata', percent: null, detail: file.name });
     try {
       const { PDFDocument } = await import('pdf-lib');
       const doc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+      setOpProgress({ stage: 'Writing updated metadata', percent: 70, detail: file.name });
       doc.setTitle(meta.title.trim());
       doc.setAuthor(meta.author.trim());
       doc.setSubject(meta.subject.trim());
@@ -124,8 +130,12 @@ const PdfMetadataEditorTool: React.FC = () => {
       setDownloadUrl(URL.createObjectURL(blob));
       setDownloadName(name);
       setMessage(`Updated metadata and saved a new PDF (${formatBytes(blob.size)}). The original file is unchanged.`);
+      setOpStatus('success');
+      setOpProgress({ stage: 'Updated PDF ready', percent: 100, detail: file.name });
     } catch (caught) {
       setError(caught instanceof Error ? `Could not update this PDF: ${caught.message}` : 'Could not update this PDF.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Could not update PDF', percent: null, detail: caught instanceof Error ? caught.message : 'Could not update this PDF.' });
     } finally {
       setBusy(false);
     }
@@ -157,6 +167,14 @@ const PdfMetadataEditorTool: React.FC = () => {
         <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
         <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
       </div>
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Updating PDF' : opStatus === 'success' ? 'PDF ready' : 'Update failed'}
+          delayMs={200}
+        />
+      )}
       {error && <ErrorNote>{error}</ErrorNote>}
       {message && !error && (
         <div className="space-y-2">
@@ -195,6 +213,8 @@ const PdfPageComparisonTool: React.FC = () => {
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
 
   const pick = (which: 'first' | 'second', next: File | undefined) => {
     setError(''); setResult('');
@@ -207,11 +227,18 @@ const PdfPageComparisonTool: React.FC = () => {
   const run = async () => {
     if (!first || !second) { setError('Choose both PDF files first.'); return; }
     setBusy(true); setError(''); setResult('');
+    setOpStatus('running');
+    setOpProgress({ stage: 'Reading both PDFs', percent: null, detail: `${first.name} and ${second.name}`, fileIndex: 1, fileTotal: 2, fileName: first.name });
     try {
       const [a, b] = await Promise.all([readPdfSummary(first), readPdfSummary(second)]);
+      setOpProgress({ stage: 'Comparing page structure and metadata', percent: 80, detail: `${a.pages.length} pages vs ${b.pages.length} pages` });
       setResult(`First: ${first.name}\nSecond: ${second.name}\n\n${comparePdfStructure(a, b)}`);
+      setOpStatus('success');
+      setOpProgress({ stage: 'Comparison ready', percent: 100, detail: 'Report is ready to copy or download' });
     } catch (caught) {
       setError(caught instanceof Error ? `Could not compare these PDFs: ${caught.message}` : 'Could not compare these PDFs.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Comparison failed', percent: null, detail: caught instanceof Error ? caught.message : 'Could not compare these PDFs.' });
     } finally {
       setBusy(false);
     }
@@ -231,6 +258,14 @@ const PdfPageComparisonTool: React.FC = () => {
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{second ? `${second.name} · ${formatBytes(second.size)}` : 'Choose a PDF.'}</p>
         </div>
       </div>
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Comparing PDFs' : opStatus === 'success' ? 'Comparison ready' : 'Comparison failed'}
+          delayMs={200}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
         <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
@@ -248,6 +283,8 @@ const PdfBlankPageDetectorTool: React.FC = () => {
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
 
   const pick = (next: File | undefined) => {
     setError(''); setResult('');
@@ -260,6 +297,8 @@ const PdfBlankPageDetectorTool: React.FC = () => {
   const run = async () => {
     if (!file) { setError('Choose a PDF file first.'); return; }
     setBusy(true); setError(''); setResult('');
+    setOpStatus('running');
+    setOpProgress({ stage: 'Loading PDF', percent: null, detail: file.name });
     try {
       const [pdfjsLib, workerAsset] = await Promise.all([
         import('pdfjs-dist'),
@@ -277,7 +316,17 @@ const PdfBlankPageDetectorTool: React.FC = () => {
       const blank: number[] = [];
       const imageOnly: number[] = [];
       const textPages: number[] = [];
+      setOpProgress({ stage: 'Scanning pages for blank content', percent: 0, page: 1, pageTotal: total, detail: file.name });
       for (let pageNumber = 1; pageNumber <= limit; pageNumber += 1) {
+        if (pageNumber === 1 || pageNumber % 5 === 0 || pageNumber === limit) {
+          setOpProgress({
+            stage: 'Scanning pages for blank content',
+            percent: Math.min(95, Math.round(((pageNumber - 1) / Math.max(1, limit)) * 95)),
+            page: pageNumber,
+            pageTotal: total,
+            detail: file.name,
+          });
+        }
         const page = await pdf.getPage(pageNumber);
         const content = await page.getTextContent();
         const textLength = content.items.map((item) => ('str' in item ? item.str : '')).join('').replace(/\s+/g, '').length;
@@ -299,8 +348,12 @@ const PdfBlankPageDetectorTool: React.FC = () => {
       ];
       if (total > limit) lines.push(`Only the first ${limit} pages were checked.`);
       setResult(lines.join('\n'));
+      setOpStatus('success');
+      setOpProgress({ stage: 'Blank page scan complete', percent: 100, page: limit, pageTotal: total, detail: `${blank.length} likely blank page(s) found` });
     } catch (caught) {
       setError(caught instanceof Error ? `Could not scan this PDF: ${caught.message}` : 'Could not scan this PDF.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Scan failed', percent: null, detail: caught instanceof Error ? caught.message : 'Could not scan this PDF.' });
     } finally {
       setBusy(false);
     }
@@ -314,6 +367,14 @@ const PdfBlankPageDetectorTool: React.FC = () => {
         <FileDropzone inputId="pdf-blank-file" label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The file stays on your device. Nothing is uploaded.'}</p>
       </div>
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Scanning PDF pages' : opStatus === 'success' ? 'Scan complete' : 'Scan failed'}
+          delayMs={200}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Scanning…' : 'Run tool'}</button>
         <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
@@ -336,6 +397,8 @@ const SpriteSheetGeneratorTool: React.FC = () => {
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const [previewUrl, setPreviewUrl] = useObjectUrl();
   const [downloadName, setDownloadName] = useState('sprite-sheet.png');
 
@@ -353,6 +416,8 @@ const SpriteSheetGeneratorTool: React.FC = () => {
   const run = async () => {
     if (!files.length) { setError('Choose at least one image.'); return; }
     setBusy(true); setError(''); setResult(''); setPreviewUrl('');
+    setOpStatus('running');
+    setOpProgress({ stage: 'Preparing sprite sheet', percent: 0, fileIndex: 1, fileTotal: files.length, detail: files[0].name });
     try {
       const layout = parseSpriteLayout(files.length, columns, cellWidth, cellHeight, gap);
       const canvas = document.createElement('canvas');
@@ -366,6 +431,14 @@ const SpriteSheetGeneratorTool: React.FC = () => {
       }
       const css: string[] = [];
       for (let index = 0; index < files.length; index += 1) {
+        setOpProgress({
+          stage: 'Drawing images into the grid',
+          percent: Math.min(95, Math.round((index / files.length) * 95)),
+          detail: files[index].name,
+          fileIndex: index + 1,
+          fileTotal: files.length,
+          fileName: files[index].name,
+        });
         const bitmap = await createImageBitmap(files[index]);
         const cell = layout.cells[index];
         const scale = Math.min(cell.width / bitmap.width, cell.height / bitmap.height);
@@ -391,8 +464,12 @@ const SpriteSheetGeneratorTool: React.FC = () => {
         'CSS:',
         ...css,
       ].join('\n'));
+      setOpStatus('success');
+      setOpProgress({ stage: 'Sprite sheet ready', percent: 100, detail: `${layout.width}×${layout.height}px PNG, ${files.length} image(s)` });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not build the sprite sheet.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Could not build sprite sheet', percent: null, detail: caught instanceof Error ? caught.message : 'Could not build the sprite sheet.' });
     } finally {
       setBusy(false);
     }
@@ -413,6 +490,14 @@ const SpriteSheetGeneratorTool: React.FC = () => {
         <div><label className={LABEL} htmlFor="sprite-gap">Gap (px)</label><input id="sprite-gap" type="number" min={0} max={64} className={INPUT} value={gap} onChange={(event) => setGap(Number(event.target.value))} /></div>
         <div><label className={LABEL} htmlFor="sprite-bg">Background</label><input id="sprite-bg" type="color" className={INPUT} value={background === '#00000000' ? '#000000' : background} onChange={(event) => setBackground(event.target.value)} /></div>
       </div>
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Building sprite sheet' : opStatus === 'success' ? 'Sprite sheet ready' : 'Build failed'}
+          delayMs={200}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Building…' : 'Run tool'}</button>
         <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
@@ -442,6 +527,8 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
   const [srcset, setSrcset] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const outputsRef = useRef<ResponsiveOutput[]>([]);
 
   const clearOutputs = () => {
@@ -464,6 +551,8 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
   const run = async () => {
     if (!file) { setError('Choose an image first.'); return; }
     setBusy(true); setError(''); clearOutputs();
+    setOpStatus('running');
+    setOpProgress({ stage: 'Decoding source image', percent: null, detail: file.name });
     try {
       const requested = parseResponsiveWidths(widths);
       if (!Number.isFinite(quality) || quality < 1 || quality > 100) throw new Error('Quality must be between 1 and 100.');
@@ -472,7 +561,15 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
       const extension = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
       const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_-]+/g, '-') || 'image';
       const next: ResponsiveOutput[] = [];
-      for (const width of targets) {
+      for (let targetIndex = 0; targetIndex < targets.length; targetIndex += 1) {
+        const width = targets[targetIndex];
+        setOpProgress({
+          stage: 'Resizing and encoding variants',
+          percent: Math.min(95, Math.round((targetIndex / targets.length) * 95)),
+          detail: `${width}px wide`,
+          fileIndex: targetIndex + 1,
+          fileTotal: targets.length,
+        });
         const height = Math.max(1, Math.round((bitmap.height / bitmap.width) * width));
         const canvas = document.createElement('canvas');
         canvas.width = width;
@@ -494,8 +591,12 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
       if (targets.some((width) => width === bitmap.width && requested.some((requestedWidth) => requestedWidth > bitmap.width))) {
         setError('Some widths were larger than the source image, so the source width was used instead of upscaling.');
       }
+      setOpStatus('success');
+      setOpProgress({ stage: 'Responsive images ready', percent: 100, detail: `${next.length} variant(s) created` });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not create the responsive images.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Could not create variants', percent: null, detail: caught instanceof Error ? caught.message : 'Could not create the responsive images.' });
     } finally {
       setBusy(false);
     }
@@ -514,6 +615,14 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
         <div><label className={LABEL} htmlFor="responsive-format">Format</label><select id="responsive-format" className={INPUT} value={format} onChange={(event) => setFormat(event.target.value)}><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
         <div><label className={LABEL} htmlFor="responsive-quality">Quality (1–100)</label><input id="responsive-quality" type="number" min={1} max={100} className={INPUT} value={quality} onChange={(event) => setQuality(Number(event.target.value))} /></div>
       </div>
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Generating responsive images' : opStatus === 'success' ? 'Images ready' : 'Generation failed'}
+          delayMs={200}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
         <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>

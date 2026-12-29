@@ -12,6 +12,7 @@ import './styles/nova-foundation.css';
 import './styles/nova-astra.css';
 import './styles/performance-adaptive.css';
 import './styles/nova-reveal.css';
+import './styles/processing-progress.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

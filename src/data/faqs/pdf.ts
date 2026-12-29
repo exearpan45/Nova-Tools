@@ -169,24 +169,28 @@ export const PDF_FAQS = defineFaqs({
   ],
   'pdf-compressor': [
     [
-      'What does preserve-text mode do?',
-      'With Rasterize pages off, the tool rebuilds object streams and resaves the PDF with pdf-lib while keeping text and vectors. This is the safe choice when text must stay selectable, but it often gives little or no size reduction.',
+      'How does the PDF Compressor choose a compression mode?',
+      'Smart mode is the default: it applies lossless structure optimization and then safely recompresses embedded images only when a smaller result is produced, keeping text, vectors and links. Lossless only skips image rewriting. Rasterize mode is an explicit fallback that renders every page as a JPEG image and states the quality trade-off.',
+    ],
+    [
+      'What does smart compression do?',
+      'Smart mode starts with a lossless rebuild and then inspects embedded images. It recompresses eligible 8-bit RGB or grayscale images in up to two adaptive passes, keeps only images that become smaller, and never applies the same pass twice. Small text, diagrams and already-compressed images are left alone.',
     ],
     [
       'What is rasterized compression?',
-      'With Rasterize pages on, each page is rendered as a JPEG image at reduced quality and scale. This can shrink scanned or photo-heavy PDFs much more, but text and links stop being selectable or searchable and output is capped at 80 pages.',
+      'Raster mode renders each page as a JPEG image using adaptive resolution and quality. It can shrink scanned and photo-heavy PDFs much more than smart mode, but text, links and annotations stop being selectable or searchable. Choose the Small, Balanced or Detail preset to control the quality trade-off; page count and resolution limits adapt to the device.',
     ],
     [
-      'Why did my PDF come back unchanged?',
-      'The compressor keeps the original when it is already under your target or when none of its candidate attempts is smaller than the source. Check the status message; try a smaller target, enable rasterized mode for scanned pages, or reduce the source elsewhere.',
+      'Does the compressor reach my exact target size?',
+      'The target is treated as a real byte limit. After building a result, NOVA reopens it, checks the page count, renders every page and compares the actual output bytes with the target. If the target is not reachable with the selected mode and device limits, NOVA reports that honestly and gives the smallest valid result instead of claiming success.',
     ],
     [
-      'Can I compress several PDFs at once or reach an exact target?',
-      'No. It processes one PDF at a time and searches for a smaller result but cannot guarantee an exact KB or MB target. Encrypted or damaged PDFs may not open, and rasterised output can look softer at the lowest quality levels.',
+      'Why did my PDF come back unchanged or barely smaller?',
+      'A PDF can already be under the target, already be compressed, or contain images that are not safe to recompress. Smart mode keeps text and vectors intact, so text-only or already-optimized files may not shrink. The result screen explains the outcome, and the original file always remains available to download separately.',
     ],
     [
-      'Is PDF Compressor really local?',
-      'The selected PDF is read and processed in your browser with pdf-lib, so the page does not upload it to a NOVA server. As with any large file, very big or complex PDFs can be slow on low-memory devices.',
+      'Is PDF Compressor local and can I cancel a run?',
+      'The PDF is read and processed entirely in your browser. Smart and lossless work runs in a Web Worker so the page stays responsive, and Cancel stops the active job and releases its resources. Raster mode uses your device canvas and obeys device memory limits, so very large PDFs can still take longer on low-memory devices.',
     ],
   ],
   'pdf-page-counter': [

@@ -8,6 +8,8 @@ import { copyToClipboard } from '../utils/clipboard';
 import { extractPaletteFromImageData } from '../utils/imagePalette';
 import { sanitizeSvgPreview } from '../utils/safeHtml';
 import { getImageTargetBytes } from '../utils/imageCompression';
+import { FileDropzone } from '../components/FileDropzone';
+import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 
 interface ImageProps {
   toolSlug: string;
@@ -33,6 +35,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [compressionMessage, setCompressionMessage] = useState<string>('');
+  const [processProgress, setProcessProgress] = useState<ProcessingProgressData | null>(null);
   const processSequenceRef = useRef<number>(0);
 
   // Resize states
@@ -59,7 +62,6 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
 
   const [copied, setCopied] = useState<boolean>(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Set default format based on tool
   useEffect(() => {
@@ -78,9 +80,20 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     });
   }, []);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileUpload = (selected: File[]) => {
+    const file = selected[0];
     if (!file) return;
+    processSequenceRef.current += 1;
+    setIsProcessing(false);
+    setProcessProgress(null);
+    setProcessedUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return null;
+    });
+    setProcessedSize(0);
+    setProcessedWidth(0);
+    setProcessedHeight(0);
+    setCompressionMessage('');
     setImageFile(file);
     setOriginalSize(file.size);
     setProcessError('');
@@ -112,6 +125,18 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     reader.readAsDataURL(file);
   };
 
+  const cancelProcessing = () => {
+    processSequenceRef.current += 1;
+    setIsProcessing(false);
+    setProcessProgress(null);
+    if (toolSlug === 'image-compressor') {
+      setCompressionMessage('Compression cancelled. No output was created for this attempt; the original image and any earlier result are unchanged.');
+      setProcessError('');
+    } else {
+      setProcessError('Processing cancelled. Adjust the settings to try again.');
+    }
+  };
+
   const clampDimension = (value: number) => (Number.isFinite(value) && value > 0 ? Math.min(20000, Math.round(value)) : 1);
 
   const handleWidthChange = (w: number) => {
@@ -134,6 +159,11 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     const sequence = ++processSequenceRef.current;
     setIsProcessing(true);
     setProcessError('');
+    setProcessProgress({
+      stage: toolSlug === 'image-compressor' ? 'Preparing compression' : 'Preparing image',
+      percent: null,
+      detail: 'Reading image pixels',
+    });
     const img = sourceImg || new Image();
     const run = async () => {
       const targetW = toolSlug === 'image-resizer' ? Math.max(1, Math.floor(resizeWidth)) : img.naturalWidth || img.width;
@@ -141,6 +171,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       const targetBytes = getImageTargetBytes(targetSizeValue, targetSizeUnit);
       if (toolSlug === 'image-compressor' && targetBytes === null) {
         setProcessError('Enter a valid target size greater than zero.');
+        setProcessProgress(null);
         setIsProcessing(false);
         return;
       }
@@ -155,6 +186,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         setProcessedHeight(img.naturalHeight || img.height);
         setCompressionMessage(`This image is already ${formatBytes(imageFile.size)}, below your ${targetSizeValue} ${targetSizeUnit} target. NOVA kept the original file, so quality is unchanged.`);
         setProcessError('');
+        setProcessProgress(null);
         setIsProcessing(false);
         setProcessedUrl((previous) => {
           if (previous) URL.revokeObjectURL(previous);
@@ -167,17 +199,19 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       let bestWidth = targetW;
       let bestHeight = targetH;
       const baseQuality = Math.min(1, Math.max(0.1, quality / 100));
-      // Keep compression responsive: the previous 9-scale × 6-quality search could
-      // trigger up to 54 expensive canvas encodes for one image.
-      // Four adaptive size passes are enough for practical browser-side compression.
+      // Keep compression responsive: four adaptive size passes are enough for
+      // practical browser-side compression.
       const scaleSteps = isTargetCompression ? [1, 0.75, 0.5, 0.35] : [1];
       // PNG encoders ignore the quality argument, so retrying multiple qualities
       // only repeats the same expensive encode. JPEG/WebP use at most three passes.
       const qualitySteps = !isTargetCompression || outputFormat === 'image/png'
         ? [baseQuality]
         : [...new Set([baseQuality, Math.min(baseQuality, 0.55), Math.min(baseQuality, 0.3)])];
+      const plannedAttempts = Math.max(1, scaleSteps.length * qualitySteps.length);
+      let completedAttempts = 0;
 
       for (const scale of scaleSteps) {
+        if (sequence !== processSequenceRef.current) return;
         const width = Math.max(1, Math.round(targetW * scale));
         const height = Math.max(1, Math.round(targetH * scale));
         const canvas = document.createElement('canvas');
@@ -200,7 +234,25 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         ctx.restore();
 
         for (const q of qualitySteps) {
+          if (sequence !== processSequenceRef.current) {
+            canvas.width = 0;
+            canvas.height = 0;
+            return;
+          }
           const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, outputFormat, q));
+          if (sequence !== processSequenceRef.current) {
+            canvas.width = 0;
+            canvas.height = 0;
+            return;
+          }
+          completedAttempts += 1;
+          setProcessProgress({
+            stage: isTargetCompression ? 'Trying quality and size' : 'Encoding image',
+            percent: Math.min(99, Math.round((completedAttempts / plannedAttempts) * 100)),
+            detail: blob
+              ? `Encoded ${formatBytes(blob.size)} at ${width}×${height}px · quality ${Math.round(q * 100)}%`
+              : `Encoding at ${width}×${height}px`,
+          });
           if (!blob) continue;
           if (!bestBlob || blob.size < bestBlob.size) {
             bestBlob = blob;
@@ -222,7 +274,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       }
 
       if (sequence !== processSequenceRef.current || !bestBlob) {
-        if (sequence === processSequenceRef.current) setIsProcessing(false);
+        if (sequence === processSequenceRef.current) {
+          setProcessProgress(null);
+          setIsProcessing(false);
+        }
         return;
       }
       setProcessedSize(bestBlob.size);
@@ -238,19 +293,26 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         if (previous) URL.revokeObjectURL(previous);
         return URL.createObjectURL(bestBlob as Blob);
       });
+      setProcessProgress(null);
       setIsProcessing(false);
     };
 
     const showError = (error: unknown) => {
       if (sequence !== processSequenceRef.current) return;
       setProcessError(error instanceof Error ? error.message : 'Could not process this image.');
+      setProcessProgress(null);
       setIsProcessing(false);
     };
     if (sourceImg) {
       void run().catch(showError);
     } else if (imageSrc) {
       img.onload = () => { void run().catch(showError); };
-      img.onerror = () => setProcessError('This image format could not be opened by your browser. Try JPG, PNG, or WebP.');
+      img.onerror = () => {
+        if (sequence !== processSequenceRef.current) return;
+        setProcessError('This image format could not be opened by your browser. Try JPG, PNG, or WebP.');
+        setProcessProgress(null);
+        setIsProcessing(false);
+      };
       img.src = imageSrc;
     }
   };
@@ -391,49 +453,16 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
 
   return (
     <div className="w-full min-w-0 space-y-6">
-      {/* Upload Dropzone */}
-      {!imageSrc ? (
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Choose an image or drop it here"
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              fileInputRef.current?.click();
-            }
-          }}
-          className="nova-dropzone group relative flex flex-col items-center justify-center p-6 sm:p-10 md:p-14 border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 cursor-pointer transition-all duration-200 text-center"
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            aria-label="Choose image file"
-            onChange={handleFileUpload}
-            className="hidden"
-          />
-          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/15 flex items-center justify-center text-cyan-600 dark:text-cyan-400 mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-            <Upload className="w-6 h-6 sm:w-8 sm:h-8" />
-          </div>
-          <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-1">
-            Choose an image or drop it here
-          </h3>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 text-center max-w-sm">
-            PNG, JPG, WebP, SVG, AVIF · 100% private in browser
-          </p>
-          <div className="mt-4 flex items-center gap-2">
-            <button
-              type="button"
-              data-action="primary"
-              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-xs"
-            >
-              Choose Image
-            </button>
-          </div>
-        </div>
-      ) : (
+      <FileDropzone
+        inputId="image-tool-file"
+        label={imageSrc ? 'Replace image' : 'Choose an image or drop it here'}
+        hint="PNG, JPG, WebP, GIF, SVG or AVIF. The file stays on your device."
+        accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.svg"
+        maxSizeBytes={50 * 1024 * 1024}
+        compact={!!imageSrc}
+        onFiles={(files) => handleFileUpload(files)}
+      />
+      {imageSrc && (
         <div className="space-y-6">
           {/* Controls Bar */}
           <div className="min-w-0 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-sm flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
@@ -502,7 +531,8 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   setProcessedWidth(0);
                   setProcessedHeight(0);
                   setProcessError('');
-                  if (fileInputRef.current) fileInputRef.current.value = '';
+                  setCompressionMessage('');
+                  setProcessProgress(null);
                 }}
                 className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
@@ -520,7 +550,18 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
             </div>
           </div>
 
-          {compressionMessage && toolSlug === 'image-compressor' && (
+          {isProcessing && (
+            <ProcessingProgress
+              data={processProgress || { stage: toolSlug === 'image-compressor' ? 'Preparing compression' : 'Processing image', percent: null }}
+              status="running"
+              title={toolSlug === 'image-compressor' ? 'Compressing image' : 'Processing image'}
+              onCancel={toolSlug === 'image-compressor' ? cancelProcessing : undefined}
+              cancelLabel="Cancel compression"
+              delayMs={250}
+            />
+          )}
+
+          {compressionMessage && toolSlug === 'image-compressor' && !isProcessing && (
             <div role="status" className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">{compressionMessage}</div>
           )}
 

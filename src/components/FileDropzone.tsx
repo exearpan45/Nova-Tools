@@ -43,6 +43,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
   const dragDepth = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
+  const [summary, setSummary] = useState('');
 
   const handleFiles = (list: FileList | File[] | null) => {
     const files = list ? Array.from(list) : [];
@@ -59,38 +60,48 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       setError('');
     }
     if (accepted.length > 0) {
-      onFiles(multiple ? accepted : accepted.slice(0, 1));
+      const selected = multiple ? accepted : accepted.slice(0, 1);
+      const totalBytes = selected.reduce((sum, file) => sum + file.size, 0);
+      setSummary(
+        selected.length === 1
+          ? `Selected: ${selected[0].name} · ${formatFileSize(selected[0].size)}`
+          : `Selected ${selected.length} files · ${formatFileSize(totalBytes)}`,
+      );
+      onFiles(selected);
     }
     if (inputRef.current) inputRef.current.value = '';
   };
 
   const onDragEnter = (event: React.DragEvent<HTMLLabelElement>) => {
-    if (disabled) return;
+    // Always stop the browser from opening a dropped file outside the zone.
     event.preventDefault();
+    if (disabled) return;
     dragDepth.current += 1;
     setDragging(true);
   };
 
   const onDragOver = (event: React.DragEvent<HTMLLabelElement>) => {
-    if (disabled) return;
     event.preventDefault();
+    if (disabled) return;
     event.dataTransfer.dropEffect = 'copy';
   };
 
   const onDragLeave = (event: React.DragEvent<HTMLLabelElement>) => {
-    if (disabled) return;
     event.preventDefault();
+    if (disabled) return;
     dragDepth.current = Math.max(0, dragDepth.current - 1);
     if (dragDepth.current === 0) setDragging(false);
   };
 
   const onDrop = (event: React.DragEvent<HTMLLabelElement>) => {
-    if (disabled) return;
     event.preventDefault();
     dragDepth.current = 0;
     setDragging(false);
+    if (disabled) return;
     handleFiles(event.dataTransfer.files);
   };
+
+  const countSize = !dragging && summary ? ` ${summary}` : '';
 
   return (
     <div className={className}>
@@ -128,13 +139,19 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-slate-900 dark:text-white">
-              {dragging ? 'Drop file here' : label}
+              {dragging ? (multiple ? 'Drop files here' : 'Drop file here') : label}
             </span>
             <span id={hintId} className="mt-0.5 block text-[11px] leading-5 text-slate-500 dark:text-slate-400">
               {accept ? `Accepted: ${formatAcceptedTypes(accept)}. ` : ''}
               {maxSizeLabel ? `Max ${maxSizeLabel}. ` : maxSizeBytes ? `Max ${formatFileSize(maxSizeBytes)}. ` : ''}
               {hint}
+              <span className="sr-only">{countSize}</span>
             </span>
+            {!dragging && summary && (
+              <span className="mt-1 block truncate text-[11px] font-medium text-cyan-700 dark:text-cyan-300" aria-hidden="true">
+                {summary}
+              </span>
+            )}
           </span>
         </span>
       </label>

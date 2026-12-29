@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, RefreshCw, Upload } from 'lucide-react';
 import { FileDropzone } from '../components/FileDropzone';
+import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
 import { withPngDpi } from '../utils/imageMeta';
 import { KitRunner, type KitSpec, type Values } from './novaKitTools';
@@ -1489,6 +1490,8 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [download, setDownload] = useState<Download | null>(null);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
 
   const isPdf = slug.startsWith('pdf-');
   const fields = useMemo(() => {
@@ -1568,14 +1571,18 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
     setError('');
     setMessage('');
     setDownload(null);
+    setOpStatus('running');
+    setOpProgress({ stage: 'Reading file', percent: null, detail: file.name });
     try {
       const bytes = await file.arrayBuffer();
       if (isPdf) {
         if (slug === 'pdf-page-size-report') {
+          setOpProgress({ stage: 'Measuring PDF page sizes', percent: null, detail: file.name });
           const sizes = await readPdfPageSizes(bytes);
           const rows = sizes.map((size, i) => `Page ${i + 1}: ${round((size.width * 25.4) / 72, 1)} × ${round((size.height * 25.4) / 72, 1)} mm, ${size.width > size.height ? 'landscape' : 'portrait'}, ${paperName((size.width * 25.4) / 72, (size.height * 25.4) / 72)}`);
           setMessage([`${sizes.length} pages`, '', ...rows].join('\n'));
         } else {
+          setOpProgress({ stage: 'Stamping PDF pages', percent: null, detail: file.name });
           const out = await stampPdf(bytes, {
             mode: slug === 'pdf-bates-numberer' ? 'bates' : 'number',
             position: current('position'),
@@ -1590,6 +1597,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
           setMessage(`Added labels to ${out.pages} page${out.pages === 1 ? '' : 's'}. Download the new PDF below.`);
         }
       } else {
+        setOpProgress({ stage: 'Decoding image', percent: null, detail: file.name });
         const bitmap = await createImageBitmap(file);
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
@@ -1598,6 +1606,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
           if (!Number.isFinite(qualityPercent) || qualityPercent < 1 || qualityPercent > 100) {
             throw new Error('Quality must be between 1 and 100.');
           }
+          setOpProgress({ stage: 'Encoding output image', percent: 70, detail: `${canvas.width}×${canvas.height}px as ${format.replace('image/', '').toUpperCase()}` });
           const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format, qualityPercent / 100));
           if (!blob) throw new Error('The browser cannot write that format. Try PNG.');
           return blob;
@@ -1662,9 +1671,14 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
           save(blob, `converted.${extension}`);
           setMessage(`Converted to ${extension.toUpperCase()} at ${bitmap.width} × ${bitmap.height} px.\nOriginal ${sizeKb(file.size)} → output ${sizeKb(blob.size)}.`);
         }
+        bitmap.close();
       }
+      setOpStatus('success');
+      setOpProgress({ stage: 'Finished', percent: 100, detail: 'Output is ready to download' });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The tool could not read this file.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Could not finish', percent: null, detail: caught instanceof Error ? caught.message : 'The tool could not read this file.' });
     } finally {
       setBusy(false);
     }
@@ -1713,6 +1727,15 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
         </button>
         <button type="button" className={BTN2} data-action="reset" onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
       </div>
+
+      {opProgress && (
+        <ProcessingProgress
+          data={opProgress}
+          status={opStatus}
+          title={opStatus === 'running' ? 'Processing file' : opStatus === 'success' ? 'File ready' : 'Processing failed'}
+          delayMs={200}
+        />
+      )}
 
       {error && <div role="alert" className="nova-tool-notice nova-tool-notice--error">{error}</div>}
 
