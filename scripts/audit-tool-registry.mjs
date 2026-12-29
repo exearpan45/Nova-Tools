@@ -107,7 +107,7 @@ for (const suite of declaredSuites) {
 const implementationPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"][\s\S]*?category:\s*['"]([^'"]+)['"]/g;
 const implementationEntries = registrySources.flatMap(({ file, source: text }) => [...text.matchAll(implementationPattern)]
   .map((match) => ({ file, id: match[1], slug: match[2], name: match[3], category: match[5] })));
-const explicitSuiteBlock = source.match(/\(\(\{([\s\S]*?)\}\)\s+as Record<string, ToolSuite>\)\[tool\.id\]/);
+const explicitSuiteBlock = source.match(/\(\(\{([\s\S]*?)\}\s+as Record<string, ToolSuite>\)\[tool\.id\]/);
 const explicitSuiteMap = new Map(
   explicitSuiteBlock
     ? [...explicitSuiteBlock[1].matchAll(/['"]([^'"]+)['"]:\s*['"]([^'"]+)['"]/g)].map((match) => [match[1], match[2]])
