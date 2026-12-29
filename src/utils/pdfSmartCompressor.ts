@@ -139,8 +139,12 @@ export async function compressPdfWithStrategy(
     };
   }
 
-  const configuredPasses = Math.min(2, Math.max(1, Math.floor(maxPasses) || 1));
-  const startLevel = Math.max(0, Math.min(SMART_IMAGE_LEVELS.length - 1, pickSmartLevelIndex(originalLength, targetBytes)));
+  const maxLevelIndex = SMART_IMAGE_LEVELS.length - 1;
+  const startLevel = Math.max(0, Math.min(maxLevelIndex, pickSmartLevelIndex(originalLength, targetBytes)));
+  // Allow one pass per remaining strength level. The loop stops as soon as the
+  // target is reached, so strong settings only run when gentler ones were not enough.
+  const configuredPasses = Math.max(1, Math.min(Math.floor(maxPasses) || 1, maxLevelIndex - startLevel + 1));
+  let levelIndex = startLevel;
   let best: Uint8Array | null = null;
   let bestLevel = { quality, maxDimension };
   let totalOptimized = 0;
@@ -152,7 +156,7 @@ export async function compressPdfWithStrategy(
     throwIfCancelled(isCancelled);
     const level = pass === 0
       ? { quality, maxDimension }
-      : SMART_IMAGE_LEVELS[Math.min(SMART_IMAGE_LEVELS.length - 1, startLevel + pass)];
+      : SMART_IMAGE_LEVELS[levelIndex];
     // Never repeat the same settings: a second identical pass cannot shrink the file.
     if (previousLevel && previousLevel.quality === level.quality && previousLevel.maxDimension === level.maxDimension) break;
     previousLevel = level;
@@ -200,6 +204,11 @@ export async function compressPdfWithStrategy(
     }
     if (best.byteLength <= targetBytes) break;
     if (skippedAll) break;
+    if (pass + 1 >= configuredPasses || levelIndex >= maxLevelIndex) break;
+    // Jump ahead when the remaining shortfall is large; stay on the next level when it is small.
+    const ratio = targetBytes / best.byteLength;
+    const step = ratio >= 0.7 ? 1 : ratio >= 0.4 ? 2 : ratio >= 0.2 ? 3 : 4;
+    levelIndex = Math.min(maxLevelIndex, levelIndex + step);
   }
 
   if (!best) throw new Error('Could not build a compressed PDF.');

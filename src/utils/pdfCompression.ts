@@ -137,7 +137,10 @@ export interface SmartImageLevel {
   maxDimension: number;
 }
 
-/** Ordered from gentle to aggressive. The worker tries at most two levels. */
+/**
+ * Ordered from gentle to aggressive. The worker starts at a level chosen from the
+ * target ratio, then moves to stronger levels until the target is reached.
+ */
 export const SMART_IMAGE_LEVELS: SmartImageLevel[] = [
   { quality: 0.84, maxDimension: 2200 },
   { quality: 0.76, maxDimension: 1800 },
@@ -147,6 +150,9 @@ export const SMART_IMAGE_LEVELS: SmartImageLevel[] = [
   { quality: 0.4, maxDimension: 650 },
   { quality: 0.34, maxDimension: 540 },
 ];
+
+/** Upper bound for Smart mode passes. Each pass uses one strength level at most. */
+export const SMART_MAX_PASSES = SMART_IMAGE_LEVELS.length;
 
 /** Pick starting image settings from how much smaller the output must get. */
 export function pickSmartLevelIndex(currentBytes: number, targetBytes: number): number {

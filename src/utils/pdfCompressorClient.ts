@@ -3,6 +3,7 @@ import {
   RASTER_MIN_QUALITY,
   RASTER_PRESETS,
   SMART_IMAGE_LEVELS,
+  SMART_MAX_PASSES,
   adjustRasterDpi,
   computeRasterScale,
   pageJpegBudget,
@@ -364,7 +365,9 @@ async function compressWithWorker(
   const level = mode === 'smart'
     ? SMART_IMAGE_LEVELS[Math.min(SMART_IMAGE_LEVELS.length - 1, pickSmartLevelIndex(bytes.byteLength, targetBytes))]
     : { quality: 0.8, maxDimension: 1600 };
-  const maxPasses = profile.tier === 'low' ? 1 : 2;
+  // Smart mode stops early when the target is reached, so it may use every level
+  // on any device tier. Low-memory devices are still bounded by the level count.
+  const maxPasses = mode === 'smart' ? SMART_MAX_PASSES : 1;
 
   return new Promise<WorkerCompressResult>((resolve, reject) => {
     let settled = false;

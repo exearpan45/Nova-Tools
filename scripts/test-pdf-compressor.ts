@@ -16,6 +16,7 @@ import {
   RASTER_MIN_QUALITY,
   RASTER_PRESETS,
   SMART_IMAGE_LEVELS,
+  SMART_MAX_PASSES,
   adjustRasterDpi,
   computeRasterScale,
   describeCompressionOutcome,
@@ -218,6 +219,25 @@ async function makeImagePdf(pages: ImagePageSpec[]): Promise<Uint8Array> {
   return new Uint8Array(await pdf.save());
 }
 
+async function makeNoisePdf(): Promise<Uint8Array> {
+  const width = 1100;
+  const height = 800;
+  const raw = Buffer.alloc(width * height * 3);
+  let seed = 123456789;
+  for (let i = 0; i < raw.length; i += 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    raw[i] = (seed >>> 24) & 255;
+  }
+  const jpeg = await sharp(raw, { raw: { width, height, channels: 3 } }).jpeg({ quality: 92 }).toBuffer();
+  const pdf = await PDFDocument.create();
+  const embedded = await pdf.embedJpg(jpeg);
+  for (let pageIndex = 0; pageIndex < 3; pageIndex += 1) {
+    const page = pdf.addPage([595, 842]);
+    page.drawImage(embedded, { x: 0, y: 0, width: 595, height: 432 });
+  }
+  return new Uint8Array(await pdf.save());
+}
+
 /* ------------------------------ measurements ------------------------------ */
 
 interface Row {
@@ -246,7 +266,7 @@ interface RunOptions {
 }
 
 async function measure(options: RunOptions): Promise<{ row: Row; outputBytes: Uint8Array; outcome: ReturnType<typeof describeCompressionOutcome> }> {
-  const { label, originalBytes, targetBytes, mode = 'smart', maxPasses = 2, note = '' } = options;
+  const { label, originalBytes, targetBytes, mode = 'smart', maxPasses = SMART_MAX_PASSES, note = '' } = options;
   const recompressor = createSharpRecompressor();
   const beforeDoc = await loadReadablePdf(originalBytes.slice());
   const pagesBefore = beforeDoc.getPageCount();
@@ -633,6 +653,21 @@ async function main() {
     assert.match(unrealistic.outcome.explanation, /not realistic|not reached|smallest/i);
     const reloaded = await PDFDocument.load(unrealistic.outputBytes);
     assert.equal(reloaded.getPageCount(), 4);
+  });
+
+  await check('smart mode keeps trying stronger levels until a noisy-image PDF meets a strict target', async () => {
+    const noisyPdf = await makeNoisePdf();
+    const noisy = await measure({
+      label: 'Noisy-image PDF (3 pages) · smart (target 300 KB)',
+      originalBytes: noisyPdf,
+      targetBytes: 300 * 1024,
+      note: 'adaptive levels reach the target instead of stopping after two passes',
+    });
+    assert.equal(noisy.row.verified, true);
+    assert.equal(noisy.row.pagesBefore, 3);
+    assert.ok(noisy.row.outputBytes <= 300 * 1024, `expected <= 300 KB, got ${noisy.row.outputBytes} bytes`);
+    assert.equal(noisy.row.targetReached, true);
+    assert.match(noisy.outcome.headline, /Target reached/);
   });
 
   await check('strict 100 KB target on a scanned PDF reports reached or not reached by real bytes', async () => {
