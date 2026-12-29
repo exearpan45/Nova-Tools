@@ -16,6 +16,24 @@ import {
 import { detectLanguage, documentCode, explainCode, reviewCode } from '../src/features/askNova/programming';
 import { detectIntent } from '../src/features/askNova/assistant';
 import { conversationToMarkdown, conversationsToBackup, mergeConversations, parseConversationsBackup } from '../src/features/askNova/conversations';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { ASK_NOVA_MAX_CHARS, ASK_NOVA_PDF_MAX_PAGES, PdfReadError, extractPdf, documentScopeNote } from '../src/features/askNova/documents';
+import { ENCRYPTED_PDF_BASE64 } from './fixtures/askNovaPdfFixtures';
+
+/** Build a real text-based PDF with pdf-lib. Each string becomes one page. */
+async function makeTextPdf(pageTexts: string[]): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const text of pageTexts) {
+    const page = doc.addPage([612, 792]);
+    const lines = text.match(/.{1,92}(\s|$)/g) || [];
+    lines.forEach((line, index) => {
+      page.drawText(line.trim(), { x: 36, y: 756 - index * 11, size: 8, font });
+    });
+  }
+  return doc.save();
+}
+const pdfFile = (bytes: Uint8Array, name = 'report.pdf') => new File([bytes as unknown as BlobPart], name, { type: 'application/pdf' });
 
 let checks = 0;
 const ok = (label: string, condition: boolean) => {
@@ -447,5 +465,154 @@ const keyError = await ask('Explain error: KeyError: name', { mode: 'dev' });
 ok('new Python error mappings explain cause and fix', /dictionary key/i.test(keyError.text) && /dict\.get/i.test(keyError.text));
 const explainAsk = await ask('Explain this code: const x = [1, 2, 3];', { mode: 'dev' });
 ok('Ask NOVA explains code with detected language and structure', explainAsk.text.includes('JavaScript — static explanation') && explainAsk.text.includes('line(s)'));
+
+
+// ---------------------------------------------------------------------------
+// PDF reading (Ask NOVA documents mode)
+// ---------------------------------------------------------------------------
+console.log('\nPDF reading');
+
+// 1. Normal text-based PDF.
+const simplePdf = await makeTextPdf(['Quarterly report for Nova Tools. Revenue grew by twelve percent this year.']);
+const simple = await extractDocument(pdfFile(simplePdf, 'quarterly.pdf'));
+ok('text PDF: single-page PDF is detected as a PDF with one indexed page',
+  simple.error === null && simple.doc !== null && simple.doc.kind === 'PDF' && simple.doc.pages === 1 && simple.doc.indexedPages === 1 && simple.doc.truncated === false && simple.doc.notice === null);
+ok('text PDF: extracted text contains the page text with a Page 1 marker',
+  /^Page 1\n/.test(simple.doc!.text) && simple.doc!.text.includes('Revenue grew by twelve percent'));
+ok('text PDF: a complete document is not marked as partial', documentScopeNote(simple.doc) === '');
+const simpleSummary = await ask('Summarize this', { mode: 'docs', doc: simple.doc! });
+ok('text PDF: a summary of a complete document answers from the text without a partial-extraction note',
+  /Revenue grew|Quarterly report|Nova Tools/.test(simpleSummary.text) && !/Partial extraction/.test(simpleSummary.text));
+
+// 2. Multi-page PDF.
+const multiPdf = await makeTextPdf([
+  'Alpha chapter one introduces the Nova Tools handbook.',
+  'Beta chapter two explains how the merger pipeline works.',
+  'Gamma chapter three lists the release checklist items.',
+]);
+const multi = await extractDocument(pdfFile(multiPdf, 'handbook.pdf'));
+const multiPages = [...multi.doc!.text.matchAll(/^Page (\d+)$/gm)].map((match) => Number(match[1]));
+ok('multi-page PDF: all three pages are indexed in page order',
+  multi.error === null && multi.doc!.pages === 3 && multi.doc!.indexedPages === 3 && multi.doc!.truncated === false && multiPages.join(',') === '1,2,3');
+ok('multi-page PDF: text from each page is present in the extracted text',
+  ['Alpha chapter one', 'Beta chapter two', 'Gamma chapter three'].every((line) => multi.doc!.text.includes(line)));
+const pageTwoAsk = await ask('What does the chapter about the merger pipeline say?', { mode: 'docs', doc: multi.doc! });
+ok('multi-page PDF: a question is answered from the matching page with its page number',
+  /Page 2/.test(pageTwoAsk.text) && /Beta chapter two/.test(pageTwoAsk.text) && !/Partial extraction/.test(pageTwoAsk.text));
+const rangeAskPdf = await ask('Summarize pages 1-2', { mode: 'docs', doc: multi.doc! });
+ok('multi-page PDF: range summaries work on extracted PDF pages', /Chapter one|Nova Tools|Alpha/i.test(rangeAskPdf.text) && !rangeAskPdf.error);
+
+// 3. Long PDF — page limit and truncation notice.
+const longPdf = await makeTextPdf(Array.from({ length: 55 }, (_, index) => `Filler page number ${index + 1} of the long document.`));
+const long = await extractDocument(pdfFile(longPdf, 'long.pdf'));
+ok('long PDF: page count is reported accurately (55 pages) and only the configured page budget is indexed',
+  long.error === null && long.doc!.pages === 55 && long.doc!.indexedPages === ASK_NOVA_PDF_MAX_PAGES && ASK_NOVA_PDF_MAX_PAGES < 55);
+ok('long PDF: the document is marked truncated with a notice naming how many pages were extracted',
+  long.doc!.truncated === true && typeof long.doc!.notice === 'string' && /only the first 40 of 55 pages were extracted/.test(long.doc!.notice!) && /pages 41/.test(long.doc!.notice!));
+ok('long PDF: pages beyond the limit are absent and the text carries a partial-extraction marker',
+  long.doc!.text.includes('[Partial extraction: only the first 40 of 55 pages were extracted') && !/^Page 41$/m.test(long.doc!.text) && /^Page 40$/m.test(long.doc!.text));
+const longSummary = await ask('Summarize this document', { mode: 'docs', doc: long.doc! });
+ok('long PDF: summaries say the answer covers only the partial extraction, not the whole document',
+  /Partial extraction/.test(longSummary.text) && /only the first 40 of 55 pages were extracted/.test(longSummary.text) && /not the whole document/.test(longSummary.text));
+const longFind = await ask('Summarize pages 50-52', { mode: 'docs', doc: long.doc! });
+ok('long PDF: an answer about an unindexed page range fails clearly instead of pretending to know it',
+  longFind.error === true && /Could not find|not found|indexed/i.test(longFind.text));
+const completeSummary = await ask('Summarize this document', { mode: 'docs', doc: multi.doc! });
+ok('complete PDF summaries do not carry a partial-extraction note', !/Partial extraction/.test(completeSummary.text));
+
+// 4. Long PDF — character limit stops mid-document.
+// Three columns of 60-character lines, 64 lines each: about 11,500 visible
+// characters per page, so 18 pages comfortably exceed the 180,000 budget.
+const denseDoc = await PDFDocument.create();
+const denseFont = await denseDoc.embedFont(StandardFonts.Helvetica);
+for (let pageNumber = 1; pageNumber <= 18; pageNumber += 1) {
+  const page = denseDoc.addPage([612, 792]);
+  for (let column = 0; column < 3; column += 1) {
+    for (let row = 0; row < 64; row += 1) {
+      const line = `p${pageNumber}c${column + 1}r${String(row + 1).padStart(2, '0')} `.padEnd(60, 'x');
+      page.drawText(line, { x: 18 + column * 200, y: 780 - row * 12, size: 6, font: denseFont });
+    }
+  }
+}
+const densePdf = await denseDoc.save();
+const dense = await extractDocument(pdfFile(densePdf, 'dense.pdf'));
+const denseNotice = dense.doc?.notice || '';
+ok('character limit: a PDF whose text exceeds 180,000 characters is cut at the character budget',
+  dense.error === null && dense.doc!.pages === 18 && dense.doc!.truncated === true && /the text stopped at the 180,000-character limit/.test(denseNotice) && /only the first 1[0-8] of 18 pages were extracted/.test(denseNotice) && /remaining pages and text were not indexed/.test(denseNotice));
+const denseBody = dense.doc!.text.split('\n\n[Partial extraction:')[0];
+ok('character limit: indexed text stays within the budget and the notice is appended at the end',
+  denseBody.length <= ASK_NOVA_MAX_CHARS && dense.doc!.text.endsWith(`[Partial extraction: ${denseNotice}]`) && dense.doc!.indexedPages! < 18);
+const denseAsk = await ask('What is on the last pages?', { mode: 'docs', doc: dense.doc! });
+ok('character limit: answers on a character-limited PDF carry the partial-extraction note',
+  /Partial extraction/.test(denseAsk.text) && /character limit/.test(denseAsk.text));
+const longText = await extractDocument(new File(['lorem ipsum '.repeat(20000)], 'notes.txt', { type: 'text/plain' }));
+ok('character limit: a long plain-text upload is truncated with an explicit notice and marked partial',
+  longText.doc!.truncated === true && /180,000 characters were extracted/.test(longText.doc!.notice || '') && longText.doc!.text.includes('[Partial extraction:') && longText.doc!.text.length < 180200);
+
+// 5. Empty PDF (no pages) and zero-byte PDF.
+const zeroPagePdf = await (await PDFDocument.create()).save();
+const zeroPages = await extractDocument(pdfFile(zeroPagePdf, 'zero-pages.pdf'));
+ok('empty PDF: a PDF saved with no content pages gives a clear error instead of text (pdf.js reports it as one blank page)',
+  zeroPages.doc === null && /No selectable text was found in this 1-page PDF/.test(zeroPages.error || '') && /OCR is not available/.test(zeroPages.error || ''));
+const zeroBytes = await extractDocument(pdfFile(new Uint8Array(0), 'blank.pdf'));
+ok('empty PDF: a zero-byte .pdf file is reported as empty (0 bytes)', zeroBytes.doc === null && /empty \(0 bytes\)/i.test(zeroBytes.error || ''));
+
+// 6. Scanned / image-only PDF (pages without a text layer).
+const scannedDoc = await PDFDocument.create();
+scannedDoc.addPage([612, 792]);
+scannedDoc.addPage([612, 792]);
+const scannedBytes = await scannedDoc.save();
+const scanned = await extractDocument(pdfFile(scannedBytes, 'scan.pdf'));
+ok('scanned PDF: a PDF with no text layer explains that it may be scanned and that OCR is unavailable',
+  scanned.doc === null && /No selectable text was found in this 2-page PDF/.test(scanned.error || '') && /scanned or image-only/.test(scanned.error || '') && /OCR is not available/.test(scanned.error || ''));
+
+// 7. Encrypted / password-protected PDF (real AES-256 fixture).
+const encryptedBytes = Uint8Array.from(Buffer.from(ENCRYPTED_PDF_BASE64, 'base64'));
+const encrypted = await extractDocument(pdfFile(encryptedBytes, 'locked.pdf'));
+ok('encrypted PDF: a password-protected PDF is refused with a clear password message',
+  encrypted.doc === null && /password-protected \(encrypted\)/.test(encrypted.error || '') && /export an unlocked copy/.test(encrypted.error || ''));
+let encryptedCode = '';
+try { await extractPdf(pdfFile(encryptedBytes, 'locked.pdf')); } catch (error) { encryptedCode = error instanceof PdfReadError ? error.code : 'other'; }
+ok('encrypted PDF: extraction reports the dedicated "encrypted" error code', encryptedCode === 'encrypted');
+
+// 8. Damaged / invalid PDFs and misleading extensions.
+const damaged = await extractDocument(pdfFile(new TextEncoder().encode('%PDF-1.4\nthis is not a valid pdf body'), 'broken.pdf'));
+ok('damaged PDF: a file with a PDF header but a broken body reports that it is damaged', damaged.doc === null && /damaged, incomplete or has no pages/i.test(damaged.error || ''));
+const notPdf = await extractDocument(pdfFile(new TextEncoder().encode('just some plain text, not a pdf'), 'fake.pdf'));
+ok('not a PDF: a .pdf upload without the %PDF- header is flagged as damaged or not really a PDF', notPdf.doc === null && /does not start with a PDF header \(%PDF-\)/.test(notPdf.error || ''));
+
+// 9. Extraction failure (I/O error while reading the file).
+const failingFile = { name: 'unreadable.pdf', size: 128, type: 'application/pdf', arrayBuffer: async () => { throw new Error('disk failure'); } } as unknown as File;
+const failed = await extractDocument(failingFile);
+ok('extraction failure: a read error surfaces a meaningful message instead of crashing or returning empty text',
+  failed.doc === null && /could not be read: disk failure/.test(failed.error || ''));
+
+// 10. Repeated uploads (sequential, concurrent and different documents).
+const firstRun = await extractDocument(pdfFile(multiPdf, 'handbook.pdf'));
+const secondRun = await extractDocument(pdfFile(multiPdf, 'handbook.pdf'));
+const [parallelA, parallelB, parallelC] = await Promise.all([
+  extractDocument(pdfFile(multiPdf, 'handbook.pdf')),
+  extractDocument(pdfFile(simplePdf, 'quarterly.pdf')),
+  extractDocument(pdfFile(longPdf, 'long.pdf')),
+]);
+ok('repeated uploads: the same PDF gives identical results on repeated extraction',
+  firstRun.doc!.text === secondRun.doc!.text && firstRun.doc!.pages === secondRun.doc!.pages && secondRun.doc!.indexedPages === 3);
+ok('repeated uploads: concurrent extractions keep their own pages and truncation state',
+  parallelA.doc!.pages === 3 && parallelA.doc!.text.includes('Beta chapter two') && !parallelA.doc!.text.includes('Quarterly report')
+  && parallelB.doc!.pages === 1 && parallelB.doc!.text.includes('Quarterly report') && !parallelB.doc!.text.includes('Beta chapter two')
+  && parallelC.doc!.pages === 55 && parallelC.doc!.truncated === true && parallelC.doc!.indexedPages === 40);
+const failAfterPdf = await extractDocument(pdfFile(scannedBytes, 'scan.pdf'));
+const okAfterFail = await extractDocument(pdfFile(simplePdf, 'again.pdf'));
+ok('repeated uploads: an error on one file does not affect the next upload',
+  failAfterPdf.doc === null && okAfterFail.error === null && okAfterFail.doc!.pages === 1 && okAfterFail.doc!.text.includes('Revenue grew'));
+
+// 11. Existing conversation behaviour is unchanged by the PDF work.
+const chatStillWorks = await runNovaAssistant('What is 12 * 8?', { mode: 'calc' });
+ok('regression: calculator mode still answers after document extractions', chatStillWorks.text.includes('96') && !chatStillWorks.error);
+const partialAnswer = await ask('What does the long document say about filler pages?', { mode: 'docs', doc: long.doc! });
+ok('regression: document Q&A marks partial answers and keeps its normal format',
+  /Partial extraction/.test(partialAnswer.text) && /local text match|From \*\*the document\*\*|did not find/i.test(partialAnswer.text));
+const noDocAsk = await ask('Summarize this', { mode: 'docs', doc: null });
+ok('regression: docs mode without a document still asks for a file', noDocAsk.error === true && /Add a PDF, image/.test(noDocAsk.text));
 
 console.log(`\nAsk NOVA tests passed: ${checks} checks.`);
