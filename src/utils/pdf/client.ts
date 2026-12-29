@@ -54,6 +54,21 @@ export function runPdfJob<K extends PdfOp>(
 ): Promise<PdfOpMap[K]['result']> {
   const { signal, onProgress } = options;
   if (signal?.aborted) return Promise.reject(abortError());
+
+  // Raster compression uses PDF.js, which creates its own nested Worker.
+  // Trusted Types policy objects are not consistently exposed in dedicated
+  // worker realms, so constructing that nested worker from pdfWorker can
+  // downgrade the URL to a string and trigger the document's TT enforcement.
+  // Run only this path on the window thread: PDF.js can then receive the
+  // TrustedScriptURL from the page policy, while its parsing/render work still
+  // runs in PDF.js's own worker. All other PDF jobs keep the normal worker path.
+  if (op === 'compressPdf' && (request as PdfOpMap['compressPdf']['request']).rasterize) {
+    return runOnMainThread(op, request, options).catch((error) => {
+      if (isAbortError(error)) throw abortError();
+      throw error;
+    });
+  }
+
   if (typeof Worker === 'undefined') {
     return runOnMainThread(op, request, options).catch((error) => {
       if (isAbortError(error)) throw abortError();
