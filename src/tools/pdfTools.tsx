@@ -7,12 +7,34 @@ import { copyToClipboard } from '../utils/clipboard';
 import { parsePdfPageRanges } from '../utils/pdfPageRanges';
 import { buildSplitGroups } from '../utils/pdfSplitPlan';
 import { moveArrayItem } from '../utils/moveArrayItem';
+import { runPdfJob } from '../utils/pdf/client';
+import { FileInspectorTool, isFileInspectorSlug } from './fileInspectorTools';
+import { isAbortError, PdfError } from '../utils/pdf/errors';
+import type { CompressResult, PdfProgress } from '../utils/pdf/types';
+
+/** Page limit for rasterized compression (memory safety in the browser). */
+const RASTER_PAGE_LIMIT = 80;
+
+/** Compressor facts shown after a run; the produced bytes live in the blob URL. */
+type CompressReport = Omit<CompressResult, 'bytes'>;
+
+/** Result facts shown after a merge / split / page edit / image conversion. */
+interface ToolJobReport {
+  label: string;
+  originalBytes: number;
+  outputBytes: number;
+  verifiedPages: number;
+  notes: string[];
+}
+
+/** Tools whose work runs in the shared PDF worker (progress bar + Cancel apply). */
+const WORKER_TOOL_SLUGS = ['pdf-merger', 'pdf-splitter', 'jpg-to-pdf', 'pdf-page-rotator', 'pdf-page-extractor', 'pdf-page-deleter', 'pdf-compressor'];
 
 interface PdfProps {
   toolSlug: string;
 }
 
-export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
+const PdfToolWorkspace: React.FC<PdfProps> = ({ toolSlug }) => {
   // Common states
   const [files, setFiles] = useState<File[]>([]);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -39,12 +61,20 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('MB');
   const [rasterizeForCompression, setRasterizeForCompression] = useState<boolean>(false);
 
+  // Worker job state: live progress, cancel controller and per-tool reports.
+  const [progressPercent, setProgressPercent] = useState<number | null>(null);
+  const [compressReport, setCompressReport] = useState<CompressReport | null>(null);
+  const [jobReport, setJobReport] = useState<ToolJobReport | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // JPG to PDF layout options (defaults keep the original behaviour: image-sized pages, no margin).
+  const [imagePageSize, setImagePageSize] = useState<'original' | 'a4' | 'letter'>('original');
+  const [imageOrientation, setImageOrientation] = useState<'auto' | 'portrait' | 'landscape'>('auto');
+  const [imageMargin, setImageMargin] = useState<number>(0);
+  const [imageQuality, setImageQuality] = useState<number>(0.88);
+
   // Metadata states
   const [pdfMeta, setPdfMeta] = useState<{ title?: string; author?: string; subject?: string; creator?: string }>({});
-
-  // File hash & size states
-  const [fileHashes, setFileHashes] = useState<{ sha256: string; sha1: string; sha384: string } | null>(null);
-  const [fileDetails, setFileDetails] = useState<{ size: number; name: string; type: string; lastModified: string } | null>(null);
 
   // File renamer
   const [renamePrefix, setRenamePrefix] = useState<string>('nova_');
@@ -89,6 +119,8 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   useEffect(() => () => { if (sourcePdfUrl) URL.revokeObjectURL(sourcePdfUrl); }, [sourcePdfUrl]);
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
   useEffect(() => () => { imagePreviewUrls.forEach((url) => URL.revokeObjectURL(url)); }, [imagePreviewUrls]);
+  // Leaving the tool cancels a running worker job so nothing keeps rendering in the background.
+  useEffect(() => () => { abortRef.current?.abort(); }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
@@ -109,6 +141,9 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     setErrorMsg(null);
     setStatusMessage('');
     setProgressMsg('');
+    setProgressPercent(null);
+    setCompressReport(null);
+    setJobReport(null);
     clearSplitResults();
     setSourcePdfUrl((previous) => {
       if (previous) URL.revokeObjectURL(previous);
@@ -124,18 +159,6 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
       return null;
     });
     setFiles(selected);
-
-    const first = selected[0];
-    setFileDetails({
-      size: first.size,
-      name: first.name,
-      type: first.type || 'application/octet-stream',
-      lastModified: new Date(first.lastModified).toLocaleString(),
-    });
-
-    if (toolSlug === 'file-hash-checker') {
-      calculateHashes(first);
-    }
 
     // Read every PDF so the file list can show page counts before any action.
     const counts: number[] = [];
@@ -177,276 +200,258 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
     setFilePageCounts(counts);
   };
 
-  const calculateHashes = async (file: File) => {
-    setIsProcessing(true);
+  /**
+   * Compress the loaded PDF in the shared PDF worker: lossless re-packing by
+   * default, or an opt-in rasterized search for the highest quality that fits
+   * the target. Progress, cancellation and the result verification all come
+   * from the engine and can be cancelled at any point.
+   */
+  const runCompressor = async (file: File) => {
+    const targetBytes = Math.max(1, targetSizeValue) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setCompressReport(null);
+    setProgressPercent(0);
+    setProgressMsg('Starting…');
     try {
-      const buffer = await file.arrayBuffer();
-      const sha256Buffer = await crypto.subtle.digest('SHA-256', buffer);
-      const sha1Buffer = await crypto.subtle.digest('SHA-1', buffer);
-      const sha384Buffer = await crypto.subtle.digest('SHA-384', buffer);
-
-      const toHex = (buf: ArrayBuffer) =>
-        Array.from(new Uint8Array(buf))
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-
-      setFileHashes({
-        sha256: toHex(sha256Buffer),
-        sha1: toHex(sha1Buffer),
-        sha384: toHex(sha384Buffer),
-      });
-    } catch (err: any) {
-      setErrorMsg('Failed to compute cryptographic hashes.');
+      const bytes = await file.arrayBuffer();
+      const report = await runPdfJob(
+        'compressPdf',
+        { bytes, targetBytes, rasterize: rasterizeForCompression, maxRasterPages: RASTER_PAGE_LIMIT },
+        {
+          signal: controller.signal,
+          onProgress: (progress) => {
+            setProgressMsg(progress.message);
+            if (typeof progress.percent === 'number') setProgressPercent(progress.percent);
+          },
+        },
+      );
+      const { bytes: outputBuffer, ...meta } = report;
+      publishResult(new Uint8Array(outputBuffer), 'compressed-document.pdf');
+      setCompressReport(meta);
+      setProgressPercent(100);
+      const reduction = file.size > 0 ? Math.round((1 - report.outputBytes / file.size) * 100) : 0;
+      const sizeNote = `Original ${formatBytes(file.size)} → ${formatBytes(report.outputBytes)} (${reduction >= 0 ? reduction + '% smaller' : Math.abs(reduction) + '% larger'}).`;
+      if (report.keptOriginal) {
+        setStatusMessage(`${sizeNote} This PDF could not be made smaller, so NOVA kept your original file unchanged. ${report.mode === 'raster' ? 'Even the lowest tested quality was not smaller.' : 'Turn on rasterized compression to shrink scanned or photo-heavy pages, but text will no longer be selectable.'}`);
+      } else if (report.targetReached) {
+        setStatusMessage(`Target reached. ${sizeNote} ${report.mode === 'raster' ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`);
+      } else {
+        setStatusMessage(`Smallest result found. ${sizeNote} ${report.mode === 'raster' ? 'Even the lowest tested quality did not reach the target.' : 'Try rasterized compression for image-heavy PDFs; this turns each page into an image and removes selectable text.'}`);
+      }
     } finally {
-      setIsProcessing(false);
+      if (abortRef.current === controller) abortRef.current = null;
     }
   };
 
-  const createRasterizedPdf = async (file: File, targetBytes: number) => {
-    // PDF.js touches browser rendering globals during module initialization. Load it only
-    // after a user explicitly chooses rasterized compression, never during SSR/prerender.
-    const [pdfjsLib, workerAsset] = await Promise.all([
-      import('pdfjs-dist'),
-      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-    ]);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
-    const sourceBytes = new Uint8Array(await file.arrayBuffer());
-    const loadingTask = pdfjsLib.getDocument({ data: sourceBytes });
-    const sourcePdf = await loadingTask.promise;
-    if (sourcePdf.numPages > 80) {
-      await sourcePdf.destroy();
-      throw new Error('For browser memory safety, rasterized target-size compression currently supports up to 80 pages per PDF. Use preserve-text mode for larger files.');
-    }
 
-    const attempts = [
-      { scale: 1, quality: 0.82 },
-      { scale: 0.85, quality: 0.72 },
-      { scale: 0.7, quality: 0.62 },
-      { scale: 0.55, quality: 0.52 },
-      { scale: 0.4, quality: 0.42 },
-      { scale: 0.3, quality: 0.32 },
-    ];
-    let bestBytes: Uint8Array | null = null;
+  /** Shared worker-job plumbing: fresh controller, cleared reports, live progress. */
+  const beginJob = () => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setJobReport(null);
+    setCompressReport(null);
+    setProgressPercent(0);
+    setProgressMsg('Starting…');
+    return controller;
+  };
 
+  const jobOptions = (controller: AbortController) => ({
+    signal: controller.signal,
+    onProgress: (progress: PdfProgress) => {
+      setProgressMsg(progress.message);
+      if (typeof progress.percent === 'number') setProgressPercent(progress.percent);
+    },
+  });
+
+  const endJob = (controller: AbortController) => {
+    if (abortRef.current === controller) abortRef.current = null;
+  };
+
+  /** Read file bytes one at a time so a large batch does not spike memory. */
+  const readAll = async (list: File[]) => {
+    const payload: { name: string; bytes: ArrayBuffer }[] = [];
+    for (const file of list) payload.push({ name: file.name, bytes: await file.arrayBuffer() });
+    return payload;
+  };
+
+  /** 1-based page list for status messages, e.g. "2, 5, 6, 7". */
+  const pagesLabel = (zeroBased: number[]) => zeroBased.map((index) => index + 1).join(', ');
+
+  const runMerger = async () => {
+    if (files.length < 2) throw new Error('Select at least two PDF files to merge.');
+    const controller = beginJob();
     try {
-      const { PDFDocument } = await import('pdf-lib');
-      for (const attempt of attempts) {
-        const outputPdf = await PDFDocument.create();
-        for (let pageNumber = 1; pageNumber <= sourcePdf.numPages; pageNumber += 1) {
-          const sourcePage = await sourcePdf.getPage(pageNumber);
-          const viewport = sourcePage.getViewport({ scale: attempt.scale });
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.ceil(viewport.width));
-          canvas.height = Math.max(1, Math.ceil(viewport.height));
-          const context = canvas.getContext('2d');
-          if (!context) throw new Error('Your browser could not create a canvas for PDF compression.');
-          await sourcePage.render({ canvasContext: context, viewport }).promise;
-          const jpegBlob = await new Promise<Blob>((resolve, reject) => {
-            canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not encode a PDF page image.')), 'image/jpeg', attempt.quality);
-          });
-          const jpegBytes = await jpegBlob.arrayBuffer();
-          const embedded = await outputPdf.embedJpg(jpegBytes);
-          const page = outputPdf.addPage([viewport.width / attempt.scale, viewport.height / attempt.scale]);
-          page.drawImage(embedded, { x: 0, y: 0, width: viewport.width / attempt.scale, height: viewport.height / attempt.scale });
-          canvas.width = 0;
-          canvas.height = 0;
-          sourcePage.cleanup();
-        }
+      const report = await runPdfJob('mergePdfs', { files: await readAll(files) }, jobOptions(controller));
+      publishResult(new Uint8Array(report.bytes), 'merged-document.pdf');
+      setJobReport({
+        label: 'Merge report',
+        originalBytes: report.originalBytes,
+        outputBytes: report.outputBytes,
+        verifiedPages: report.verifiedPages,
+        notes: [
+          `${report.fileCount} files merged in the order listed.`,
+          `Re-opened the result: ${report.pages} page${report.pages === 1 ? '' : 's'} in total.`,
+        ],
+      });
+      setProgressPercent(100);
+      setStatusMessage(`Merged ${report.fileCount} files into one PDF with ${report.pages} page${report.pages === 1 ? '' : 's'}. Check the order in the preview, then download.`);
+    } finally {
+      endJob(controller);
+    }
+  };
 
-        const bytes = await outputPdf.save({ useObjectStreams: true });
-        if (!bestBytes || bytes.byteLength < bestBytes.byteLength) bestBytes = bytes;
-        if (bytes.byteLength <= targetBytes) {
-          bestBytes = bytes;
-          break;
-        }
+  const runImageToPdf = async () => {
+    const controller = beginJob();
+    try {
+      const report = await runPdfJob(
+        'imagesToPdf',
+        { images: await readAll(files), pageSize: imagePageSize, orientation: imageOrientation, marginPt: imageMargin, quality: imageQuality },
+        jobOptions(controller),
+      );
+      publishResult(new Uint8Array(report.bytes), 'converted-images.pdf');
+      const marginIn = Math.round((imageMargin / 72) * 100) / 100;
+      const layout = imagePageSize === 'original'
+        ? `Each page uses the image's own pixel size at 72 dpi${imageMargin > 0 ? ` with a ${marginIn} in margin` : ' with no margin'}.`
+        : `${imagePageSize === 'a4' ? 'A4' : 'US Letter'} pages, ${imageOrientation === 'auto' ? 'orientation matched to each image' : imageOrientation}, ${marginIn} in margin, each image fitted without cropping.`;
+      setJobReport({
+        label: 'Conversion report',
+        originalBytes: report.originalBytes,
+        outputBytes: report.outputBytes,
+        verifiedPages: report.verifiedPages,
+        notes: [
+          layout,
+          report.reencoded > 0
+            ? `${report.reencoded} image${report.reencoded === 1 ? '' : 's'} decoded and re-encoded (WebP, GIF, BMP or AVIF, or a JPEG stored with EXIF rotation and rotated upright). Upright JPGs were embedded unchanged and PNGs were stored losslessly.`
+            : 'No images needed re-encoding: upright JPGs were embedded unchanged and PNGs were stored losslessly.',
+        ],
+      });
+      setProgressPercent(100);
+      setStatusMessage(`Converted ${files.length} image${files.length === 1 ? '' : 's'} into a ${report.pages}-page PDF. ${layout}`);
+    } finally {
+      endJob(controller);
+    }
+  };
+
+  const runPageEdit = async (mode: 'extract' | 'delete' | 'rotate') => {
+    const controller = beginJob();
+    try {
+      const bytes = await files[0].arrayBuffer();
+      const selected = parsePdfPageRanges(pageRange, totalPages);
+      const report = await runPdfJob(
+        'editPdfPages',
+        mode === 'rotate' ? { bytes, mode, pages: selected, angle: rotationAngle } : { bytes, mode, pages: selected },
+        jobOptions(controller),
+      );
+      if (mode === 'extract') {
+        publishResult(new Uint8Array(report.bytes), 'selected-pages.pdf');
+        setJobReport({
+          label: 'Extraction report',
+          originalBytes: report.originalBytes,
+          outputBytes: report.outputBytes,
+          verifiedPages: report.verifiedPages,
+          notes: [`Copied page${selected.length === 1 ? '' : 's'} ${pagesLabel(selected)} from the ${report.inputPages}-page original, in that order.`],
+        });
+        setStatusMessage(`Extracted ${report.pages} page${report.pages === 1 ? '' : 's'} into one PDF. Check the preview, then download.`);
+      } else if (mode === 'delete') {
+        publishResult(new Uint8Array(report.bytes), 'page-removed.pdf');
+        setJobReport({
+          label: 'Removal report',
+          originalBytes: report.originalBytes,
+          outputBytes: report.outputBytes,
+          verifiedPages: report.verifiedPages,
+          notes: [`Removed page${report.touchedPages.length === 1 ? '' : 's'} ${pagesLabel(report.touchedPages)} of ${report.inputPages}. ${report.pages} page${report.pages === 1 ? '' : 's'} remain.`],
+        });
+        setStatusMessage(`Removed ${report.touchedPages.length} page${report.touchedPages.length === 1 ? '' : 's'} (${pagesLabel(report.touchedPages)}). ${report.pages} page(s) remain.`);
+      } else {
+        publishResult(new Uint8Array(report.bytes), 'rotated-document.pdf');
+        setJobReport({
+          label: 'Rotation report',
+          originalBytes: report.originalBytes,
+          outputBytes: report.outputBytes,
+          verifiedPages: report.verifiedPages,
+          notes: [
+            `Rotated page${selected.length === 1 ? '' : 's'} ${pagesLabel(selected)} by ${rotationAngle}° clockwise; the other pages are unchanged.`,
+            'The saved file was re-opened and every rotated page kept its new angle.',
+          ],
+        });
+        setStatusMessage(`Rotated ${report.touchedPages.length} of ${report.inputPages} page(s) by ${rotationAngle}°. Other pages are unchanged.`);
+      }
+      setProgressPercent(100);
+    } finally {
+      endJob(controller);
+    }
+  };
+
+  const runSplitter = async () => {
+    const separate = splitSeparate;
+    const controller = beginJob();
+    try {
+      const bytes = await files[0].arrayBuffer();
+      const selected = parsePdfPageRanges(pageRange, totalPages);
+      const groups = buildSplitGroups(selected, separate);
+      const report = await runPdfJob(
+        'splitPdf',
+        { bytes, groups: groups.map((group) => ({ name: group.name, pages: group.indices })) },
+        jobOptions(controller),
+      );
+      clearSplitResults();
+      const produced = report.outputs.map((output) => ({ name: output.name, pages: output.pages, url: URL.createObjectURL(new Blob([output.bytes as unknown as BlobPart], { type: 'application/pdf' })) }));
+      setResultUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return produced[0].url;
+      });
+      setResultFileName(produced[0].name);
+      setJobReport({
+        label: 'Split report',
+        originalBytes: report.originalBytes,
+        outputBytes: report.outputBytes,
+        verifiedPages: report.verifiedPages,
+        notes: [separate
+          ? `Wrote ${produced.length} separate one-page PDF${produced.length === 1 ? '' : 's'}; every file was re-opened and checked.`
+          : `Kept page${selected.length === 1 ? '' : 's'} ${pagesLabel(selected)} together in one PDF.`],
+      });
+      setProgressPercent(100);
+      if (separate) {
+        setSplitResults(produced);
+        setStatusMessage(`Split ${produced.length} selected page(s) into ${produced.length} separate PDF files. Use the download buttons below.`);
+      } else {
+        setSplitResults([]);
+        setStatusMessage(`Split ${produced[0].pages} page(s) into one PDF. Check the preview, then download.`);
       }
     } finally {
-      await sourcePdf.destroy();
+      endJob(controller);
     }
-
-    if (!bestBytes) throw new Error('Could not compress this PDF. Please try another file.');
-    return { bytes: bestBytes, targetReached: bestBytes.byteLength <= targetBytes };
   };
 
   const executePdfOperation = async () => {
     if (files.length === 0) return;
     setIsProcessing(true);
     setErrorMsg(null);
+    setStatusMessage('');
 
     try {
-      const { PDFDocument, RotationTypes } = await import('pdf-lib');
-      if (toolSlug === 'pdf-merger') {
-        if (files.length < 2) throw new Error('Select at least two PDF files to merge.');
-        const mergedDoc = await PDFDocument.create();
-        let mergedPages = 0;
-        for (const file of files) {
-          const buffer = new Uint8Array(await file.arrayBuffer());
-          const doc = await PDFDocument.load(buffer);
-          if (doc.getPageCount() === 0) throw new Error(`${file.name} has no pages, so it cannot be merged.`);
-          setProgressMsg(`Adding ${file.name} (${mergedPages + 1}–${mergedPages + doc.getPageCount()} pages)…`);
-          const pageIndices = doc.getPageIndices();
-          const copiedPages = await mergedDoc.copyPages(doc, pageIndices);
-          copiedPages.forEach((page) => mergedDoc.addPage(page));
-          mergedPages += copiedPages.length;
-        }
-        const pdfBytes = await mergedDoc.save();
-        publishResult(pdfBytes, 'merged-document.pdf');
-        setStatusMessage(`Merged ${files.length} files into one PDF with ${mergedPages} pages. Check the order in the preview, then download.`);
-      } else if (toolSlug === 'jpg-to-pdf') {
-        const pdfDoc = await PDFDocument.create();
-        for (const file of files) {
-          const buffer = await file.arrayBuffer();
-          let img;
-          // Extensions are case-insensitive; browsers may provide empty MIME types.
-          const mime = file.type.toLowerCase().split(';')[0].trim();
-          const isPng = mime === 'image/png' || /\.png$/i.test(file.name);
-          const isJpeg = mime === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
-          if (isPng) {
-            img = await pdfDoc.embedPng(buffer);
-          } else if (isJpeg) {
-            img = await pdfDoc.embedJpg(buffer);
-          } else {
-            // Decode browser-supported formats (WebP, GIF, BMP, AVIF) with
-            // the standard Image element, then embed a lossless PNG snapshot.
-            // Animated GIFs use their first frame.
-            const objectUrl = URL.createObjectURL(file);
-            try {
-              const image = new Image();
-              image.decoding = 'async';
-              const imageLoaded = new Promise<void>((resolve, reject) => {
-                image.onload = () => resolve();
-                image.onerror = () => reject(new Error(`Browser could not decode image: ${file.name}`));
-              });
-              image.src = objectUrl;
-              await imageLoaded;
-              if (!image.naturalWidth || !image.naturalHeight) {
-                throw new Error(`Image has invalid dimensions: ${file.name}`);
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = image.naturalWidth;
-              canvas.height = image.naturalHeight;
-              const context = canvas.getContext('2d');
-              if (!context) throw new Error(`Could not prepare image: ${file.name}`);
-              context.drawImage(image, 0, 0);
-              const pngDataUrl = canvas.toDataURL('image/png');
-              const encodedPng = pngDataUrl.split(',')[1];
-              if (!encodedPng) throw new Error(`Could not encode image: ${file.name}`);
-              const binaryPng = atob(encodedPng);
-              const pngBytes = new Uint8Array(binaryPng.length);
-              for (let index = 0; index < binaryPng.length; index += 1) {
-                pngBytes[index] = binaryPng.charCodeAt(index);
-              }
-              img = await pdfDoc.embedPng(pngBytes);
-            } finally {
-              URL.revokeObjectURL(objectUrl);
-            }
-          }
-          const page = pdfDoc.addPage([img.width, img.height]);
-          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
-        }
-        const bytes = await pdfDoc.save();
-        publishResult(bytes, 'converted-images.pdf');
-        setStatusMessage(`Converted ${files.length} images into a ${pdfDoc.getPageCount()}-page PDF. Each page uses the image's own size and quality.`);
-      } else if (toolSlug === 'pdf-page-rotator') {
-        const buffer = new Uint8Array(await files[0].arrayBuffer());
-        const doc = await PDFDocument.load(buffer);
-        const pages = doc.getPages();
-        const selectedPages = parsePdfPageRanges(pageRange, pages.length);
-        for (const pageIndex of selectedPages) {
-          const page = pages[pageIndex];
-          page.setRotation({ type: RotationTypes.Degrees, angle: (page.getRotation().angle + rotationAngle) % 360 });
-        }
-        const bytes = await doc.save();
-        publishResult(bytes, 'rotated-document.pdf');
-        setStatusMessage(`Rotated ${selectedPages.length} of ${pages.length} page(s) by ${rotationAngle}°. Other pages are unchanged.`);
-      } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
-        const buffer = new Uint8Array(await files[0].arrayBuffer());
-        const sourceDoc = await PDFDocument.load(buffer);
-        const separate = toolSlug === 'pdf-splitter' && splitSeparate;
-
-        // Validate every 1-based page number/range before creating output.
-        const selected = parsePdfPageRanges(pageRange, sourceDoc.getPageCount());
-        const groups = buildSplitGroups(selected, separate);
-        clearSplitResults();
-
-        const produced: { name: string; url: string; pages: number }[] = [];
-        for (const group of groups) {
-          const targetDoc = await PDFDocument.create();
-          const copied = await targetDoc.copyPages(sourceDoc, group.indices);
-          copied.forEach((page) => targetDoc.addPage(page));
-          const bytes = await targetDoc.save();
-          const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
-          produced.push({ name: group.name, url: URL.createObjectURL(blob), pages: group.indices.length });
-        }
-
-        if (produced.length === 0) throw new Error('No pages were selected.');
-        setResultUrl((previous) => {
-          if (previous) URL.revokeObjectURL(previous);
-          return produced[0].url;
-        });
-        setResultFileName(produced[0].name);
-        if (separate) {
-          setSplitResults(produced);
-          setStatusMessage(`Split ${produced.length} selected page(s) into ${produced.length} separate PDF files. Use the download buttons below.`);
-        } else {
-          setSplitResults([]);
-          setStatusMessage(`${toolSlug === 'pdf-splitter' ? 'Split' : 'Extracted'} ${produced[0].pages} page(s) into one PDF. Check the preview, then download.`);
-        }
-      } else if (toolSlug === 'pdf-compressor') {
-        const targetBytes = Math.max(1, targetSizeValue) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
-        const originalBytes = new Uint8Array(await files[0].arrayBuffer());
-        let bytes: Uint8Array;
-        let targetReached = false;
-        let keptOriginal = false;
-        if (rasterizeForCompression) {
-          const compressed = await createRasterizedPdf(files[0], targetBytes);
-          bytes = compressed.bytes;
-          targetReached = compressed.targetReached;
-          if (bytes.byteLength >= originalBytes.byteLength) {
-            bytes = originalBytes;
-            keptOriginal = true;
-            targetReached = originalBytes.byteLength <= targetBytes;
-          }
-        } else {
-          const doc = await PDFDocument.load(originalBytes);
-          // Preserve selectable text and vector content in the default safe mode.
-          bytes = await doc.save({ useObjectStreams: true });
-          // Never hand back a larger file and call it compression.
-          targetReached = bytes.byteLength <= targetBytes;
-          if (bytes.byteLength >= originalBytes.byteLength) {
-            bytes = originalBytes;
-            keptOriginal = true;
-            targetReached = originalBytes.byteLength <= targetBytes;
-          }
-        }
-        publishResult(bytes, 'compressed-document.pdf');
-        const reduction = files[0].size > 0 ? Math.round((1 - bytes.byteLength / files[0].size) * 100) : 0;
-        const sizeNote = `Original ${formatBytes(files[0].size)} → ${formatBytes(bytes.byteLength)} (${reduction >= 0 ? reduction + '% smaller' : Math.abs(reduction) + '% larger'}).`;
-        if (keptOriginal) {
-          setStatusMessage(`${sizeNote} This PDF is already well optimised, so NOVA kept your original file instead of making it bigger. ${rasterizeForCompression ? '' : 'Turn on rasterized compression to shrink scanned pages, but text will no longer be selectable.'}`);
-        } else if (targetReached) {
-          setStatusMessage(`Target reached. ${sizeNote} ${rasterizeForCompression ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`);
-        } else {
-          setStatusMessage(`Smallest result found. ${sizeNote} ${rasterizeForCompression ? 'Even the lowest tested page quality did not reach the target.' : 'Try rasterized compression for image-heavy PDFs; this turns each page into an image and removes selectable text.'}`);
-        }
-      } else if (toolSlug === 'pdf-page-deleter') {
-        const buffer = new Uint8Array(await files[0].arrayBuffer());
-        const doc = await PDFDocument.load(buffer);
-        const pageCount = doc.getPageCount();
-        const toDelete = parsePdfPageRanges(pageRange, pageCount);
-        if (toDelete.length >= pageCount) {
-          throw new Error(`You selected all ${pageCount} pages. Keep at least one page, or use the splitter first.`);
-        }
-        // Remove from the highest page number down so earlier indexes stay valid.
-        [...toDelete].sort((a, b) => b - a).forEach((index) => doc.removePage(index));
-        const bytes = await doc.save();
-        publishResult(bytes, 'page-removed.pdf');
-        const removedLabel = toDelete.length === 1 ? 'page' : 'pages';
-        setStatusMessage(`Removed ${toDelete.length} ${removedLabel} (${toDelete.map((index) => index + 1).join(', ')}). ${doc.getPageCount()} page(s) remain.`);
-      }
+      // Every core PDF tool runs in the shared PDF worker, which imports its own
+      // libraries. If workers are unavailable the engine falls back to this thread.
+      if (toolSlug === 'pdf-compressor') await runCompressor(files[0]);
+      else if (toolSlug === 'pdf-merger') await runMerger();
+      else if (toolSlug === 'jpg-to-pdf') await runImageToPdf();
+      else if (toolSlug === 'pdf-page-rotator') await runPageEdit('rotate');
+      else if (toolSlug === 'pdf-page-extractor') await runPageEdit('extract');
+      else if (toolSlug === 'pdf-page-deleter') await runPageEdit('delete');
+      else if (toolSlug === 'pdf-splitter') await runSplitter();
     } catch (err: any) {
-      console.error('PDF operation failed:', err?.stack || err);
-      setErrorMsg(err.message || 'Error processing document. Ensure file is not password-protected.');
+      if (isAbortError(err)) {
+        // Cancelled by the user: not an error, and the original file is untouched.
+        setProgressPercent(null);
+        setStatusMessage('Cancelled. Your original file was not changed.');
+        return;
+      }
+      // User-fixable problems (bad selection, encrypted file, limits) arrive as
+      // PdfError with a ready-to-show message; only log genuinely unexpected ones.
+      if (!(err instanceof PdfError)) console.error('PDF operation failed:', err?.stack || err);
+      setProgressPercent(null);
+      setErrorMsg(err?.message || 'Error processing document. Ensure file is not password-protected.');
     } finally {
       setIsProcessing(false);
       setProgressMsg('');
@@ -536,10 +541,12 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                   setResultUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return null; });
                   setSourcePdfUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return null; });
                   setImagePreviewUrls((previous) => { previous.forEach((url) => URL.revokeObjectURL(url)); return []; });
-                  setFileHashes(null);
-                  setFileDetails(null);
                   setFilePageCounts([]);
                   setProgressMsg('');
+                  abortRef.current?.abort();
+                  setProgressPercent(null);
+                  setCompressReport(null);
+                  setJobReport(null);
                   clearSplitResults();
                 }}
                 className="text-xs text-rose-600 dark:text-rose-400 hover:underline"
@@ -635,7 +642,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
                 <input type="checkbox" checked={rasterizeForCompression} onChange={(e) => setRasterizeForCompression(e.target.checked)} className="mt-0.5 rounded accent-rose-500" />
                 <span><strong>Rasterize pages for stronger compression</strong><br /><span className="text-slate-500 dark:text-slate-400">Can reduce scanned/photo PDFs much more. It converts each page into an image, so text will no longer be selectable/searchable. Up to 80 pages per file.</span></span>
               </label>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Preserve-text mode is safer but may not hit the target. Rasterized mode tries multiple image quality/resolution levels and reports the actual output size.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Preserve-text mode re-packs the PDF without changing its pages; it is safer but may not hit the target. Rasterized mode searches quality levels for the highest quality that fits the target and reports every level tried. Both run in the background and can be cancelled.</p>
             </div>
           )}
           {(toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') && (
@@ -671,7 +678,7 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
 
           {toolSlug === 'pdf-page-deleter' && (
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
-                              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                          <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Pages to Remove (Total: {totalPages} pages)
                 </label>
               <input
@@ -726,6 +733,74 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
             </div>
           )}
 
+          {toolSlug === 'jpg-to-pdf' && (
+            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="jpg-page-size" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Page size</label>
+                  <select
+                    id="jpg-page-size"
+                    aria-label="Page size"
+                    value={imagePageSize}
+                    onChange={(e) => setImagePageSize(e.target.value as 'original' | 'a4' | 'letter')}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  >
+                    <option value="original">Original image size (default)</option>
+                    <option value="a4">A4 (210 × 297 mm)</option>
+                    <option value="letter">US Letter (8.5 × 11 in)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpg-orientation" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Orientation</label>
+                  <select
+                    id="jpg-orientation"
+                    aria-label="Page orientation"
+                    value={imagePageSize === 'original' ? 'auto' : imageOrientation}
+                    disabled={imagePageSize === 'original'}
+                    onChange={(e) => setImageOrientation(e.target.value as 'auto' | 'portrait' | 'landscape')}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-50"
+                  >
+                    <option value="auto">Match each image</option>
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpg-margin" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Margin</label>
+                  <select
+                    id="jpg-margin"
+                    aria-label="Page margin"
+                    value={imageMargin}
+                    onChange={(e) => setImageMargin(Number(e.target.value))}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  >
+                    <option value={0}>No margin (default)</option>
+                    <option value={18}>0.25 in (18 pt)</option>
+                    <option value={36}>0.5 in (36 pt)</option>
+                    <option value={72}>1 in (72 pt)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpg-quality" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Quality when re-encoding</label>
+                  <select
+                    id="jpg-quality"
+                    aria-label="Re-encode quality"
+                    value={imageQuality}
+                    onChange={(e) => setImageQuality(Number(e.target.value))}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  >
+                    <option value={0.75}>Smaller file (75%)</option>
+                    <option value={0.88}>Balanced (88%)</option>
+                    <option value={0.95}>Higher quality (95%)</option>
+                  </select>
+                </div>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Upright JPG images are embedded exactly as they are, without re-encoding, and PNG images are stored losslessly. WebP, GIF (first frame), BMP and AVIF images, and JPEGs that phones stored sideways or upside-down (EXIF rotation), are decoded in your browser, turned upright and re-encoded using the quality above. On paper sizes each image is scaled to fit the page without cropping. Files stay on your device.
+              </p>
+            </div>
+          )}
+
           {/* Action Button for PDF Operations */}
           {toolSlug.startsWith('pdf-') || toolSlug === 'jpg-to-pdf' ? (
             <div className="flex flex-wrap items-center gap-4">
@@ -749,7 +824,30 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               </button>
 
               {progressMsg && (
-                <span role="status" className="text-xs text-slate-600 dark:text-slate-300">{progressMsg}</span>
+                <span role="status" aria-live="polite" className="text-xs text-slate-600 dark:text-slate-300">{progressMsg}</span>
+              )}
+
+              {isProcessing && WORKER_TOOL_SLUGS.includes(toolSlug) && (
+                <div className="flex min-w-[220px] flex-1 items-center gap-3 sm:max-w-md">
+                  <div
+                    role="progressbar"
+                    aria-label={`${toolSlug === 'pdf-compressor' ? 'Compression' : 'Processing'} progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={progressPercent ?? 0}
+                    className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+                  >
+                    <div className="h-full rounded-full bg-rose-500 transition-[width] duration-200" style={{ width: `${progressPercent ?? 0}%` }} />
+                  </div>
+                  <span className="text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">{progressPercent ?? 0}%</span>
+                  <button
+                    type="button"
+                    onClick={() => abortRef.current?.abort()}
+                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                </div>
               )}
 
               {resultUrl && (
@@ -763,6 +861,123 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
               )}
             </div>
           ) : null}
+
+          {toolSlug === 'pdf-compressor' && compressReport && resultUrl && (
+            <section
+              aria-label="Compression report"
+              data-output-bytes={compressReport.outputBytes}
+              data-original-bytes={compressReport.originalBytes}
+              data-mode={compressReport.mode}
+              data-verified-pages={compressReport.verifiedPages}
+              className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/40"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Compression report</h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <Check className="h-3.5 w-3.5" /> Verified: {compressReport.verifiedPages} page{compressReport.verifiedPages === 1 ? '' : 's'} re-opened from the output
+                </span>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">Original</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatBytes(compressReport.originalBytes)}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">Result</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatBytes(compressReport.outputBytes)}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">Mode</dt>
+                  <dd className="font-semibold text-slate-900 dark:text-white">{compressReport.mode === 'raster' ? 'Rasterized (opt-in)' : 'Preserve text'}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">Target ({formatBytes(compressReport.targetBytes)})</dt>
+                  <dd className={`font-semibold ${compressReport.targetReached ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                    {compressReport.keptOriginal ? 'Original kept' : compressReport.targetReached ? 'Reached' : 'Not reached'}
+                  </dd>
+                </div>
+              </dl>
+              {compressReport.attempts.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[420px] text-left text-[11px]">
+                    <caption className="sr-only">Raster quality levels tried, highest quality first in the search</caption>
+                    <thead className="text-slate-500 dark:text-slate-400">
+                      <tr>
+                        <th scope="col" className="py-1 pr-3 font-semibold">Quality level</th>
+                        <th scope="col" className="py-1 pr-3 font-semibold">Page scale</th>
+                        <th scope="col" className="py-1 pr-3 font-semibold">JPEG quality</th>
+                        <th scope="col" className="py-1 pr-3 font-semibold">Output size</th>
+                        <th scope="col" className="py-1 font-semibold">Outcome</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {[...compressReport.attempts].sort((a, b) => a.index - b.index).map((attempt) => {
+                        const chosen = !compressReport.keptOriginal && attempt.bytes === compressReport.outputBytes;
+                        return (
+                          <tr key={attempt.index}>
+                            <td className="py-1.5 pr-3 font-medium text-slate-800 dark:text-slate-200">{attempt.index + 1}</td>
+                            <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{Math.round(attempt.scale * 100)}%</td>
+                            <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{Math.round(attempt.quality * 100)}</td>
+                            <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{formatBytes(attempt.bytes)}</td>
+                            <td className="py-1.5 text-slate-600 dark:text-slate-300">
+                              {chosen ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">Used</span> : attempt.bytes <= compressReport.targetBytes ? 'Fits target' : 'Over target'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    {compressReport.keptOriginal
+                      ? 'None of the levels was smaller than your original, so the original bytes were kept.'
+                      : 'The search stops as soon as no higher quality fits the target, so not every level is tried.'}
+                  </p>
+                </div>
+              )}
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {compressReport.mode === 'raster'
+                  ? 'Rasterized mode drew each page as a JPEG image. Text is no longer selectable or searchable in the output.'
+                  : 'Preserve-text mode re-packs the file structure (object streams) without touching text, images or vectors.'}
+              </p>
+            </section>
+          )}
+
+          {toolSlug !== 'pdf-compressor' && jobReport && resultUrl && (
+            <section
+              aria-label="Result report"
+              data-output-bytes={jobReport.outputBytes}
+              data-original-bytes={jobReport.originalBytes}
+              data-verified-pages={jobReport.verifiedPages}
+              className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/40"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{jobReport.label}</h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <Check className="h-3.5 w-3.5" /> Verified: {jobReport.verifiedPages} page{jobReport.verifiedPages === 1 ? '' : 's'} re-opened from the output
+                </span>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">{toolSlug === 'jpg-to-pdf' || toolSlug === 'pdf-merger' ? 'Original files' : 'Original'}</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatBytes(jobReport.originalBytes)}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">Result{toolSlug === 'pdf-splitter' ? ' (all files)' : ''}</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatBytes(jobReport.outputBytes)}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500 dark:text-slate-400">Pages in result</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{jobReport.verifiedPages}</dd>
+                </div>
+              </dl>
+              <ul className="space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                {jobReport.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+                <li>The result was re-opened and checked before it was offered for download. Your original file was not changed.</li>
+              </ul>
+            </section>
+          )}
 
           {resultUrl && (
             <section className="space-y-3" aria-label="Generated PDF preview">
@@ -803,82 +1018,22 @@ export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
           )}
 
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs">
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs">
               {errorMsg}
             </div>
           )}
 
-          {/* Special view for File Hash Checker */}
-          {toolSlug === 'file-hash-checker' && fileHashes && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Cryptographic Hashes
-              </span>
-              <div className="space-y-3 font-mono text-xs">
-                <div>
-                  <span className="text-slate-400 block font-sans text-[11px] mb-1">SHA-256 (Standard)</span>
-                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-between items-center text-slate-800 dark:text-slate-200 break-all">
-                    <span>{fileHashes.sha256}</span>
-                    <button
-                      onClick={() => copyToClipboard(fileHashes.sha256)}
-                      className="ml-2 text-rose-500 hover:underline shrink-0"
-                    >
-                      Copy
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <span className="text-slate-400 block font-sans text-[11px] mb-1">SHA-1 (Legacy)</span>
-                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-between items-center text-slate-800 dark:text-slate-200 break-all">
-                    <span>{fileHashes.sha1}</span>
-                    <button
-                      onClick={() => copyToClipboard(fileHashes.sha1)}
-                      className="ml-2 text-rose-500 hover:underline shrink-0"
-                    >
-                      Copy
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* File Size & Type Inspector View */}
-          {(toolSlug === 'file-size-checker' || toolSlug === 'file-type-detector') && fileDetails && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                File Breakdown
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                  <span className="text-slate-400 block mb-1">Raw Bytes</span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
-                    {fileDetails.size.toLocaleString()} bytes
-                  </span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                  <span className="text-slate-400 block mb-1">Human Readable</span>
-                  <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
-                    {formatBytes(fileDetails.size)}
-                  </span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                  <span className="text-slate-400 block mb-1">MIME Type</span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white truncate block">
-                    {fileDetails.type}
-                  </span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                  <span className="text-slate-400 block mb-1">Last Modified</span>
-                  <span className="font-mono text-slate-900 dark:text-white truncate block">
-                    {fileDetails.lastModified}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       )}
     </div>
   );
+};
+
+/**
+ * Suite entry point. The three file utilities have their own purpose-built
+ * interfaces; every other slug renders the PDF workspace below.
+ */
+export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
+  if (isFileInspectorSlug(toolSlug)) return <FileInspectorTool toolSlug={toolSlug} />;
+  return <PdfToolWorkspace toolSlug={toolSlug} />;
 };
