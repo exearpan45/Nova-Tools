@@ -52,6 +52,8 @@ export interface CompressAttempt {
   scale: number;
   quality: number;
   bytes: number;
+  /** True when JPEG stream bytes alone already exceeded the target, so this probe stopped early. */
+  exceededTargetEarly?: boolean;
 }
 
 export interface CompressResult {
