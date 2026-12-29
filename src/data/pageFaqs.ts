@@ -33,7 +33,7 @@ export const SUITE_PAGE_FAQS: Record<SuitePageId, FAQItem[]> = {
     },
     {
       question: 'What file inspection tools are included in this suite?',
-      answer: 'Besides PDF utilities, the suite includes File Hash Checker, File Size Inspector and File Type Inspector for quick local checks. A checksum or declared file type helps describe a file but does not prove that it is safe or that its extension matches its real contents.',
+      answer: 'Besides PDF utilities, the suite includes File Hash Checker, File Size Checker and File Type Detector for quick local checks. The hash checker calculates real Web Crypto digests and verifies an expected hash; the size checker shows exact bytes in decimal and binary units; the type detector reads the file’s magic bytes and warns when the name or browser MIME type disagrees with the content. A checksum or detected format describes a file but does not prove that it is safe.',
     },
     {
       question: 'Can I edit the body text of a PDF or OCR a scanned page?',
