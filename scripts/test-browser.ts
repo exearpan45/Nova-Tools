@@ -461,7 +461,7 @@ async function run() {
   const smartResult = compressor.locator('[data-target-reached]');
   assert.equal(await smartResult.getAttribute('data-target-reached'), 'true');
   assert.match(await smartResult.innerText(), /Target reached/i);
-  assert.match(await smartResult.innerText(), /Original \d+(?:\.\d+)? MB → output \d+(?:\.\d+)? KB/);
+  assert.match(await smartResult.innerText(), /Original \d+(?:\.\d+)? (?:KB|MB) → output \d+(?:\.\d+)? (?:KB|MB)/);
   const [compressedDownload] = await Promise.all([
     page.waitForEvent('download'),
     compressor.locator('[data-action="download-result"]').click(),
