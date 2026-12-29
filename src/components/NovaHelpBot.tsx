@@ -416,9 +416,13 @@ export const NovaHelpBot: React.FC = () => {
       setSourceFile(file);
       setMode('docs');
       setChatMode(true);
+      const pageInfo = parsed.pages ? ', ' + parsed.pages + ' page' + (parsed.pages === 1 ? '' : 's') + (parsed.truncated && parsed.indexedPages && parsed.indexedPages < parsed.pages ? ' · ' + parsed.indexedPages + ' indexed' : '') : '';
+      const partialInfo = parsed.truncated
+        ? ' **Partial extraction:** ' + (parsed.notice ? parsed.notice.charAt(0).toUpperCase() + parsed.notice.slice(1) : 'Only part of this document was extracted.') + ' Answers cover only the extracted text, not the whole document.'
+        : '';
       appendMessage({
         id: newId(), role: 'assistant',
-        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, list key points, analyze a dataset, calculate a column statistic, or export the table as CSV. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.',
+        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + pageInfo + ', ' + parsed.text.length.toLocaleString() + ' extracted characters).' + partialInfo + ' You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, list key points, analyze a dataset, calculate a column statistic, or export the table as CSV. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.',
         meta: 'Document Assistant · processed in this browser',
         time: Date.now(),
       });
@@ -611,7 +615,7 @@ export const NovaHelpBot: React.FC = () => {
             {doc && chatMode && (
               <div className="shrink-0 flex items-center gap-2 border-b border-white/[0.06] bg-[#0d1426] px-3 py-2 text-[11px] text-slate-300">
                 <FileText className="h-3 w-3 text-cyan-300" />
-                <span className="min-w-0 flex-1 truncate">{doc.name} · {doc.kind}</span>
+                <span className="min-w-0 flex-1 truncate">{doc.name} · {doc.kind}{doc.pages ? ` · ${doc.pages} page${doc.pages === 1 ? '' : 's'}` : ''}{doc.truncated ? ' · partial' : ''}</span>
                 <button onClick={() => { setDoc(null); setSourceFile(null); }} className="rounded px-1.5 py-0.5 text-slate-400 hover:bg-white/10" aria-label="Remove document">Remove</button>
               </div>
             )}
