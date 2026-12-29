@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
 import type { Frame, Page } from 'playwright';
 import { CASES as KIT_CASES } from './cases-kit';
 import { CASES as KIT2_CASES } from './cases-kit2';
@@ -240,7 +242,7 @@ export const QA_CASES: QaCase[] = [
   },
   {
     slug: 'pdf-metadata-editor',
-    title: 'Edit PDF metadata and create a download',
+    title: 'Edit PDF metadata, download the file and read the new metadata back',
     fixture: 'pdfs',
     async run(page, fixtures) {
       const r = toolRoot('pdf-metadata-editor');
@@ -248,75 +250,66 @@ export const QA_CASES: QaCase[] = [
       await page.setInputFiles('#pdf-meta-file', fixtures.pdfPath);
       await page.waitForFunction(() => {
         const input = document.querySelector('#pdf-meta-title') as HTMLInputElement | null;
-        return !!input && input.value === '' && !input.disabled;
-      }, null, { timeout: 15000 });
+        return !!input && !input.disabled && input.value === '';
+      }, null, { timeout: 20000 });
       await page.locator('#pdf-meta-title').fill('Quarterly Report');
       await page.locator('#pdf-meta-author').fill('NOVA QA');
-      await page.locator(r).getByRole('button', { name: /Run tool/i }).click();
-      const ready = await page.waitForFunction(
-        (root) => /Updated metadata/i.test(document.querySelector(root)?.textContent || '') && !!document.querySelector(`${root} a[download]`),
-        r,
-        { timeout: 20000 },
-      ).then(() => true).catch(() => false);
-      if (!ready) {
-        const shown = (await page.locator(r).innerText()).replace(/\s+/g, ' ');
-        return { ok: false, detail: `No updated PDF download appeared — text: ${shown.slice(0, 200)}` };
-      }
-      // Read the produced PDF back and confirm the metadata was really written.
-      const href = (await page.locator(`${r} a[download]`).first().getAttribute('href')) || '';
-      const name = (await page.locator(`${r} a[download]`).first().getAttribute('download')) || '';
-      const base64 = await page.evaluate(async (url) => {
-        const response = await fetch(url);
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        let binary = '';
-        for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary);
-      }, href);
-      const { PDFDocument } = await import('pdf-lib');
-      const doc = await PDFDocument.load(Buffer.from(base64, 'base64'));
+      // The tool saves through a programmatic anchor, so listen for the browser download event.
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: 20000 }),
+        page.locator(r).getByRole('button', { name: /Save metadata and download/i }).click(),
+      ]);
+      const name = download.suggestedFilename();
+      const savedPath = await download.path();
+      const doc = await PDFDocument.load(readFileSync(savedPath), { updateMetadata: false });
       const title = doc.getTitle() || '';
       const author = doc.getAuthor() || '';
       const pages = doc.getPageCount();
-      const ok = title === 'Quarterly Report' && author === 'NOVA QA' && pages === 1 && name.toLowerCase().endsWith('.pdf');
-      return { ok, detail: ok ? `Downloaded "${name}" contains title "Quarterly Report", author "NOVA QA" and ${pages} page` : `PDF has title="${title}" author="${author}" pages=${pages} name="${name}"` };
+      const report = (await page.locator(`${r} [aria-label="Result report"]`).innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const ok = title === 'Quarterly Report' && author === 'NOVA QA' && pages === 1 && name === 'one-metadata.pdf' && /Updated: Title, Author, Modified date/.test(report);
+      return { ok, detail: ok ? `Downloaded "${name}" contains title "Quarterly Report", author "NOVA QA" and ${pages} page` : `title="${title}" author="${author}" pages=${pages} name="${name}" report="${report.slice(0, 120)}"` };
     },
   },
   {
     slug: 'pdf-page-comparison',
-    title: 'Compare two real PDFs',
+    title: 'Compare two real PDFs and report the page-size difference',
     fixture: 'pdfs',
     async run(page, fixtures) {
+      const r = toolRoot('pdf-page-comparison');
       await page.setInputFiles('#pdf-compare-first', fixtures.pdfPath);
       await page.setInputFiles('#pdf-compare-second', fixtures.secondPdfPath);
-      await page.getByRole('button', { name: /Run tool/i }).click();
-      const output = await page.waitForFunction(
+      await page.getByRole('button', { name: /Compare PDFs/i }).click();
+      const card = await page.waitForFunction(
         (root) => {
-          const el = document.querySelector(`${root} [data-action="output"]`);
-          return el && /Page count/i.test(el.textContent || '') ? el.textContent || '' : false;
+          const el = document.querySelector(`${root} [aria-label="Comparison result"]`);
+          return el && /size 300 × 200 pt → 612 × 792 pt/.test(el.textContent || '') ? el.textContent || '' : false;
         },
-        toolRoot('pdf-page-comparison'),
-        { timeout: 20000 },
+        r,
+        { timeout: 30000 },
       ).then((handle) => handle.jsonValue()).catch(() => '');
-      return { ok: Boolean(output), detail: output ? 'Comparison reported page count and differences' : 'No comparison output appeared' };
+      const text = String(card).replace(/\s+/g, ' ');
+      const ok = /Pages \(first vs second\)\s*1 vs 1/.test(text) && /Page 1/.test(text) && /size 300 × 200 pt → 612 × 792 pt/.test(text) && /Identical pages\s*0/.test(text);
+      return { ok, detail: ok ? 'Reported 1 vs 1 page and the size difference 300 × 200 pt → 612 × 792 pt on page 1' : `Unexpected comparison result: ${text.slice(0, 160)}` };
     },
   },
   {
     slug: 'pdf-blank-page-detector',
-    title: 'Detect a blank page in a real PDF',
+    title: 'Detect the blank page in a two-page PDF',
     fixture: 'pdfs',
     async run(page, fixtures) {
+      const r = toolRoot('pdf-blank-page-detector');
       await page.setInputFiles('#pdf-blank-file', fixtures.blankPdfPath);
-      await page.getByRole('button', { name: /Run tool/i }).click();
-      const output = await page.waitForFunction(
+      const blank = await page.waitForFunction(
         (root) => {
-          const el = document.querySelector(`${root} [data-action="output"]`);
-          return el && /Likely blank/i.test(el.textContent || '') ? el.textContent || '' : false;
+          const el = document.querySelector(`${root} [aria-label="Blank page scan result"]`);
+          return el ? el.getAttribute('data-blank-pages') : false;
         },
-        toolRoot('pdf-blank-page-detector'),
+        r,
         { timeout: 30000 },
       ).then((handle) => handle.jsonValue()).catch(() => '');
-      const ok = typeof output === 'string' && /Likely blank:\s*2\b/.test(output);
-      return { ok, detail: ok ? 'Reported page 2 as likely blank' : `Unexpected report: ${String(output).slice(0, 100)}` };
+      const text = (await page.locator(`${r} [aria-label="Blank page scan result"]`).innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const ok = blank === '[2]' && /Likely blank: Page 2/.test(text) && /Pages with selectable text 1/.test(text);
+      return { ok, detail: ok ? 'Reported page 2 as likely blank (page 1 has text)' : `blankPages=${String(blank)} text=${text.slice(0, 160)}` };
     },
   },
   {
