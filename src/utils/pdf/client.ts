@@ -10,6 +10,7 @@
  * operation runs on the main thread through the shared dispatcher.
  */
 import { abortError, isAbortError, PdfError } from './errors';
+import { toTrustedScriptURL } from '../trustedWorkerUrl';
 import type { PdfOp, PdfOpMap, PdfProgress, WorkerInboundMessage, WorkerOutboundMessage } from './types';
 
 export interface PdfJobOptions {
@@ -63,7 +64,10 @@ export function runPdfJob<K extends PdfOp>(
   return new Promise<PdfOpMap[K]['result']>((resolve, reject) => {
     let worker: Worker;
     try {
-      worker = new Worker(new URL('../../workers/pdfWorker.ts', import.meta.url), { type: 'module', name: 'nova-pdf' });
+      worker = new Worker(
+        toTrustedScriptURL(new URL('../../workers/pdfWorker.ts', import.meta.url)) as unknown as string,
+        { type: 'module', name: 'nova-pdf' },
+      );
     } catch {
       // Worker construction can fail in strict sandboxes; fall back to the main thread.
       runOnMainThread(op, request, options).then(resolve, (error) => {
