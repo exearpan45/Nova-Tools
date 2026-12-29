@@ -11,6 +11,7 @@
  */
 import { PdfError, throwIfCancelled } from './errors';
 import type { CompressAttempt, PdfJobContext } from './types';
+import { toTrustedScriptURL } from '../trustedWorkerUrl';
 
 /** Quality ladder, best quality first. Output size is expected to fall as the index grows. */
 export const RASTER_GRADES: ReadonlyArray<{ scale: number; quality: number }> = [
@@ -136,7 +137,7 @@ export async function compressPdfRaster(
     import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
   ]);
   throwIfCancelled(signal);
-  pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = toTrustedScriptURL(workerAsset.default) as unknown as string;
 
   // pdf.js transfers (detaches) the buffer it is given, so hand it a copy.
   // The custom canvas factory keeps pdf.js inside OffscreenCanvas in the worker.
