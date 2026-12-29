@@ -11,6 +11,7 @@
  */
 import { PdfError, throwIfCancelled } from './errors';
 import type { CompressAttempt, PdfJobContext } from './types';
+import { toTrustedScriptURL } from '../trustedWorkerUrl';
 
 /** Quality ladder, best quality first. Output size is expected to fall as the index grows. */
 export const RASTER_GRADES: ReadonlyArray<{ scale: number; quality: number }> = [
@@ -136,7 +137,15 @@ export async function compressPdfRaster(
     import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
   ]);
   throwIfCancelled(signal);
-  pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
+  // PDF.js internally constructs its worker from workerSrc. Some PDF.js
+  // builds stringify that value before calling Worker(), which loses the
+  // TrustedScriptURL brand and is rejected by strict Trusted Types CSP.
+  // Construct the worker ourselves so the branded URL reaches Worker intact.
+  const pdfWorker = new Worker(
+    toTrustedScriptURL(workerAsset.default) as unknown as string,
+    { type: 'module', name: 'nova-pdfjs' },
+  );
+  pdfjsLib.GlobalWorkerOptions.workerPort = pdfWorker;
 
   // pdf.js transfers (detaches) the buffer it is given, so hand it a copy.
   // The custom canvas factory keeps pdf.js inside OffscreenCanvas in the worker.
@@ -145,6 +154,8 @@ export async function compressPdfRaster(
   try {
     sourcePdf = await loadingTask.promise;
   } catch (error) {
+    pdfWorker.terminate();
+    pdfjsLib.GlobalWorkerOptions.workerPort = null;
     const name = (error as { name?: string } | null)?.name;
     if (name === 'PasswordException') {
       throw new PdfError('encrypted', 'This PDF is password-protected. Remove the password (or export an unlocked copy) and try again.');
@@ -235,6 +246,10 @@ export async function compressPdfRaster(
     }
   } finally {
     await sourcePdf.destroy().catch(() => undefined);
+    if (pdfjsLib.GlobalWorkerOptions.workerPort === pdfWorker) {
+      pdfjsLib.GlobalWorkerOptions.workerPort = null;
+    }
+    pdfWorker.terminate();
   }
   throwIfCancelled(signal);
 
