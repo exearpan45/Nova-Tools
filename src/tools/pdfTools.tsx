@@ -906,7 +906,7 @@ const PdfToolWorkspace: React.FC<PdfProps> = ({ toolSlug }) => {
                         <th scope="col" className="py-1 pr-3 font-semibold">Quality level</th>
                         <th scope="col" className="py-1 pr-3 font-semibold">Page scale</th>
                         <th scope="col" className="py-1 pr-3 font-semibold">JPEG quality</th>
-                        <th scope="col" className="py-1 pr-3 font-semibold">Output size</th>
+                        <th scope="col" className="py-1 pr-3 font-semibold">Output size / lower bound</th>
                         <th scope="col" className="py-1 font-semibold">Outcome</th>
                       </tr>
                     </thead>
@@ -918,9 +918,9 @@ const PdfToolWorkspace: React.FC<PdfProps> = ({ toolSlug }) => {
                             <td className="py-1.5 pr-3 font-medium text-slate-800 dark:text-slate-200">{attempt.index + 1}</td>
                             <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{Math.round(attempt.scale * 100)}%</td>
                             <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{Math.round(attempt.quality * 100)}</td>
-                            <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{formatBytes(attempt.bytes)}</td>
+                            <td className="py-1.5 pr-3 tabular-nums text-slate-600 dark:text-slate-300">{attempt.exceededTargetEarly ? '≥ ' : ''}{formatBytes(attempt.bytes)}</td>
                             <td className="py-1.5 text-slate-600 dark:text-slate-300">
-                              {chosen ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">Used</span> : attempt.bytes <= compressReport.targetBytes ? 'Fits target' : 'Over target'}
+                              {chosen ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">Used</span> : attempt.exceededTargetEarly ? 'Over target (early stop)' : attempt.bytes <= compressReport.targetBytes ? 'Fits target' : 'Over target'}
                             </td>
                           </tr>
                         );
