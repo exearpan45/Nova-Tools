@@ -912,7 +912,7 @@ const PdfToolWorkspace: React.FC<PdfProps> = ({ toolSlug }) => {
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {[...compressReport.attempts].sort((a, b) => a.index - b.index).map((attempt) => {
-                        const chosen = !compressReport.keptOriginal && attempt.bytes === compressReport.outputBytes;
+                        const chosen = !attempt.exceededTargetEarly && !compressReport.keptOriginal && attempt.bytes === compressReport.outputBytes;
                         return (
                           <tr key={attempt.index}>
                             <td className="py-1.5 pr-3 font-medium text-slate-800 dark:text-slate-200">{attempt.index + 1}</td>
