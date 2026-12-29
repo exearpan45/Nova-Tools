@@ -4,6 +4,10 @@ import { resolve } from 'node:path';
 const registryPaths = ['src/data/toolsData.ts', 'src/data/everydayToolsData.ts', 'src/data/novaKitToolsData.ts', 'src/data/novaLabToolsData.ts', 'src/data/nova3ToolsData.ts'];
 const registrySources = registryPaths.map((file) => ({ file, source: readFileSync(resolve(file), 'utf8') }));
 const source = registrySources[0].source;
+// These three file utilities are intentionally delegated from the PDF & Files
+// suite component to the dedicated FileInspectorTool implementation.
+const fileInspectorSource = readFileSync(resolve('src/tools/fileInspectorTools.tsx'), 'utf8');
+const delegatedFileInspectorSlugs = new Set(['file-hash-checker', 'file-size-checker', 'file-type-detector']);
 const entryPattern = /\{\s*id:\s*['"]([^'"]+)['"][\s\S]*?slug:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"][\s\S]*?description:\s*['"]([^'"]+)['"]/g;
 const entries = registrySources.flatMap(({ file, source: text }) => [...text.matchAll(entryPattern)]
   .map((match) => ({ file, id: match[1], slug: match[2], name: match[3], description: match[4] })));
@@ -156,7 +160,11 @@ for (const tool of implementationEntries) {
   }
   // These two tools are intentionally handled by the shared text-statistics panel.
   const sharedTextStatistics = tool.slug === 'word-counter' || tool.slug === 'character-counter';
-  if (!sharedTextStatistics && !component.includes(`'${tool.slug}'`) && !component.includes(`"${tool.slug}"`)) {
+  const delegatedFileInspector = delegatedFileInspectorSlugs.has(tool.slug)
+    && component.includes('isFileInspectorSlug')
+    && component.includes('FileInspectorTool')
+    && fileInspectorSource.includes(`'${tool.slug}'`);
+  if (!sharedTextStatistics && !delegatedFileInspector && !component.includes(`'${tool.slug}'`) && !component.includes(`"${tool.slug}"`)) {
     errors.push(`No tool-specific handler reference found for ${tool.slug} in suite ${suite}`);
   }
 }
