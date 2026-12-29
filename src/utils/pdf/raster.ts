@@ -246,6 +246,10 @@ export async function compressPdfRaster(
     }
   } finally {
     await sourcePdf.destroy().catch(() => undefined);
+    if (pdfjsLib.GlobalWorkerOptions.workerPort === pdfWorker) {
+      pdfjsLib.GlobalWorkerOptions.workerPort = null;
+    }
+    pdfWorker.terminate();
   }
   throwIfCancelled(signal);
 
