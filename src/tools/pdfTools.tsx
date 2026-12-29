@@ -678,7 +678,7 @@ const PdfToolWorkspace: React.FC<PdfProps> = ({ toolSlug }) => {
 
           {toolSlug === 'pdf-page-deleter' && (
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
-                          <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Pages to Remove (Total: {totalPages} pages)
                 </label>
               <input
