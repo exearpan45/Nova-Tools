@@ -1064,12 +1064,15 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
   if (mode === 'docs') {
     const doc = options.doc;
     if (!doc) return fail('Add a PDF, image, TXT, MD, CSV, JSON, DOCX or XLSX file first.');
-    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails, summarizePageRange, countInDocument, extractPageText, tableRowsFromDocument, formatTableAnalysis, buildCsv, columnStat, analyzeTable } = await import('./documents');
+    const { summarizeDocument, answerFromDocument, extractTable, findInDocument, extractDocumentDetails, summarizePageRange, countInDocument, extractPageText, tableRowsFromDocument, formatTableAnalysis, buildCsv, columnStat, analyzeTable, documentScopeNote } = await import('./documents');
+    const scopeNote = documentScopeNote(doc);
+    const docOk = (text: string, extra: Partial<NovaResult> = {}) =>
+      ok(scopeNote ? `${scopeNote}\n\n${text}` : text, extra);
     const countMatch = raw.match(/\b(?:how many times|count)\b.*?\b(?:does|do)\s+["“']?(.+?)["”']?\s+(?:appear|occur)/i)
       || raw.match(/\b(?:count|how many)\b.*?\b(?:occurrences?|times)\s+of\s+["“']?(.+?)["”']?(?:\s+in\b.*)?$/i)
       || raw.match(/^\s*count\s+["“']?(.+?)["”']?(?:\s+in\b.*)?$/i);
     if (countMatch && !/\b(?:words?|characters?|lines?|columns?|fields?|rows?|distinct|unique)\b/i.test(raw)) {
-      return ok(countInDocument(doc.text, countMatch[1]), { meta: doc.name + ' · keyword count with page references' });
+      return docOk(countInDocument(doc.text, countMatch[1]), { meta: doc.name + ' · keyword count with page references' });
     }
     const comparePages = raw.match(/\bcompare\b[^\n]*\bpage\s+(\d+)\b[^\n]*\b(?:and|with|to)\s+page\s+(\d+)\b/i);
     if (comparePages) {
@@ -1078,12 +1081,12 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
       const leftText = extractPageText(doc.text, left);
       const rightText = extractPageText(doc.text, right);
       if (!leftText || !rightText) return fail(`Could not find both page ${left} and page ${right} in the indexed text. Check the page numbers or the 40-page index limit.`);
-      return ok(`### Page ${left}\n${summarizeDocument(leftText, 4, true)}\n\n### Page ${right}\n${summarizeDocument(rightText, 4, true)}\n\nThis compares the indexed text of both pages with an extractive method. It does not judge which page is better.`, { meta: `${doc.name} · pages ${left} and ${right} compared (local extractive)` });
+      return docOk(`### Page ${left}\n${summarizeDocument(leftText, 4, true)}\n\n### Page ${right}\n${summarizeDocument(rightText, 4, true)}\n\nThis compares the indexed text of both pages with an extractive method. It does not judge which page is better.`, { meta: `${doc.name} · pages ${left} and ${right} compared (local extractive)` });
     }
     const pageRange = raw.match(/\bpages?\s+(\d+)\s*(?:-|to|through)\s*(\d+)/i);
     if (pageRange && !/\b(?:extract|save|export|split|copy)\b/i.test(raw) && /\b(?:summari[sz]e|summary|key points|notes|overview|explain|what|about|gist)\b/i.test(raw)) {
       try {
-        return ok(summarizePageRange(doc.text, Number(pageRange[1]), Number(pageRange[2]), /key points|notes/i.test(raw)), { meta: `${doc.name} · pages ${pageRange[1]}-${pageRange[2]} summary (local extractive)` });
+        return docOk(summarizePageRange(doc.text, Number(pageRange[1]), Number(pageRange[2]), /key points|notes/i.test(raw)), { meta: `${doc.name} · pages ${pageRange[1]}-${pageRange[2]} summary (local extractive)` });
       } catch (error) {
         return fail(error instanceof Error ? error.message : 'The page range could not be summarized.');
       }
@@ -1094,7 +1097,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
       const rows = getTableRows();
       if (!rows) return fail('This file has no table rows to analyze. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
       try {
-        return ok(formatTableAnalysis(rows), { meta: doc.name + ' · dataset analysis (local)' });
+        return docOk(formatTableAnalysis(rows), { meta: doc.name + ' · dataset analysis (local)' });
       } catch (error) { return fail(error instanceof Error ? error.message : 'The table could not be analyzed.'); }
     }
     const exportCsvAsk = /\b(?:export|download|save)\b[\s\S]*\b(?:csv|table|data)\b/i.test(raw) || /\bconvert\b[\s\S]*\bto\s+csv\b/i.test(raw) || /\bcsv\b[\s\S]*\b(?:export|download|save)\b/i.test(raw);
@@ -1105,7 +1108,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
       const name = base.toLowerCase().endsWith('.csv') ? base : base + '.csv';
       const preview = extractTable({ ...doc, rows }) || '';
       const rowNote = rows.length > 13 ? ' The preview shows the first 13 rows; the file has all rows.' : '';
-      return ok(`CSV is ready for **${doc.name}** (${rows.length} rows including the header).${rowNote}\n\n${preview}\n\nUse the **Download ${name}** button to save the file.`, { download: { name, content: buildCsv(rows), mime: 'text/csv;charset=utf-8' }, meta: doc.name + ' · CSV export (local)' });
+      return docOk(`CSV is ready for **${doc.name}** (${rows.length} rows including the header).${rowNote}\n\n${preview}\n\nUse the **Download ${name}** button to save the file.`, { download: { name, content: buildCsv(rows), mime: 'text/csv;charset=utf-8' }, meta: doc.name + ' · CSV export (local)' });
     }
     const asksRows = /\b(?:how\s+many|number\s+of|count(?:\s+the)?)\s+rows?\b|\brows?\s+and\s+columns?\b|\brow\s+count\b/i.test(raw);
     const asksColumns = /\b(?:how\s+many|number\s+of|count(?:\s+the)?)\s+columns?\b|\brows?\s+and\s+columns?\b|\bcolumn\s+count\b/i.test(raw);
@@ -1117,7 +1120,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
         const lines: string[] = [];
         if (asksRows) lines.push(`Rows: **${analysis.rowCount}** data row(s) plus 1 header row.`);
         if (asksColumns) lines.push(`Columns: **${analysis.columnCount}** — ${analysis.headers.join(', ')}.`);
-        return ok(lines.join('\n'), { meta: doc.name + ' · table shape (local)' });
+        return docOk(lines.join('\n'), { meta: doc.name + ' · table shape (local)' });
       } catch (error) { return fail(error instanceof Error ? error.message : 'The table shape could not be read.'); }
     }
     const statTests: { stat: ColumnStat; test: RegExp }[] = [
@@ -1141,7 +1144,7 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
         const rows = getTableRows();
         if (!rows) return fail('This file has no table rows to calculate from. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
         try {
-          return ok(columnStat(rows, columnQuery, stat.stat), { meta: doc.name + ' · column statistic (local)' });
+          return docOk(columnStat(rows, columnQuery, stat.stat), { meta: doc.name + ' · column statistic (local)' });
         } catch (error) { return fail(error instanceof Error ? error.message : 'The column statistic could not be calculated.'); }
       }
     }
@@ -1150,15 +1153,15 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
       if (!rows) return fail('This file has no table rows. Use a CSV, XLSX, JSON array of objects, or a tab/pipe table.');
       try {
         const analysis = analyzeTable(rows);
-        return ok(`**Columns (${analysis.columnCount})**\n${analysis.columns.map((column, index) => `${index + 1}. **${column.name}** — ${column.type}`).join('\n')}`, { meta: doc.name + ' · column list (local)' });
+        return docOk(`**Columns (${analysis.columnCount})**\n${analysis.columns.map((column, index) => `${index + 1}. **${column.name}** — ${column.type}`).join('\n')}`, { meta: doc.name + ' · column list (local)' });
       } catch (error) { return fail(error instanceof Error ? error.message : 'The columns could not be read.'); }
     }
     if (/\b(?:extract|list|identify|find)\b.*\b(?:names?|emails|email addresses|phone numbers|dates|links|contacts|key details)\b/i.test(raw)) {
-      return ok(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
+      return docOk(extractDocumentDetails(doc.text), { meta: doc.name + ' · details extracted from available text' });
     }
     const findMatch = raw.match(/\b(?:find|search for|locate)\s+(?:(?:every|all)\s+(?:occurrence|occurrences|instance|instances)\s+of\s+|(?:the\s+)?(?:name|word|term|phrase)\s+)?[:“"]?(.+?)["”]?$/i);
     if (findMatch && !/\b(?:key points|table|rows|columns)\b/i.test(raw)) {
-      return ok(findInDocument(doc.text, findMatch[1]), { meta: doc.name + ' · exact text search with page references' });
+      return docOk(findInDocument(doc.text, findMatch[1]), { meta: doc.name + ' · exact text search with page references' });
     }
     const pageMatch = raw.match(/\b(?:what(?:'s| is)?|summari[sz]e|extract|show|read)\b.*\bpage\s+(\d+)\b/i);
     if (pageMatch) {
@@ -1172,11 +1175,11 @@ export async function runNovaAssistant(input: string, options: AskOptions = {}):
       const table = extractTable(doc);
       return table ? ok(table, { meta: 'Table from ' + doc.name }) : fail('No table rows were found in this file.');
     }
-    if (/summar/i.test(raw)) return ok(summarizeDocument(doc.text), { meta: doc.name + ' · extractive summary (local)' });
+    if (/summar/i.test(raw)) return docOk(summarizeDocument(doc.text), { meta: doc.name + ' · extractive summary (local)' });
     if (/key points|notes|bullet/i.test(raw)) {
-      return ok(summarizeDocument(doc.text, 6, true), { meta: doc.name + ' · key points (local)' });
+      return docOk(summarizeDocument(doc.text, 6, true), { meta: doc.name + ' · key points (local)' });
     }
-    return ok(answerFromDocument(doc.text, raw), { meta: doc.name + ' · local text search' });
+    return docOk(answerFromDocument(doc.text, raw), { meta: doc.name + ' · local text search' });
   }
   if (mode === 'flow') return runFlow(raw, options);
 
