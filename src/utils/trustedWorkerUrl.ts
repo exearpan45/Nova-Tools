@@ -15,7 +15,7 @@ type TrustedTypesHost = typeof globalThis & {
     ): TrustedScriptUrlPolicy;
   };
   __novaTrustedTypes?: TrustedScriptUrlPolicy;
-  location?: Location;
+  location?: { href: string; origin: string };
 };
 
 export function toTrustedScriptURL(url: string | URL): string {
