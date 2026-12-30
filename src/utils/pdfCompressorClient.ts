@@ -1,5 +1,5 @@
 import type { DeviceProfile } from './deviceCapability';
-import { toTrustedScriptUrl } from './trustedWorker';
+import { toTrustedScriptURL } from './trustedWorkerUrl';
 import pdfCompressorWorkerUrl from '../workers/pdfCompressor.worker.ts?worker&url';
 import {
   RASTER_MIN_QUALITY,
@@ -48,7 +48,7 @@ function asFriendlyError(error: unknown): Error {
 
 function spawnWorker(): Worker {
   // The production CSP requires Trusted Types: a plain worker URL string throws there.
-  return new Worker(toTrustedScriptUrl(pdfCompressorWorkerUrl), { type: 'module', name: 'nova-pdf-compressor' });
+  return new Worker(toTrustedScriptURL(pdfCompressorWorkerUrl) as unknown as string, { type: 'module', name: 'nova-pdf-compressor' });
 }
 
 let requestCounter = 0;
@@ -284,7 +284,7 @@ async function openPdfJsDocument(
   // Types policy blocks. Create the worker here with a trusted URL and hand it over.
   if (typeof Worker !== 'undefined' && typeof pdfjs.PDFWorker === 'function') {
     try {
-      worker = new Worker(toTrustedScriptUrl(workerUrl), { type: 'module', name: 'nova-pdfjs' });
+      worker = new Worker(toTrustedScriptURL(workerUrl) as unknown as string, { type: 'module', name: 'nova-pdfjs' });
       session.pdfWorkers.add(worker);
       options.worker = new pdfjs.PDFWorker({ port: worker });
     } catch {

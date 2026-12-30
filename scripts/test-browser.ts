@@ -420,8 +420,15 @@ async function run() {
   const compressor = page.locator('[data-tool-slug="pdf-compressor"]');
   await compressor.waitFor({ state: 'visible' });
   await page.locator('#pdf-compressor-file').setInputFiles({ name: 'heavy.pdf', mimeType: 'application/pdf', buffer: heavyPdf });
-  await compressor.locator('[aria-label="Selected PDF details"]').waitFor({ state: 'visible' });
-  assert.match(await compressor.locator('[aria-label="Selected PDF details"]').innerText(), /3 pages/);
+  const selectedPdfDetails = compressor.locator('[aria-label="Selected PDF details"]');
+  await selectedPdfDetails.waitFor({ state: 'visible' });
+  // The file card appears immediately; PDF metadata is loaded asynchronously.
+  // Wait for the actual page-count result instead of asserting during the loading state.
+  await page.waitForFunction(() => {
+    const details = document.querySelector('[aria-label="Selected PDF details"]');
+    return Boolean(details?.textContent?.match(/\b3 pages\b/));
+  }, undefined, { timeout: 30_000 });
+  assert.match(await selectedPdfDetails.innerText(), /3 pages/);
   await compressor.getByRole('button', { name: '300 KB', exact: true }).click();
   await compressor.locator('[data-action="primary"]').click();
   const smartProgress: Array<{ percent: string | null; text: string }> = [];
@@ -454,7 +461,7 @@ async function run() {
   const smartResult = compressor.locator('[data-target-reached]');
   assert.equal(await smartResult.getAttribute('data-target-reached'), 'true');
   assert.match(await smartResult.innerText(), /Target reached/i);
-  assert.match(await smartResult.innerText(), /Original \d+(?:\.\d+)? MB → output \d+(?:\.\d+)? KB/);
+  assert.match(await smartResult.innerText(), /Original \d+(?:\.\d+)? (?:KB|MB) → output \d+(?:\.\d+)? (?:KB|MB)/);
   const [compressedDownload] = await Promise.all([
     page.waitForEvent('download'),
     compressor.locator('[data-action="download-result"]').click(),

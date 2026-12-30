@@ -38,7 +38,7 @@ import {
   compressPdfWithStrategy,
   loadReadablePdf,
 } from '../src/utils/pdfSmartCompressor';
-import { toTrustedScriptUrl } from '../src/utils/trustedWorker';
+import { toTrustedScriptURL } from '../src/utils/trustedWorkerUrl';
 
 let failures = 0;
 const check = async (label: string, run: () => void | Promise<void>) => {
@@ -453,36 +453,55 @@ async function main() {
   });
 
   await check('worker URLs become TrustedScriptURL values when the page enforces Trusted Types', () => {
-    const scope = globalThis as unknown as { trustedTypes?: unknown; __novaTrustedTypes?: unknown };
+    const scope = globalThis as unknown as {
+      trustedTypes?: unknown;
+      __novaTrustedTypes?: unknown;
+      location?: URL;
+    };
     const previousTrustedTypes = scope.trustedTypes;
     const previousPolicy = scope.__novaTrustedTypes;
+    const previousLocation = scope.location;
     try {
       delete scope.trustedTypes;
       delete scope.__novaTrustedTypes;
-      equal(toTrustedScriptUrl('https://example.test/assets/worker.js'), 'https://example.test/assets/worker.js');
+      scope.location = new URL('https://nova.test/tools/pdf-compressor');
+      equal(toTrustedScriptURL('https://nova.test/assets/worker.js'), 'https://nova.test/assets/worker.js');
 
       const createdPolicies: string[] = [];
       scope.trustedTypes = {
-        createPolicy: (name: string, rules: { createScriptURL: (input: string) => string }) => ({
-          createScriptURL: (input: string) => {
-            createdPolicies.push(name);
-            return `trusted:${rules.createScriptURL(input)}`;
-          },
-        }),
+        createPolicy: (name: string, rules: { createScriptURL: (input: string) => string }) => {
+          createdPolicies.push(name);
+          return {
+            createScriptURL: (input: string) => `trusted:${rules.createScriptURL(input)}`,
+          };
+        },
       };
       equal(
-        toTrustedScriptUrl(new URL('https://example.test/assets/worker.js')),
-        'trusted:https://example.test/assets/worker.js',
+        toTrustedScriptURL(new URL('https://nova.test/assets/worker.js')),
+        'trusted:https://nova.test/assets/worker.js',
       );
       equal(createdPolicies, ['nova']);
+      // The created policy is cached and reused for later workers.
+      equal(toTrustedScriptURL('/assets/worker.js'), 'trusted:https://nova.test/assets/worker.js');
+      equal(createdPolicies, ['nova']);
+      // Cross-origin worker scripts are refused by the scoped policy.
+      let crossOriginError = '';
+      try {
+        toTrustedScriptURL('https://evil.test/worker.js');
+      } catch (error) {
+        crossOriginError = error instanceof TypeError ? 'TypeError' : String(error);
+      }
+      equal(crossOriginError, 'TypeError');
 
       scope.__novaTrustedTypes = { createScriptURL: (input: string) => `existing:${input}` };
-      equal(toTrustedScriptUrl('/assets/worker.js'), 'existing:/assets/worker.js');
+      equal(toTrustedScriptURL('/assets/worker.js'), 'existing:/assets/worker.js');
     } finally {
       if (previousTrustedTypes === undefined) delete scope.trustedTypes;
       else scope.trustedTypes = previousTrustedTypes;
       if (previousPolicy === undefined) delete scope.__novaTrustedTypes;
       else scope.__novaTrustedTypes = previousPolicy;
+      if (previousLocation === undefined) delete scope.location;
+      else scope.location = previousLocation;
     }
   });
 
