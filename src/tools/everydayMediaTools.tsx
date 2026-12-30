@@ -4,6 +4,7 @@ import { FileDropzone } from '../components/FileDropzone';
 import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
 import { aspectRatio, readImageDpi } from '../utils/imageMeta';
+import { imageExtension, sniffImageKind, validateImageFile } from '../utils/imageFile';
 import { ToolField, ToolNotice, ToolPanel } from '../components/ToolUI';
 import {
   ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
@@ -88,15 +89,31 @@ export const Base64ToImageTool: React.FC = () => {
   const result = useMemo(() => {
     const value = raw.trim();
     if (!value) return null;
+    if (value.length > 28_000_000) {
+      return { error: 'This Base64 string is too long for the browser preview. Use an image smaller than about 20 MB.' };
+    }
     const match = value.match(/^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i);
     const source = match ? value : `data:${mime};base64,${value.replace(/\s+/g, '')}`;
-    const type = match ? match[1] : mime;
+    const payload = source.slice(source.indexOf(',') + 1);
+    let binary: string;
     try {
-      atob(source.split(',')[1]);
+      binary = atob(payload);
     } catch {
       return { error: 'The Base64 text is not valid. Remove line breaks or check the characters.' };
     }
-    return { source, type: type || mime };
+    // Decode the header only and confirm the bytes are a real PNG, JPEG, WebP or GIF.
+    const prefix = binary.slice(0, 64);
+    const bytes = new Uint8Array(prefix.length);
+    for (let index = 0; index < prefix.length; index += 1) bytes[index] = prefix.charCodeAt(index);
+    const kind = sniffImageKind(bytes);
+    if (!kind || !['png', 'jpeg', 'webp', 'gif'].includes(kind)) {
+      return { error: 'The decoded data is not a supported image. Use PNG, JPG, WebP or GIF.' };
+    }
+    return {
+      source,
+      type: `image/${kind}`,
+      extension: imageExtension(kind),
+    };
   }, [raw, mime]);
   return (
     <Panel>
@@ -113,7 +130,7 @@ export const Base64ToImageTool: React.FC = () => {
         <div className="space-y-3">
           <img src={result.source} alt="Decoded preview" className="mx-auto max-h-72 rounded-xl border border-slate-200 object-contain dark:border-white/10" />
           <div className="flex flex-wrap gap-2">
-            <a className={BTN2} href={result.source} download={`nova-image.${(result.type || 'image/png').split('/')[1].replace('jpeg', 'jpg')}`}><Download className="h-3.5 w-3.5" /> Download image</a>
+            <a className={BTN2} href={result.source} download={`nova-image.${result.extension}`}><Download className="h-3.5 w-3.5" /> Download image</a>
             <button type="button" className={BTN2} onClick={() => setRaw('')}>Clear</button>
           </div>
         </div>
@@ -128,6 +145,7 @@ export const FaviconGeneratorTool: React.FC = () => {
   const [name, setName] = useState('');
   const [icons, setIcons] = useState<{ size: number; url: string; label: string }[]>([]);
   const [error, setError] = useState('');
+  const fileSequence = useRef(0);
   const build = (dataUrl: string) => {
     const image = new Image();
     image.onload = () => {
@@ -149,15 +167,30 @@ export const FaviconGeneratorTool: React.FC = () => {
     image.onerror = () => setError('That file could not be read as an image.');
     image.src = dataUrl;
   };
-  const onFile = (file: File | undefined) => {
+  const onFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setError('Choose a PNG, JPEG, WebP or SVG image.'); return; }
+    const sequence = ++fileSequence.current;
+    setError('');
+    // SVG needs text-header sniffing, so check real bytes instead of the MIME type.
+    const checked = await validateImageFile(file, ['png', 'jpeg', 'webp', 'svg']);
+    if (sequence !== fileSequence.current) return;
+    if (!checked.ok) {
+      setError(checked.error);
+      setIcons([]);
+      setSource('');
+      return;
+    }
     setName(file.name.replace(/\.[^.]+$/, ''));
     const reader = new FileReader();
     reader.onload = () => {
+      if (sequence !== fileSequence.current) return;
       const dataUrl = String(reader.result || '');
       setSource(dataUrl);
       build(dataUrl);
+    };
+    reader.onerror = () => {
+      if (sequence !== fileSequence.current) return;
+      setError('That file could not be read. Try choosing it again.');
     };
     reader.readAsDataURL(file);
   };

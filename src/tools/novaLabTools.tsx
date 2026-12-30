@@ -4,6 +4,7 @@ import { FileDropzone } from '../components/FileDropzone';
 import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
 import { withPngDpi } from '../utils/imageMeta';
+import { validateImageFile, withImageBitmap } from '../utils/imageFile';
 import { KitRunner, type KitSpec, type Values } from './novaKitTools';
 import {
   csvColumnPicker, csvToFixedWidth, csvToHtmlTable, csvToSql, csvToXml, fixedWidthToCsv, htmlTableToCsv,
@@ -1492,6 +1493,8 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
   const [download, setDownload] = useState<Download | null>(null);
   const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
   const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
+  const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
+  const pickSequence = useRef(0);
 
   const isPdf = slug.startsWith('pdf-');
   const fields = useMemo(() => {
@@ -1529,9 +1532,11 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
   const current = (key: string) => values[key] ?? fields.find((field) => field.key === key)?.value ?? '';
 
   const reset = () => {
+    pickSequence.current += 1;
     setValues({});
     setMessage('');
     setError('');
+    setImageSize(null);
     setDownload((previous) => {
       if (previous) URL.revokeObjectURL(previous.url);
       return null;
@@ -1547,15 +1552,54 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
     });
   }, []);
 
-  const pick = (next: File | null) => {
-    setDownload(null);
+  const pick = async (next: File | null) => {
+    const sequence = ++pickSequence.current;
+    setDownload((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return null;
+    });
     setMessage('');
     setError('');
+    setImageSize(null);
     if (!next) { setFile(null); return; }
     if (next.size > 50 * 1024 * 1024) { setError('Use a file smaller than 50 MB.'); setFile(null); return; }
-    const okType = isPdf ? next.type === 'application/pdf' || next.name.toLowerCase().endsWith('.pdf') : next.type.startsWith('image/');
-    if (!okType) { setError(isPdf ? 'Choose a PDF file.' : 'Choose a PNG, JPEG or WebP image.'); setFile(null); return; }
+    if (isPdf) {
+      const okType = next.type === 'application/pdf' || next.name.toLowerCase().endsWith('.pdf');
+      if (!okType) { setError('Choose a PDF file.'); setFile(null); return; }
+      setFile(next);
+      return;
+    }
+    // Check the real file bytes, not just the extension or MIME type.
+    const checked = await validateImageFile(next, ['png', 'jpeg', 'webp']);
+    if (sequence !== pickSequence.current) return;
+    if (!checked.ok) { setError(checked.error); setFile(null); return; }
     setFile(next);
+    if (slug === 'image-crop-tool') {
+      try {
+        await withImageBitmap(next, async (bitmap) => {
+          if (sequence !== pickSequence.current) return;
+          // Read the bitmap now: React runs state updaters later, after the
+          // bitmap is closed, and a closed bitmap reports 0 × 0.
+          const imageWidth = bitmap.width;
+          const imageHeight = bitmap.height;
+          const defaultWidth = String(Math.min(imageWidth, 600));
+          const defaultHeight = String(Math.min(imageHeight, 400));
+          setImageSize({ width: imageWidth, height: imageHeight });
+          // Start with a crop box that always fits inside the chosen image.
+          // Keep any value the user already typed while the image was decoding.
+          setValues((old) => ({
+            x: old.x ?? '0',
+            y: old.y ?? '0',
+            width: old.width ?? defaultWidth,
+            height: old.height ?? defaultHeight,
+          }));
+        });
+      } catch (caught) {
+        if (sequence !== pickSequence.current) return;
+        setError(caught instanceof Error ? caught.message : 'This image could not be decoded.');
+        setFile(null);
+      }
+    }
   };
 
   const save = (blob: Blob, name: string) => {
@@ -1570,7 +1614,10 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
     setBusy(true);
     setError('');
     setMessage('');
-    setDownload(null);
+    setDownload((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return null;
+    });
     setOpStatus('running');
     setOpProgress({ stage: 'Reading file', percent: null, detail: file.name });
     try {
@@ -1598,7 +1645,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
         }
       } else {
         setOpProgress({ stage: 'Decoding image', percent: null, detail: file.name });
-        const bitmap = await createImageBitmap(file);
+        await withImageBitmap(file, async (bitmap) => {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         if (!context) throw new Error('This browser cannot draw on a canvas.');
@@ -1671,7 +1718,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
           save(blob, `converted.${extension}`);
           setMessage(`Converted to ${extension.toUpperCase()} at ${bitmap.width} × ${bitmap.height} px.\nOriginal ${sizeKb(file.size)} → output ${sizeKb(blob.size)}.`);
         }
-        bitmap.close();
+        });
       }
       setOpStatus('success');
       setOpProgress({ stage: 'Finished', percent: 100, detail: 'Output is ready to download' });
@@ -1696,7 +1743,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
           onFiles={([next]) => pick(next ?? null)}
         />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-          {file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : 'The file stays on your device. Nothing is uploaded.'}
+          {file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB${imageSize ? ` · ${imageSize.width} × ${imageSize.height} px` : ''}` : 'The file stays on your device. Nothing is uploaded.'}
         </p>
       </div>
 

@@ -9,6 +9,7 @@ import { ProcessingProgress, type ProcessingProgressData } from '../components/P
 import { ToolPanel } from '../components/ToolUI';
 import { PdfJobCancelled, PdfJobError, PdfJobProgress, PdfJobReportCard, PdfJobStatus, usePdfJob } from '../components/PdfJobUI';
 import { runPdfJob } from '../utils/pdf/client';
+import { validateImageFile, withImageBitmap } from '../utils/imageFile';
 import type { BlankPagesResult, CompareResult } from '../utils/pdf/types';
 import { KitRunner, type KitSpec } from './novaKitTools';
 import {
@@ -476,14 +477,15 @@ const SpriteSheetGeneratorTool: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useObjectUrl();
   const [downloadName, setDownloadName] = useState('sprite-sheet.png');
 
-  const pick = (list: FileList | File[] | null) => {
+  const pick = async (list: FileList | File[] | null) => {
     setError(''); setResult(''); setPreviewUrl('');
     const next = Array.from(list || []);
     if (next.length > 100) { setError('Choose 100 images or fewer.'); setFiles([]); return; }
-    const bad = next.find((file) => !file.type.startsWith('image/'));
-    if (bad) { setError(`"${bad.name}" is not an image. Choose PNG, JPEG, WebP or GIF files.`); setFiles([]); return; }
-    const tooBig = next.find((file) => file.size > 20 * 1024 * 1024);
-    if (tooBig) { setError(`"${tooBig.name}" is larger than 20 MB.`); setFiles([]); return; }
+    // Each file must contain a real image header, not just an image MIME type.
+    for (const file of next) {
+      const checked = await validateImageFile(file, ['png', 'jpeg', 'webp', 'gif'], 20 * 1024 * 1024);
+      if (!checked.ok) { setError(checked.error); setFiles([]); return; }
+    }
     setFiles(next);
   };
 
@@ -513,15 +515,15 @@ const SpriteSheetGeneratorTool: React.FC = () => {
           fileTotal: files.length,
           fileName: files[index].name,
         });
-        const bitmap = await createImageBitmap(files[index]);
         const cell = layout.cells[index];
-        const scale = Math.min(cell.width / bitmap.width, cell.height / bitmap.height);
-        const drawWidth = Math.max(1, Math.round(bitmap.width * scale));
-        const drawHeight = Math.max(1, Math.round(bitmap.height * scale));
-        const x = cell.x + Math.floor((cell.width - drawWidth) / 2);
-        const y = cell.y + Math.floor((cell.height - drawHeight) / 2);
-        context.drawImage(bitmap, x, y, drawWidth, drawHeight);
-        bitmap.close();
+        await withImageBitmap(files[index], async (bitmap) => {
+          const scale = Math.min(cell.width / bitmap.width, cell.height / bitmap.height);
+          const drawWidth = Math.max(1, Math.round(bitmap.width * scale));
+          const drawHeight = Math.max(1, Math.round(bitmap.height * scale));
+          const x = cell.x + Math.floor((cell.width - drawWidth) / 2);
+          const y = cell.y + Math.floor((cell.height - drawHeight) / 2);
+          context.drawImage(bitmap, x, y, drawWidth, drawHeight);
+        });
         const name = files[index].name.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_-]+/g, '-');
         css.push(`.${name} { background-position: -${cell.x}px -${cell.y}px; }`);
       }
@@ -614,11 +616,11 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
 
   useEffect(() => () => { outputsRef.current.forEach((item) => URL.revokeObjectURL(item.url)); }, []);
 
-  const pick = (next: File | undefined) => {
+  const pick = async (next: File | undefined) => {
     setError(''); clearOutputs();
     if (!next) { setFile(null); return; }
-    if (!next.type.startsWith('image/')) { setError('Choose a PNG, JPEG or WebP image.'); setFile(null); return; }
-    if (next.size > MAX_FILE_BYTES) { setError('Use an image smaller than 50 MB.'); setFile(null); return; }
+    const checked = await validateImageFile(next, ['png', 'jpeg', 'webp'], MAX_FILE_BYTES);
+    if (!checked.ok) { setError(checked.error); setFile(null); return; }
     setFile(next);
   };
 
@@ -627,10 +629,12 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
     setBusy(true); setError(''); clearOutputs();
     setOpStatus('running');
     setOpProgress({ stage: 'Decoding source image', percent: null, detail: file.name });
+    let pending: ResponsiveOutput[] = [];
     try {
       const requested = parseResponsiveWidths(widths);
       if (!Number.isFinite(quality) || quality < 1 || quality > 100) throw new Error('Quality must be between 1 and 100.');
-      const bitmap = await createImageBitmap(file);
+      await withImageBitmap(file, async (bitmap) => {
+      pending = [];
       const targets = [...new Set(requested.map((width) => Math.min(width, bitmap.width)))].sort((a, b) => a - b);
       const extension = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
       const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_-]+/g, '-') || 'image';
@@ -656,10 +660,12 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format, quality / 100));
         if (!blob) throw new Error('The browser could not write that image format. Try PNG.');
         const name = `${baseName}-${width}.${extension}`;
-        next.push({ width, url: URL.createObjectURL(blob), size: blob.size, name });
+        const item: ResponsiveOutput = { width, url: URL.createObjectURL(blob), size: blob.size, name };
+        next.push(item);
+        pending.push(item);
       }
-      bitmap.close();
       outputsRef.current = next;
+      pending = [];
       setOutputs(next);
       setSrcset(next.map((item) => `${item.name} ${item.width}w`).join(', '));
       if (targets.some((width) => width === bitmap.width && requested.some((requestedWidth) => requestedWidth > bitmap.width))) {
@@ -667,7 +673,10 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
       }
       setOpStatus('success');
       setOpProgress({ stage: 'Responsive images ready', percent: 100, detail: `${next.length} variant(s) created` });
+      });
     } catch (caught) {
+      pending.forEach((item) => URL.revokeObjectURL(item.url));
+      pending = [];
       setError(caught instanceof Error ? caught.message : 'Could not create the responsive images.');
       setOpStatus('error');
       setOpProgress({ stage: 'Could not create variants', percent: null, detail: caught instanceof Error ? caught.message : 'Could not create the responsive images.' });

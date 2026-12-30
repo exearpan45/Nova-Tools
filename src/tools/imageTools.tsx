@@ -8,6 +8,7 @@ import { copyToClipboard } from '../utils/clipboard';
 import { extractPaletteFromImageData } from '../utils/imagePalette';
 import { sanitizeSvgPreview } from '../utils/safeHtml';
 import { getImageTargetBytes } from '../utils/imageCompression';
+import { validateImageFile } from '../utils/imageFile';
 import { FileDropzone } from '../components/FileDropzone';
 import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 
@@ -21,6 +22,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   const [imgNaturalWidth, setImgNaturalWidth] = useState<number>(0);
   const [imgNaturalHeight, setImgNaturalHeight] = useState<number>(0);
   const [originalSize, setOriginalSize] = useState<number>(0);
+  const [inputMime, setInputMime] = useState<string>('');
 
   // Compression & conversion states
   const [quality, setQuality] = useState<number>(80);
@@ -80,10 +82,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     });
   }, []);
 
-  const handleFileUpload = (selected: File[]) => {
+  const handleFileUpload = async (selected: File[]) => {
     const file = selected[0];
     if (!file) return;
-    processSequenceRef.current += 1;
+    const sequence = ++processSequenceRef.current;
     setIsProcessing(false);
     setProcessProgress(null);
     setProcessedUrl((previous) => {
@@ -93,26 +95,46 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
     setProcessedSize(0);
     setProcessedWidth(0);
     setProcessedHeight(0);
+    setImgNaturalWidth(0);
+    setImgNaturalHeight(0);
     setCompressionMessage('');
+    setProcessError('');
+    setImageFile(null);
+    setImageSrc(null);
+    setBase64String('');
+    setPalette([]);
+    setPickedColor(null);
+
+    // Trust the file bytes, not the extension or MIME type.
+    const checked = await validateImageFile(file, ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'svg']);
+    if (sequence !== processSequenceRef.current) return;
+    if (!checked.ok) {
+      setOriginalSize(0);
+      setInputMime('');
+      setProcessError(checked.error);
+      return;
+    }
+
     setImageFile(file);
     setOriginalSize(file.size);
-    setProcessError('');
+    setInputMime(checked.kind === 'jpeg' ? 'image/jpeg' : `image/${checked.kind}`);
     // Keep the original format for the compressor so transparency and quality
     // are not lost by default. The user can still pick another format.
     if (!formatPickedRef.current && !toolSlug.includes('to-') && toolSlug !== 'image-format-converter') {
-      const type = file.type.toLowerCase();
-      if (type === 'image/png') setOutputFormat('image/png');
-      else if (type === 'image/webp') setOutputFormat('image/webp');
-      else if (type === 'image/jpeg') setOutputFormat('image/jpeg');
+      if (checked.kind === 'png') setOutputFormat('image/png');
+      else if (checked.kind === 'webp') setOutputFormat('image/webp');
+      else if (checked.kind === 'jpeg') setOutputFormat('image/jpeg');
     }
 
     const reader = new FileReader();
     reader.onload = (ev) => {
+      if (sequence !== processSequenceRef.current) return;
       const dataUrl = ev.target?.result as string;
       setImageSrc(dataUrl);
 
       const img = new Image();
       img.onload = () => {
+        if (sequence !== processSequenceRef.current) return;
         setImgNaturalWidth(img.width);
         setImgNaturalHeight(img.height);
         setResizeWidth(img.width);
@@ -120,7 +142,18 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         setBase64String(dataUrl);
         extractPalette(img);
       };
+      img.onerror = () => {
+        if (sequence !== processSequenceRef.current) return;
+        setImageFile(null);
+        setImageSrc(null);
+        setProcessError('This image could not be opened by your browser. Try JPG, PNG, WebP, GIF, BMP, AVIF or SVG.');
+      };
       img.src = dataUrl;
+    };
+    reader.onerror = () => {
+      if (sequence !== processSequenceRef.current) return;
+      setImageFile(null);
+      setProcessError('This file could not be read. Try choosing it again.');
     };
     reader.readAsDataURL(file);
   };
@@ -178,8 +211,10 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
       const isTargetCompression = toolSlug === 'image-compressor';
 
       // The file already meets the target size: return it unchanged instead of
-      // making a new, larger file and calling that compression.
-      if (isTargetCompression && targetBytes !== null && imageFile && imageFile.size <= targetBytes) {
+      // making a new, larger file and calling that compression. This is only
+      // safe when the selected output format matches the real input format;
+      // a format conversion must still run so the download extension is true.
+      if (isTargetCompression && targetBytes !== null && imageFile && imageFile.size <= targetBytes && inputMime === outputFormat) {
         if (sequence !== processSequenceRef.current) return;
         setProcessedSize(imageFile.size);
         setProcessedWidth(img.naturalWidth || img.width);
@@ -464,6 +499,9 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         compact={!!imageSrc}
         onFiles={(files) => handleFileUpload(files)}
       />
+      {processError && (
+        <div role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">{processError}</div>
+      )}
       {imageSrc && (
         <div className="space-y-6">
           {/* Controls Bar */}
@@ -565,10 +603,6 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
 
           {compressionMessage && toolSlug === 'image-compressor' && !isProcessing && (
             <div role="status" className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">{compressionMessage}</div>
-          )}
-
-          {processError && (
-            <div role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">{processError}</div>
           )}
 
           {/* Tool Specific Config Controls */}

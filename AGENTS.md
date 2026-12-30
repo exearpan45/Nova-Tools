@@ -40,6 +40,13 @@
   reveals the rest. Mis-named PDFs go to `pdf-*` tools as a renamed `<base>.pdf` copy. Escape, backdrop and
   `[aria-label="Close file suggestions"]` close it.
 
+## Image tools
+- `src/utils/imageFile.ts` is the shared image-file check: `sniffImageKind` reads real PNG/JPEG/WebP/GIF/BMP/AVIF/SVG headers, `validateImageFile` rejects empty, oversized, renamed and unsupported files before decoding, and `withImageBitmap` closes every ImageBitmap in `finally`. Image tools must validate bytes, not only MIME type or extension.
+- Image errors must stay visible when no preview is loaded (the alert sits outside the `imageSrc` block in `src/tools/imageTools.tsx`).
+- Crop prefill in `src/tools/novaLabTools.tsx` must read `bitmap.width`/`bitmap.height` before the bitmap closes; React state updaters run after `withImageBitmap` returns.
+- The image compressor only keeps an original file unchanged when its real input format matches the selected output format. A format change must still encode.
+- `scripts/test-image-file.ts` (`npm run test:image-file`) is part of `npm run build`. Browser QA for `image-compressor` (in `scripts/qa/tool-qa-cases.ts`) first checks that a renamed text file is rejected, then compresses the real PNG sample.
+
 ## Verification
 - Node suites, all in `npm run build`: `test:pdf-engine`, `test:pdf-ops`, `test:pdf-transform` (30),
   `test:pdf-inspect` (36), `test:pdf-document` (36), `test:pdf-lab` (41), `test:pdf-bundle` (32),
