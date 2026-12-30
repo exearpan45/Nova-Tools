@@ -234,7 +234,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Sorts the unique matches into a clean list that you can review and copy.',
     ],
     howToUse: ['Paste text that contains email addresses.', 'Run the extractor and review the unique matches.', 'Copy the list and check it before using it elsewhere.'],
-    example: { input: 'Contact a@b.com, c@d.org and a@b.com again.', output: 'a@b.com\\nc@d.org', note: 'The repeated address is kept only once.' },
+    example: { input: 'Contact a@b.com, c@d.org and a@b.com again.', output: 'a@b.com\nc@d.org', note: 'The repeated address is kept only once.' },
     howItWorks: 'Scans the text with a practical email-address pattern, stores matches in a Set to remove duplicates, and sorts the unique values.',
     privacyInfo: 'Extraction runs in your browser; the source text is not uploaded by this tool.',
     useCases: [
@@ -282,7 +282,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Formats the JSON output with indentation so nested data is easier to inspect before reuse.',
     ],
     howToUse: ['Paste a YAML snippet with consistent two-space indentation.', 'Run the converter and review the formatted JSON.', 'Copy or download the JSON, then check it against the requirements of the target application.'],
-    example: { input: 'name: NOVA\\ntags:\\n  - free\\n  - fast', output: '{\\n  "name": "NOVA",\\n  "tags": [\\n    "free",\\n    "fast"\\n  ]\\n}', note: 'A mapping and a sequence become a JSON object containing an array.' },
+    example: { input: 'name: NOVA\ntags:\n  - free\n  - fast', output: '{\n  "name": "NOVA",\n  "tags": [\n    "free",\n    "fast"\n  ]\n}', note: 'A mapping and a sequence become a JSON object containing an array.' },
     howItWorks: 'Parses the supported YAML subset and serializes the resulting value as formatted JSON. Unsupported syntax is reported instead of being silently rewritten.',
     privacyInfo: 'YAML text is converted locally in your browser.',
     useCases: [
@@ -306,7 +306,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
       'Keeps dotted property names such as server.port as flat keys and preserves every value as a JSON string.',
     ],
     howToUse: ['Paste property lines such as key=value or key:value.', 'Run the converter and review the JSON object.', 'Copy the result and check the keys and string values before using it in another application.'],
-    example: { input: 'server.port=8080\\napp.name=NOVA', output: '{\\n  "server.port": "8080",\\n  "app.name": "NOVA"\\n}', note: 'Dotted names stay as flat keys and numeric-looking values remain strings.' },
+    example: { input: 'server.port=8080\napp.name=NOVA', output: '{\n  "server.port": "8080",\n  "app.name": "NOVA"\n}', note: 'Dotted names stay as flat keys and numeric-looking values remain strings.' },
     howItWorks: 'Trims each line, skips blank lines and lines beginning with # or !, splits each remaining line at its first = or :, then serializes the key-value map as indented JSON.',
     privacyInfo: 'The conversion runs in your browser; the pasted properties text is not uploaded.',
     useCases: [
