@@ -1564,7 +1564,7 @@
     "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
     "lastValidationResult": "Browser QA PASS (2026-12-27): Extract two email addresses: Output shows: alpha@nova.test\nzeta@example.com. Browser QA run 2026-12-27 08:08 UTC: 331 of 331 tools tested — 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Pull every unique email address out of a block of text and remove duplicates.",
+    "actualFunctionality": "Extract unique email-like addresses from pasted text, remove duplicates and sort the results in your browser.",
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
@@ -2866,7 +2866,7 @@
     "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
     "lastValidationResult": "Browser QA PASS (2026-12-27): Change Start date → 2026-03-15, run tool: Output matched compute() result (73 chars). Browser QA run 2026-12-27 08:08 UTC: 331 of 331 tools tested — 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Add or subtract days from a date and see the resulting weekday.",
+    "actualFunctionality": "Add or subtract a whole number of calendar days from a date and see the resulting weekday.",
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
@@ -3412,7 +3412,7 @@
     "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
     "lastValidationResult": "Browser QA PASS (2026-12-27): 1 default fields, run tool: Output matched compute() result (78 chars). Browser QA run 2026-12-27 08:08 UTC: 331 of 331 tools tested — 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Convert simple YAML mappings, lists and scalars into formatted JSON.",
+    "actualFunctionality": "Convert supported YAML mappings, lists and scalar values into formatted JSON.",
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
@@ -3552,7 +3552,7 @@
     "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
     "lastValidationResult": "Browser QA PASS (2026-12-27): 1 default fields, run tool: Output matched compute() result (49 chars). Browser QA run 2026-12-27 08:08 UTC: 331 of 331 tools tested — 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Convert Java .properties key value lines into JSON, with dotted keys kept flat.",
+    "actualFunctionality": "Convert Java .properties key-value lines into a JSON object while keeping dotted keys flat.",
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
