@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import '../styles/nova-tool-redesign.css';
 import '../styles/nova-tool-studio.css';
+import '../styles/image-tools.css';
 import {
   AlertTriangle, ArrowLeft, BookOpen, ChevronRight, Clock, FileCode, Gauge, HelpCircle,
   Layers, Lightbulb, ListOrdered, LockKeyhole, MessageSquare, Share2, ShieldCheck, Sparkles,

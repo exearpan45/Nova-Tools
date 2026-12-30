@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, RefreshCw, Upload } from 'lucide-react';
+import { Check, Copy, Download, FileImage, Image as ImageIcon, RefreshCw, Scissors, Upload } from 'lucide-react';
 import { FileDropzone } from '../components/FileDropzone';
 import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
@@ -1731,8 +1731,15 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
     }
   };
 
-  return (
-    <div className={PANEL}>
+  const imageMeta: Record<string, { title: string; sub: string; icon: React.ReactNode }> = {
+    'image-crop-tool': { title: 'Crop image', sub: 'Cut an exact pixel box from a PNG, JPEG or WebP image.', icon: <Scissors className="h-4 w-4" /> },
+    'image-dpi-resizer': { title: 'Resize for print', sub: 'Resample an image to a chosen print width and DPI.', icon: <ImageIcon className="h-4 w-4" /> },
+    'image-format-converter': { title: 'Convert image format', sub: 'Re-encode an image as PNG, JPEG or WebP.', icon: <FileImage className="h-4 w-4" /> },
+  };
+  const meta = imageMeta[slug];
+
+  const body = (
+    <>
       <div>
         <FileDropzone
           inputId={`lab-file-${slug}`}
@@ -1787,7 +1794,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
       {error && <div role="alert" className="nova-tool-notice nova-tool-notice--error">{error}</div>}
 
       {message && !error && (
-        <div className="space-y-2" role="status" aria-live="polite">
+        <div className={isPdf ? 'space-y-2' : 'space-y-2 nova-image-subpanel'} role="status" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={LABEL + ' mb-0'}>Result</span>
             {download && (
@@ -1796,19 +1803,50 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
               </a>
             )}
           </div>
-          <pre data-action="output" className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-white/10 dark:bg-black/40 dark:text-slate-200">{message}</pre>
+          <pre data-action="output" className={isPdf ? 'max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 dark:border-white/10 dark:bg-black/40 dark:text-slate-200' : 'nova-image-result'}>{message}</pre>
           {download && /\.(png|jpe?g|webp)$/i.test(download.name) && (
             <img
               src={download.url}
               alt="Preview of the generated image"
-              className="max-h-64 w-auto rounded-xl border border-slate-200 object-contain dark:border-white/10"
+              className={isPdf ? 'max-h-64 w-auto rounded-xl border border-slate-200 object-contain dark:border-white/10' : 'nova-image-thumb'}
             />
           )}
         </div>
       )}
+    </>
+  );
+
+  if (isPdf) return <div className={PANEL}>{body}</div>;
+  return (
+    <div className="nova-image-tool" data-image-tool={slug}>
+      <section className="nova-image-card">
+        {meta && (
+          <header className="nova-image-card-head">
+            <div className="nova-image-card-heading">
+              <span className="nova-image-card-icon" aria-hidden="true">{meta.icon}</span>
+              <div className="min-w-0">
+                <p className="nova-image-kicker">Image file</p>
+                <h3 className="nova-image-card-title">{meta.title}</h3>
+                <p className="nova-image-card-sub">{meta.sub}</p>
+              </div>
+            </div>
+          </header>
+        )}
+        {body}
+      </section>
     </div>
   );
 };
+
+const IMAGE_CALC_SLUGS = new Set([
+  'image-dpi-calculator',
+  'image-print-size-calculator',
+  'image-megapixel-calculator',
+  'image-crop-ratio-calculator',
+  'image-pixel-density-calculator',
+  'image-fit-calculator',
+  'image-batch-size-planner',
+]);
 
 export const NovaLabTools: React.FC<{ toolSlug: string }> = ({ toolSlug }) => {
   if (FILE_SLUGS.has(toolSlug)) return <LabFileTool slug={toolSlug} />;
@@ -1817,6 +1855,13 @@ export const NovaLabTools: React.FC<{ toolSlug: string }> = ({ toolSlug }) => {
     return (
       <div className={PANEL} role="alert">
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">This Lab tool has no handler yet: <code>{toolSlug}</code>.</p>
+      </div>
+    );
+  }
+  if (IMAGE_CALC_SLUGS.has(toolSlug)) {
+    return (
+      <div className="nova-image-tool nova-image-kit" data-image-tool={toolSlug}>
+        <KitRunner spec={spec} toolSlug={toolSlug} />
       </div>
     );
   }
