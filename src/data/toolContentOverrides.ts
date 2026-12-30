@@ -36,7 +36,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['uppercase-converter', 'title-case-converter', 'case-converter'],
   },
   'title-case-converter': {
-    seoTitle: 'Title Case Converter — Capitalise Headings Online | NOVA Tools',
+    seoTitle: 'Title Case Converter | NOVA Tools',
     description: 'Convert text to title case by capitalising the first letter of each word and lowercasing the rest.',
     seoDescription: 'Turn text into Title Case for headings and titles. Capitalises each word and handles short quoted forms in your browser.',
     whatItDoes: [
@@ -162,7 +162,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     relatedSlugs: ['csv-to-json', 'json-validator', 'data-converter'],
   },
   'csv-to-json': {
-    seoTitle: 'CSV to JSON Converter — Header-Based Array Output | NOVA Tools',
+    seoTitle: 'CSV to JSON Converter | NOVA Tools',
     description: 'Convert CSV rows with a header into a JSON array of objects, turning numeric cells into numbers.',
     seoDescription: 'Convert CSV into a JSON array of objects in your browser. The first row is used as field names and numeric cells become numbers.',
     whatItDoes: [
@@ -224,6 +224,103 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     guideSlugs: ['base64-is-encoding-not-encryption'],
     relatedSlugs: ['base64-encoder', 'base64', 'base64-to-image', 'url-decoder'],
   },
+
+  'email-extractor': {
+    seoTitle: 'Email Extractor — Find Unique Addresses | NOVA Tools',
+    description: 'Extract unique email-like addresses from pasted text, remove duplicates and sort the results in your browser.',
+    seoDescription: 'Find unique email addresses in pasted text. Remove duplicates and sort matches locally without uploading the source text.',
+    whatItDoes: [
+      'Finds email-like strings in a block of text and keeps one copy of each match.',
+      'Sorts the unique matches into a clean list that you can review and copy.',
+    ],
+    howToUse: ['Paste text that contains email addresses.', 'Run the extractor and review the unique matches.', 'Copy the list and check it before using it elsewhere.'],
+    example: { input: 'Contact a@b.com, c@d.org and a@b.com again.', output: 'a@b.com\\nc@d.org', note: 'The repeated address is kept only once.' },
+    howItWorks: 'Scans the text with a practical email-address pattern, stores matches in a Set to remove duplicates, and sorts the unique values.',
+    privacyInfo: 'Extraction runs in your browser; the source text is not uploaded by this tool.',
+    useCases: [
+      'Collect email-like addresses from notes or documents you are authorised to process.',
+      'Remove repeated addresses before reviewing a contact list.',
+      'Find address strings in pasted logs or support text.',
+    ],
+    limitations: [
+      'Pattern matching does not confirm that a mailbox exists or can receive messages.',
+      'The tool does not send email, check delivery or verify domain configuration.',
+      'Review matches for context and mistakes before importing or contacting anyone.',
+    ],
+    relatedSlugs: ['url-extractor', 'word-counter', 'text-cleaner', 'remove-duplicate-lines'],
+  },
+  'date-add-days': {
+    seoTitle: 'Add or Subtract Days — Date Calculator | NOVA Tools',
+    description: 'Add or subtract a whole number of calendar days from a date and see the resulting weekday.',
+    seoDescription: 'Add or subtract up to 36,500 days from a date. View the new calendar date, weekday and week span in your browser.',
+    whatItDoes: [
+      'Calculates a new calendar date from a start date and a positive or negative whole-day offset.',
+      'Shows the resulting date and weekday, the starting date, the number of days applied, and the offset in weeks.',
+    ],
+    howToUse: ['Choose a start date in YYYY-MM-DD format.', 'Enter a positive number to move forward or a negative number to move backward.', 'Run the calculator and review the resulting date and weekday.'],
+    example: { input: '2026-01-01 + 30 days', output: '2026-01-31 (Saturday)', note: 'A positive offset moves forward on the calendar.' },
+    howItWorks: 'Parses the supplied calendar date, truncates the day offset to a whole number, adds that many calendar days and formats the resulting date and weekday.',
+    privacyInfo: 'Date calculations run locally in your browser.',
+    useCases: [
+      'Calculate a due date from a project or assignment start date.',
+      'Work out a follow-up date or the number of days before an event.',
+      'Move backward from a milestone to estimate an earlier calendar date.',
+    ],
+    limitations: [
+      'The start date must use YYYY-MM-DD format.',
+      'Only whole days are applied; a decimal offset is truncated to an integer.',
+      'The day offset is limited to -36,500 through 36,500.',
+    ],
+    relatedSlugs: ['day-of-week-finder', 'week-number-calculator', 'age-calculator', 'countdown-timer'],
+  },
+  'yaml-to-json': {
+    seoTitle: 'YAML to JSON Converter | NOVA Tools',
+    description: 'Convert supported YAML mappings, lists and scalar values into formatted JSON.',
+    seoDescription: 'Convert a simple YAML subset into formatted JSON in your browser. Supports mappings, lists, quoted strings, numbers, booleans and null.',
+    whatItDoes: [
+      'Converts a supported subset of YAML into JSON, including simple mappings, lists and common scalar values.',
+      'Formats the JSON output with indentation so nested data is easier to inspect before reuse.',
+    ],
+    howToUse: ['Paste a YAML snippet with consistent two-space indentation.', 'Run the converter and review the formatted JSON.', 'Copy or download the JSON, then check it against the requirements of the target application.'],
+    example: { input: 'name: NOVA\\ntags:\\n  - free\\n  - fast', output: '{\\n  "name": "NOVA",\\n  "tags": [\\n    "free",\\n    "fast"\\n  ]\\n}', note: 'A mapping and a sequence become a JSON object containing an array.' },
+    howItWorks: 'Parses the supported YAML subset and serializes the resulting value as formatted JSON. Unsupported syntax is reported instead of being silently rewritten.',
+    privacyInfo: 'YAML text is converted locally in your browser.',
+    useCases: [
+      'Convert a small configuration snippet before inspecting it as JSON.',
+      'Prepare simple YAML data for a tool or API that expects JSON.',
+      'Check how mappings, lists and scalar values are represented in JSON.',
+    ],
+    limitations: [
+      'This converter supports a YAML subset, not every feature in the full YAML specification.',
+      'Tabs and anchors are rejected; use spaces and straightforward mappings or lists.',
+      'Review the output for application-specific requirements before using it in a live configuration.',
+    ],
+    relatedSlugs: ['json-to-yaml', 'json-formatter', 'json-validator', 'properties-to-json'],
+  },
+  'properties-to-json': {
+    seoTitle: 'Java Properties to JSON Converter | NOVA Tools',
+    description: 'Convert Java .properties key-value lines into a JSON object while keeping dotted keys flat.',
+    seoDescription: 'Convert .properties text to formatted JSON in your browser. Supports = and : separators plus # and ! comment lines; values remain strings.',
+    whatItDoes: [
+      'Converts non-empty Java .properties-style key-value lines into a formatted JSON object.',
+      'Keeps dotted property names such as server.port as flat keys and preserves every value as a JSON string.',
+    ],
+    howToUse: ['Paste property lines such as key=value or key:value.', 'Run the converter and review the JSON object.', 'Copy the result and check the keys and string values before using it in another application.'],
+    example: { input: 'server.port=8080\\napp.name=NOVA', output: '{\\n  "server.port": "8080",\\n  "app.name": "NOVA"\\n}', note: 'Dotted names stay as flat keys and numeric-looking values remain strings.' },
+    howItWorks: 'Trims each line, skips blank lines and lines beginning with # or !, splits each remaining line at its first = or :, then serializes the key-value map as indented JSON.',
+    privacyInfo: 'The conversion runs in your browser; the pasted properties text is not uploaded.',
+    useCases: [
+      'Inspect a small Java properties file as JSON.',
+      'Move simple application settings into a system that accepts JSON key-value objects.',
+      'Review dotted configuration keys without converting them into nested objects.',
+    ],
+    limitations: [
+      'This is a simple key-value converter, not a complete Java Properties parser.',
+      'Java escape sequences are not decoded, and values are not converted to numbers or booleans.',
+      'Duplicate keys overwrite earlier entries; lines without an = or : separator return an error.',
+    ],
+    relatedSlugs: ['json-to-properties', 'json-to-ini', 'ini-to-json', 'yaml-to-json'],
+  },
   'url-decoder': {
     seoTitle: 'URL Decoder — Decode Percent-Encoded URLs | NOVA Tools',
     description: 'Decode percent-encoded URL text and report broken % escapes with their position.',
@@ -236,7 +333,18 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     example: { input: 'https%3A%2F%2Fnova-tools-dun.vercel.app%2Ftools%3Fq%3Dcsv', output: 'https://nova-tools-dun.vercel.app/tools?q=csv', note: 'Each %XX sequence is converted back to its character.' },
     howItWorks: 'Optionally replaces plus signs with spaces, validates that every % is followed by two hex digits, then decodes with decodeURIComponent().',
     privacyInfo: 'Decoding runs in your browser; the input is not sent to a server.',
-    relatedSlugs: ['url-parser', 'url-encoder', 'base64-decoder'],
+    useCases: [
+      'Read a percent-encoded URL copied from a log or query string.',
+      'Decode a form-encoded value where plus signs should become spaces.',
+      'Inspect an encoded path or query component while debugging a link.',
+    ],
+    limitations: [
+      'The tool decodes text; it does not fetch the destination URL or check whether that destination is safe.',
+      'Plus signs are treated as spaces only when the optional setting is enabled.',
+      'Malformed percent escapes are reported as errors instead of being silently repaired.',
+    ],
+    guideSlugs: ['encode-urls-and-html-entities'],
+    relatedSlugs: ['url-parser', 'url-encoder', 'url-extractor', 'base64-decoder'],
   },
   'jwt-decoder': {
     seoTitle: 'JWT Decoder — Inspect Token Header & Payload | NOVA Tools',
