@@ -456,7 +456,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     keywords: ['base64', 'encoder', 'decoder', 'encode', 'decode', 'binary', 'ascii', 'utf-8', 'developer', 'string'],
     icon: 'Binary',
     popular: false,
-    seoTitle: 'Base64 Encoder & Decoder - Full UTF-8 & Unicode Support',
+    seoTitle: 'Base64 Encoder & Decoder | NOVA Tools',
     seoDescription: 'Encode text to Base64 and decode Base64 strings safely with complete UTF-8 multilingual and emoji support. 100% client-side.',
     whatItDoes: [
       'The Base64 Tool encodes plain text strings into Base64 ASCII format and decodes Base64 encoded strings back into human-readable text.',
