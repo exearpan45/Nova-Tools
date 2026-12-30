@@ -1,0 +1,1036 @@
+/* ==========================================================================
+   NOVA Tools — Image Studio premium surface (light, dark and AMOLED).
+   Shared presentation layer for every image-suite tool. It changes layout
+   and surfaces only; processing logic, labels and downloads stay the same.
+   ========================================================================== */
+
+.nova-image-tool {
+  --ni-accent: var(--nova-studio-accent, var(--nova-accent, #06b6d4));
+  --ni-accent-2: #7c5cff;
+  --ni-card-bg: #ffffff;
+  --ni-card-border: color-mix(in srgb, var(--nova-border-strong, rgba(15, 23, 42, 0.16)) 78%, transparent);
+  --ni-card-soft: #f6f8fc;
+  --ni-stage-bg: #eef2f8;
+  --ni-stage-check: rgba(15, 23, 42, 0.045);
+  --ni-ink: var(--nova-text-primary, #0f172a);
+  --ni-muted: var(--nova-text-secondary, #475467);
+  --ni-faint: var(--nova-text-muted, #667085);
+  --ni-shadow: 0 18px 44px -34px rgba(15, 23, 42, 0.38);
+  --ni-radius: 1.1rem;
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  color: var(--ni-ink);
+}
+
+html.dark .nova-image-tool {
+  --ni-card-bg: #0f1829;
+  --ni-card-border: rgba(160, 178, 224, 0.16);
+  --ni-card-soft: #131d33;
+  --ni-stage-bg: #0a1120;
+  --ni-stage-check: rgba(255, 255, 255, 0.035);
+  --ni-ink: #f5f7ff;
+  --ni-muted: #b3bfd9;
+  --ni-faint: #8f9ebd;
+  --ni-shadow: 0 22px 54px -38px rgba(0, 0, 0, 0.9);
+}
+
+html.amoled .nova-image-tool {
+  --ni-card-bg: #08080b;
+  --ni-card-border: rgba(255, 255, 255, 0.085);
+  --ni-card-soft: #0d0d12;
+  --ni-stage-bg: #000000;
+  --ni-stage-check: rgba(255, 255, 255, 0.028);
+  --ni-ink: #f7f8ff;
+  --ni-muted: #b9c2d9;
+  --ni-faint: #8c98b4;
+  --ni-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Cards
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-card {
+  position: relative;
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: clamp(0.9rem, 2vw, 1.15rem);
+  border: 1px solid var(--ni-card-border);
+  border-radius: var(--ni-radius);
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--ni-accent) 7%, transparent), transparent 62%),
+    var(--ni-card-bg);
+  box-shadow: var(--ni-shadow);
+}
+
+.nova-image-tool .nova-image-card--output {
+  border-color: color-mix(in srgb, var(--ni-accent) 34%, var(--ni-card-border));
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--ni-accent) 11%, transparent), transparent 62%),
+    var(--ni-card-bg);
+}
+
+.nova-image-tool .nova-image-card--quiet {
+  background: var(--ni-card-soft);
+  box-shadow: none;
+}
+
+.nova-image-tool .nova-image-card--flush {
+  padding: clamp(0.75rem, 1.6vw, 1rem);
+}
+
+html.amoled .nova-image-tool .nova-image-card {
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--ni-accent) 8%, transparent), transparent 60%),
+    linear-gradient(165deg, #0a0a0e 0%, #050507 100%);
+  box-shadow: none;
+}
+
+html.amoled .nova-image-tool .nova-image-card--quiet {
+  background: #07070a;
+}
+
+.nova-image-tool .nova-image-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem 0.9rem;
+  min-width: 0;
+}
+
+.nova-image-tool .nova-image-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.nova-image-tool .nova-image-card-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 1px solid color-mix(in srgb, var(--ni-accent) 32%, transparent);
+  border-radius: 0.72rem;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.2), transparent 58%),
+    linear-gradient(140deg, color-mix(in srgb, var(--ni-accent) 30%, transparent), color-mix(in srgb, var(--ni-accent-2) 22%, transparent));
+  color: color-mix(in srgb, var(--ni-accent) 78%, var(--ni-ink));
+}
+
+.nova-image-tool .nova-image-card-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.nova-image-tool .nova-image-kicker {
+  margin: 0;
+  color: color-mix(in srgb, var(--ni-accent) 76%, var(--ni-ink));
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.nova-image-tool .nova-image-card-title {
+  margin: 0.15rem 0 0;
+  padding: 0;
+  color: var(--ni-ink);
+  font-size: 0.93rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.nova-image-tool .nova-image-card-sub {
+  margin: 0.22rem 0 0;
+  max-width: 48rem;
+  color: var(--ni-muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   Stats, actions and chips
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-subpanel {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.9rem;
+  background: var(--ni-card-soft);
+}
+
+.nova-image-tool .nova-image-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-width: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: var(--ni-radius);
+  background:
+    radial-gradient(ellipse 60% 80% at 0% 0%, color-mix(in srgb, var(--ni-accent) 6%, transparent), transparent 60%),
+    var(--ni-card-bg);
+  box-shadow: var(--ni-shadow);
+}
+
+html.amoled .nova-image-tool .nova-image-toolbar {
+  background: linear-gradient(160deg, #0a0a0e, #050507);
+  box-shadow: none;
+}
+
+.nova-image-tool .nova-image-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.55rem;
+  min-width: 0;
+}
+
+.nova-image-tool .nova-image-stat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.7rem;
+  background: var(--ni-card-soft);
+  color: var(--ni-muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-image-tool .nova-image-stat strong {
+  color: var(--ni-ink);
+  font-weight: 750;
+}
+
+.nova-image-tool .nova-image-stat--good,
+.nova-image-tool .nova-image-stat--good strong {
+  border-color: color-mix(in srgb, var(--nova-success, #047857) 30%, transparent);
+  background: color-mix(in srgb, var(--nova-success-soft, rgba(5, 150, 105, 0.1)) 70%, transparent);
+  color: var(--nova-success, #047857);
+}
+
+.nova-image-tool .nova-image-stat-note {
+  margin-left: 0.2rem;
+  font-weight: 600;
+  opacity: 0.86;
+}
+
+.nova-image-tool .nova-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.nova-image-tool .nova-image-actions--end {
+  justify-content: flex-end;
+}
+
+.nova-image-tool .nova-image-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 2.55rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.8rem;
+  background: var(--ni-card-bg);
+  color: var(--ni-ink);
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.nova-image-tool .nova-image-btn svg {
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.nova-image-tool .nova-image-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--ni-accent) 48%, var(--ni-card-border));
+  background: var(--ni-card-soft);
+}
+
+.nova-image-tool .nova-image-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.nova-image-tool .nova-image-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-image-tool .nova-image-btn:focus-visible,
+.nova-image-tool .nova-image-pill:focus-visible,
+.nova-image-tool .nova-image-swatch:focus-visible,
+.nova-image-tool .nova-image-color-value:focus-visible {
+  outline: 2px solid var(--ni-accent);
+  outline-offset: 2px;
+}
+
+.nova-image-tool .nova-image-btn--primary {
+  border-color: rgba(196, 181, 253, 0.42);
+  background: linear-gradient(115deg, var(--ni-accent) 0%, color-mix(in srgb, var(--ni-accent) 48%, var(--ni-accent-2)) 54%, #0891b2 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--ni-accent) 76%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.nova-image-tool .nova-image-btn--primary:hover:not(:disabled) {
+  border-color: rgba(196, 181, 253, 0.5);
+  background: linear-gradient(115deg, var(--ni-accent) 0%, color-mix(in srgb, var(--ni-accent) 48%, var(--ni-accent-2)) 54%, #0891b2 100%);
+  filter: saturate(1.12) brightness(1.04);
+}
+
+.nova-image-tool .nova-image-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ni-muted);
+}
+
+.nova-image-tool .nova-image-btn--ghost:hover:not(:disabled) {
+  border-color: var(--ni-card-border);
+  background: var(--ni-card-soft);
+  color: var(--ni-ink);
+}
+
+.nova-image-tool .nova-image-btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--ni-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--ni-accent) 16%, var(--ni-card-bg));
+  color: color-mix(in srgb, var(--ni-accent) 66%, var(--ni-ink));
+}
+
+html.amoled .nova-image-tool .nova-image-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ni-accent) 22%, #08080b);
+  color: #e9fbff;
+}
+
+.nova-image-tool .nova-image-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.nova-image-tool .nova-image-pill {
+  min-height: 2.35rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.7rem;
+  background: var(--ni-card-soft);
+  color: var(--ni-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.nova-image-tool .nova-image-pill:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--ni-accent) 48%, var(--ni-card-border));
+  color: var(--ni-ink);
+}
+
+.nova-image-tool .nova-image-pill[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--ni-accent) 60%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--ni-accent) 82%, #000 0%), color-mix(in srgb, var(--ni-accent) 46%, var(--ni-accent-2)) 60%, #0e7490 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--ni-accent) 82%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Form fields inside the image suite
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+@media (min-width: 640px) {
+  .nova-image-tool .nova-image-fields--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nova-image-tool .nova-image-fields--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.nova-image-tool .nova-image-range {
+  width: 100%;
+  accent-color: var(--ni-accent);
+  cursor: pointer;
+}
+
+.nova-image-tool .nova-image-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ni-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-image-tool .nova-image-check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--ni-accent);
+  cursor: pointer;
+}
+
+.nova-image-tool .nova-image-note {
+  margin: 0;
+  color: var(--ni-muted);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.nova-image-tool .nova-image-note--warning {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--nova-warning, #b45309) 32%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--nova-warning-soft, rgba(217, 119, 6, 0.11)) 58%, transparent);
+  color: var(--nova-warning, #b45309);
+  font-weight: 600;
+}
+
+.nova-image-tool .nova-image-message {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ni-accent) 30%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--ni-accent) 8%, var(--ni-card-bg));
+  color: var(--ni-ink);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.nova-image-tool [role="alert"] {
+  border-radius: 0.9rem;
+}
+
+.nova-image-tool .nova-image-alert {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--nova-error, #be123c) 34%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--nova-error-soft, rgba(225, 29, 72, 0.09)) 62%, var(--ni-card-bg));
+  color: var(--nova-error, #be123c);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   Code, Base64 and result text
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-code {
+  width: 100%;
+  min-height: 16rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.9rem;
+  background: var(--ni-card-soft);
+  color: var(--ni-ink);
+  font-family: var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+html.amoled .nova-image-tool .nova-image-code {
+  background: #050507;
+}
+
+html.amoled .nova-image-tool .nova-image-result,
+html.amoled .nova-image-tool .nova-image-base64 {
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--ni-accent, #06b6d4) 10%, transparent), transparent 45%),
+    linear-gradient(145deg, #08080b 0%, #000000 100%);
+  box-shadow: none;
+}
+
+.nova-image-tool .nova-image-result {
+  margin: 0;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 0.95rem;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(124, 92, 255, 0.12), transparent 45%),
+    linear-gradient(145deg, #111a2e 0%, #0b1020 100%);
+  color: #e2eaff;
+  font-family: var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-color: rgba(132, 112, 255, 0.45) transparent;
+  scrollbar-width: thin;
+}
+
+.nova-image-tool .nova-image-base64 {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 0.95rem;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(124, 92, 255, 0.12), transparent 45%),
+    linear-gradient(145deg, #111a2e 0%, #0b1020 100%);
+  color: #e2eaff;
+  font-family: var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.74rem;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+/* --------------------------------------------------------------------------
+   Preview frames
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .nova-image-tool .nova-image-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nova-image-tool .nova-image-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .nova-image-tool .nova-image-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nova-image-tool .nova-image-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ni-card-border);
+  border-radius: var(--ni-radius);
+  background: var(--ni-card-bg);
+  box-shadow: var(--ni-shadow);
+}
+
+.nova-image-tool .nova-image-preview--output {
+  border-color: color-mix(in srgb, var(--ni-accent) 38%, var(--ni-card-border));
+}
+
+html.amoled .nova-image-tool .nova-image-preview {
+  background: #060608;
+  box-shadow: none;
+}
+
+.nova-image-tool .nova-image-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--ni-card-border);
+  background: color-mix(in srgb, var(--ni-card-soft) 70%, transparent);
+}
+
+.nova-image-tool .nova-image-preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ni-ink);
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.nova-image-tool .nova-image-preview-label::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--ni-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ni-accent) 70%, transparent);
+}
+
+.nova-image-tool .nova-image-preview--output .nova-image-preview-label::before {
+  background: #22d3ee;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
+}
+
+.nova-image-tool .nova-image-preview-meta {
+  color: var(--ni-muted);
+  font-family: var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.nova-image-tool .nova-image-preview-meta--good {
+  color: var(--nova-success, #047857);
+}
+
+.nova-image-tool .nova-image-preview-body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 0.9rem;
+  background-color: var(--ni-stage-bg);
+  background-image:
+    linear-gradient(45deg, var(--ni-stage-check) 25%, transparent 25%, transparent 75%, var(--ni-stage-check) 75%),
+    linear-gradient(45deg, var(--ni-stage-check) 25%, transparent 25%, transparent 75%, var(--ni-stage-check) 75%);
+  background-position: 0 0, 9px 9px;
+  background-size: 18px 18px;
+  overflow: hidden;
+}
+
+.nova-image-tool .nova-image-preview-body--plain {
+  background-image: none;
+}
+
+.nova-image-tool .nova-image-preview-body img,
+.nova-image-tool .nova-image-preview-body canvas {
+  max-height: 620px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.55rem;
+  object-fit: contain;
+}
+
+.nova-image-tool .nova-image-preview-body canvas {
+  cursor: crosshair;
+  box-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.6);
+}
+
+.nova-image-tool .nova-image-preview-body > [role="status"] {
+  padding: 0.25rem 0.5rem;
+  color: var(--ni-muted);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.nova-image-tool .nova-image-preview-foot {
+  padding: 0.6rem 0.9rem;
+  border-top: 1px solid var(--ni-card-border);
+  background: color-mix(in srgb, var(--ni-card-soft) 55%, transparent);
+  font-size: 0.72rem;
+}
+
+.nova-image-tool .nova-image-preview-foot a {
+  color: color-mix(in srgb, var(--ni-accent) 68%, var(--ni-ink));
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nova-image-tool .nova-image-preview-foot a:hover {
+  text-decoration: underline;
+}
+
+.nova-image-tool .nova-image-svg-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.nova-image-tool .nova-image-svg-stage svg {
+  max-width: 100%;
+  max-height: 280px;
+  height: auto;
+}
+
+.nova-image-tool .nova-image-preview-body--svg {
+  min-height: 18rem;
+  padding: 1.25rem;
+  border-radius: 0.9rem;
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, rgba(15, 23, 42, 0.055) 25%, transparent 25%, transparent 75%, rgba(15, 23, 42, 0.055) 75%);
+  background-size: 18px 18px;
+}
+
+html.dark .nova-image-tool .nova-image-preview-body--svg,
+html.amoled .nova-image-tool .nova-image-preview-body--svg {
+  background-color: #050507;
+}
+
+/* --------------------------------------------------------------------------
+   Colour picker and palette
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-color-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.95rem;
+  background: var(--ni-card-soft);
+}
+
+.nova-image-tool .nova-image-color-chip {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.85rem;
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.nova-image-tool .nova-image-color-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.nova-image-tool .nova-image-color-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.7rem;
+  background: var(--ni-card-bg);
+  color: var(--ni-ink);
+  font-family: var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.nova-image-tool .nova-image-color-value:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--ni-accent) 50%, var(--ni-card-border));
+}
+
+.nova-image-tool .nova-image-color-value span {
+  color: var(--ni-faint);
+  font-family: var(--nova-font-sans, system-ui, sans-serif);
+  font-weight: 700;
+}
+
+.nova-image-tool .nova-image-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (min-width: 560px) {
+  .nova-image-tool .nova-image-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .nova-image-tool .nova-image-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.nova-image-tool .nova-image-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.85rem;
+  background: var(--ni-card-soft);
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.nova-image-tool .nova-image-swatch:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ni-accent) 50%, var(--ni-card-border));
+}
+
+.nova-image-tool .nova-image-swatch-block {
+  width: 100%;
+  height: 4rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 0.6rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.nova-image-tool .nova-image-swatch span {
+  color: var(--ni-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Favicon, metadata and file outputs
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-image-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+@media (min-width: 640px) {
+  .nova-image-tool .nova-image-icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.nova-image-tool .nova-image-icon-card {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  min-width: 0;
+  padding: 0.8rem 0.65rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.9rem;
+  background: var(--ni-card-soft);
+  text-align: center;
+}
+
+.nova-image-tool .nova-image-icon-card img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  border-radius: 0.55rem;
+  background: var(--ni-card-bg);
+  box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.5);
+}
+
+.nova-image-tool .nova-image-icon-size {
+  margin: 0;
+  color: var(--ni-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-image-tool .nova-image-icon-card .nova-image-btn {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.7rem;
+}
+
+.nova-image-tool .nova-image-thumb {
+  max-height: 11rem;
+  width: auto;
+  max-width: 100%;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.85rem;
+  object-fit: contain;
+  background: var(--ni-card-soft);
+}
+
+.nova-image-tool .nova-image-meta-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .nova-image-tool .nova-image-meta-layout { grid-template-columns: 180px minmax(0, 1fr); }
+}
+
+.nova-image-tool .nova-image-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.nova-image-tool .nova-image-meta {
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.75rem;
+  background: var(--ni-card-soft);
+}
+
+.nova-image-tool .nova-image-meta dt {
+  color: var(--ni-faint);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.nova-image-tool .nova-image-meta dd {
+  margin: 0.2rem 0 0;
+  color: var(--ni-ink);
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.nova-image-tool .nova-image-output-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ni-card-border);
+  border-radius: 0.85rem;
+  background: var(--ni-card-soft);
+}
+
+.nova-image-tool .nova-image-output-name {
+  margin: 0;
+  min-width: 0;
+  color: var(--ni-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.nova-image-tool .nova-image-output-meta {
+  margin: 0.15rem 0 0;
+  color: var(--ni-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-image-tool .nova-image-output-row .nova-image-btn {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.7rem;
+}
+
+/* --------------------------------------------------------------------------
+   Image calculators and the SVG optimizer (KitRunner surface)
+   -------------------------------------------------------------------------- */
+.nova-image-kit .nova-tool-panel {
+  border-color: var(--ni-card-border);
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--ni-accent) 7%, transparent), transparent 62%),
+    var(--ni-card-bg);
+  box-shadow: var(--ni-shadow);
+}
+
+html.amoled .nova-image-kit .nova-tool-panel {
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--ni-accent) 8%, transparent), transparent 60%),
+    linear-gradient(165deg, #0a0a0e 0%, #050507 100%);
+  box-shadow: none;
+}
+
+.nova-image-kit .nova-kit-empty {
+  background: var(--ni-card-soft);
+  border-color: var(--ni-card-border);
+}
+
+/* --------------------------------------------------------------------------
+   Dropzones inside image tools
+   -------------------------------------------------------------------------- */
+.nova-image-tool .nova-dropzone {
+  border-color: color-mix(in srgb, var(--ni-accent) 44%, var(--ni-card-border));
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ni-accent) 9%, transparent), transparent 58%),
+    var(--ni-card-soft);
+}
+
+html.amoled .nova-image-tool .nova-dropzone {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ni-accent) 10%, transparent), transparent 58%),
+    #07070a;
+}
+
+.nova-image-tool .nova-dropzone:hover,
+.nova-image-tool .nova-dropzone.is-dragging {
+  border-color: var(--ni-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive and motion preferences
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .nova-image-tool {
+    gap: 0.8rem;
+  }
+  .nova-image-tool .nova-image-card,
+  .nova-image-tool .nova-image-toolbar,
+  .nova-image-tool .nova-image-preview {
+    border-radius: 0.95rem;
+  }
+  .nova-image-tool .nova-image-toolbar {
+    padding: 0.75rem;
+  }
+  .nova-image-tool .nova-image-toolbar .nova-image-actions {
+    width: 100%;
+  }
+  .nova-image-tool .nova-image-toolbar .nova-image-actions .nova-image-btn {
+    flex: 1 1 auto;
+  }
+  .nova-image-tool .nova-image-btn {
+    min-height: 2.7rem;
+  }
+  .nova-image-tool .nova-image-preview-body {
+    min-height: 190px;
+    padding: 0.65rem;
+  }
+  .nova-image-tool .nova-image-preview-body img,
+  .nova-image-tool .nova-image-preview-body canvas {
+    max-height: 400px;
+  }
+  .nova-image-tool .nova-image-split .nova-image-actions--end .nova-image-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-image-tool *,
+  .nova-image-tool *::before,
+  .nova-image-tool *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html[data-perf="low"] .nova-image-tool .nova-image-card,
+html[data-perf="low"] .nova-image-tool .nova-image-toolbar,
+html[data-perf="low"] .nova-image-tool .nova-image-preview,
+html[data-perf="low"] .nova-image-kit .nova-tool-panel {
+  box-shadow: none !important;
+}

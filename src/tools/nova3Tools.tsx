@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, RefreshCw, Upload } from 'lucide-react';
+import { Download, Image as ImageIcon, Images, RefreshCw, Upload } from 'lucide-react';
 import {
   ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
   ToolResultHeader, ToolResultMetadata, ToolResultPreview,
@@ -554,18 +554,39 @@ const SpriteSheetGeneratorTool: React.FC = () => {
   const reset = () => { setFiles([]); setResult(''); setError(''); setPreviewUrl(''); };
 
   return (
-    <div className={PANEL}>
-      <div>
+    <div className="nova-image-tool" data-image-tool="image-sprite-sheet-generator">
+      <section className="nova-image-card nova-image-card--flush">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><Images /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">Step 1</p>
+              <h3 className="nova-image-card-title">Source images</h3>
+              <p className="nova-image-card-sub">{files.length ? `${files.length} image${files.length === 1 ? '' : 's'} selected.` : 'Up to 100 images, 20 MB each. Files stay on your device.'}</p>
+            </div>
+          </div>
+        </header>
         <FileDropzone inputId="sprite-files" label="Images (PNG, JPEG, WebP or GIF)" accept="image/png,image/jpeg,image/webp,image/gif" multiple maxSizeBytes={20 * 1024 * 1024} compact onFiles={(list) => pick(list)} />
-        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{files.length ? `${files.length} image${files.length === 1 ? '' : 's'} selected.` : 'Up to 100 images, 20 MB each. Files stay on your device.'}</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div><label className={LABEL} htmlFor="sprite-columns">Columns</label><input id="sprite-columns" type="number" min={1} max={20} className={INPUT} value={columns} onChange={(event) => setColumns(Number(event.target.value))} /></div>
-        <div><label className={LABEL} htmlFor="sprite-width">Cell width (px)</label><input id="sprite-width" type="number" min={8} max={2048} className={INPUT} value={cellWidth} onChange={(event) => setCellWidth(Number(event.target.value))} /></div>
-        <div><label className={LABEL} htmlFor="sprite-height">Cell height (px)</label><input id="sprite-height" type="number" min={8} max={2048} className={INPUT} value={cellHeight} onChange={(event) => setCellHeight(Number(event.target.value))} /></div>
-        <div><label className={LABEL} htmlFor="sprite-gap">Gap (px)</label><input id="sprite-gap" type="number" min={0} max={64} className={INPUT} value={gap} onChange={(event) => setGap(Number(event.target.value))} /></div>
-        <div><label className={LABEL} htmlFor="sprite-bg">Background</label><input id="sprite-bg" type="color" className={INPUT} value={background === '#00000000' ? '#000000' : background} onChange={(event) => setBackground(event.target.value)} /></div>
-      </div>
+      </section>
+      <section className="nova-image-card">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><ImageIcon /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">Step 2</p>
+              <h3 className="nova-image-card-title">Sheet layout</h3>
+              <p className="nova-image-card-sub">Choose the grid, cell size, gap and background colour.</p>
+            </div>
+          </div>
+        </header>
+        <div className="nova-image-fields nova-image-fields--3">
+          <div><label className={LABEL} htmlFor="sprite-columns">Columns</label><input id="sprite-columns" type="number" min={1} max={20} className={INPUT} value={columns} onChange={(event) => setColumns(Number(event.target.value))} /></div>
+          <div><label className={LABEL} htmlFor="sprite-width">Cell width (px)</label><input id="sprite-width" type="number" min={8} max={2048} className={INPUT} value={cellWidth} onChange={(event) => setCellWidth(Number(event.target.value))} /></div>
+          <div><label className={LABEL} htmlFor="sprite-height">Cell height (px)</label><input id="sprite-height" type="number" min={8} max={2048} className={INPUT} value={cellHeight} onChange={(event) => setCellHeight(Number(event.target.value))} /></div>
+          <div><label className={LABEL} htmlFor="sprite-gap">Gap (px)</label><input id="sprite-gap" type="number" min={0} max={64} className={INPUT} value={gap} onChange={(event) => setGap(Number(event.target.value))} /></div>
+          <div><label className={LABEL} htmlFor="sprite-bg">Background</label><input id="sprite-bg" type="color" className={INPUT} value={background === '#00000000' ? '#000000' : background} onChange={(event) => setBackground(event.target.value)} /></div>
+        </div>
+      </section>
       {opProgress && (
         <ProcessingProgress
           data={opProgress}
@@ -574,16 +595,28 @@ const SpriteSheetGeneratorTool: React.FC = () => {
           delayMs={200}
         />
       )}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Building…' : 'Run tool'}</button>
-        <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
+      <div className="nova-image-actions">
+        <button type="button" data-action="primary" className="nova-image-btn nova-image-btn--primary" onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Building…' : 'Run tool'}</button>
+        <button type="button" data-action="reset" className="nova-image-btn nova-image-btn--secondary" onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
       </div>
       {error && <ErrorNote>{error}</ErrorNote>}
       {previewUrl && (
-        <div className="space-y-2">
-          <img src={previewUrl} alt="Sprite sheet preview" className="max-h-72 w-auto rounded-xl border border-slate-200 object-contain dark:border-white/10" />
-          <a className={BTN2} href={previewUrl} download={downloadName}><Download className="h-3.5 w-3.5" /> Download {downloadName}</a>
-        </div>
+        <section className="nova-image-card nova-image-card--output">
+          <header className="nova-image-card-head">
+            <div className="nova-image-card-heading">
+              <span className="nova-image-card-icon" aria-hidden="true"><ImageIcon /></span>
+              <div className="min-w-0">
+                <p className="nova-image-kicker">Output</p>
+                <h3 className="nova-image-card-title">Sprite sheet preview</h3>
+                <p className="nova-image-card-sub">Download the PNG, or copy the CSS positions below.</p>
+              </div>
+            </div>
+            <a className="nova-image-btn nova-image-btn--primary" href={previewUrl} download={downloadName}><Download className="h-3.5 w-3.5" /> Download {downloadName}</a>
+          </header>
+          <div className="nova-image-preview-body nova-image-preview-body--plain">
+            <img src={previewUrl} alt="Sprite sheet preview" />
+          </div>
+        </section>
       )}
       <OutputBlock value={result} label="Sheet details and CSS" filename="sprite-sheet.css" />
     </div>
@@ -688,16 +721,37 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
   const reset = () => { setFile(null); clearOutputs(); setError(''); };
 
   return (
-    <div className={PANEL}>
-      <div>
+    <div className="nova-image-tool" data-image-tool="responsive-image-generator">
+      <section className="nova-image-card nova-image-card--flush">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><ImageIcon /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">Step 1</p>
+              <h3 className="nova-image-card-title">Source image</h3>
+              <p className="nova-image-card-sub">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The image stays on your device. Nothing is uploaded.'}</p>
+            </div>
+          </div>
+        </header>
         <FileDropzone inputId="responsive-file" label="Source image" accept="image/png,image/jpeg,image/webp" maxSizeBytes={MAX_FILE_BYTES} compact onFiles={([next]) => pick(next)} />
-        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{file ? `${file.name} · ${formatBytes(file.size)}` : 'The image stays on your device. Nothing is uploaded.'}</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div><label className={LABEL} htmlFor="responsive-widths">Widths (px)</label><input id="responsive-widths" className={INPUT} value={widths} onChange={(event) => setWidths(event.target.value)} placeholder="320, 640, 960" /></div>
-        <div><label className={LABEL} htmlFor="responsive-format">Format</label><select id="responsive-format" className={INPUT} value={format} onChange={(event) => setFormat(event.target.value)}><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
-        <div><label className={LABEL} htmlFor="responsive-quality">Quality (1–100)</label><input id="responsive-quality" type="number" min={1} max={100} className={INPUT} value={quality} onChange={(event) => setQuality(Number(event.target.value))} /></div>
-      </div>
+      </section>
+      <section className="nova-image-card">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><Images /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">Step 2</p>
+              <h3 className="nova-image-card-title">Output widths and format</h3>
+              <p className="nova-image-card-sub">Each width becomes its own download and one srcset line. Widths larger than the source are capped at the source width.</p>
+            </div>
+          </div>
+        </header>
+        <div className="nova-image-fields nova-image-fields--3">
+          <div><label className={LABEL} htmlFor="responsive-widths">Widths (px)</label><input id="responsive-widths" className={INPUT} value={widths} onChange={(event) => setWidths(event.target.value)} placeholder="320, 640, 960" /></div>
+          <div><label className={LABEL} htmlFor="responsive-format">Format</label><select id="responsive-format" className={INPUT} value={format} onChange={(event) => setFormat(event.target.value)}><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
+          <div><label className={LABEL} htmlFor="responsive-quality">Quality (1–100)</label><input id="responsive-quality" type="number" min={1} max={100} className={INPUT} value={quality} onChange={(event) => setQuality(Number(event.target.value))} /></div>
+        </div>
+      </section>
       {opProgress && (
         <ProcessingProgress
           data={opProgress}
@@ -706,26 +760,36 @@ const ResponsiveImageGeneratorTool: React.FC = () => {
           delayMs={200}
         />
       )}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={BTN} onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
-        <button type="button" className={BTN2} onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
+      <div className="nova-image-actions">
+        <button type="button" data-action="primary" className="nova-image-btn nova-image-btn--primary" onClick={run} disabled={busy}><Upload className="h-3.5 w-3.5" /> {busy ? 'Working…' : 'Run tool'}</button>
+        <button type="button" data-action="reset" className="nova-image-btn nova-image-btn--secondary" onClick={reset}><RefreshCw className="h-3.5 w-3.5" /> Reset</button>
       </div>
       {error && <ErrorNote>{error}</ErrorNote>}
       {outputs.length > 0 && (
-        <div className="space-y-3">
+        <section className="nova-image-card nova-image-card--output">
+          <header className="nova-image-card-head">
+            <div className="nova-image-card-heading">
+              <span className="nova-image-card-icon" aria-hidden="true"><ImageIcon /></span>
+              <div className="min-w-0">
+                <p className="nova-image-kicker">Output</p>
+                <h3 className="nova-image-card-title">Responsive images</h3>
+                <p className="nova-image-card-sub">{outputs.length} file{outputs.length === 1 ? '' : 's'} ready. Download each size, or copy the srcset snippet below.</p>
+              </div>
+            </div>
+          </header>
           <div className="grid gap-2 sm:grid-cols-2">
             {outputs.map((item) => (
-              <div key={item.width} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-white/10">
+              <div key={item.width} className="nova-image-output-row">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{item.name}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{item.width} px wide · {formatBytes(item.size)}</p>
+                  <p className="nova-image-output-name">{item.name}</p>
+                  <p className="nova-image-output-meta">{item.width} px wide · {formatBytes(item.size)}</p>
                 </div>
-                <a className={BTN2} href={item.url} download={item.name}><Download className="h-3.5 w-3.5" /> Download</a>
+                <a className="nova-image-btn nova-image-btn--secondary" href={item.url} download={item.name}><Download className="h-3.5 w-3.5" /> Download</a>
               </div>
             ))}
           </div>
           <OutputBlock value={`srcset="${srcset}"`} label="srcset snippet" filename="responsive-srcset.txt" />
-        </div>
+        </section>
       )}
     </div>
   );
@@ -883,7 +947,16 @@ export const Nova3Tools: React.FC<{ toolSlug: string }> = ({ toolSlug }) => {
   const Custom = CUSTOM_TOOLS[toolSlug];
   if (Custom) return <Custom />;
   const spec = NOVA3_SPECS[toolSlug];
-  if (spec) return <KitRunner spec={spec} toolSlug={toolSlug} />;
+  if (spec) {
+    if (toolSlug === 'svg-optimizer') {
+      return (
+        <div className="nova-image-tool nova-image-kit" data-image-tool={toolSlug}>
+          <KitRunner spec={spec} toolSlug={toolSlug} />
+        </div>
+      );
+    }
+    return <KitRunner spec={spec} toolSlug={toolSlug} />;
+  }
   return (
     <div className={PANEL} role="alert">
       <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">This NOVA 3.0 tool has no handler yet: <code>{toolSlug}</code>.</p>

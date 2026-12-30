@@ -438,58 +438,75 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
   // Special case: SVG previewer
   if (toolSlug === 'svg-previewer') {
     return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                SVG Code Input
-              </label>
+      <div className="nova-image-tool" data-image-tool="svg-previewer">
+        <div className="nova-image-split">
+          <section className="nova-image-card">
+            <header className="nova-image-card-head">
+              <div className="nova-image-card-heading">
+                <span className="nova-image-card-icon" aria-hidden="true"><FileCode /></span>
+                <div className="min-w-0">
+                  <p className="nova-image-kicker">Vector workspace</p>
+                  <h3 className="nova-image-card-title">SVG source</h3>
+                  <p className="nova-image-card-sub">Paste raw SVG markup. The preview updates as you type.</p>
+                </div>
+              </div>
               <button
+                type="button"
                 onClick={() => handleCopy(svgInput)}
-                className="text-xs flex items-center gap-1.5 text-cyan-600 dark:text-cyan-400 hover:underline"
+                className="nova-image-btn nova-image-btn--ghost"
               >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check /> : <Copy />}
                 {copied ? 'Copied' : 'Copy SVG'}
               </button>
-            </div>
+            </header>
             <textarea
               value={svgInput}
               aria-label="SVG source code"
               onChange={(e) => setSvgInput(e.target.value)}
-              className="w-full h-72 font-mono text-xs p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="nova-image-code"
               placeholder="Paste raw <svg> code here..."
             />
-          </div>
-          <div className="space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Live Scaled Preview
-            </span>
-            <div role="img" aria-label="SVG live preview" className="h-72 flex items-center justify-center p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950/60 overflow-hidden shadow-inner">
+          </section>
+          <section className="nova-image-card nova-image-card--output">
+            <header className="nova-image-card-head">
+              <div className="nova-image-card-heading">
+                <span className="nova-image-card-icon" aria-hidden="true"><Eye /></span>
+                <div className="min-w-0">
+                  <p className="nova-image-kicker">Live output</p>
+                  <h3 className="nova-image-card-title">Scaled preview</h3>
+                  <p className="nova-image-card-sub">Scripts and event handlers are removed before preview.</p>
+                </div>
+              </div>
+            </header>
+            <div
+              role="img"
+              aria-label="SVG live preview"
+              className="nova-image-preview-body nova-image-preview-body--plain nova-image-preview-body--svg"
+            >
               <div
-                className="max-h-full max-w-full flex items-center justify-center"
+                className="nova-image-svg-stage"
                 dangerouslySetInnerHTML={{
                   __html: sanitizeSvgPreview(svgInput),
                 }}
               />
             </div>
-            <div className="flex justify-end">
+            <div className="nova-image-actions nova-image-actions--end">
               <a
                 href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgInput)}`}
                 download="vector-asset.svg"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-sm transition-colors shadow-sm"
+                className="nova-image-btn nova-image-btn--primary"
               >
-                <Download className="w-4 h-4" /> Download .svg
+                <Download /> Download .svg
               </a>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full min-w-0 space-y-6">
+    <div className="nova-image-tool" data-image-tool={toolSlug}>
       <FileDropzone
         inputId="image-tool-file"
         label={imageSrc ? 'Replace image' : 'Choose an image or drop it here'}
@@ -500,47 +517,46 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
         onFiles={(files) => handleFileUpload(files)}
       />
       {processError && (
-        <div role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">{processError}</div>
+        <div role="alert" className="nova-image-alert">{processError}</div>
       )}
       {imageSrc && (
-        <div className="space-y-6">
+        <>
           {/* Controls Bar */}
-          <div className="min-w-0 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-sm flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-medium text-slate-900 dark:text-white">
+          <section className="nova-image-toolbar" aria-label="Image details and actions">
+            <div className="nova-image-stats">
+              <span className="nova-image-stat">
                 Original: {imgNaturalWidth} × {imgNaturalHeight}px ({formatBytes(originalSize)})
               </span>
               {processedSize > 0 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                    Output: {processedWidth > 0 ? `${processedWidth} × ${processedHeight}px · ` : ''}{formatBytes(processedSize)}
-                    {originalSize > 0 && processedSize !== originalSize && (
-                      <span className="ml-1 text-[11px] font-normal">
-                        {processedSize < originalSize
-                          ? `(${Math.round(((originalSize - processedSize) / originalSize) * 100)}% smaller)`
-                          : `(${Math.round(((processedSize - originalSize) / originalSize) * 100)}% larger)`}
-                      </span>
-                    )}
-                  </span>
-                </>
+                <span className="nova-image-stat nova-image-stat--good">
+                  Output: {processedWidth > 0 ? `${processedWidth} × ${processedHeight}px · ` : ''}{formatBytes(processedSize)}
+                  {originalSize > 0 && processedSize !== originalSize && (
+                    <span className="nova-image-stat-note">
+                      {processedSize < originalSize
+                        ? `(${Math.round(((originalSize - processedSize) / originalSize) * 100)}% smaller)`
+                        : `(${Math.round(((processedSize - originalSize) / originalSize) * 100)}% larger)`}
+                    </span>
+                  )}
+                </span>
               )}
             </div>
 
-            <div className="flex w-full flex-col sm:w-auto sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+            <div className="nova-image-actions">
               {toolSlug === 'image-compressor' && (
                 <button
                   type="button"
+                  data-action="primary"
                   onClick={() => processCanvas()}
                   disabled={isProcessing || getImageTargetBytes(targetSizeValue, targetSizeUnit) === null}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="nova-image-btn nova-image-btn--primary"
                 >
-                  {isProcessing ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {isProcessing ? <RefreshCw className="animate-spin" /> : <Sparkles />}
                   {isProcessing ? 'Compressing image…' : processedUrl ? 'Compress Again' : 'Compress Image'}
                 </button>
               )}
               <button
                 type="button"
+                data-action="reset"
                 onClick={() => {
                   setQuality(80);
                   setRotation(0);
@@ -556,7 +572,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   }
                   setProcessError('');
                 }}
-                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="nova-image-btn nova-image-btn--secondary"
               >
                 Reset adjustments
               </button>
@@ -574,7 +590,7 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                   setCompressionMessage('');
                   setProcessProgress(null);
                 }}
-                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="nova-image-btn nova-image-btn--secondary"
               >
                 Choose Another Image
               </button>
@@ -582,13 +598,13 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 <a
                   href={processedUrl}
                   download={`nova-${toolSlug}.${outputFormat.split('/')[1]}`}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs transition-colors shadow-sm"
+                  className="nova-image-btn nova-image-btn--primary"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download
+                  <Download /> Download
                 </a>
               )}
             </div>
-          </div>
+          </section>
 
           {isProcessing && (
             <ProcessingProgress
@@ -602,149 +618,188 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
           )}
 
           {compressionMessage && toolSlug === 'image-compressor' && !isProcessing && (
-            <div role="status" className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-slate-700 dark:text-slate-200">{compressionMessage}</div>
+            <div role="status" className="nova-image-message">{compressionMessage}</div>
           )}
 
           {/* Tool Specific Config Controls */}
           {(toolSlug === 'image-compressor' || toolSlug === 'image-converter' || toolSlug.includes('to-')) && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Quality & Compression
-                </span>
-                <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">
-                  {quality}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min="10"
-                max="100"
-                value={quality}
-                onChange={(e) => setQuality(Number(e.target.value))}
-                className="w-full accent-cyan-500 h-2 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
-              />
-              {toolSlug === 'image-compressor' && (
-                <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Target file size</label>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">NOVA will lower quality and, if needed, image dimensions to get as close as possible.</p>
-                    {outputFormat === 'image/png' && (
-                      <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">PNG is lossless, so a target size may not be reachable. Choose WebP or JPEG for a big size drop, or keep PNG to protect transparency.</p>
-                    )}
-                  </div>
-                  <div className="flex min-w-0 w-full sm:w-auto gap-2 items-center">
-                    <input aria-label="Target image size" type="text" inputMode="decimal" autoComplete="off" placeholder="100" value={targetSizeValue} onChange={(e) => { setTargetSizeValue(e.target.value.replace(/[^0-9.]/g, '')); setCompressionMessage(''); }} className="w-full min-w-0 sm:w-28 flex-1 sm:flex-none px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-                    <select aria-label="Target image size unit" value={targetSizeUnit} onChange={(e) => { setTargetSizeUnit(e.target.value as 'KB' | 'MB'); setCompressionMessage(''); }} className="w-20 shrink-0 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-                      <option value="KB">KB</option><option value="MB">MB</option>
-                    </select>
+            <section className="nova-image-card">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><Sliders /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Output</p>
+                    <h3 className="nova-image-card-title">{toolSlug === 'image-compressor' ? 'Compression settings' : 'Export settings'}</h3>
+                    <p className="nova-image-card-sub">Lower quality makes a smaller file. PNG ignores the quality value and keeps every pixel.</p>
                   </div>
                 </div>
-              )}
+                <span className="nova-image-stat">Quality <strong>{quality}%</strong></span>
+              </header>
+              <div>
+                <label htmlFor="image-quality" className="nova-tool-field-label">Quality</label>
+                <input
+                  id="image-quality"
+                  type="range"
+                  min="10"
+                  max="100"
+                  value={quality}
+                  onChange={(e) => setQuality(Number(e.target.value))}
+                  className="nova-image-range"
+                />
+              </div>
               {toolSlug === 'image-compressor' && (
-                <p className="pt-1 text-[11px] text-slate-500 dark:text-slate-400">Set your target size above, then use the Compress Image button at the top of this panel. Your original image stays unchanged.</p>
+                <div className="nova-image-subpanel">
+                  <div className="nova-image-fields nova-image-fields--2">
+                    <div>
+                      <label htmlFor="image-target-size" className="nova-tool-field-label">Target file size</label>
+                      <p className="nova-image-note">NOVA will lower quality and, if needed, image dimensions to get as close as possible.</p>
+                      {outputFormat === 'image/png' && (
+                        <p className="nova-image-note nova-image-note--warning mt-2">PNG is lossless, so a target size may not be reachable. Choose WebP or JPEG for a big size drop, or keep PNG to protect transparency.</p>
+                      )}
+                    </div>
+                    <div className="flex min-w-0 w-full gap-2 items-center">
+                      <input
+                        id="image-target-size"
+                        aria-label="Target image size"
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        placeholder="100"
+                        value={targetSizeValue}
+                        onChange={(e) => { setTargetSizeValue(e.target.value.replace(/[^0-9.]/g, '')); setCompressionMessage(''); }}
+                        className="min-w-0 flex-1"
+                      />
+                      <select
+                        aria-label="Target image size unit"
+                        value={targetSizeUnit}
+                        onChange={(e) => { setTargetSizeUnit(e.target.value as 'KB' | 'MB'); setCompressionMessage(''); }}
+                        className="w-20 shrink-0"
+                      >
+                        <option value="KB">KB</option><option value="MB">MB</option>
+                      </select>
+                    </div>
+                  </div>
+                  <p className="nova-image-note">Set your target size above, then use the Compress Image button at the top of this panel. Your original image stays unchanged.</p>
+                </div>
               )}
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <span className="text-xs text-slate-500 mr-2">Target Format:</span>
+              <div className="nova-image-pills">
+                <span className="nova-tool-field-label">Target format</span>
                 {(['image/jpeg', 'image/png', 'image/webp'] as const).map((fmt) => (
                   <button
                     key={fmt}
+                    type="button"
+                    aria-pressed={outputFormat === fmt}
                     onClick={() => { formatPickedRef.current = true; setOutputFormat(fmt); }}
-                    className={`px-3 py-1 text-xs font-semibold rounded-lg uppercase tracking-wider transition-colors ${
-                      outputFormat === fmt
-                        ? 'bg-cyan-500 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
+                    className="nova-image-pill"
                   >
                     {fmt.split('/')[1]}
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {toolSlug === 'image-resizer' && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Dimensions
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <section className="nova-image-card">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><Maximize2 /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Dimensions</p>
+                    <h3 className="nova-image-card-title">Output dimensions</h3>
+                    <p className="nova-image-card-sub">Enter the pixel size. Keep the aspect ratio on to avoid stretching.</p>
+                  </div>
+                </div>
+              </header>
+              <div className="nova-image-fields nova-image-fields--2">
                 <div>
-                  <label htmlFor="image-resize-width" className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Width (px)</label>
+                  <label htmlFor="image-resize-width" className="nova-tool-field-label">Width (px)</label>
                   <input
                     id="image-resize-width"
                     aria-label="Output width in pixels"
                     type="number"
                     value={resizeWidth}
                     onChange={(e) => handleWidthChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                   />
                 </div>
                 <div>
-                  <label htmlFor="image-resize-height" className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Height (px)</label>
+                  <label htmlFor="image-resize-height" className="nova-tool-field-label">Height (px)</label>
                   <input
                     id="image-resize-height"
                     aria-label="Output height in pixels"
                     type="number"
                     value={resizeHeight}
                     onChange={(e) => handleHeightChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 dark:text-slate-300 pt-1">
+              <label className="nova-image-check">
                 <input
                   type="checkbox"
                   checked={lockAspect}
                   onChange={(e) => setLockAspect(e.target.checked)}
-                  className="rounded text-cyan-500 focus:ring-cyan-500"
                 />
                 Maintain aspect ratio
               </label>
               {(resizeWidth > imgNaturalWidth || resizeHeight > imgNaturalHeight) && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400">This size is larger than the original image ({imgNaturalWidth} × {imgNaturalHeight}px). The browser can scale it up, but it cannot add real detail.</p>
+                <p className="nova-image-note nova-image-note--warning">This size is larger than the original image ({imgNaturalWidth} × {imgNaturalHeight}px). The browser can scale it up, but it cannot add real detail.</p>
               )}
-            </div>
+            </section>
           )}
 
           {(toolSlug === 'image-rotate' || toolSlug === 'image-flip') && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setRotation((r) => (r + 90) % 360)}
-                className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold flex items-center gap-2 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-              >
-                <RotateCw className="w-4 h-4 text-cyan-500" /> Rotate 90° Clockwise
-              </button>
-              <button
-                type="button"
-                aria-pressed={flipH}
-                onClick={() => setFlipH((f) => !f)}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
-                  flipH ? 'bg-cyan-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-                }`}
-              >
-                <FlipHorizontal className="w-4 h-4" /> Flip Horizontal
-              </button>
-              <button
-                type="button"
-                aria-pressed={flipV}
-                onClick={() => setFlipV((f) => !f)}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
-                  flipV ? 'bg-cyan-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-                }`}
-              >
-                Flip Vertical
-              </button>
-            </div>
+            <section className="nova-image-card nova-image-card--flush">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><RotateCw /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Orientation</p>
+                    <h3 className="nova-image-card-title">Rotate and flip</h3>
+                    <p className="nova-image-card-sub">Turn the image in 90° steps or mirror it on either axis.</p>
+                  </div>
+                </div>
+              </header>
+              <div className="nova-image-actions">
+                <button
+                  type="button"
+                  onClick={() => setRotation((r) => (r + 90) % 360)}
+                  className="nova-image-btn nova-image-btn--secondary"
+                >
+                  <RotateCw /> Rotate 90° Clockwise
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={flipH}
+                  onClick={() => setFlipH((f) => !f)}
+                  className="nova-image-btn nova-image-btn--secondary"
+                >
+                  <FlipHorizontal /> Flip Horizontal
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={flipV}
+                  onClick={() => setFlipV((f) => !f)}
+                  className="nova-image-btn nova-image-btn--secondary"
+                >
+                  Flip Vertical
+                </button>
+              </div>
+            </section>
           )}
 
           {toolSlug === 'image-blur' && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
-              <div className="flex justify-between text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">Blur Intensity</span>
-                <span className="font-mono text-cyan-500">{blurVal}px</span>
-              </div>
+            <section className="nova-image-card nova-image-card--flush">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><ImageIcon /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Filter</p>
+                    <h3 className="nova-image-card-title">Blur Intensity</h3>
+                    <p className="nova-image-card-sub">Higher values soften the image more.</p>
+                  </div>
+                </div>
+                <span className="nova-image-stat"><strong>{blurVal}px</strong></span>
+              </header>
               <input
                 aria-label={`Blur intensity: ${blurVal} pixels`}
                 type="range"
@@ -752,134 +807,173 @@ export const ImageTools: React.FC<ImageProps> = ({ toolSlug }) => {
                 max="40"
                 value={blurVal}
                 onChange={(e) => setBlurVal(Number(e.target.value))}
-                className="w-full accent-cyan-500"
+                className="nova-image-range"
               />
-            </div>
+            </section>
           )}
 
           {/* Interactive Eyedropper / Palette Result */}
           {toolSlug === 'color-picker-image' && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Click anywhere on the preview image below to inspect color values:
-              </p>
+            <section className="nova-image-card">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><Pipette /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Sampler</p>
+                    <h3 className="nova-image-card-title">Color picker</h3>
+                    <p className="nova-image-card-sub">Click anywhere on the preview image below to inspect color values:</p>
+                  </div>
+                </div>
+              </header>
               {pickedColor ? (
-                <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div className="nova-image-color-result">
                   <div
-                    className="w-12 h-12 rounded-xl shadow-md border border-white/20 shrink-0"
+                    className="nova-image-color-chip"
                     style={{ backgroundColor: pickedColor.hex }}
                   />
-                  <div className="flex flex-wrap gap-4 text-xs font-mono">
+                  <div className="nova-image-color-values">
                     <button
                       type="button"
                       onClick={() => handleCopy(pickedColor.hex)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500"
+                      className="nova-image-color-value"
+                      aria-label={`Copy HEX value ${pickedColor.hex}`}
                     >
-                      <span className="text-slate-400 font-sans">HEX:</span> {pickedColor.hex}
+                      <span>HEX:</span> {pickedColor.hex}
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleCopy(pickedColor.rgb)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500"
+                      className="nova-image-color-value"
+                      aria-label={`Copy RGB value ${pickedColor.rgb}`}
                     >
-                      <span className="text-slate-400 font-sans">RGB:</span> {pickedColor.rgb}
+                      <span>RGB:</span> {pickedColor.rgb}
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleCopy(pickedColor.hsl)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500"
+                      className="nova-image-color-value"
+                      aria-label={`Copy HSL value ${pickedColor.hsl}`}
                     >
-                      <span className="text-slate-400 font-sans">HSL:</span> {pickedColor.hsl}
+                      <span>HSL:</span> {pickedColor.hsl}
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="text-xs italic text-slate-400">Click on the image to sample a color pixel.</div>
+                <p className="nova-image-note">Click on the image to sample a color pixel.</p>
               )}
-            </div>
+            </section>
           )}
 
           {toolSlug === 'color-palette-generator' && palette.length > 0 && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Extracted Color Palette
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+            <section className="nova-image-card">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><Palette /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Palette</p>
+                    <h3 className="nova-image-card-title">Extracted Color Palette</h3>
+                    <p className="nova-image-card-sub">Select a swatch to copy its hex value.</p>
+                  </div>
+                </div>
+              </header>
+              <div className="nova-image-swatches">
                 {palette.map((color, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => handleCopy(color)}
-                    className="group flex flex-col items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:scale-105 transition-transform"
+                    className="nova-image-swatch"
+                    aria-label={`Copy color ${color}`}
                   >
-                    <div
-                      className="w-full h-16 rounded-lg shadow-inner border border-black/10"
+                    <span
+                      className="nova-image-swatch-block"
                       style={{ backgroundColor: color }}
                     />
-                    <span className="text-xs font-mono text-slate-700 dark:text-slate-300 group-hover:text-cyan-500 font-semibold">
-                      {color}
-                    </span>
+                    <span className="font-mono">{color}</span>
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {toolSlug === 'image-base64' && (
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Base64 Data URL ({base64String.length.toLocaleString()} chars)
-                </span>
+            <section className="nova-image-card">
+              <header className="nova-image-card-head">
+                <div className="nova-image-card-heading">
+                  <span className="nova-image-card-icon" aria-hidden="true"><FileCode /></span>
+                  <div className="min-w-0">
+                    <p className="nova-image-kicker">Data URL</p>
+                    <h3 className="nova-image-card-title">Base64 Data URL ({base64String.length.toLocaleString()} chars)</h3>
+                    <p className="nova-image-card-sub">Copy this text to embed the image in HTML or CSS.</p>
+                  </div>
+                </div>
                 <button
+                  type="button"
                   onClick={() => handleCopy(base64String)}
-                  className="text-xs flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-600 text-white font-medium hover:bg-cyan-500"
+                  className="nova-image-btn nova-image-btn--secondary"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy Data URL'}
+                  {copied ? <Check /> : <Copy />} {copied ? 'Copied' : 'Copy Data URL'}
                 </button>
-              </div>
+              </header>
               <textarea
                 readOnly
+                aria-label="Base64 data URL"
                 value={base64String}
-                className="w-full h-32 text-xs font-mono p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300"
+                className="nova-image-base64"
               />
-            </div>
+            </section>
           )}
 
           {/* Full-size before / after workspace */}
-          <section className="space-y-3" aria-label="Full image preview comparison">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Full image preview</h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Original stays unchanged</span>
-            </div>
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-950/40">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">Original</span>
-                  <span className="text-[11px] text-slate-500">{imgNaturalWidth} × {imgNaturalHeight}px · {formatBytes(originalSize)}</span>
+          <section className="nova-image-card nova-image-card--flush" aria-label="Full image preview comparison">
+            <header className="nova-image-card-head">
+              <div className="nova-image-card-heading">
+                <span className="nova-image-card-icon" aria-hidden="true"><FileImage /></span>
+                <div className="min-w-0">
+                  <p className="nova-image-kicker">Compare</p>
+                  <h3 className="nova-image-card-title">Full image preview</h3>
+                  <p className="nova-image-card-sub">Original stays unchanged</p>
                 </div>
-                <div className="flex min-h-[220px] sm:min-h-[320px] items-center justify-center p-3 sm:p-5">
-                  {imageSrc && <img src={imageSrc} alt="Original uploaded image full preview" className="max-h-[620px] max-w-full object-contain" />}
-                </div>
-                {imageSrc && <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3"><a href={imageSrc} target="_blank" rel="noreferrer" className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:underline">Open original at full size</a></div>}
               </div>
-              <div className="overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-100/60 dark:bg-slate-950/40">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{toolSlug === 'color-picker-image' ? 'Color picker canvas' : 'Processed output'}</span>
-                  {processedSize > 0 && <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">{formatBytes(processedSize)} output</span>}
+            </header>
+            <div className="nova-image-preview-grid">
+              <div className="nova-image-preview">
+                <div className="nova-image-preview-head">
+                  <span className="nova-image-preview-label">Original</span>
+                  <span className="nova-image-preview-meta">{imgNaturalWidth} × {imgNaturalHeight}px · {formatBytes(originalSize)}</span>
                 </div>
-                <div className="flex min-h-[220px] sm:min-h-[320px] items-center justify-center p-3 sm:p-5">
+                <div className="nova-image-preview-body">
+                  {imageSrc && <img src={imageSrc} alt="Original uploaded image full preview" />}
+                </div>
+                {imageSrc && (
+                  <div className="nova-image-preview-foot">
+                    <a href={imageSrc} target="_blank" rel="noreferrer">Open original at full size</a>
+                  </div>
+                )}
+              </div>
+              <div className="nova-image-preview nova-image-preview--output">
+                <div className="nova-image-preview-head">
+                  <span className="nova-image-preview-label">{toolSlug === 'color-picker-image' ? 'Color picker canvas' : 'Processed output'}</span>
+                  {processedSize > 0 && <span className="nova-image-preview-meta nova-image-preview-meta--good">{formatBytes(processedSize)} output</span>}
+                </div>
+                <div className="nova-image-preview-body">
                   {toolSlug === 'color-picker-image' ? (
-                    <canvas ref={canvasRef} onClick={handleEyedropperCanvasClick} aria-label="Click image to inspect a color" className="max-h-[620px] max-w-full rounded-lg cursor-crosshair shadow-md object-contain" />
+                    <canvas ref={canvasRef} onClick={handleEyedropperCanvasClick} aria-label="Click image to inspect a color" />
                   ) : processedUrl ? (
-                    <img src={processedUrl} alt="Processed image full preview" className="max-h-[620px] max-w-full rounded-lg shadow-md object-contain transition-all" />
+                    <img src={processedUrl} alt="Processed image full preview" />
                   ) : (
-                    <div className="px-3 text-center text-xs text-slate-400" role="status">{toolSlug === 'image-compressor' ? 'Set your target size, then select Compress Image.' : 'Preparing preview…'}</div>
+                    <div role="status">{toolSlug === 'image-compressor' ? 'Set your target size, then select Compress Image.' : 'Preparing preview…'}</div>
                   )}
                 </div>
-                {processedUrl && <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3"><a href={processedUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:underline">Open processed image at full size</a></div>}
+                {processedUrl && (
+                  <div className="nova-image-preview-foot">
+                    <a href={processedUrl} target="_blank" rel="noreferrer">Open processed image at full size</a>
+                  </div>
+                )}
               </div>
             </div>
           </section>
-        </div>
+        </>
       )}
     </div>
   );

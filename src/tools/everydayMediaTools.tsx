@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, FileImage, Image as ImageIcon, Images, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { FileDropzone } from '../components/FileDropzone';
 import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
@@ -116,27 +116,41 @@ export const Base64ToImageTool: React.FC = () => {
     };
   }, [raw, mime]);
   return (
-    <Panel>
-      <Field label="Base64 or data URL" hint="Paste raw Base64 text or a complete data:image/... URL.">
-        <textarea className={INPUT} rows={7} value={raw} onChange={(e) => setRaw(e.target.value)} spellCheck={false} />
-      </Field>
-      <Field label="Image type for raw Base64">
-        <select className={INPUT} value={mime} onChange={(e) => setMime(e.target.value)}>
-          <option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/gif">GIF</option>
-        </select>
-      </Field>
-      {result && 'error' in result && <ErrorNote>{result.error}</ErrorNote>}
-      {result && 'source' in result && (
-        <div className="space-y-3">
-          <img src={result.source} alt="Decoded preview" className="mx-auto max-h-72 rounded-xl border border-slate-200 object-contain dark:border-white/10" />
-          <div className="flex flex-wrap gap-2">
-            <a className={BTN2} href={result.source} download={`nova-image.${result.extension}`}><Download className="h-3.5 w-3.5" /> Download image</a>
-            <button type="button" className={BTN2} onClick={() => setRaw('')}>Clear</button>
+    <div className="nova-image-tool" data-image-tool="base64-to-image">
+      <section className="nova-image-card">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><FileImage /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">Decode</p>
+              <h3 className="nova-image-card-title">Base64 to image</h3>
+              <p className="nova-image-card-sub">Turn Base64 text or a data URL into a viewable, downloadable image. Decoding runs in your browser.</p>
+            </div>
           </div>
-        </div>
-      )}
-      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Large images become very long strings. If the browser slows down, decode a smaller file. The preview uses an image element, not raw HTML, so SVG markup is not executed.</p>
-    </Panel>
+        </header>
+        <Field label="Base64 or data URL" hint="Paste raw Base64 text or a complete data:image/... URL.">
+          <textarea className={INPUT} rows={7} value={raw} onChange={(e) => setRaw(e.target.value)} spellCheck={false} />
+        </Field>
+        <Field label="Image type for raw Base64">
+          <select className={INPUT} value={mime} onChange={(e) => setMime(e.target.value)}>
+            <option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/gif">GIF</option>
+          </select>
+        </Field>
+        {result && 'error' in result && <ErrorNote>{result.error}</ErrorNote>}
+        {result && 'source' in result && (
+          <div className="nova-image-card nova-image-card--quiet">
+            <div className="nova-image-preview-body nova-image-preview-body--plain">
+              <img src={result.source} alt="Decoded preview" />
+            </div>
+            <div className="nova-image-actions">
+              <a className="nova-image-btn nova-image-btn--secondary" href={result.source} download={`nova-image.${result.extension}`}><Download className="h-3.5 w-3.5" /> Download image</a>
+              <button type="button" className="nova-image-btn nova-image-btn--secondary" onClick={() => setRaw('')}>Clear</button>
+            </div>
+          </div>
+        )}
+        <p className="nova-image-note">Large images become very long strings. If the browser slows down, decode a smaller file. The preview uses an image element, not raw HTML, so SVG markup is not executed.</p>
+      </section>
+    </div>
   );
 };
 
@@ -195,23 +209,35 @@ export const FaviconGeneratorTool: React.FC = () => {
     reader.readAsDataURL(file);
   };
   return (
-    <Panel>
-      <FileDropzone label="Square source image" hint="A square PNG or SVG logo works best. Every icon is generated in your browser." accept="image/png,image/jpeg,image/webp,image/svg+xml" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
-      {error && <ErrorNote>{error}</ErrorNote>}
-      {source && <img src={source} alt="Source preview" className="h-24 w-24 rounded-xl border border-slate-200 object-contain dark:border-white/10" />}
-      {!!icons.length && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {icons.map((icon) => (
-            <div key={icon.size} className="space-y-2 rounded-xl border border-slate-200 p-3 text-center dark:border-white/10">
-              <img src={icon.url} alt={`${icon.size} by ${icon.size} icon`} className="mx-auto h-12 w-12 object-contain" />
-              <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{icon.size} × {icon.size}</p>
-              <a className={BTN2 + ' w-full'} href={icon.url} download={name ? `${name}-${icon.label}` : icon.label}>Download</a>
+    <div className="nova-image-tool" data-image-tool="favicon-generator">
+      <section className="nova-image-card">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><Images /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">App icons</p>
+              <h3 className="nova-image-card-title">Favicon generator</h3>
+              <p className="nova-image-card-sub">Create favicon, Apple touch and PWA icon sizes from one square image.</p>
             </div>
-          ))}
-        </div>
-      )}
-      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Download each size, or use the 512 px file as your web app manifest icon. Transparent PNG input keeps clean edges.</p>
-    </Panel>
+          </div>
+        </header>
+        <FileDropzone label="Square source image" hint="A square PNG or SVG logo works best. Every icon is generated in your browser." accept="image/png,image/jpeg,image/webp,image/svg+xml" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
+        {error && <ErrorNote>{error}</ErrorNote>}
+        {source && <img src={source} alt="Source preview" className="nova-image-thumb" />}
+        {!!icons.length && (
+          <div className="nova-image-icon-grid">
+            {icons.map((icon) => (
+              <div key={icon.size} className="nova-image-icon-card">
+                <img src={icon.url} alt={`${icon.size} by ${icon.size} icon`} />
+                <p className="nova-image-icon-size">{icon.size} × {icon.size}</p>
+                <a className="nova-image-btn nova-image-btn--secondary" href={icon.url} download={name ? `${name}-${icon.label}` : icon.label}>Download</a>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="nova-image-note">Download each size, or use the 512 px file as your web app manifest icon. Transparent PNG input keeps clean edges.</p>
+      </section>
+    </div>
   );
 };
 
@@ -343,35 +369,47 @@ export const ImageMetadataTool: React.FC = () => {
   };
 
   return (
-    <Panel>
-      <FileDropzone label="Image file" hint="PNG, JPEG, WebP, GIF, BMP or AVIF. The file stays on your device." accept="image/*" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
-      {error && <ErrorNote>{error}</ErrorNote>}
-      {info && (
-        <div className="space-y-3">
-          <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
-            <img src={info.preview} alt={info.name} className="max-h-44 w-full rounded-xl border border-slate-200 object-contain dark:border-white/10" />
-            <dl className="grid grid-cols-2 gap-2 text-xs">
-              {[['File name', info.name], ['Format', info.format], ['Size', fmtSize(info.size)], ['Dimensions', `${info.width} × ${info.height}`], ['Aspect ratio', info.ratio], ['Megapixels', ((info.width * info.height) / 1e6).toFixed(2)], ['DPI', info.dpi], ['Last modified', info.modified]].map(([key, value]) => (
-                <div key={key} className="rounded-lg border border-slate-200 p-2 dark:border-white/10"><dt className="text-[10px] uppercase tracking-wide text-slate-500">{key}</dt><dd className="mt-0.5 break-words font-semibold text-slate-800 dark:text-slate-100">{value}</dd></div>
-              ))}
-            </dl>
+    <div className="nova-image-tool" data-image-tool="image-metadata-viewer">
+      <section className="nova-image-card">
+        <header className="nova-image-card-head">
+          <div className="nova-image-card-heading">
+            <span className="nova-image-card-icon" aria-hidden="true"><ImageIcon /></span>
+            <div className="min-w-0">
+              <p className="nova-image-kicker">Inspect</p>
+              <h3 className="nova-image-card-title">Image metadata viewer</h3>
+              <p className="nova-image-card-sub">See the file format, pixel size, aspect ratio and print resolution. The file stays on your device.</p>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={BTN2} onClick={copyReport}>
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy report'}
-            </button>
-            <a
-              className={BTN2}
-              href={`data:text/plain;charset=utf-8,${encodeURIComponent(report)}`}
-              download={`${info.name.replace(/\.[^.]+$/, '')}-metadata.txt`}
-            >
-              <Download className="h-3.5 w-3.5" /> Download report
-            </a>
+        </header>
+        <FileDropzone label="Image file" hint="PNG, JPEG, WebP, GIF, BMP or AVIF. The file stays on your device." accept="image/*" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
+        {error && <ErrorNote>{error}</ErrorNote>}
+        {info && (
+          <div className="nova-image-card nova-image-card--quiet">
+            <div className="nova-image-meta-layout">
+              <img src={info.preview} alt={info.name} className="nova-image-thumb" />
+              <dl className="nova-image-meta-grid">
+                {[['File name', info.name], ['Format', info.format], ['Size', fmtSize(info.size)], ['Dimensions', `${info.width} × ${info.height}`], ['Aspect ratio', info.ratio], ['Megapixels', ((info.width * info.height) / 1e6).toFixed(2)], ['DPI', info.dpi], ['Last modified', info.modified]].map(([key, value]) => (
+                  <div key={key} className="nova-image-meta"><dt>{key}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+            </div>
+            <div className="nova-image-actions">
+              <button type="button" className="nova-image-btn nova-image-btn--secondary" onClick={copyReport}>
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy report'}
+              </button>
+              <a
+                className="nova-image-btn nova-image-btn--secondary"
+                href={`data:text/plain;charset=utf-8,${encodeURIComponent(report)}`}
+                download={`${info.name.replace(/\.[^.]+$/, '')}-metadata.txt`}
+              >
+                <Download className="h-3.5 w-3.5" /> Download report
+              </a>
+            </div>
           </div>
-        </div>
-      )}
-      <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">DPI is read from the PNG pHYs chunk, the JPEG JFIF header or the JPEG EXIF block. Camera EXIF fields such as GPS are not read or displayed.</p>
-    </Panel>
+        )}
+        <p className="nova-image-note">DPI is read from the PNG pHYs chunk, the JPEG JFIF header or the JPEG EXIF block. Camera EXIF fields such as GPS are not read or displayed.</p>
+      </section>
+    </div>
   );
 };
 
