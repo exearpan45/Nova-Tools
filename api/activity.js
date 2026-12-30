@@ -68,6 +68,7 @@ async function insertNotification(row) {
 }
 async function duplicateExists(relatedType, relatedId) {
   const url = env.SUPABASE_URL, key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Activity notification storage is not configured.");
   const params = new URLSearchParams({
     select: "id",
     related_type: "eq." + relatedType,
