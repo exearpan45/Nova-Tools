@@ -1,4 +1,6 @@
 import type { DeviceProfile } from './deviceCapability';
+import { toTrustedScriptUrl } from './trustedWorker';
+import pdfCompressorWorkerUrl from '../workers/pdfCompressor.worker.ts?worker&url';
 import {
   RASTER_MIN_QUALITY,
   RASTER_PRESETS,
@@ -45,7 +47,8 @@ function asFriendlyError(error: unknown): Error {
 }
 
 function spawnWorker(): Worker {
-  return new Worker(new URL('../workers/pdfCompressor.worker.ts', import.meta.url), { type: 'module' });
+  // The production CSP requires Trusted Types: a plain worker URL string throws there.
+  return new Worker(toTrustedScriptUrl(pdfCompressorWorkerUrl), { type: 'module', name: 'nova-pdf-compressor' });
 }
 
 let requestCounter = 0;
@@ -155,6 +158,7 @@ interface PdfJsModule {
     promise: Promise<PdfJsDocument>;
     destroy?: () => Promise<void>;
   };
+  PDFWorker?: new (options: { port: Worker }) => unknown;
 }
 
 interface PdfJsDocument {
@@ -174,10 +178,10 @@ interface PdfJsPage {
   cleanup: () => void;
 }
 
-let pdfJsLoader: Promise<{ pdfjs: PdfJsModule }> | null = null;
+let pdfJsLoader: Promise<{ pdfjs: PdfJsModule; workerUrl: string }> | null = null;
 
 /** PDF.js is loaded only when a PDF is actually rendered or verified. */
-function loadPdfJs(): Promise<{ pdfjs: PdfJsModule }> {
+function loadPdfJs(): Promise<{ pdfjs: PdfJsModule; workerUrl: string }> {
   if (!pdfJsLoader) {
     pdfJsLoader = Promise.all([
       import('pdfjs-dist'),
@@ -186,7 +190,7 @@ function loadPdfJs(): Promise<{ pdfjs: PdfJsModule }> {
       .then(([pdfjs, workerAsset]) => {
         const typed = pdfjs as unknown as { GlobalWorkerOptions: { workerSrc: string } };
         typed.GlobalWorkerOptions.workerSrc = workerAsset.default;
-        return { pdfjs: pdfjs as unknown as PdfJsModule };
+        return { pdfjs: pdfjs as unknown as PdfJsModule, workerUrl: workerAsset.default };
       })
       .catch((error) => {
         pdfJsLoader = null;
@@ -239,19 +243,67 @@ interface RenderSession {
   signal: AbortSignal;
   activeTask: PdfJsRenderTask | null;
   loadingTask: { promise: Promise<PdfJsDocument>; destroy?: () => Promise<void> } | null;
+  pdfWorkers: Set<Worker>;
 }
 
-async function openPdfJsDocument(pdfjs: PdfJsModule, bytes: Uint8Array, session: RenderSession): Promise<PdfJsDocument> {
-  const loadingTask = pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, useSystemFonts: true });
+interface OpenedPdfDocument {
+  doc: PdfJsDocument;
+  worker: Worker | null;
+}
+
+function stopPdfWorker(session: RenderSession, worker: Worker | null) {
+  if (!worker) return;
+  session.pdfWorkers.delete(worker);
+  try {
+    worker.terminate();
+  } catch {
+    // ignore termination errors
+  }
+}
+
+function stopAllPdfWorkers(session: RenderSession) {
+  for (const worker of session.pdfWorkers) {
+    try {
+      worker.terminate();
+    } catch {
+      // ignore termination errors
+    }
+  }
+  session.pdfWorkers.clear();
+}
+
+async function openPdfJsDocument(
+  pdfjs: PdfJsModule,
+  workerUrl: string,
+  bytes: Uint8Array,
+  session: RenderSession,
+): Promise<OpenedPdfDocument> {
+  let worker: Worker | null = null;
+  const options: Record<string, unknown> = { data: bytes.slice(), isEvalSupported: false, useSystemFonts: true };
+  // PDF.js creates its worker from a plain string, which the production Trusted
+  // Types policy blocks. Create the worker here with a trusted URL and hand it over.
+  if (typeof Worker !== 'undefined' && typeof pdfjs.PDFWorker === 'function') {
+    try {
+      worker = new Worker(toTrustedScriptUrl(workerUrl), { type: 'module', name: 'nova-pdfjs' });
+      session.pdfWorkers.add(worker);
+      options.worker = new pdfjs.PDFWorker({ port: worker });
+    } catch {
+      stopPdfWorker(session, worker);
+      worker = null;
+    }
+  }
+  const loadingTask = pdfjs.getDocument(options);
   session.loadingTask = loadingTask;
   try {
     const doc = await loadingTask.promise;
     if (session.signal.aborted) {
       await doc.destroy().catch(() => undefined);
+      stopPdfWorker(session, worker);
       throw createAbortError();
     }
-    return doc;
+    return { doc, worker };
   } catch (error) {
+    stopPdfWorker(session, worker);
     throw asFriendlyError(error);
   }
 }
@@ -306,8 +358,9 @@ async function verifyPdfRenders(
   session: RenderSession,
   onProgress: (progress: PdfStageProgress) => void,
 ): Promise<number> {
-  const { pdfjs } = await loadPdfJs();
-  const doc = await openPdfJsDocument(pdfjs, bytes, session);
+  const { pdfjs, workerUrl } = await loadPdfJs();
+  const opened = await openPdfJsDocument(pdfjs, workerUrl, bytes, session);
+  const { doc } = opened;
   try {
     if (doc.numPages !== expectedPages) {
       throw new Error(`Output verification failed: expected ${expectedPages} page${expectedPages === 1 ? '' : 's'} but found ${doc.numPages}.`);
@@ -341,6 +394,7 @@ async function verifyPdfRenders(
     );
   } finally {
     await doc.destroy().catch(() => undefined);
+    stopPdfWorker(session, opened.worker);
   }
 }
 
@@ -562,10 +616,11 @@ async function runRasterCompression(
 ): Promise<{ result: WorkerCompressResult; appliedRasterDpi: number }> {
   const { targetBytes, presetId, profile, session, onProgress } = options;
   const preset = RASTER_PRESETS[presetId] || RASTER_PRESETS.balanced;
-  const { pdfjs } = await loadPdfJs();
+  const { pdfjs, workerUrl } = await loadPdfJs();
   onProgress({ stage: 'analyzing', fraction: null, detail: 'Reading page sizes for raster mode' });
 
-  const sourceDoc = await openPdfJsDocument(pdfjs, bytes, session);
+  const openedSource = await openPdfJsDocument(pdfjs, workerUrl, bytes, session);
+  const sourceDoc = openedSource.doc;
   try {
     const pageCount = sourceDoc.numPages;
     if (pageCount === 0) throw new Error('This PDF has no pages.');
@@ -678,6 +733,7 @@ async function runRasterCompression(
     return { result: { bytes: best.bytes, meta: best.meta }, appliedRasterDpi: best.dpi };
   } finally {
     await sourceDoc.destroy().catch(() => undefined);
+    stopPdfWorker(session, openedSource.worker);
   }
 }
 
@@ -706,7 +762,7 @@ export interface CompressPdfResult {
 export async function compressPdfFile(file: File, options: CompressPdfOptions): Promise<CompressPdfResult> {
   const { mode, targetBytes, rasterPreset, profile, onProgress, signal } = options;
   if (signal.aborted) throw createAbortError();
-  const session: RenderSession = { signal, activeTask: null, loadingTask: null };
+  const session: RenderSession = { signal, activeTask: null, loadingTask: null, pdfWorkers: new Set() };
 
   const abort = () => {
     try {
@@ -715,6 +771,7 @@ export async function compressPdfFile(file: File, options: CompressPdfOptions): 
       // ignore cancel failures
     }
     session.loadingTask?.destroy?.().catch(() => undefined);
+    stopAllPdfWorkers(session);
   };
   signal.addEventListener('abort', abort, { once: true });
 
@@ -778,5 +835,6 @@ export async function compressPdfFile(file: File, options: CompressPdfOptions): 
     if (session.loadingTask?.destroy) {
       await session.loadingTask.destroy().catch(() => undefined);
     }
+    stopAllPdfWorkers(session);
   }
 }

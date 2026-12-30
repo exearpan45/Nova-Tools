@@ -38,6 +38,7 @@ import {
   compressPdfWithStrategy,
   loadReadablePdf,
 } from '../src/utils/pdfSmartCompressor';
+import { toTrustedScriptUrl } from '../src/utils/trustedWorker';
 
 let failures = 0;
 const check = async (label: string, run: () => void | Promise<void>) => {
@@ -449,6 +450,40 @@ async function main() {
     assert.equal(pickSmartLevelIndex(1_000_000, 950_000), 0);
     assert.equal(pickSmartLevelIndex(1_000_000, 600_000), 1);
     assert.equal(pickSmartLevelIndex(1_000_000, 100_000), 5);
+  });
+
+  await check('worker URLs become TrustedScriptURL values when the page enforces Trusted Types', () => {
+    const scope = globalThis as unknown as { trustedTypes?: unknown; __novaTrustedTypes?: unknown };
+    const previousTrustedTypes = scope.trustedTypes;
+    const previousPolicy = scope.__novaTrustedTypes;
+    try {
+      delete scope.trustedTypes;
+      delete scope.__novaTrustedTypes;
+      equal(toTrustedScriptUrl('https://example.test/assets/worker.js'), 'https://example.test/assets/worker.js');
+
+      const createdPolicies: string[] = [];
+      scope.trustedTypes = {
+        createPolicy: (name: string, rules: { createScriptURL: (input: string) => string }) => ({
+          createScriptURL: (input: string) => {
+            createdPolicies.push(name);
+            return `trusted:${rules.createScriptURL(input)}`;
+          },
+        }),
+      };
+      equal(
+        toTrustedScriptUrl(new URL('https://example.test/assets/worker.js')),
+        'trusted:https://example.test/assets/worker.js',
+      );
+      equal(createdPolicies, ['nova']);
+
+      scope.__novaTrustedTypes = { createScriptURL: (input: string) => `existing:${input}` };
+      equal(toTrustedScriptUrl('/assets/worker.js'), 'existing:/assets/worker.js');
+    } finally {
+      if (previousTrustedTypes === undefined) delete scope.trustedTypes;
+      else scope.trustedTypes = previousTrustedTypes;
+      if (previousPolicy === undefined) delete scope.__novaTrustedTypes;
+      else scope.__novaTrustedTypes = previousPolicy;
+    }
   });
 
   /* ------------------------------ real PDFs ------------------------------ */

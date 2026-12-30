@@ -10,6 +10,7 @@
  * operation runs on the main thread through the shared dispatcher.
  */
 import { abortError, isAbortError, PdfError } from './errors';
+import { toTrustedScriptUrl } from '../trustedWorker';
 import type { PdfOp, PdfOpMap, PdfProgress, WorkerInboundMessage, WorkerOutboundMessage } from './types';
 
 export interface PdfJobOptions {
@@ -42,11 +43,29 @@ async function runOnMainThread<K extends PdfOp>(
   return runPdfOp(op, request, { signal: options.signal, onProgress: options.onProgress });
 }
 
+let pdfWorkerUrlLoader: Promise<string> | null = null;
+
+/**
+ * Load the worker URL lazily so Node-based PDF tests can import this module
+ * (the `?worker&url` import only exists in Vite builds).
+ */
+function loadPdfWorkerUrl(): Promise<string> {
+  if (!pdfWorkerUrlLoader) {
+    pdfWorkerUrlLoader = import('../../workers/pdfWorker.ts?worker&url')
+      .then((module) => module.default)
+      .catch((error) => {
+        pdfWorkerUrlLoader = null;
+        throw error;
+      });
+  }
+  return pdfWorkerUrlLoader;
+}
+
 /**
  * Run a PDF operation. Resolves with the operation result; rejects with a
  * PdfError (code 'aborted' when cancelled via signal) or a generic Error.
  */
-export function runPdfJob<K extends PdfOp>(
+export async function runPdfJob<K extends PdfOp>(
   op: K,
   request: PdfOpMap[K]['request'],
   options: PdfJobOptions = {},
@@ -60,17 +79,21 @@ export function runPdfJob<K extends PdfOp>(
     });
   }
 
+  let worker: Worker;
+  try {
+    const workerUrl = await loadPdfWorkerUrl();
+    if (signal?.aborted) return Promise.reject(abortError());
+    // The production CSP requires Trusted Types for the worker URL.
+    worker = new Worker(toTrustedScriptUrl(workerUrl), { type: 'module', name: 'nova-pdf' });
+  } catch {
+    // Worker construction can fail in strict sandboxes; fall back to the main thread.
+    return runOnMainThread(op, request, options).catch((error) => {
+      if (isAbortError(error)) throw abortError();
+      throw error;
+    });
+  }
+
   return new Promise<PdfOpMap[K]['result']>((resolve, reject) => {
-    let worker: Worker;
-    try {
-      worker = new Worker(new URL('../../workers/pdfWorker.ts', import.meta.url), { type: 'module', name: 'nova-pdf' });
-    } catch {
-      // Worker construction can fail in strict sandboxes; fall back to the main thread.
-      runOnMainThread(op, request, options).then(resolve, (error) => {
-        reject(isAbortError(error) ? abortError() : error);
-      });
-      return;
-    }
 
     let settled = false;
     const cleanup = () => {
