@@ -17,5 +17,6 @@
     "contactFormEnabled": true,
     "guidesEnabled": true,
     "pwaEnabled": true
-  }
+  },
+  "homepageContentFeedEnabled": false
 }
