@@ -8,6 +8,7 @@ const api = readFileSync(new URL('../api/auth-sessions.js', import.meta.url), 'u
 const migration = readFileSync(new URL('../supabase/migrations/20261231152327_create_nova_auth_sessions.sql', import.meta.url), 'utf8');
 
 assert.match(context, /browserLocalPersistence/, 'Existing persistent browser sessions must remain enabled.');
+assert.match(context, /rotateAuthSessionId\(\)/, 'Every new sign-in must receive a fresh NOVA device session ID.');
 assert.match(context, /sendEmailVerification/, 'Users must be able to send verification email.');
 assert.match(context, /verifyBeforeUpdateEmail/, 'Email changes must require verification.');
 assert.match(context, /reauthenticateWithCredential/, 'Password changes must reauthenticate the user.');
