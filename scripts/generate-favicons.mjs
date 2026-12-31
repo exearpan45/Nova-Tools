@@ -18,20 +18,25 @@ for (const size of [16, 32, 48, 96, 180, 192, 512]) {
   await fs.writeFile(path.join(publicDir, filename), png);
 }
 
-// Embed a rasterized copy of the canonical SVG in the social preview.
-const socialLogo = await sharp(svg).resize(160, 160, { fit: 'contain' }).png().toBuffer();
+// Pure Light social preview built from the canonical light brand asset.
+const socialLogo = await sharp(svg).resize(168, 168, { fit: 'contain' }).png().toBuffer();
 const socialSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630"><stop stop-color="#080D1C"/><stop offset="1" stop-color="#171735"/></linearGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630"><stop stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F5F7FB"/><stop offset="1" stop-color="#EEF1FF"/></linearGradient>
+  <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1078 70) rotate(135) scale(360)"><stop stop-color="#8B5CF6" stop-opacity=".24"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(96 590) rotate(-45) scale(330)"><stop stop-color="#38A6E8" stop-opacity=".2"/><stop offset="1" stop-color="#38A6E8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rule" x1="0" y1="0" x2="1200" y2="0"><stop stop-color="#5B5FEF" stop-opacity="0"/><stop offset=".5" stop-color="#5B5FEF" stop-opacity=".5"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient>
 </defs>
 <rect width="1200" height="630" fill="url(#bg)"/>
-<circle cx="1030" cy="80" r="300" fill="#7257d8" opacity=".12"/>
-<circle cx="130" cy="590" r="280" fill="#20c5d6" opacity=".10"/>
-<rect x="520" y="76" width="160" height="160" rx="42" fill="#101426" stroke="#ffffff" stroke-opacity=".12"/>
-<image href="data:image/png;base64,${socialLogo.toString('base64')}" x="520" y="76" width="160" height="160" preserveAspectRatio="xMidYMid meet"/>
-<text x="600" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="800" fill="#ffffff">NOVA <tspan fill="#a99bff">TOOLS</tspan></text>
-<text x="600" y="414" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#c5c8dc">Simple tools. Done well.</text>
-<text x="600" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#8f96b2">Free, fast tools for everyday tasks</text>
+<rect width="1200" height="630" fill="url(#glowA)"/>
+<rect width="1200" height="630" fill="url(#glowB)"/>
+<rect x="44" y="44" width="1112" height="542" rx="44" fill="#FFFFFF" fill-opacity=".72" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="44" y="44" width="1112" height="542" rx="44" fill="none" stroke="#DDE2F2" stroke-opacity=".9"/>
+<image href="data:image/png;base64,${socialLogo.toString('base64')}" x="516" y="82" width="168" height="168" preserveAspectRatio="xMidYMid meet"/>
+<text x="600" y="342" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="3" fill="#171923">NOVA<tspan dx="22" font-size="36" font-weight="600" letter-spacing="8" fill="#687083">TOOLS</tspan></text>
+<text x="600" y="408" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="500" fill="#475063">Clear tools. Calm workspace. Real results.</text>
+<rect x="330" y="452" width="540" height="1.5" fill="url(#rule)"/>
+<text x="600" y="502" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="2.5" fill="#687083">IMAGES · PDFS · TEXT · DATA · CODE · FOCUS</text>
 </svg>`);
 await sharp(socialSvg).png().toFile(path.join(publicDir, 'og-image.png'));
 

@@ -9,8 +9,6 @@ import { decodeBase64, decodeJwt, decodeUrl, encodeBase64, encodeUrl, formatJson
 import { csvToJson, jsonToCsv } from '../utils/converters';
 import { parseEpochInput, parseUserAgent } from '../utils/toolValidation';
 import { buildPlaygroundDocument } from '../utils/playground';
-import { FileDropzone } from '../components/FileDropzone';
-import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 
 interface DevProps {
   toolSlug: string;
@@ -89,8 +87,6 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   const [hexRows, setHexRows] = useState<string[]>([]);
   const [hexPage, setHexPage] = useState<number>(0);
   const [isInspecting, setIsInspecting] = useState<boolean>(false);
-  const [inspectProgress, setInspectProgress] = useState<ProcessingProgressData | null>(null);
-  const [inspectStatus, setInspectStatus] = useState<'running' | 'success' | 'error'>('running');
 
   const [regexPattern, setRegexPattern] = useState<string>('');
   const [regexFlags, setRegexFlags] = useState<string>('g');
@@ -311,11 +307,6 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
   // File inspector upload handler
   const handleInspectFile = async (file: File) => {
     setIsInspecting(true);
-    setInspectStatus('running');
-    setInspectProgress({ stage: 'Reading file bytes', percent: null, detail: `${file.name} · ${(file.size / 1024).toFixed(1)} KB` });
-    setFileHashes({ sha256: '', sha1: '', sha384: '' });
-    setHexRows([]);
-    setHexPage(0);
     setInspectedFile({
       name: file.name,
       size: file.size,
@@ -325,7 +316,6 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
 
     try {
       const buffer = await file.arrayBuffer();
-      setInspectProgress({ stage: 'Computing SHA checksums', percent: 35, detail: 'SHA-256, SHA-384 and SHA-1' });
 
       const toHex = (buf: ArrayBuffer) =>
         Array.from(new Uint8Array(buf))
@@ -341,7 +331,6 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
         sha1: toHex(sha1Buf),
         sha384: toHex(sha384Buf),
       });
-      setInspectProgress({ stage: 'Building hex dump', percent: 75, detail: 'First 4 KB of the file' });
 
       // Generate Hex Dump (first 4KB max for smooth performance)
       const sliceLen = Math.min(buffer.byteLength, 4096);
@@ -356,12 +345,8 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
       }
       setHexRows(rows);
       setHexPage(0);
-      setInspectStatus('success');
-      setInspectProgress({ stage: 'Inspection complete', percent: 100, detail: `${rows.length} hex line(s) from the first 4 KB` });
     } catch (err) {
       console.error(err);
-      setInspectStatus('error');
-      setInspectProgress({ stage: 'Could not inspect file', percent: null, detail: 'The browser could not read this file.' });
     } finally {
       setIsInspecting(false);
     }
@@ -1471,16 +1456,41 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
       {/* File Inspector & Hex Dump Viewer */}
       {toolSlug === 'file-inspector' && (
         <div className="space-y-6">
-          <FileDropzone
-            inputId="file-inspector-input"
-            label={inspectedFile ? 'Drop or choose another file to inspect' : 'Drop any file to inspect metadata, hashes & hex dump'}
-            hint="Images, PDFs, audio, videos, archives and binaries up to 200 MB. Processed 100% in your browser."
-            accept="*/*"
-            maxSizeBytes={200 * 1024 * 1024}
-            compact={!!inspectedFile}
-            disabled={isInspecting}
-            onFiles={([file]) => { if (file) void handleInspectFile(file); }}
-          />
+          {/* Dropzone */}
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const f = e.dataTransfer.files?.[0];
+              if (f) handleInspectFile(f);
+            }}
+            className="p-8 rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/30 text-center space-y-3 hover:border-violet-500 transition-colors cursor-pointer"
+            onClick={() => {
+              const el = document.getElementById('file-inspector-input');
+              if (el) el.click();
+            }}
+          >
+            <input
+              id="file-inspector-input"
+              type="file"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleInspectFile(f);
+              }}
+            />
+            <div className="w-12 h-12 rounded-2xl bg-violet-500/10 text-violet-500 flex items-center justify-center mx-auto">
+              <Binary className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                Drop any file to inspect metadata, hashes & hex dump
+              </p>
+              <p className="text-xs text-slate-400 mt-1">
+                Images, PDFs, audio, videos, archives, binaries (processed 100% in-browser)
+              </p>
+            </div>
+          </div>
 
           {/* Inspected Results */}
           {inspectedFile && (
@@ -1513,13 +1523,10 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
                 </div>
               </div>
 
-              {inspectProgress && (
-                <ProcessingProgress
-                  data={inspectProgress}
-                  status={inspectStatus}
-                  title={inspectStatus === 'running' ? 'Inspecting file' : inspectStatus === 'success' ? 'Inspection complete' : 'Inspection failed'}
-                  delayMs={150}
-                />
+              {isInspecting && (
+                <div className="text-xs text-violet-500 font-semibold">
+                  Computing cryptographic hashes and reading binary header...
+                </div>
               )}
 
               {/* Cryptographic Hashes */}

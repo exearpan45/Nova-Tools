@@ -5,7 +5,7 @@
  * Run: npx tsx scripts/test-image-regressions.ts
  */
 import assert from 'node:assert/strict';
-import { getImageTargetBytes } from '../src/utils/imageCompression';
+import { getImageTargetBytes, searchImageCompression } from '../src/utils/imageCompression';
 import {
   extractPaletteFromImageData,
   paletteColorFromRgb,
@@ -93,5 +93,66 @@ const sanitized = sanitizeSvgPreview('<svg><script>alert(1)</script><circle r="4
 ok('SVG preview calls the sanitizer with the source markup', receivedInput.includes('<svg>'));
 ok('SVG preview passes the TrustedHTML option to the sanitizer', receivedConfig?.RETURN_TRUSTED_TYPE === true);
 ok('SVG preview returns the sanitizer output unchanged (TrustedHTML in the browser)', sanitized === (fakeTrustedHtml as unknown as string));
+
+// Adaptive target-size compression search (used by the Image Compressor).
+type MockCandidate = { size: number; quality: number };
+const makeMockEncoder = (sizeFor: (width: number, height: number, quality: number) => number) => {
+  const state = { calls: 0 };
+  const encode = async (width: number, height: number, quality: number): Promise<MockCandidate> => {
+    state.calls += 1;
+    return { size: Math.round(sizeFor(width, height, quality)), quality };
+  };
+  return { encode, state };
+};
+const baseSearch = { targetWidth: 1000, targetHeight: 1000, baseQuality: 0.8, canAdjustQuality: true };
+
+const qualityEncoder = makeMockEncoder((w, h, q) => (w * h * q) / 100 + 500);
+const qualitySearch = await searchImageCompression({ ...baseSearch, targetBytes: 3000, encode: qualityEncoder.encode });
+if (!qualitySearch) throw new Error('expected a compression result for target 3000');
+ok('compression search keeps full resolution when quality reduction can meet the target', qualitySearch.targetReached && qualitySearch.width === 1000 && qualitySearch.height === 1000 && qualitySearch.scale === 1);
+ok('compression search returns a candidate at or below the target', qualitySearch.best.size <= 3000);
+ok('compression search finds the highest fitting quality within 4 probes (0.231, 2810 bytes)', qualitySearch.quality === 0.231 && qualitySearch.best.size === 2810);
+ok('quality search is bounded: 1 base + 1 floor + 4 probes = 6 encodes at one scale', qualitySearch.attempts === 6 && qualitySearch.scalesTried === 1 && qualityEncoder.state.calls === 6);
+
+const scaleEncoder = makeMockEncoder((w, h, q) => (w * h * q) / 100 + 500);
+const scaleSearch = await searchImageCompression({ ...baseSearch, targetBytes: 1000, encode: scaleEncoder.encode });
+if (!scaleSearch) throw new Error('expected a downscaled compression result for target 1000');
+ok('compression search downscales only when quality alone cannot reach the target (scale 0.46)', scaleSearch.targetReached && scaleSearch.scale === 0.46 && scaleSearch.width === 460 && scaleSearch.height === 460);
+ok('downscaled result is at or below the target and keeps the best quality at that scale (0.231, 989 bytes)', scaleSearch.best.size === 989 && scaleSearch.quality === 0.231);
+ok('downscaled fallback tried three failing scales (2 probes each) then 6 encodes at the fitting scale', scaleSearch.attempts === 12 && scaleSearch.scalesTried === 4 && scaleEncoder.state.calls === 12);
+
+const floorEncoder = makeMockEncoder((w, h, q) => (w * h * q) / 100 + 500);
+const floorSearch = await searchImageCompression({ ...baseSearch, targetBytes: 2000, encode: floorEncoder.encode });
+if (!floorSearch) throw new Error('expected a result at the exact quality-floor target');
+ok('quality floor is accepted when it lands exactly on the target', floorSearch.targetReached && floorSearch.quality === 0.15 && floorSearch.best.size === 2000);
+
+const unreachableEncoder = makeMockEncoder((w, h, q) => (w * h * q) / 100 + 500);
+const unreachableSearch = await searchImageCompression({ ...baseSearch, targetBytes: 100, encode: unreachableEncoder.encode });
+if (!unreachableSearch) throw new Error('expected the smallest candidate when the target is unreachable');
+ok('unreachable target returns the smallest candidate without claiming success', !unreachableSearch.targetReached && unreachableSearch.width === 320 && unreachableSearch.height === 320 && unreachableSearch.best.size === 654);
+ok('unreachable search is bounded to base + floor probes on all five scales (10 encodes)', unreachableSearch.attempts === 10 && unreachableSearch.scalesTried === 5 && unreachableEncoder.state.calls === 10);
+
+const losslessEncoder = makeMockEncoder((w, h) => w * h + 100);
+const losslessSearch = await searchImageCompression({ ...baseSearch, canAdjustQuality: false, targetBytes: 200000, encode: losslessEncoder.encode });
+if (!losslessSearch) throw new Error('expected a lossless downscale result');
+ok('lossless (PNG) search never varies quality and encodes once per scale', losslessSearch.targetReached && losslessSearch.scale === 0.32 && losslessSearch.quality === 0.8 && losslessSearch.attempts === 5 && losslessSearch.scalesTried === 5 && losslessEncoder.state.calls === 5);
+
+const instantEncoder = makeMockEncoder((w, h) => w * h + 100);
+const instantSearch = await searchImageCompression({ ...baseSearch, targetBytes: 2000000, encode: instantEncoder.encode });
+if (!instantSearch) throw new Error('expected an immediate base-quality result');
+ok('a base-quality candidate that already fits is returned after one encode', instantSearch.targetReached && instantSearch.attempts === 1 && instantSearch.scalesTried === 1 && instantSearch.quality === 0.8 && instantSearch.scale === 1);
+
+const nullSearch = await searchImageCompression({ ...baseSearch, targetBytes: 1000, encode: async () => null });
+ok('search returns null when the encoder never produces a usable candidate', nullSearch === null);
+let invalidTargetCalls = 0;
+const invalidTargetSearch = await searchImageCompression({
+  ...baseSearch,
+  targetBytes: 0,
+  encode: async () => {
+    invalidTargetCalls += 1;
+    return { size: 1 };
+  },
+});
+ok('search rejects a non-positive target without calling the encoder', invalidTargetSearch === null && invalidTargetCalls === 0);
 
 console.log(`\nPASS: ${checks} image regression checks passed.`);

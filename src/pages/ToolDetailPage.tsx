@@ -1,6 +1,10 @@
 import React, { useEffect } from 'react';
 import '../styles/nova-tool-redesign.css';
 import '../styles/nova-tool-studio.css';
+import '../styles/nova-editorial.css';
+import '../styles/nova-workspace.css';
+import '../styles/nova-atlas.css';
+import '../styles/nova-atlas-tools.css';
 import {
   AlertTriangle, ArrowLeft, BookOpen, ChevronRight, Clock, FileCode, Gauge, HelpCircle,
   Layers, Lightbulb, ListOrdered, LockKeyhole, MessageSquare, Share2, ShieldCheck, Sparkles,
@@ -22,6 +26,7 @@ import { loadToolDetail, type ToolDetail } from '../data/toolDetails.generated';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { getToolUiProfile } from '../config/toolUiProfiles';
+import { getToolTemplateMeta } from '../config/toolWorkflows';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
@@ -73,6 +78,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
   const suite = SUITES_DATA[tool.suite];
   const isFav = isFavorite(tool.slug);
   const uiProfile = getToolUiProfile(tool);
+  const workflow = getToolTemplateMeta(catalogTool);
 
   if (!isAvailable(tool.slug)) {
     return (
@@ -235,16 +241,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
       </nav>
 
       {/* Main tool interface */}
-      <section id="tool-workspace" className="nova-tool-workbench" aria-labelledby="tool-workspace-title" data-tool-workspace>
+      <section id="tool-workspace" className="nova-tool-workbench" aria-labelledby="tool-workspace-title" data-tool-workspace data-workflow-template={workflow.id}>
         <div className="nova-tool-workspace-head nova-enter">
           <div className="nova-tool-workspace-heading">
             <span className="nova-tool-workspace-icon" aria-hidden="true">
               <Wrench className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="nova-tool-workspace-kicker">Interactive workspace</p>
-              <h2 id="tool-workspace-title" className="nova-tool-workspace-title">{tool.name} workspace</h2>
-              <p className="nova-tool-workspace-subtitle">Use the controls below, then review the result in this workspace.</p>
+              <p className="nova-tool-workspace-kicker">{workflow.label}</p>
+              <h2 id="tool-workspace-title" className="nova-tool-workspace-title">{tool.name}</h2>
+              <p className="nova-tool-workspace-subtitle">{workflow.blurb}</p>
             </div>
           </div>
           <div className="nova-tool-workspace-chips">
@@ -252,7 +258,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({ tool: catalogToo
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Runs in your browser
             </span>
             <span className="nova-tool-workspace-chip">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {suite.name}
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {workflow.stageLabel} · {suite.name}
             </span>
           </div>
         </div>

@@ -116,15 +116,11 @@ export const PDF_FAQS = defineFaqs({
   'file-hash-checker': [
     [
       'Which hashes does File Hash Checker show?',
-      'It calculates SHA-256 and SHA-1 by default and can also add SHA-384 and SHA-512, all with the browser Web Crypto API. Each digest has its own copy button. Use SHA-256 or SHA-512 for integrity checks; SHA-1 is included only for legacy comparison and is not collision resistant.',
-    ],
-    [
-      'How do I verify a hash I was given?',
-      'Paste it into the “Verify against an expected hash” box. Spaces, colons, dashes and a leading “sha256:” are ignored, the algorithm is inferred from the digest length (40, 64, 96 or 128 hex characters) and the tool reports a match, a mismatch or an invalid value. A hash is a fingerprint, not encryption: a match shows the bytes are identical to that source, not that the file is safe.',
+      'It computes SHA-256 and SHA-1 hex digests with the browser Web Crypto API and shows each with a copy button. Use SHA-256 for security checks; SHA-1 is included only for legacy comparison and is not collision resistant.',
     ],
     [
       'Is my file uploaded to calculate its hash?',
-      'No. The whole file is read into memory locally and hashed on your device. Files up to 100 MB are accepted; larger files are refused rather than partially hashed. Hashing a large file can take a moment because it uses your CPU, so wait for the results to finish.',
+      'No. The whole file is read into memory locally and hashed on your device. Very large files can take a moment because the hashing uses your CPU, so wait for the results to finish.',
     ],
     [
       'Does a matching hash mean the file is safe?',
@@ -132,25 +128,21 @@ export const PDF_FAQS = defineFaqs({
     ],
     [
       'Why does the same file give a different SHA-1 and SHA-256?',
-      'The algorithms produce digests of different lengths and values by design: SHA-1 is 40 hex characters, SHA-256 is 64, SHA-384 is 96 and SHA-512 is 128. Compare each with the matching algorithm published by the source rather than between two algorithms.',
+      'The two algorithms produce digests of different lengths and values by design; SHA-1 is 40 hex characters and SHA-256 is 64. Compare each with the matching algorithm published by the source rather than between the two fields.',
     ],
   ],
   'file-size-checker': [
     [
-      'Does File Size Checker read the file contents?',
-      'No. It reads only metadata from the browser File API: the exact byte size, the browser-reported MIME type and the last-modified timestamp. The contents are not opened, parsed or uploaded. You can add several files to total them and remove or clear them at any time.',
+      'Does File Size Inspector read the file contents?',
+      'No. It reads only metadata from the browser File API: the exact byte size, the browser-reported MIME type and the last-modified timestamp. The contents are not opened, parsed or uploaded.',
     ],
     [
-      'Why does the page show KB and KiB?',
-      'Both systems are shown side by side: decimal units (1 KB = 1,000 bytes) and binary units (1 KiB = 1,024 bytes). The “Human Readable” figure uses binary units, matching how many operating systems display file sizes, so a 1,536,000-byte file shows as 1.46 MB there and 1.5 MB in decimal.',
+      'Why is KB calculated as 1024 bytes?',
+      'The readable size uses 1024-based binary units (KiB, MiB, GiB) and labels them KB, MB and GB, matching how many operating systems display file sizes. A 1,536,000-byte file therefore shows as about 1.46 MB, not 1.54 MB.',
     ],
     [
       'Why is the MIME type empty or unexpected?',
-      'The browser supplies the MIME type from the file extension, and it can be wrong or missing. This tool only shows that reported value; use File Type Detector to check the real bytes with magic-number detection.',
-    ],
-    [
-      'What are the transfer-time and disk-space figures?',
-      'They are estimates derived from the exact byte count. Transfer time assumes full line speed (bits ÷ 8 ÷ connection speed), and disk space assumes 4,096-byte file-system blocks, so a small file can occupy more space than its byte count suggests.',
+      'The browser supplies the MIME type from its file-type mapping or the operating system, and it can be wrong or missing. This tool does not inspect the file signature, so use File Type Inspector or a dedicated scanner if the type matters.',
     ],
     [
       'Is the selected file uploaded?',
@@ -159,46 +151,42 @@ export const PDF_FAQS = defineFaqs({
   ],
   'file-type-detector': [
     [
-      'Does File Type Detector check the real file format?',
-      'Yes. It reads the first 512 bytes and matches them against known magic numbers — for example %PDF- for PDF, 89 50 4E 47 for PNG and PK for ZIP containers. Text formats such as HTML, SVG, XML, JSON and plain text are recognised with a text heuristic, which is labelled separately from a binary signature. Renamed files are flagged when the extension or browser MIME type disagrees with the content.',
+      'Does File Type Inspector check the real file format?',
+      'No. It shows the MIME type, filename, raw byte size and last-modified date reported by the browser, without inspecting magic bytes. A renamed file or a missing browser mapping can therefore produce a misleading type.',
     ],
     [
       'Why is the MIME type empty or application/octet-stream?',
-      'The browser could not map the extension to a known type. The detector does not rely on that value: it shows the browser-reported MIME type next to the MIME type implied by the file’s first bytes and warns when they disagree.',
+      'The browser could not map the extension to a known type or the operating system did not provide one. In that case the tool displays application/octet-stream as a generic fallback; it does not mean the file is definitely binary or unsafe.',
     ],
     [
       'Is this a virus or security scan?',
-      'No. A detected format is not a safety verdict; a valid PDF, ZIP or image can still be malicious. The tool never opens, executes or uploads the file, so scan unknown or untrusted files with dedicated security software before opening them.',
+      'No. It is a metadata hint only and does not analyse the file’s contents for malware. Verify unknown or untrusted files with a dedicated security scanner before opening them.',
     ],
     [
       'Is the file uploaded when I inspect its type?',
-      'No. Only the first 512 bytes are read locally; they are never uploaded and the file is never executed by this page.',
+      'No. The browser reads File.name, File.type, File.size and File.lastModified locally, and the file contents are not opened by this page.',
     ],
   ],
   'pdf-compressor': [
     [
-      'How does the PDF Compressor choose a compression mode?',
-      'Smart mode is the default: it applies lossless structure optimization and then safely recompresses embedded images only when a smaller result is produced, keeping text, vectors and links. Lossless only skips image rewriting. Rasterize mode is an explicit fallback that renders every page as a JPEG image and states the quality trade-off.',
-    ],
-    [
-      'What does smart compression do?',
-      'Smart mode starts with a lossless rebuild and then inspects embedded images. It recompresses eligible 8-bit RGB or grayscale images in up to two adaptive passes, keeps only images that become smaller, and never applies the same pass twice. Small text, diagrams and already-compressed images are left alone.',
+      'What does preserve-text mode do?',
+      'With Rasterize pages off, the tool rebuilds object streams and resaves the PDF with pdf-lib while keeping text and vectors. This is the safe choice when text must stay selectable, but it often gives little or no size reduction.',
     ],
     [
       'What is rasterized compression?',
-      'Raster mode renders each page as a JPEG image using adaptive resolution and quality. It can shrink scanned and photo-heavy PDFs much more than smart mode, but text, links and annotations stop being selectable or searchable. Choose the Small, Balanced or Detail preset to control the quality trade-off; page count and resolution limits adapt to the device.',
+      'With Rasterize pages on, each page is rendered as a JPEG image at reduced quality and scale. This can shrink scanned or photo-heavy PDFs much more, but text and links stop being selectable or searchable and output is capped at 80 pages.',
     ],
     [
-      'Does the compressor reach my exact target size?',
-      'The target is treated as a real byte limit. After building a result, NOVA reopens it, checks the page count, renders every page and compares the actual output bytes with the target. If the target is not reachable with the selected mode and device limits, NOVA reports that honestly and gives the smallest valid result instead of claiming success.',
+      'Why did my PDF come back unchanged?',
+      'The compressor keeps the original when it is already under your target or when none of its candidate attempts is smaller than the source. Check the status message; try a smaller target, enable rasterized mode for scanned pages, or reduce the source elsewhere.',
     ],
     [
-      'Why did my PDF come back unchanged or barely smaller?',
-      'A PDF can already be under the target, already be compressed, or contain images that are not safe to recompress. Smart mode keeps text and vectors intact, so text-only or already-optimized files may not shrink. The result screen explains the outcome, and the original file always remains available to download separately.',
+      'Can I compress several PDFs at once or reach an exact target?',
+      'No. It processes one PDF at a time and searches for a smaller result but cannot guarantee an exact KB or MB target. Encrypted or damaged PDFs may not open, and rasterised output can look softer at the lowest quality levels.',
     ],
     [
-      'Is PDF Compressor local and can I cancel a run?',
-      'The PDF is read and processed entirely in your browser. Smart and lossless work runs in a Web Worker so the page stays responsive, and Cancel stops the active job and releases its resources. Raster mode uses your device canvas and obeys device memory limits, so very large PDFs can still take longer on low-memory devices.',
+      'Is PDF Compressor really local?',
+      'The selected PDF is read and processed in your browser with pdf-lib, so the page does not upload it to a NOVA server. As with any large file, very big or complex PDFs can be slow on low-memory devices.',
     ],
   ],
   'pdf-page-counter': [

@@ -1,0 +1,47 @@
+{
+  "notes": "Runtime evidence is only recorded here after an actual test or browser run. scope 'browser-flow'/'full' means the real tool UI was exercised; 'unit'/'algorithm' means only the underlying code was tested and the UI flow remains unverified. A tool without an entry stays 'unverified' in the Phase 1 inventory even if its handler exists in source.",
+  "tools": {
+    "image-compressor": {
+      "method": "npm run test:image-regressions (39 checks), vite build, tsc --noEmit",
+      "date": "2026-12-31",
+      "scope": "unit",
+      "detail": "Adaptive target-size search verified with a deterministic mock encoder: quality binary search (0.231 / 2810 bytes at full scale), downscale fallback (scale 0.46, 0.231 / 989 bytes), exact quality-floor hit, unreachable target smallest-candidate result, PNG no-quality-variation path, base-quality immediate fit, null encoder and invalid target. Handler wiring (imageTools.tsx) compiles and bundles. Not verified: real canvas re-encoding, file upload, preview and download in the browser."
+    },
+    "pdf-merger": {
+      "method": "npm run test:pdf-roundtrip (20 checks) and npm run test:pdf-ops",
+      "date": "2026-12-31",
+      "scope": "algorithm",
+      "detail": "pdf-lib merge flow copied from the handler (create document, copyPages per file, addPage, save) verified in Node: 2+1 pages reopen in file order with original page dimensions. UI upload/preview/download not exercised in the browser."
+    },
+    "pdf-splitter": {
+      "method": "npm run test:pdf-roundtrip (20 checks) and npm run test:pdf-ops",
+      "date": "2026-12-31",
+      "scope": "algorithm",
+      "detail": "buildSplitGroups + parsePdfPageRanges + pdf-lib copyPages verified for combined selection ('1, 3-4') and separate mode ('2, 5' -> page-2.pdf, page-5.pdf), each output reopened and checked for page dimensions. UI flow not exercised in the browser."
+    },
+    "pdf-page-extractor": {
+      "method": "npm run test:pdf-roundtrip (20 checks) and npm run test:pdf-ops",
+      "date": "2026-12-31",
+      "scope": "algorithm",
+      "detail": "Same combined-selection copyPages path as the splitter verified: selected pages [0,2,3] reopen with matching dimensions. UI flow not exercised in the browser."
+    },
+    "pdf-page-deleter": {
+      "method": "npm run test:pdf-roundtrip (20 checks)",
+      "date": "2026-12-31",
+      "scope": "algorithm",
+      "detail": "Highest-index-first page removal on a 5-page document for pages 2 and 4 left pages 1, 3 and 5 in order after save/reload. UI flow not exercised in the browser."
+    },
+    "pdf-page-rotator": {
+      "method": "npm run test:pdf-roundtrip (20 checks)",
+      "date": "2026-12-31",
+      "scope": "algorithm",
+      "detail": "RotationTypes.Degrees 90 applied to selected page 2 only: after save/reload page rotations are [0, 90] and dimensions are unchanged. UI flow not exercised in the browser."
+    },
+    "pdf-compressor": {
+      "method": "npm run test:pdf-roundtrip (20 checks), npm run test:pdf-ops, vite build, tsc --noEmit",
+      "date": "2026-12-31",
+      "scope": "algorithm",
+      "detail": "Preserve-text path (load, save with useObjectStreams, chooseCompressedPdf) verified in Node: never returns larger bytes, targetReached matches returned bytes, pages and title survive save/reload. getPdfTargetBytes accepts 100 KB / 0.5 MB and rejects 0, negative, NaN and Infinity. Not verified: real browser canvas/pdf.js rasterized compression, upload, preview and download."
+    }
+  }
+}

@@ -120,6 +120,12 @@ export interface UserSettings {
   ambientLighting?: boolean;
   /** Automatic by default. Users can force LOW, BALANCED or FULL in Settings. */
   performanceMode?: import('./perf/performanceMode').PerformancePreference;
+  /** Mobile: show the bottom navigation dock (the drawer stays reachable from the top bar). */
+  bottomNav?: boolean;
+  /** Mobile: show count badges on the bottom dock. */
+  dockBadges?: boolean;
+  /** Search: keep recent search queries on this device. */
+  keepSearchHistory?: boolean;
 }
 
 export interface RecentToolItem {

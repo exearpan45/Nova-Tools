@@ -1,8 +1,10 @@
 import React from 'react';
 import { NovaProvider, useNova } from './context/NovaContext';
 import { ToastProvider } from './context/ToastContext';
+import { AuthProvider } from './auth/AuthContext';
+import { AuthModal } from './auth/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Sidebar, MobileSidebar } from './components/Sidebar';
+import { MobileSidebar } from './components/MobileDrawer';
 import { Navbar } from './components/Navbar';
 import { MobileNav } from './components/MobileNav';
 import { Footer } from './components/Footer';
@@ -111,7 +113,6 @@ const AppContent: React.FC = () => {
   const {
     currentPath,
     navigate,
-    sidebarCollapsed,
     searchOpen,
     openMiniApps,
     tourOpen,
@@ -368,29 +369,19 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] w-full bg-slate-50 dark:bg-[#080D1C] text-slate-900 dark:text-[#F5F7FF] transition-colors overflow-x-clip selection:bg-[#7657FF]/30 selection:text-[#00D9FF]">
-      {/* Full-width top navigation sits above the sidebar and content. */}
+    <div className="ws-app min-h-screen min-h-[100dvh] w-full bg-slate-50 dark:bg-[#080D1C] text-slate-900 dark:text-[#F5F7FF] transition-colors overflow-x-clip">
+      {/* Compact top navigation replaces the permanent sidebar. */}
       <Navbar />
 
-      <div className="flex min-h-[calc(100dvh-var(--nova-topbar-height,56px))] w-full flex-row">
-        {/* Desktop / Tablet Explore Sidebar */}
-        <Sidebar />
-
-        {/* Main Content Column */}
-        <div
-          className={`flex-1 flex flex-col min-w-0 w-full transition-all duration-300 ${
-            sidebarCollapsed ? 'md:pl-20' : 'md:pl-64'
-          }`}
-        >
+      <div className="flex min-h-[calc(100dvh-60px)] w-full flex-col">
+        <div className="flex min-w-0 w-full flex-1 flex-col">
           {siteConfig.announcementBanner.enabled && siteConfig.announcementBanner.text && (
-            <div className="mx-3 mt-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-3 text-center text-xs font-medium text-indigo-700 dark:text-indigo-200 sm:mx-6 lg:mx-8">
+            <div className="ws-announcement">
               {siteConfig.announcementBanner.linkUrl ? <a href={siteConfig.announcementBanner.linkUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{siteConfig.announcementBanner.text}</a> : siteConfig.announcementBanner.text}
             </div>
           )}
 
-          <main
-            className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 md:py-10"
-          >
+          <main className="ws-main flex-1 w-full">
             <React.Suspense fallback={<RouteLoadingFallback />}>{renderCurrentView()}</React.Suspense>
           </main>
 
@@ -432,7 +423,10 @@ export function App() {
     <ErrorBoundary>
       <NovaProvider>
         <ToastProvider>
-          <AppContent />
+          <AuthProvider>
+            <AppContent />
+            <AuthModal />
+          </AuthProvider>
         </ToastProvider>
       </NovaProvider>
     </ErrorBoundary>

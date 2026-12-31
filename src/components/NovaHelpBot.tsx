@@ -180,6 +180,14 @@ export const NovaHelpBot: React.FC = () => {
     return () => query.removeEventListener?.('change', updateViewport);
   }, []);
 
+  // Lets other surfaces (for example the homepage ASTRA panel) open the assistant.
+  useEffect(() => {
+    const requestOpen = () => openAssistant();
+    window.addEventListener('nova:open-assistant', requestOpen);
+    return () => window.removeEventListener('nova:open-assistant', requestOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPath]);
+
   // Lock the page behind the mobile sheet without changing the desktop panel.
   useEffect(() => {
     if (!open || !mobileViewport) return undefined;

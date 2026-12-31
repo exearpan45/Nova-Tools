@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 160" width="620" height="160" fill="none" role="img" aria-labelledby="novaReversedTitle">
+  <title id="novaReversedTitle">NOVA Tools</title>
+  <defs>
+    <linearGradient id="novaTileR" x1="56" y1="32" x2="456" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDE4FF"/>
+    </linearGradient>
+    <clipPath id="novaTileClipR"><rect x="8" y="8" width="496" height="496" rx="116"/></clipPath>
+  </defs>
+  <svg x="8" y="10" width="140" height="140" viewBox="0 0 512 512" fill="none">
+    <g clip-path="url(#novaTileClipR)">
+      <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#novaTileR)"/>
+    </g>
+    <path d="M138 362V174L306 362V174" stroke="#5B5FEF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M392 80C397.5 109.5 407.5 121 437 126C407.5 131 397.5 142.5 392 172C386.5 142.5 376.5 131 347 126C376.5 121 386.5 109.5 392 80Z" fill="#8B5CF6"/>
+  </svg>
+  <text x="174" y="105" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="3" fill="#FFFFFF">NOVA</text>
+  <text x="430" y="105" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="6" fill="#DDE4FF">TOOLS</text>
+</svg>

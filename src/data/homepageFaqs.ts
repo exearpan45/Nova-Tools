@@ -8,7 +8,7 @@ export const HOMEPAGE_FAQS: FAQItem[] = [
   },
   {
     question: 'Do I need an account or a paid plan to use NOVA Tools?',
-    answer: 'No. The public tools can be opened and used without signing in or choosing a paid plan. NOVA does not have password-based accounts; favourites, preferences and workspace notes or tasks are kept in this browser’s local storage instead.',
+    answer: 'No. The public tools can be opened and used without signing in or choosing a paid plan. An account is optional (email or Google sign-in). Favourites, preferences and workspace notes or tasks stay in this browser’s local storage.',
   },
   {
     question: 'Do NOVA tools upload the files and text I enter?',

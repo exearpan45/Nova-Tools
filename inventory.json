@@ -290,7 +290,7 @@
     "functionalTestLocation": "scripts/qa/tool-qa-cases.ts",
     "lastValidationResult": "Browser QA PASS (2026-12-27): Compress a real PNG through the Compress Image action: Compressor reported \"Target reached: 910.0 B (target 1 KB). Dimensions may be reduced to meet the size.\" and offered the download. Browser QA run 2026-12-27 08:08 UTC: 331 of 331 tools tested — 331 PASS, 0 FAIL, 0 PARTIAL, 0 NOT TESTED.",
     "action": "MAINTAIN",
-    "actualFunctionality": "Compress JPG, PNG, and WebP images in your browser, compare original and optimized file sizes, and download a smaller copy.",
+    "actualFunctionality": "Compress JPG, PNG and WebP images in your browser to a target size or quality, compare file sizes, and download a smaller copy.",
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {

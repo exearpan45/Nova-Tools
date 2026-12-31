@@ -53,8 +53,12 @@ if (iconMapStart < 0 || iconMapOpen < 0 || iconMapEnd < 0) {
   const mappedIcons = new Set(
     iconSource.slice(iconMapOpen + 1, iconMapEnd).split(',').map((name) => name.trim()).filter(Boolean)
   );
+  // Tool icons come from the generated catalog, which takes them from the
+  // centralized logo registry (src/config/toolIconMap.ts, brief section 17).
+  // The icon literals in the source data files are superseded by that map.
+  const catalogSource = readFileSync(resolve('src/data/toolCatalog.generated.ts'), 'utf8');
   const registryIcons = [
-    ...registrySources.flatMap(({ source: text }) => [...text.matchAll(/icon:\s*['"]([^'"]+)['"]/g)].map((match) => match[1])),
+    ...[...catalogSource.matchAll(/"icon":"([^"]+)"/g)].map((match) => match[1]),
     ...[...suiteSource.matchAll(/icon:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]),
   ];
   for (const icon of new Set(registryIcons)) {
@@ -74,14 +78,24 @@ for (const slug of dropZoneSlugs) {
   if (!slugs.has(slug)) errors.push(`Smart file-drop suggestions reference missing tool slug: ${slug}`);
 }
 
+// The ATLAS homepage lists featured tools as POPULAR_SLUGS; older layouts kept a
+// quickActions array of `{ slug }` objects. Accept either and verify every slug.
+const popularSlugBlock = homeSource.match(/const POPULAR_SLUGS = \[([\s\S]*?)\];/);
 const quickActionBlock = homeSource.match(/const quickActions = \[([\s\S]*?)\];/);
-if (!quickActionBlock) {
-  errors.push('Could not locate homepage quick actions list.');
-} else {
+if (popularSlugBlock) {
+  const popularSlugs = [...popularSlugBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  for (const slug of popularSlugs) {
+    if (!slugs.has(slug)) errors.push(`Homepage featured tool references missing tool slug: ${slug}`);
+  }
+}
+if (quickActionBlock) {
   const quickActionSlugs = [...quickActionBlock[1].matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
   for (const slug of quickActionSlugs) {
     if (!slugs.has(slug)) errors.push(`Homepage quick action references missing tool slug: ${slug}`);
   }
+}
+if (!popularSlugBlock && !quickActionBlock) {
+  errors.push('Could not locate homepage featured tools or quick actions list.');
 }
 
 const suiteType = typesSource.match(/export type ToolSuite =([\s\S]*?);/);

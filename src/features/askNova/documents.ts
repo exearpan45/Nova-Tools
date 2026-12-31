@@ -2,180 +2,10 @@ import type { DocContext } from './assistant';
 import { PDFDocument } from 'pdf-lib';
 
 const MAX_BYTES = 10 * 1024 * 1024;
-/** Character budget for indexed document text (Ask NOVA keeps this much in memory). */
-export const ASK_NOVA_MAX_CHARS = 180000;
-/** Page budget for PDF extraction. Later pages are not indexed. */
-export const ASK_NOVA_PDF_MAX_PAGES = 40;
+const MAX_CHARS = 180000;
 const SUPPORTED = ['pdf', 'txt', 'md', 'markdown', 'csv', 'json', 'docx', 'xlsx', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
 
 const STOP_WORDS = new Set('a an the and or but if then than of to in on at by for with from as is are was were be been it its this that these those i you he she we they my your our their not no so do does did can will would should could about into over under also more most very'.split(' '));
-
-/** Why a PDF could not be read. Each code maps to one user-facing message. */
-export type PdfReadErrorCode = 'empty' | 'not-pdf' | 'encrypted' | 'damaged' | 'scanned' | 'unreadable';
-
-/** A PDF extraction failure with a message that is safe to show to the user. */
-export class PdfReadError extends Error {
-  code: PdfReadErrorCode;
-  constructor(code: PdfReadErrorCode, message: string) {
-    super(message);
-    this.name = 'PdfReadError';
-    this.code = code;
-  }
-}
-
-export interface PdfExtraction {
-  text: string;
-  /** Pages in the PDF. */
-  pageCount: number;
-  /** Pages whose text was actually collected. */
-  pagesIndexed: number;
-  truncated: boolean;
-  /** Set when truncated: what was left out. */
-  notice: string | null;
-}
-
-/**
- * True when `text` covers only part of the uploaded document — either because
- * the PDF has more pages than were indexed or because the character budget
- * was reached. The chat must not describe such answers as full-document ones.
- */
-export function isPartialDocument(doc: { truncated?: boolean; pages?: number; indexedPages?: number } | null | undefined): boolean {
-  if (!doc) return false;
-  if (doc.truncated) return true;
-  return typeof doc.pages === 'number' && typeof doc.indexedPages === 'number' && doc.indexedPages < doc.pages;
-}
-
-/** Plain-language scope note for partial documents ('' when everything was extracted). */
-export function documentScopeNote(doc: { truncated?: boolean; pages?: number; indexedPages?: number; notice?: string | null } | null | undefined): string {
-  if (!doc || !isPartialDocument(doc)) return '';
-  const detail = doc.notice
-    || (doc.pages && doc.indexedPages !== undefined && doc.indexedPages < doc.pages
-      ? `only ${doc.indexedPages} of ${doc.pages} pages were extracted.`
-      : 'only part of the document was extracted.');
-  const sentence = detail.endsWith('.') ? detail : `${detail}.`;
-  return `Partial extraction: ${sentence} This answer only covers the extracted text, not the whole document.`;
-}
-
-/**
- * Load pdf.js. In the browser it runs in its bundled worker; in Node (tests)
- * the legacy build is loaded from node_modules without a worker.
- */
-async function loadPdfJs(): Promise<typeof import('pdfjs-dist')> {
-  if (typeof window === 'undefined') {
-    const legacySpecifier = 'pdfjs-dist/legacy/build/pdf.mjs';
-    return import(/* @vite-ignore */ legacySpecifier) as Promise<typeof import('pdfjs-dist')>;
-  }
-  const [pdfjsLib, workerAsset] = await Promise.all([
-    import('pdfjs-dist'),
-    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-  ]);
-  pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
-  return pdfjsLib;
-}
-
-function pdfLoadError(error: unknown): PdfReadError {
-  const name = error && typeof error === 'object' && 'name' in error ? String((error as { name: unknown }).name) : '';
-  const message = error instanceof Error ? error.message : String(error ?? '');
-  if (name === 'PasswordException' || /password/i.test(message)) {
-    return new PdfReadError('encrypted', 'This PDF is password-protected (encrypted). Remove the password or export an unlocked copy, then upload it again.');
-  }
-  if (name === 'InvalidPDFException' || /invalid pdf|no pages|missing pdf|xref|format error/i.test(message)) {
-    return new PdfReadError('damaged', 'This PDF is damaged, incomplete or has no pages, so its text could not be extracted.');
-  }
-  if (/empty/i.test(message)) {
-    return new PdfReadError('empty', 'The PDF file is empty (0 bytes).');
-  }
-  return new PdfReadError('unreadable', `The PDF could not be read: ${message.slice(0, 160) || 'unknown error'}`);
-}
-
-/**
- * Extract selectable text from a PDF.
- *
- * Limits: at most ASK_NOVA_PDF_MAX_PAGES pages and ASK_NOVA_MAX_CHARS
- * characters are indexed. When either limit cuts the document short the result
- * is marked `truncated` with a notice saying exactly what was not read, and
- * that notice is also appended to `text`.
- */
-export async function extractPdf(blob: Blob): Promise<PdfExtraction> {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  if (bytes.length === 0) throw new PdfReadError('empty', 'The PDF file is empty (0 bytes).');
-  const header = String.fromCharCode(...bytes.slice(0, 5));
-  if (header !== '%PDF-') {
-    throw new PdfReadError('not-pdf', 'This file does not start with a PDF header (%PDF-). It is damaged or is not really a PDF.');
-  }
-
-  const pdfjsLib = await loadPdfJs();
-  let pdf: import('pdfjs-dist').PDFDocumentProxy | null = null;
-  try {
-    try {
-      pdf = await pdfjsLib.getDocument({
-        data: bytes,
-        isEvalSupported: false,
-        useWorkerFetch: false,
-        disableFontFace: true,
-        verbosity: 0,
-      }).promise;
-    } catch (error) {
-      throw pdfLoadError(error);
-    }
-
-    const pageCount = pdf.numPages;
-    if (!pageCount || pageCount < 1) {
-      throw new PdfReadError('damaged', 'This PDF has no pages, so there is no text to read.');
-    }
-    const maxPages = Math.min(pageCount, ASK_NOVA_PDF_MAX_PAGES);
-    const parts: string[] = [];
-    let used = 0;
-    let pagesProcessed = 0;
-    let pagesIndexed = 0;
-    let charLimited = false;
-
-    for (let page = 1; page <= maxPages; page += 1) {
-      const content = await pdf.getPage(page);
-      const text = await content.getTextContent();
-      const line = text.items.map((item: unknown) => (item && typeof item === 'object' && 'str' in item ? String((item as { str: unknown }).str) : '')).join(' ').replace(/\s+/g, ' ').trim();
-      pagesProcessed = page;
-      if (!line) continue;
-      const block = `Page ${page}\n${line}`;
-      const separator = parts.length ? 2 : 0;
-      const remaining = ASK_NOVA_MAX_CHARS - used - separator;
-      if (remaining <= 0) { charLimited = true; break; }
-      if (block.length > remaining) {
-        parts.push(block.slice(0, remaining));
-        used += separator + remaining;
-        pagesIndexed += 1;
-        charLimited = true;
-        break;
-      }
-      parts.push(block);
-      used += separator + block.length;
-      pagesIndexed += 1;
-    }
-
-    if (!parts.length) {
-      throw new PdfReadError('scanned', `No selectable text was found in this ${pageCount}-page PDF. It may be a scanned or image-only document. OCR is not available in this browser build, so there is nothing to search or summarize here.`);
-    }
-
-    const pagesOmitted = pagesProcessed < pageCount;
-    const truncated = pagesOmitted || charLimited;
-    let notice: string | null = null;
-    if (truncated) {
-      const limitText = ASK_NOVA_MAX_CHARS.toLocaleString('en-US');
-      if (charLimited && pagesOmitted) {
-        notice = `only the first ${pagesProcessed} of ${pageCount} pages were extracted and the text stopped at the ${limitText}-character limit; the remaining pages and text were not indexed.`;
-      } else if (charLimited) {
-        notice = `the text stopped at the ${limitText}-character limit during page ${pagesProcessed} of ${pageCount}; the rest of the document was not indexed.`;
-      } else {
-        notice = `only the first ${pagesProcessed} of ${pageCount} pages were extracted; pages ${pagesProcessed + 1}–${pageCount} were not indexed.`;
-      }
-    }
-    const body = parts.join('\n\n');
-    const text = notice ? `${body}\n\n[Partial extraction: ${notice}]` : body;
-    return { text, pageCount, pagesIndexed: Math.min(pagesIndexed, pagesProcessed), truncated, notice };
-  } finally {
-    try { await pdf?.destroy(); } catch { /* already closed */ }
-  }
-}
 
 export async function extractDocument(file: File): Promise<{ doc: DocContext | null; error: string | null }> {
   const extension = (file.name.split('.').pop() || '').toLowerCase();
@@ -189,7 +19,6 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
     let text = '';
     let kind = extension;
     let preRows: string[][] | undefined;
-    let pdf: PdfExtraction | null = null;
     if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(extension)) {
       const imageUrl = URL.createObjectURL(file);
       try {
@@ -200,8 +29,7 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
         kind = 'Image';
       } finally { URL.revokeObjectURL(imageUrl); }
     } else if (extension === 'pdf') {
-      pdf = await extractPdf(file);
-      text = pdf.text;
+      text = await readPdf(file);
       kind = 'PDF';
     } else if (extension === 'docx') {
       text = await readDocx(file);
@@ -217,35 +45,36 @@ export async function extractDocument(file: File): Promise<{ doc: DocContext | n
     }
     text = text.replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     if (!text) return { doc: null, error: 'No readable text was found in the file.' };
-    let truncated = false;
-    let notice: string | null = null;
-    if (pdf) {
-      truncated = pdf.truncated;
-      notice = pdf.notice;
-    } else if (text.length > ASK_NOVA_MAX_CHARS) {
-      const limitText = ASK_NOVA_MAX_CHARS.toLocaleString('en-US');
-      text = text.slice(0, ASK_NOVA_MAX_CHARS);
-      truncated = true;
-      notice = `only the first ${limitText} characters were extracted; the rest of the file was not indexed.`;
-      text += `\n\n[Partial extraction: ${notice}]`;
-    }
+    if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS) + '\n\n[Text truncated at 180,000 characters.]';
     const rows = extension === 'csv' ? parseCsv(text) : preRows;
-    return {
-      doc: {
-        name: file.name,
-        kind,
-        text,
-        rows,
-        ...(pdf ? { pages: pdf.pageCount, indexedPages: pdf.pagesIndexed } : {}),
-        truncated,
-        notice,
-      },
-      error: null,
-    };
+    return { doc: { name: file.name, kind, text, rows }, error: null };
   } catch (error) {
-    if (error instanceof PdfReadError) return { doc: null, error: error.message };
     return { doc: null, error: `The file could not be read: ${error instanceof Error ? error.message : 'unknown error'}` };
   }
+}
+
+async function readPdf(file: File): Promise<string> {
+  const [pdfjsLib, workerAsset] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+  const totalPages = pdf.numPages;
+  const pages = Math.min(totalPages, 40);
+  const parts: string[] = [];
+  for (let page = 1; page <= pages; page += 1) {
+    const content = await pdf.getPage(page);
+    const text = await content.getTextContent();
+    const line = text.items.map((item) => ('str' in item ? item.str : '')).join(' ').replace(/\s+/g, ' ').trim();
+    if (line) parts.push(`Page ${page}\n${line}`);
+    if (parts.join('\n').length > MAX_CHARS) break;
+  }
+  pdf.destroy();
+  if (!parts.length) throw new Error('This PDF has no selectable text. Scanned pages need OCR, which is not available in this browser build.');
+  if (totalPages > pages) parts.push(`[Only the first ${pages} of ${totalPages} pages were indexed. Upload a smaller PDF or split it to search later pages.]`);
+  return parts.join('\n\n');
 }
 
 const decodeXmlEntities = (value: string): string => value

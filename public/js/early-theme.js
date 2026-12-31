@@ -1,26 +1,19 @@
 (function () {
+  // NOVA is pure light. Apply the light canvas before first paint regardless of
+  // any stored appearance preference from earlier dark/AMOLED releases.
+  var background = '#F5F7FB';
   try {
     var stored = localStorage.getItem('nova_v2_settings');
     var settings = stored ? JSON.parse(stored) : null;
-    var preference = settings && settings.theme ? settings.theme : null;
-    if (preference !== 'amoled' && preference !== 'dark' && preference !== 'light' && preference !== 'system') {
-      preference = 'amoled';
-    }
-    var isDark = preference === 'system'
-      ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      : preference !== 'light';
-    var isAmoled = preference === 'amoled';
-    var background = isAmoled ? '#000000' : isDark ? '#080D1C' : '#f8fafc';
     var doc = document.documentElement;
     var fontSize = settings && settings.fontSize;
     doc.classList.add('no-transitions');
-    doc.classList.toggle('dark', isDark);
-    doc.classList.toggle('light', !isDark);
-    doc.classList.toggle('amoled', isAmoled);
+    doc.classList.remove('dark', 'amoled');
+    doc.classList.add('light');
     doc.dataset.fontSize = fontSize === 'sm' || fontSize === 'lg' ? fontSize : 'md';
     doc.style.setProperty('background-color', background, 'important');
-    doc.style.setProperty('color-scheme', isDark ? 'dark' : 'light', 'important');
-    var accent = settings && /^#[0-9a-f]{6}$/i.test(settings.accentColor || '') ? settings.accentColor : '#8b5cf6';
+    doc.style.setProperty('color-scheme', 'light', 'important');
+    var accent = settings && /^#[0-9a-f]{6}$/i.test(settings.accentColor || '') ? settings.accentColor : '#5b5fef';
     doc.style.setProperty('--nova-accent', accent);
     doc.style.setProperty('--nova-accent-soft', accent + '24');
     var themeMeta = document.querySelector('meta[name="theme-color"]');

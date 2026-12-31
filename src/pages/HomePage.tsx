@@ -1,515 +1,623 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
-  ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, GitBranch, History,
-  ChevronLeft, ChevronRight, LayoutGrid, Search, ShieldCheck, Sparkles, Star, WandSparkles,
+  ArrowRight, ArrowUpRight, Bot, BookOpen, Compass, FileUp, GitBranch, LayoutGrid,
+  PanelsTopLeft, ShieldCheck, Sparkles, UserRoundX, Zap,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { SUITE_LIST, SUITES_DATA } from '../data/suitesData';
 import { HOMEPAGE_FAQS } from '../data/homepageFaqs';
-import { SUITE_LANDING_PAGES } from '../data/suiteLandingPages';
+import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
 import { GUIDE_CATALOG as GUIDES } from '../data/guideCatalog.generated';
 import { usePublicToolCatalog } from '../hooks/usePublicToolCatalog';
 import { VisualFinder } from '../components/VisualFinder';
 import { FaqAccordion } from '../components/FaqAccordion';
-import { ToolVisualCard } from '../components/ToolVisualCard';
-import { CategoryExplorer } from '../components/CategoryExplorer';
-import { LiveCatalog } from '../components/LiveCatalog';
-import type { ToolSuite } from '../types';
-import { CmsContentFeed } from '../components/CmsContentFeed';
 import { ToolIcon } from '../components/ToolIcon';
-import { getToolVisual, visualSurfaceStyle } from '../discovery/toolVisuals';
 
-const studios = [
-  { title: 'File Studio', description: 'Convert, inspect and organise documents and files.', path: '/file-studio', tag: 'FILES' },
-  { title: 'Developer Lab', description: 'Format, validate and work with code and data.', path: '/developer-lab', tag: 'BUILD' },
-  { title: 'Design Studio', description: 'Explore colours, gradients and visual utilities.', path: '/design-studio', tag: 'CREATE' },
-  { title: 'QR Studio', description: 'Create QR codes for useful everyday sharing.', path: '/qr-studio', tag: 'SHARE' },
-  { title: 'Focus Studio', description: 'Plan focus sessions and make time for deep work.', path: '/focus', tag: 'FOCUS' },
-  { title: 'Learning Hub', description: 'Find practical walkthroughs and explanations.', path: '/learning-hub', tag: 'LEARN' },
-  { title: 'NOVA Flow', description: 'Connect supported tools into repeatable workflows.', path: '/workflows', tag: 'FLOW' },
-  { title: 'Browser Utilities', description: 'Explore helpful browser and device utilities.', path: '/browser-utilities', tag: 'INSPECT' },
+const POPULAR_SLUGS = [
+  'pdf-compressor',
+  'image-compressor',
+  'image-resizer',
+  'pdf-merger',
+  'jpg-to-pdf',
 ];
 
-const quickActions = [
-  { slug: 'calculator' },
-  { slug: 'image-compressor' },
-  { slug: 'json-formatter' },
-  { slug: 'word-counter' },
-  { slug: 'qr-generator' },
-  { slug: 'unit-converter' },
+const HERO_PROMPTS = [
+  'Compress a PDF',
+  'Resize an image',
+  'Convert JPG to PDF',
+  'Format JSON',
+  'Create a QR code',
 ];
+
+const SPACES = [
+  {
+    title: 'Workspace',
+    kicker: 'Keep the thread',
+    description: 'Notes, snippets, collections and tasks stay beside the tools you are using.',
+    path: '/workspace',
+    icon: PanelsTopLeft,
+    linkLabel: 'Open Workspace',
+    preview: 'workspace' as const,
+  },
+  {
+    title: 'NOVA Flow',
+    kicker: 'Chain the steps',
+    description: 'Turn repeatable jobs into ordered pipelines built from registered NOVA tools.',
+    path: '/workflows',
+    icon: GitBranch,
+    linkLabel: 'Open NOVA Flow',
+    preview: 'flow' as const,
+  },
+  {
+    title: 'Guides',
+    kicker: 'Learn the move',
+    description: 'Short, practical walkthroughs for the work behind the tools, with real examples.',
+    path: '/guides',
+    icon: BookOpen,
+    linkLabel: 'Read the guides',
+    preview: 'guides' as const,
+  },
+  {
+    title: 'ASTRA',
+    kicker: 'Ask in plain words',
+    description: 'NOVA’s built-in companion answers maths, document, data and code questions and points you to the right tool.',
+    path: '',
+    icon: Bot,
+    linkLabel: 'Open ASTRA',
+    preview: 'astra' as const,
+  },
+];
+
+/** Opens the ASTRA assistant panel (listener lives in NovaHelpBot). */
+const openAstra = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('nova:open-assistant'));
+  }
+};
 
 export const HomePage: React.FC = () => {
   const { tools } = usePublicToolCatalog();
-  const { navigate, isFavorite, toggleFavorite, recentTools, clearRecent, workflows } = useNova();
-  const totalTools = tools.length;
-  const [heroPage, setHeroPage] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
-  const [trendingRefresh, setTrendingRefresh] = useState(0);
-  const heroCatalogTools = useMemo(() => {
-    const preferred = [...tools.filter((tool) => tool.featured), ...tools.filter((tool) => tool.popular)];
-    const ordered = [...preferred, ...tools.filter((tool) => !preferred.some((item) => item.slug === tool.slug))];
-    return ordered;
-  }, [tools]);
-  const heroPageCount = Math.max(1, Math.ceil(heroCatalogTools.length / 3));
-  const activeHeroPage = heroPage % heroPageCount;
-  const heroPageTools = heroCatalogTools.slice(activeHeroPage * 3, activeHeroPage * 3 + 3);
-  const heroDotCount = Math.min(5, heroPageCount);
-  const heroDotStart = Math.max(0, Math.min(activeHeroPage - Math.floor(heroDotCount / 2), heroPageCount - heroDotCount));
-  const heroDotPages = Array.from({ length: heroDotCount }, (_, offset) => heroDotStart + offset);
-
-  useEffect(() => {
-    if (heroPaused || heroPageCount <= 1) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => setHeroPage((page) => (page + 1) % heroPageCount), 5000);
-    return () => window.clearInterval(timer);
-  }, [heroPaused, heroPageCount]);
+  const { navigate, workflows } = useNova();
 
   const toolsBySlug = useMemo(() => new Map(tools.map((tool) => [tool.slug, tool])), [tools]);
-  const recent = recentTools.slice(0, 4).map((item) => toolsBySlug.get(item.slug)).filter(Boolean);
-  // Quick start never repeats a tool that is already shown in Recently used.
-  const recentSlugSet = new Set(recentTools.slice(0, 4).map((item) => item.slug));
-  const quickLaunch = [...quickActions.map(({ slug }) => slug), ...tools.map((tool) => tool.slug)]
-    .filter((slug, index, list) => list.indexOf(slug) === index && !recentSlugSet.has(slug))
-    .map((slug) => toolsBySlug.get(slug))
-    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
-    .slice(0, 6);
-  // Rotate the hero spotlight through real registered featured tools first,
-  // then popular tools. If neither group exists, fall back to the full registry.
-  const spotlightPool = useMemo(() => {
-    const featured = tools.filter((tool) => tool.featured);
-    const popular = tools.filter((tool) => tool.popular && !tool.featured);
-    return featured.length || popular.length ? [...featured, ...popular] : tools;
-  }, [tools]);
-  const [spotlightIndex, setSpotlightIndex] = useState(0);
-  const spotlightTool = spotlightPool.length
-    ? spotlightPool[spotlightIndex % spotlightPool.length]
-    : undefined;
 
-  useEffect(() => {
-    if (spotlightPool.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setSpotlightIndex((index) => (index + 1) % spotlightPool.length);
-    }, 8000);
-    return () => window.clearInterval(timer);
-  }, [spotlightPool.length]);
-  const editorialPicks = useMemo(() => {
-    const features = tools.filter((tool) => tool.featured);
-    const popular = tools.filter((tool) => tool.popular && !tool.featured);
-    return [...features, ...popular].slice(0, 4);
-  }, [tools]);
-  // Fresh discovery rotation per homepage visit; never uses this browser's local usage history.
-  const freshPicks = useMemo(() => {
-    const pool = [...tools];
-    for (let i = pool.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, 4);
-  }, [tools, trendingRefresh]);
+  const activeSuites = useMemo(
+    () => SUITE_LIST.filter((suite) => tools.some((tool) => tool.suite === suite.id)),
+    [tools],
+  );
 
-  const openSuite = (id: ToolSuite) => {
-    const route = SUITE_LANDING_PAGES.find((page) => page.suite === id)?.path;
-    navigate(route || `/tools?suite=${id}`);
+  const suiteCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    tools.forEach((tool) => counts.set(tool.suite, (counts.get(tool.suite) || 0) + 1));
+    return counts;
+  }, [tools]);
+
+  const suiteSamples = useMemo(() => {
+    const samples = new Map<string, string[]>();
+    activeSuites.forEach((suite) => {
+      const picks = tools
+        .filter((tool) => tool.suite === suite.id)
+        .sort((a, b) => Number(Boolean(b.popular)) - Number(Boolean(a.popular)));
+      samples.set(suite.id, picks.slice(0, 2).map((tool) => tool.name));
+    });
+    return samples;
+  }, [activeSuites, tools]);
+
+  const popularTools = useMemo(
+    () => POPULAR_SLUGS
+      .map((slug) => toolsBySlug.get(slug))
+      .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool)),
+    [toolsBySlug],
+  );
+
+  const spotlightTool = popularTools.find((tool) => tool.slug === 'pdf-compressor') || popularTools[0];
+  const popularRest = popularTools.filter((tool) => tool.slug !== spotlightTool?.slug).slice(0, 4);
+
+  const deckLead = spotlightTool || tools[0];
+  const deckPair = useMemo(() => {
+    const preferred = ['image-compressor', 'image-resizer', 'pdf-merger', 'jpg-to-pdf']
+      .map((slug) => toolsBySlug.get(slug))
+      .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+    return (preferred.length >= 2 ? preferred : tools.filter((tool) => tool.slug !== deckLead?.slug)).slice(0, 2);
+  }, [deckLead?.slug, tools, toolsBySlug]);
+
+  const recentlyAdded = useMemo(() => [...tools].slice(-4).reverse(), [tools]);
+
+  const recommendedTools = useMemo(() => {
+    const shown = new Set([...POPULAR_SLUGS, ...recentlyAdded.map((tool) => tool.slug)]);
+    const preferred = [
+      ...tools.filter((tool) => tool.featured && !shown.has(tool.slug)),
+      ...tools.filter((tool) => tool.popular && !tool.featured && !shown.has(tool.slug)),
+      ...tools.filter((tool) => !shown.has(tool.slug)),
+    ];
+    return preferred
+      .filter((tool, index, list) => list.findIndex((item) => item.slug === tool.slug) === index)
+      .slice(0, 4);
+  }, [recentlyAdded, tools]);
+
+  const go = (event: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    navigate(path);
+  };
+
+  const suiteFor = (tool: (typeof tools)[number]) => SUITES_DATA[tool.suite] || SUITES_DATA.utility;
+
+  const renderToolCard = (tool: (typeof tools)[number]) => {
+    const suite = suiteFor(tool);
+    return (
+      <a
+        key={tool.slug}
+        href={`/tools/${tool.slug}`}
+        onClick={(event) => go(event, `/tools/${tool.slug}`)}
+        className="atlas-tool"
+      >
+        <span className="atlas-tool-head">
+          <span className="atlas-tool-icon" aria-hidden="true">
+            <ToolIcon name={tool.icon} className="h-[19px] w-[19px]" />
+          </span>
+          <span className="atlas-tool-suite">{suite.name}</span>
+          <ArrowUpRight className="atlas-tool-arrow h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="atlas-tool-name">{tool.name}</span>
+        <span className="atlas-tool-desc">{tool.description}</span>
+        <span className="atlas-tool-open">Open tool <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+      </a>
+    );
   };
 
   return (
-    <div className="nova-home-v2 min-w-0 space-y-12 pb-12 sm:space-y-16 animate-page-enter">
-      {/* HERO */}
-      <section className="nova-home-hero nova-foundation-hero relative isolate overflow-hidden rounded-[2rem] border border-violet-400/25 bg-[#070C18] text-white shadow-[0_30px_100px_-35px_rgba(69,75,190,.6)]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="animate-ambient-glow absolute -right-24 -top-36 h-[30rem] w-[30rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(118,87,255,.34) 0%, transparent 68%)' }} />
-          <div className="animate-ambient-glow absolute -bottom-56 left-[16%] h-[28rem] w-[28rem] rounded-full" style={{ background: 'radial-gradient(circle, rgba(0,217,255,.18) 0%, transparent 68%)' }} />
-          <div className="absolute -right-10 bottom-[-7rem] h-[22rem] w-[22rem] rounded-full opacity-70" style={{ background: 'radial-gradient(circle, rgba(255,79,200,.13) 0%, transparent 68%)' }} />
-          <svg className="nova-hero-orbit absolute right-[28%] top-[-8rem] hidden h-[32rem] w-[32rem] opacity-40 lg:block" viewBox="0 0 480 480" fill="none" aria-hidden="true">
-            <circle cx="240" cy="240" r="168" stroke="url(#novaOrbitA)" strokeWidth="1" strokeDasharray="4 10" />
-            <circle cx="240" cy="240" r="112" stroke="rgba(167,139,250,.28)" strokeWidth="1" />
-            <path d="M72 240H408M240 72V408" stroke="rgba(125,211,252,.16)" strokeWidth="1" />
-            <defs>
-              <linearGradient id="novaOrbitA" x1="72" y1="72" x2="408" y2="408" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#8B5CF6" />
-                <stop offset="1" stopColor="#22D3EE" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div className="absolute inset-0 opacity-[.1]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)', backgroundSize: '42px 42px', maskImage: 'linear-gradient(to bottom, black, transparent 88%)' }} />
-        </div>
+    <div className="atlas-home">
+      {/* Hero */}
+      <section className="atlas-hero" aria-labelledby="home-title">
+        <div className="atlas-hero-copy">
+          <p className="atlas-hero-badge">
+            <span className="atlas-pulse" aria-hidden="true" />
+            {tools.length} browser tools <i aria-hidden="true" /> {activeSuites.length} suites <i aria-hidden="true" /> no sign-up
+          </p>
+          <h1 id="home-title">
+            <span>The whole toolbox,</span>
+            <span className="atlas-hero-solid">within reach.</span>
+          </h1>
+          <p className="atlas-hero-lede">
+            Compress, convert, edit and calculate without hunting through menus. NOVA puts
+            {` ${tools.length}`} focused browser tools in one composed, private workspace.
+          </p>
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(340px,.85fr)] xl:gap-10">
-          <div className="relative z-10 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-violet-400 to-cyan-400 text-white shadow-[0_8px_24px_-8px_rgba(118,87,255,.9)]">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="text-[11px] font-black uppercase tracking-[.24em] text-white">NOVA Tools</span>
-              <span className="hidden h-3.5 w-px bg-white/20 sm:inline-block" aria-hidden="true" />
-              <span className="hidden text-[10px] font-semibold uppercase tracking-[.18em] text-violet-200/80 sm:inline">Your digital workspace</span>
-            </div>
-            <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.13em] text-violet-200 sm:gap-2 sm:px-3 sm:text-[10px] sm:tracking-[.18em]">
-                <WandSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" /> Visual Finder 2.0
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 bg-cyan-300/[.08] px-2.5 py-1 text-[9px] font-semibold text-cyan-100 sm:px-3 sm:py-1.5 sm:text-[10px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" aria-hidden="true" /> {totalTools} tools · no sign-up
-              </span>
-            </div>
-            <h1 className="mt-3.5 max-w-2xl text-[2.35rem] font-extrabold leading-[1.02] tracking-[-.05em] sm:mt-4 sm:text-[3rem] lg:text-[3.25rem] xl:text-[3.6rem]">
-              Find the tool{' '}
-              <span className="block bg-gradient-to-r from-[#C4B5FD] via-[#7DD3FC] to-[#A78BFA] bg-clip-text text-transparent">that fits the job.</span>
-            </h1>
-            <p className="mt-3 max-w-xl text-base leading-7 text-slate-300">
-              {totalTools} private browser tools for images, PDFs, text, code and daily work. Describe the job — NOVA opens the right tool.
-            </p>
-            <div className="nova-hero-finder-wrap mt-4 sm:mt-5">
-              <VisualFinder
-                tools={tools}
-                workflows={workflows}
-                onOpen={(slug) => navigate(`/tools/${slug}`)}
-                onOpenPath={(path) => navigate(path)}
-                variant="hero"
-                showAllLink
-                onOpenAll={() => navigate('/visual-finder')}
-              />
-            </div>
-            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-              <a
-                href="/tools"
-                onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); navigate('/tools'); }}
-                className="nova-hero-cta inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-violet-500 to-cyan-500 px-5 py-3 text-xs font-extrabold text-white shadow-[0_14px_34px_-16px_rgba(118,87,255,.9)] transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:w-auto"
-              >
-                <LayoutGrid className="h-4 w-4" aria-hidden="true" /> Browse all tools
-              </a>
-              <a
-                href="/visual-finder"
-                onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); navigate('/visual-finder'); }}
-                className="nova-hero-cta nova-hero-cta-secondary inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-5 py-3 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:border-violet-200/35 hover:bg-white/[.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:w-auto"
-              >
-                <WandSparkles className="h-4 w-4 text-violet-200" aria-hidden="true" /> Open Visual Finder
-              </a>
-            </div>
-            <div className="nova-hero-trust mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-semibold text-slate-300">
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3 text-cyan-300" aria-hidden="true" /> Private by default</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3 w-3 text-violet-300" aria-hidden="true" /> Runs in your browser</span>
-            </div>
-
-            {spotlightTool && (() => {
-              const visual = getToolVisual(spotlightTool);
-              return (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/tools/${spotlightTool.slug}`)}
-                  className="nova-hero-spotlight mt-3 flex w-full max-w-xl items-center gap-2.5 rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-300/[.09] via-white/[.035] to-cyan-300/[.07] p-2 text-left transition hover:border-cyan-200/35 hover:bg-white/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:p-2.5"
-                  aria-label={`Open featured tool: ${spotlightTool.name}`}
-                >
-                  <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10" style={visualSurfaceStyle(spotlightTool)}>
-                    <span className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)', backgroundSize: '12px 12px' }} aria-hidden="true" />
-                    <span className="relative text-violet-100" style={{ color: visual.secondary }}><ToolIcon name={spotlightTool.icon} className="h-4 w-4" /></span>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.17em] text-violet-200">
-                      <Star className="h-3 w-3" aria-hidden="true" /> Featured tool
-                    </span>
-                    <span className="mt-0.5 block truncate text-sm font-bold text-white sm:mt-1">{spotlightTool.name}</span>
-                    <span className="mt-0.5 hidden truncate text-[10px] text-slate-400 sm:block">{spotlightTool.description}</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-200" aria-hidden="true" />
-                </button>
-              );
-            })()}
-
+          <div className="atlas-hero-search">
+            <VisualFinder
+              tools={tools}
+              workflows={workflows}
+              onOpen={(slug) => navigate(`/tools/${slug}`)}
+              onOpenPath={(path) => navigate(path)}
+              variant="hero"
+              placeholder="Describe the job — “make this PDF smaller”"
+              prompts={HERO_PROMPTS}
+              showAllLink
+              onOpenAll={() => navigate('/tools')}
+            />
           </div>
 
-          <div className="relative mx-auto hidden w-full min-w-0 max-w-[460px] xl:block">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.18) 0%, transparent 70%)' }} aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-10 -left-8 h-44 w-44 rounded-full" style={{ background: 'radial-gradient(circle, rgba(34,211,238,.13) 0%, transparent 70%)' }} aria-hidden="true" />
-            <section aria-label="Homepage live tool catalogue" className="relative overflow-hidden rounded-[1.75rem] border border-white/[.14] bg-[#0A1020] shadow-[0_28px_90px_-42px_rgba(0,217,255,.28),0_22px_70px_-42px_rgba(118,87,255,.48)]">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,rgba(118,87,255,.16),transparent_42%),linear-gradient(145deg,rgba(255,255,255,.035),transparent_45%)]" aria-hidden="true" />
-              <div className="relative border-b border-white/[.09] px-4 pb-3.5 pt-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-200/20 bg-violet-400/[.12] text-violet-200">
-                      <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-violet-100/80">NOVA Workspace</p>
-                      <p className="mt-1 text-xs font-medium text-slate-400">A live window into the tool library</p>
-                    </div>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/[.08] px-3 py-1.5 text-[10px] font-bold text-cyan-100">
-                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" aria-hidden="true" />
-                    LIVE
-                  </span>
-                </div>
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] font-semibold text-slate-400">Discover your next useful tool</p>
-                    <p className="mt-1 text-xl font-extrabold tracking-[-.04em] text-white">Explore the collection<span className="text-cyan-300">.</span></p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button type="button" aria-label="Previous homepage catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page - 1 + heroPageCount) % heroPageCount); }} disabled={heroPageCount <= 1} className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[.045] text-slate-300 transition hover:border-cyan-200/30 hover:bg-cyan-200/[.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button type="button" aria-label="Next homepage catalogue page" onClick={() => { setHeroPaused(true); setHeroPage((page) => (page + 1) % heroPageCount); }} disabled={heroPageCount <= 1} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[.045] text-slate-300 transition hover:border-cyan-200/30 hover:bg-cyan-200/[.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div key={heroPage} className="relative space-y-2 px-3.5 py-3.5" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
-                {heroPageTools.map((tool, index) => {
-                  const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
-                  const visual = getToolVisual(tool);
-                  return (
-                    <button key={tool.slug} type="button" onClick={() => navigate(`/tools/${tool.slug}`)} className="group flex min-h-[74px] w-full items-center gap-3 rounded-xl border border-white/[.085] bg-[#111A2D]/90 px-3 py-2.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,.035)] transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200/35 hover:bg-[#16233A] hover:shadow-[0_12px_30px_-22px_rgba(0,217,255,.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-                      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 shadow-inner" style={visualSurfaceStyle(tool)}>
-                        <span className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)', backgroundSize: '12px 12px' }} aria-hidden="true" />
-                        <span className="relative" style={{ color: visual.secondary }}><ToolIcon name={tool.icon} className="h-5 w-5" /></span>
-                        <span className="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-white/35" aria-hidden="true">{String(activeHeroPage * 3 + index + 1).padStart(2, '0')}</span>
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className="block min-w-0 truncate text-[13px] font-extrabold leading-5 tracking-[-.015em] text-slate-50 transition-colors group-hover:text-cyan-100">{tool.name}</span>
-                          {tool.featured && <span className="hidden shrink-0 rounded-full border border-violet-300/20 bg-violet-300/[.08] px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-[.12em] text-violet-200 xl:inline-flex">Featured</span>}
-                        </span>
-                        <span className="mt-1 block overflow-hidden text-ellipsis text-[10px] leading-[1.5] text-slate-400 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">{tool.description}</span>
-                        <span className="mt-1.5 inline-flex max-w-full items-center rounded-full border border-white/[.08] bg-white/[.035] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">{tool.category || suite.name}</span>
-                      </span>
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition group-hover:bg-cyan-300/10 group-hover:text-cyan-200">
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="relative border-t border-white/[.09] bg-[#080E1B]/75 px-4 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] font-semibold text-slate-300">Page {activeHeroPage + 1} of {heroPageCount}</p>
-                    <p className="mt-1 text-[9px] text-slate-500">Showing {heroPageTools.length} of {totalTools} registered tools</p>
-                  </div>
-                  <div className="flex items-center gap-1.5" aria-label="Choose catalogue page">
-                    {heroDotPages.map((dotPage) => <button key={dotPage} type="button" aria-label={`Go to homepage catalogue page ${dotPage + 1}`} title={`Page ${dotPage + 1}`} aria-current={dotPage === activeHeroPage ? 'page' : undefined} onClick={() => { setHeroPaused(true); setHeroPage(dotPage); }} className={`h-2 rounded-full transition-all duration-200 ${dotPage === activeHeroPage ? 'w-7 bg-gradient-to-r from-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(0,217,255,.25)]' : 'w-2 bg-white/20 hover:bg-white/45'}`} />)}
-                  </div>
-                </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {SUITE_LIST.slice(0, 5).map((suite) => (
-                    <span key={suite.id} className="rounded-full border border-white/[.09] bg-white/[.025] px-2.5 py-1 text-[9px] font-medium text-slate-400">{suite.name}</span>
-                  ))}
-                  {SUITE_LIST.length > 5 && <span className="rounded-full border border-white/[.09] bg-white/[.025] px-2.5 py-1 text-[9px] font-medium text-slate-500">+{SUITE_LIST.length - 5} more</span>}
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
-
-        <div className="relative mx-auto mt-5 grid max-w-6xl grid-cols-3 gap-3 border-t border-white/10 pt-4 sm:mt-7 sm:max-w-md sm:pt-5 lg:mx-0 xl:hidden">
-          <div><div className="text-xl font-extrabold tracking-tight sm:text-3xl">{totalTools}</div><div className="mt-0.5 text-[9px] uppercase tracking-[.12em] text-slate-400 sm:mt-1 sm:text-[10px] sm:tracking-[.16em]">Browser tools</div></div>
-          <div><div className="text-xl font-extrabold tracking-tight sm:text-3xl">{SUITE_LIST.filter((suite) => tools.some((tool) => tool.suite === suite.id)).length}</div><div className="mt-0.5 text-[9px] uppercase tracking-[.12em] text-slate-400 sm:mt-1 sm:text-[10px] sm:tracking-[.16em]">Active suites</div></div>
-          <div><div className="text-xl font-extrabold tracking-tight sm:text-3xl">{studios.length}</div><div className="mt-0.5 text-[9px] uppercase tracking-[.12em] text-slate-400 sm:mt-1 sm:text-[10px] sm:tracking-[.16em]">Studios</div></div>
-        </div>
-      </section>
-
-      <div className="nova-hero-section-bridge" aria-hidden="true">
-        <span />
-        <p>EXPLORE WHAT YOU CAN DO</p>
-        <span />
-      </div>
-
-      <CmsContentFeed variant="home" />
-
-      {/* RECENT + EDITOR PICKS */}
-      <section className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
-        <div className="space-y-3">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-700 dark:text-violet-300">Pick up where you stopped</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Recently used</h2>
-            </div>
-            {recent.length > 0 && (
-              <button type="button" onClick={clearRecent} className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400">
-                <History className="h-3.5 w-3.5" /> Clear history
-              </button>
-            )}
-          </div>
-          {recent.length > 0 ? (
-            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
-              {recent.map((tool) => tool && (
-                <ToolVisualCard key={tool.slug} tool={tool} compact onOpen={(slug) => navigate(`/tools/${slug}`)} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-5 py-8 text-center dark:border-white/15 dark:bg-slate-900/40">
-              <Clock3 className="mx-auto h-5 w-5 text-slate-400" />
-              <p className="mt-2 text-xs font-bold text-slate-700 dark:text-slate-200">No tools opened yet.</p>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Open any tool and it appears here. History stays in this browser.</p>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-3">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-amber-700 dark:text-amber-300">Editorially selected</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Popular picks</h2>
-            </div>
-            <span className="rounded-full border border-amber-300/40 bg-amber-400/10 px-2 py-1 text-[9px] font-bold text-amber-700 dark:text-amber-300">Curated list</span>
-          </div>
-          <div className="space-y-2">
-            {editorialPicks.map((tool) => {
-              const suite = SUITES_DATA[tool.suite] || SUITES_DATA.utility;
-              return (
-                <button key={tool.slug} type="button" onClick={() => navigate(`/tools/${tool.slug}`)} className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/80 p-3 text-left transition hover:border-violet-300 hover:shadow-md dark:border-white/10 dark:bg-slate-900/55">
-                  <span className="h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: suite.accentColor }} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-bold text-slate-900 dark:text-white">{tool.name}</span>
-                    <span className="mt-0.5 block truncate text-[10px] text-slate-500 dark:text-slate-400">{suite.name} · {tool.description}</span>
-                  </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-500" />
-                </button>
-              );
-            })}
-            <p className="px-1 text-[10px] text-slate-400">Popular picks come from the editorial featured flags, not invented numbers.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* FRESH PICKS (random selection per visit; not presented as usage data) */}
-      {freshPicks.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-800 dark:text-cyan-300">Fresh discovery</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Explore something new</h2>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">A random selection from the live registry. It is not based on usage data.</p>
-            </div>
-            <button type="button" onClick={() => setTrendingRefresh((value) => value + 1)} className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/5 px-3 py-1.5 text-[10px] font-bold text-cyan-700 transition hover:bg-cyan-500/10 dark:text-cyan-300"><Sparkles className="h-3 w-3" /> Refresh picks</button>
-          </div>
-          <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {freshPicks.map((tool) => (
-              <ToolVisualCard key={tool.slug} tool={tool} compact favorite={isFavorite(tool.slug)} onToggleFavorite={toggleFavorite} onOpen={(slug) => navigate(`/tools/${slug}`)} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* QUICK START */}
-      {quickLaunch.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-700 dark:text-violet-300">One click away</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Quick start</h2>
-            </div>
-            <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">
-              More tools <ArrowRight className="h-3.5 w-3.5" />
+          <div className="atlas-hero-actions">
+            <a href="/tools" onClick={(event) => go(event, '/tools')} className="atlas-btn atlas-btn--solid">
+              <LayoutGrid className="h-4 w-4" aria-hidden="true" /> Browse all tools
+            </a>
+            <a href="/visual-finder" onClick={(event) => go(event, '/visual-finder')} className="atlas-btn atlas-btn--line">
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> Open Visual Finder
             </a>
           </div>
-          <div className="grid auto-rows-fr gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {quickLaunch.map((tool) => (
-              <ToolVisualCard key={tool.slug} tool={tool} compact onOpen={(slug) => navigate(`/tools/${slug}`)} />
-            ))}
-          </div>
-        </section>
-      )}
 
-      {/* CATEGORIES */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-700 dark:text-violet-300">Explore by goal</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Visual category explorer</h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">Each suite shows its live tool count, a short explanation and a few useful starting points.</p>
-          </div>
-          <button type="button" onClick={() => navigate('/categories')} className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">
-            All categories <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          <ul className="atlas-trust" aria-label="Why use NOVA Tools">
+            <li><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Most tools run in your browser</li>
+            <li><Zap className="h-4 w-4" aria-hidden="true" /> No account needed</li>
+            <li><UserRoundX className="h-4 w-4" aria-hidden="true" /> Nothing to install</li>
+          </ul>
         </div>
-        <CategoryExplorer tools={tools} limit={6} onOpenSuite={openSuite} onOpenTool={(slug) => navigate(`/tools/${slug}`)} />
-      </section>
 
-      {/* LIVE CATALOGUE (auto-rotating collections + searchable directory) */}
-      <LiveCatalog
-        tools={tools}
-        isFavorite={isFavorite}
-        onToggleFavorite={toggleFavorite}
-        onOpenTool={(slug) => navigate(`/tools/${slug}`)}
-        onOpenSuite={openSuite}
-      />
+        <div className="n26-window" aria-label="NOVA workspace preview">
+          <span className="n26-window-plate" aria-hidden="true" />
+          <div className="n26-window-chrome">
+            <span className="n26-window-dots" aria-hidden="true"><i /><i /><i /></span>
+            <span className="n26-window-url">nova / workspace preview</span>
+            <span className="n26-window-local"><i aria-hidden="true" /> Local</span>
+          </div>
 
-      {/* STUDIOS */}
-      <section className="space-y-5">
-        <div className="text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-700 dark:text-violet-300">More than individual tools</p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Explore the NOVA ecosystem</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {studios.map((studio) => (
-            <button key={studio.path} type="button" onClick={() => navigate(studio.path)} className="group relative min-h-[140px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl dark:border-white/10 dark:bg-[#111827] dark:hover:border-white/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-extrabold tracking-[.2em] text-slate-500 dark:text-slate-400">{studio.tag}</span>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
+          <div className="n26-window-body">
+            <aside className="n26-rail" aria-label="Suites in the library">
+              <p className="n26-rail-label">Library</p>
+              {activeSuites.slice(0, 6).map((suite) => {
+                const route = SUITE_ROUTE_BY_ID[suite.id] || `/tools?suite=${suite.id}`;
+                return (
+                  <a
+                    key={suite.id}
+                    href={route}
+                    onClick={(event) => go(event, route)}
+                    className="n26-rail-item"
+                  >
+                    <ToolIcon name={suite.icon} className="h-4 w-4" />
+                    <span>{suite.name}</span>
+                    <b>{suiteCounts.get(suite.id) || 0}</b>
+                  </a>
+                );
+              })}
+              <a href="/tools" onClick={(event) => go(event, '/tools')} className="n26-rail-all">
+                All {tools.length} tools <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </aside>
+
+            <div className="n26-stage">
+              {deckLead && (
+                <a
+                  href={`/tools/${deckLead.slug}`}
+                  onClick={(event) => go(event, `/tools/${deckLead.slug}`)}
+                  className="n26-lead"
+                >
+                  <span className="n26-lead-head">
+                    <span className="n26-lead-icon" aria-hidden="true">
+                      <ToolIcon name={deckLead.icon} className="h-5 w-5" />
+                    </span>
+                    <span className="n26-lead-title">
+                      <small>{suiteFor(deckLead).name} · interface preview</small>
+                      <strong>{deckLead.name}</strong>
+                    </span>
+                    <span className="n26-lead-open" aria-hidden="true"><ArrowUpRight className="h-4 w-4" /></span>
+                  </span>
+                  <span className="n26-lead-drop">
+                    <span className="n26-lead-drop-icon" aria-hidden="true"><FileUp className="h-5 w-5" /></span>
+                    <span className="n26-lead-drop-copy">
+                      <strong>Drop a file, or open the live tool</strong>
+                      <small>{deckLead.description}</small>
+                    </span>
+                    <span className="n26-lead-drop-go" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
+                  </span>
+                  <span className="n26-lead-facts">
+                    <span><i aria-hidden="true" /> Runs in your browser</span>
+                    <span><i aria-hidden="true" /> No sign-up</span>
+                    <span><i aria-hidden="true" /> Free to use</span>
+                  </span>
+                </a>
+              )}
+
+              <div className="n26-pair">
+                {deckPair.map((tool) => (
+                  <a
+                    key={tool.slug}
+                    href={`/tools/${tool.slug}`}
+                    onClick={(event) => go(event, `/tools/${tool.slug}`)}
+                    className="n26-mini"
+                  >
+                    <span className="n26-mini-icon" aria-hidden="true">
+                      <ToolIcon name={tool.icon} className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="n26-mini-copy">
+                      <strong>{tool.name}</strong>
+                      <small>{suiteFor(tool).name}</small>
+                    </span>
+                    <span className="n26-mini-arrow" aria-hidden="true"><ArrowUpRight className="h-3.5 w-3.5" /></span>
+                  </a>
+                ))}
               </div>
-              <h3 className="mt-8 text-sm font-extrabold text-slate-900 dark:text-white">{studio.title}</h3>
-              <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-300">{studio.description}</p>
+            </div>
+          </div>
+
+          <div className="n26-window-foot">
+            <span><strong>{tools.length}</strong> tools indexed</span>
+            <span><strong>{activeSuites.length}</strong> active suites</span>
+            <button type="button" onClick={() => navigate('/tools')}>
+              See every tool <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-          ))}
+          </div>
         </div>
       </section>
 
-      {/* GUIDES + FLOW */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-3xl border border-slate-200/80 bg-white/75 p-6 dark:border-white/10 dark:bg-slate-900/55 sm:p-8">
-          <div className="flex items-center gap-2 text-violet-600 dark:text-violet-300"><BookOpen className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-[.2em]">Learn with NOVA</span></div>
-          <h2 className="mt-4 text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">Learn how digital utilities work.</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{GUIDES.length} practical guides with walkthroughs and links to relevant tools.</p>
-          <div className="mt-5 space-y-2">
-            {GUIDES.slice(0, 3).map((guide) => (
-              <button key={guide.slug} type="button" onClick={() => navigate(`/guides/${guide.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/70 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:border-violet-300 dark:border-white/10 dark:text-slate-200">
-                <span className="line-clamp-1">{guide.title}</span><ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-              </button>
-            ))}
+      <nav className="atlas-jump" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#popular-tools">Popular</a>
+        <a href="#recently-added">Recently added</a>
+        <a href="#recommended">Recommended</a>
+        <a href="#categories">Categories</a>
+        <a href="#all-tools">All tools</a>
+      </nav>
+
+      {/* Popular tools */}
+      <section id="popular-tools" className="atlas-section" aria-labelledby="popular-title">
+        <div className="atlas-section-head">
+          <div>
+            <p className="atlas-section-index"><span>{String(popularTools.length).padStart(2, '0')}</span> tools to start with</p>
+            <h2 id="popular-title">Popular right now</h2>
+            <p>The everyday jobs people bring to NOVA most often.</p>
           </div>
-          <button type="button" onClick={() => navigate('/guides')} className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-300">Browse all guides <ArrowRight className="h-4 w-4" /></button>
+          <a href="/tools" onClick={(event) => go(event, '/tools')} className="atlas-text-link">
+            View all tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
-        <div className="rounded-3xl border border-cyan-500/20 bg-gradient-to-br from-cyan-50/80 via-white to-violet-50/80 p-6 dark:from-[#0D2635] dark:via-[#11172A] dark:to-[#171334] sm:p-8">
-          <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-300"><GitBranch className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-[.2em]">NOVA Flow</span></div>
-          <h2 className="mt-4 text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">Make repeat tasks flow.</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Connect supported tools into step-by-step processes and keep related work together.</p>
-          <div className="mt-5 rounded-2xl border border-white/70 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[.04]">
-            <div className="flex items-center gap-2 text-[10px] font-semibold text-cyan-700 dark:text-cyan-200"><Sparkles className="h-3.5 w-3.5" /> Built from registered tools only</div>
-            <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-400">Each workflow step opens a real NOVA tool. No placeholder steps and no hidden automation.</p>
+
+        {spotlightTool ? (
+          <div className="atlas-bento">
+            <a
+              href={`/tools/${spotlightTool.slug}`}
+              onClick={(event) => go(event, `/tools/${spotlightTool.slug}`)}
+              className="atlas-spotlight"
+            >
+              <span className="atlas-spotlight-meta">
+                <span>{suiteFor(spotlightTool).name}</span>
+                <span>Spotlight tool</span>
+              </span>
+              <span className="atlas-spotlight-glyph" aria-hidden="true">
+                <ToolIcon name={spotlightTool.icon} className="h-9 w-9" />
+              </span>
+              <span className="atlas-spotlight-name">{spotlightTool.name}</span>
+              <span className="atlas-spotlight-desc">{spotlightTool.description}</span>
+              <span className="atlas-spotlight-action">
+                Open workspace <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="atlas-spotlight-rule" aria-hidden="true" />
+              <span className="atlas-spotlight-note">Runs locally in your browser. Files stay on this device.</span>
+            </a>
+            <div className="atlas-bento-grid">
+              {popularRest.map((tool) => renderToolCard(tool))}
+            </div>
           </div>
-          <button type="button" onClick={() => navigate('/workflows')} className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-cyan-700 dark:text-cyan-300">Explore NOVA Flow <ArrowRight className="h-4 w-4" /></button>
+        ) : (
+          <div className="atlas-empty">
+            <strong>The catalogue is loading.</strong>
+            <span>Registered tools appear here as soon as the library is ready.</span>
+          </div>
+        )}
+      </section>
+
+      {/* Recently added as a ledger, not another card grid */}
+      <section id="recently-added" className="atlas-section" aria-labelledby="recent-title">
+        <div className="atlas-ledger-layout">
+          <div className="atlas-ledger-intro">
+            <p className="atlas-section-index"><span>{String(recentlyAdded.length).padStart(2, '0')}</span> newest entries</p>
+            <h2 id="recent-title">Fresh in the library</h2>
+            <p>
+              The latest additions to the active tool registry. New utilities land here first,
+              ready to open without an account.
+            </p>
+            <a href="/tools?sort=az" onClick={(event) => go(event, '/tools')} className="atlas-text-link">
+              Explore the full index <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="atlas-ledger">
+            {recentlyAdded.length > 0 ? recentlyAdded.map((tool, index) => {
+              const suite = suiteFor(tool);
+              return (
+                <a
+                  key={tool.slug}
+                  href={`/tools/${tool.slug}`}
+                  onClick={(event) => go(event, `/tools/${tool.slug}`)}
+                  className="atlas-ledger-row"
+                >
+                  <span className="atlas-ledger-num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="atlas-ledger-icon" aria-hidden="true"><ToolIcon name={tool.icon} className="h-5 w-5" /></span>
+                  <span className="atlas-ledger-copy">
+                    <strong>{tool.name}</strong>
+                    <small>{tool.description}</small>
+                  </span>
+                  <span className="atlas-ledger-suite">{suite.name}</span>
+                  <span className="atlas-ledger-go" aria-hidden="true"><ArrowUpRight className="h-4 w-4" /></span>
+                </a>
+              );
+            }) : (
+              <div className="atlas-empty">
+                <strong>Nothing new to show yet.</strong>
+                <span>New tools will appear here as soon as they are added.</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Recommended tools */}
+      <section id="recommended" className="atlas-section" aria-labelledby="recommended-title">
+        <div className="atlas-section-head">
+          <div>
+            <p className="atlas-section-index"><span>{String(recommendedTools.length).padStart(2, '0')}</span> editor picks</p>
+            <h2 id="recommended-title">Worth a place on your desk</h2>
+            <p>Useful, distinct tools from across the library — not just the usual suspects.</p>
+          </div>
+          <a href="/visual-finder" onClick={(event) => go(event, '/visual-finder')} className="atlas-text-link">
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> Describe a task instead
+          </a>
+        </div>
+        {recommendedTools.length > 0 ? (
+          <div className="atlas-tool-grid">
+            {recommendedTools.map((tool) => renderToolCard(tool))}
+          </div>
+        ) : (
+          <div className="atlas-empty">
+            <strong>Recommendations are on the way.</strong>
+            <span>Explore the full library while this shelf is being curated.</span>
+          </div>
+        )}
+      </section>
+
+      {/* Categories */}
+      <section id="categories" className="atlas-section" aria-labelledby="categories-title">
+        <div className="atlas-section-head">
+          <div>
+            <p className="atlas-section-index"><span>{String(activeSuites.length).padStart(2, '0')}</span> focused collections</p>
+            <h2 id="categories-title">Start with a category</h2>
+            <p>{`Every tool belongs to one of ${activeSuites.length} working suites. Pick the territory closest to the job.`}</p>
+          </div>
+          <a href="/categories" onClick={(event) => go(event, '/categories')} className="atlas-text-link">
+            Open category explorer <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+        <div className="atlas-category-grid">
+          {activeSuites.map((suite, index) => {
+            const count = suiteCounts.get(suite.id) || 0;
+            const route = SUITE_ROUTE_BY_ID[suite.id] || `/tools?suite=${suite.id}`;
+            const samples = suiteSamples.get(suite.id) || [];
+            return (
+              <a
+                key={suite.id}
+                href={route}
+                onClick={(event) => go(event, route)}
+                className={`atlas-category${index === 0 ? ' atlas-category--feature' : ''}`}
+              >
+                <span className="atlas-category-top">
+                  <span className="atlas-category-icon" aria-hidden="true">
+                    <ToolIcon name={suite.icon} className="h-5 w-5" />
+                  </span>
+                  <span className="atlas-category-count">{count}<small>tools</small></span>
+                </span>
+                <span className="atlas-category-name">{suite.name}</span>
+                <span className="atlas-category-desc">{suite.description}</span>
+                {samples.length > 0 && (
+                  <span className="atlas-category-samples">
+                    {samples.map((sample) => <span key={sample}>{sample}</span>)}
+                  </span>
+                )}
+                <span className="atlas-category-open">
+                  Browse suite <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* All tools — a porcelain interruption */}
+      <section id="all-tools" className="atlas-all" aria-labelledby="all-tools-title">
+        <div className="atlas-all-main">
+          <p className="atlas-all-label"><Compass className="h-4 w-4" aria-hidden="true" /> The complete index</p>
+          <h2 id="all-tools-title"><span>{tools.length}</span> tools. One address.</h2>
+          <p>
+            Search by name or describe the task, filter by suite, sort the list, and open any
+            registered tool directly. Nothing is hidden behind a sign-up.
+          </p>
+          <div className="atlas-all-actions">
+            <a href="/tools" onClick={(event) => go(event, '/tools')} className="atlas-btn atlas-btn--ink">
+              Explore all tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href="/categories" onClick={(event) => go(event, '/categories')} className="atlas-btn atlas-btn--line-ink">
+              View categories
+            </a>
+          </div>
+        </div>
+        <div className="atlas-all-index" aria-label="Suites in the library">
+          {activeSuites.map((suite, index) => {
+            const route = SUITE_ROUTE_BY_ID[suite.id] || `/tools?suite=${suite.id}`;
+            return (
+              <a key={suite.id} href={route} onClick={(event) => go(event, route)} className="atlas-all-row">
+                <span className="atlas-all-row-num">{String(index + 1).padStart(2, '0')}</span>
+                <span className="atlas-all-row-name">{suite.name}</span>
+                <span className="atlas-all-row-count">{suiteCounts.get(suite.id) || 0}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Spaces for longer work */}
+      <section className="atlas-section" aria-labelledby="spaces-title">
+        <div className="atlas-section-head">
+          <div>
+            <p className="atlas-section-index"><span>04</span> spaces for longer work</p>
+            <h2 id="spaces-title">When one tool is not the whole job</h2>
+            <p>Keep context, chain steps, ask ASTRA, and learn the method without leaving NOVA.</p>
+          </div>
+        </div>
+        <div className="n26-space-grid">
+          {SPACES.map((space) => {
+            const Icon = space.icon;
+            const inner = (
+              <>
+                <span className="atlas-space-copy">
+                  <span className="atlas-space-kicker"><Icon className="h-4 w-4" aria-hidden="true" /> {space.kicker}</span>
+                  <span className="atlas-space-name">{space.title}</span>
+                  <span className="atlas-space-desc">{space.description}</span>
+                  <span className="atlas-space-link">{space.linkLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+                </span>
+                <span className="atlas-space-visual" aria-hidden="true">
+                  {space.preview === 'workspace' && (
+                    <span className="atlas-viz-workspace">
+                      <i /><i /><i />
+                      <b /><b />
+                    </span>
+                  )}
+                  {space.preview === 'flow' && (
+                    <span className="atlas-viz-flow">
+                      <i>1</i><em /><i>2</i><em /><i>3</i>
+                    </span>
+                  )}
+                  {space.preview === 'guides' && (
+                    <span className="atlas-viz-guides">
+                      <b /><i /><i /><i />
+                      <b /><i /><i />
+                    </span>
+                  )}
+                  {space.preview === 'astra' && (
+                    <span className="n26-viz-astra">
+                      <span className="n26-viz-astra-q">How do I shrink a PDF?</span>
+                      <span className="n26-viz-astra-a">Open PDF Compressor — your file stays on this device.</span>
+                      <span className="n26-viz-astra-dots"><i /><i /><i /></span>
+                    </span>
+                  )}
+                </span>
+              </>
+            );
+
+            if (space.preview === 'astra') {
+              return (
+                <button
+                  key={space.title}
+                  type="button"
+                  onClick={openAstra}
+                  className={`atlas-space atlas-space--${space.preview} n26-space n26-space--astra`}
+                >
+                  {inner}
+                </button>
+              );
+            }
+
+            return (
+              <a
+                key={space.path}
+                href={space.path}
+                onClick={(event) => go(event, space.path)}
+                className={`atlas-space atlas-space--${space.preview} n26-space n26-space--${space.preview}`}
+              >
+                {inner}
+              </a>
+            );
+          })}
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto w-full max-w-4xl space-y-5">
-        <div className="text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-700 dark:text-violet-300">Need to know</p>
-          <h2 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">Frequently asked questions</h2>
+      <section className="atlas-section atlas-faq" aria-labelledby="faq-title">
+        <div className="atlas-faq-intro">
+          <p className="atlas-section-index"><span>?</span> straight answers</p>
+          <h2 id="faq-title">Before you open your first tool</h2>
+          <p>
+            How NOVA works, what stays on your device, and how to find the right utility quickly.
+          </p>
+          <a href="/about" onClick={(event) => go(event, '/about')} className="atlas-text-link">
+            About NOVA Tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+          {GUIDES.length > 0 && (
+            <div className="atlas-faq-guides">
+              <p>Popular guides</p>
+              <ul>
+                {GUIDES.slice(0, 3).map((guide) => (
+                  <li key={guide.slug}>
+                    <a href={`/guides/${guide.slug}`} onClick={(event) => go(event, `/guides/${guide.slug}`)}>
+                      <span>{guide.title}</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
-        <FaqAccordion items={HOMEPAGE_FAQS} />
-      </section>
-
-      {/* CTA */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-violet-500/20 bg-gradient-to-br from-[#10182B] via-[#121C35] to-[#102B3B] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,.22) 0%, transparent 70%)' }} />
-        <div className="relative mx-auto max-w-2xl" data-nova-reveal="panel">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><WandSparkles className="h-7 w-7" /></span>
-          <h2 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-4xl">Describe it. Find it. Use it.</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-300">Open the Visual Finder, type the job in plain words, and start with a tool that actually exists.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="/visual-finder" onClick={(event) => { event.preventDefault(); navigate('/visual-finder'); }} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-50">Open Visual Finder <ArrowRight className="h-4 w-4" /></a>
-            <a href="/tools" onClick={(event) => { event.preventDefault(); navigate('/tools'); }} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-5 py-3 text-xs font-bold text-white transition hover:bg-white/10"><Search className="h-4 w-4" /> Browse the directory</a>
-          </div>
-          <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[9px] font-semibold uppercase tracking-[.16em] text-slate-400">
-            <span className="inline-flex items-center gap-1"><Check className="h-3 w-3" /> Free tools</span>
-            <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> No account needed</span>
-            <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" /> Real registry only</span>
-          </div>
+        <div className="atlas-faq-list">
+          <FaqAccordion items={HOMEPAGE_FAQS} />
         </div>
       </section>
     </div>

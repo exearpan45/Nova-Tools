@@ -1,21 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Download, FileText, Plus, Trash2, RotateCw, Check, ArrowUp, ArrowDown,
+  Upload, Download, FileText, Plus, Trash2, RotateCw, Check, ArrowUp, ArrowDown,
   Scissors, FileArchive, HardDrive, Fingerprint, FileSearch, RefreshCw
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/clipboard';
 import { parsePdfPageRanges } from '../utils/pdfPageRanges';
 import { buildSplitGroups } from '../utils/pdfSplitPlan';
 import { moveArrayItem } from '../utils/moveArrayItem';
-import { PdfCompressorTool } from '../components/PdfCompressorTool';
-import { FileDropzone } from '../components/FileDropzone';
-import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
+import { chooseCompressedPdf, getPdfTargetBytes } from '../utils/pdfCompression';
+import { PdfCompressorPro } from './PdfCompressorPro';
 
 interface PdfProps {
   toolSlug: string;
 }
 
-const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
+const LegacyPdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
   // Common states
   const [files, setFiles] = useState<File[]>([]);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -25,7 +24,7 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
   const [resultFileName, setResultFileName] = useState<string>('output.pdf');
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [progressMsg, setProgressMsg] = useState<string>('');
 
   // Split results: separate files when the splitter runs in separate mode.
   const [splitResults, setSplitResults] = useState<{ name: string; url: string; pages: number }[]>([]);
@@ -38,6 +37,9 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
   const [pageRange, setPageRange] = useState<string>('1');
   const [totalPages, setTotalPages] = useState<number>(1);
   const [rotationAngle, setRotationAngle] = useState<number>(90);
+  const [targetSizeValue, setTargetSizeValue] = useState<number>(1);
+  const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('MB');
+  const [rasterizeForCompression, setRasterizeForCompression] = useState<boolean>(false);
 
   // Metadata states
   const [pdfMeta, setPdfMeta] = useState<{ title?: string; author?: string; subject?: string; creator?: string }>({});
@@ -50,6 +52,8 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
   const [renamePrefix, setRenamePrefix] = useState<string>('nova_');
   const [renameSuffix, setRenameSuffix] = useState<string>('');
   const [renameCase, setRenameCase] = useState<'none' | 'lower' | 'upper'>('none');
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   /** Publish one prepared PDF and free the previous preview URL. */
   const publishResult = (bytes: Uint8Array, fileName: string) => {
@@ -88,7 +92,8 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
   useEffect(() => () => { imagePreviewUrls.forEach((url) => URL.revokeObjectURL(url)); }, [imagePreviewUrls]);
 
-  const handleFileChange = async (selected: File[]) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files || []);
     if (selected.length === 0) return;
     if (toolSlug === 'jpg-to-pdf') {
       const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
@@ -99,12 +104,13 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
       });
       if (unsupported) {
         setErrorMsg('Please select JPG, PNG, WebP, GIF, BMP, or AVIF images. Animated GIFs are converted using their first frame.');
+        e.target.value = '';
         return;
       }
     }
     setErrorMsg(null);
     setStatusMessage('');
-    setOpProgress(null);
+    setProgressMsg('');
     clearSplitResults();
     setSourcePdfUrl((previous) => {
       if (previous) URL.revokeObjectURL(previous);
@@ -175,10 +181,8 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
 
   const calculateHashes = async (file: File) => {
     setIsProcessing(true);
-    setOpProgress({ stage: 'Reading file bytes', percent: null, detail: file.name });
     try {
       const buffer = await file.arrayBuffer();
-      setOpProgress({ stage: 'Computing SHA checksums', percent: 35, detail: 'SHA-256, SHA-384 and SHA-1' });
       const sha256Buffer = await crypto.subtle.digest('SHA-256', buffer);
       const sha1Buffer = await crypto.subtle.digest('SHA-1', buffer);
       const sha384Buffer = await crypto.subtle.digest('SHA-384', buffer);
@@ -193,21 +197,83 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
         sha1: toHex(sha1Buffer),
         sha384: toHex(sha384Buffer),
       });
-      setOpProgress({ stage: 'Checksums ready', percent: 100, detail: file.name });
     } catch (err: any) {
       setErrorMsg('Failed to compute cryptographic hashes.');
-      setOpProgress({ stage: 'Hashing failed', percent: null, detail: 'The browser could not read this file.' });
     } finally {
       setIsProcessing(false);
-      setOpProgress(null);
     }
+  };
+
+  const createRasterizedPdf = async (file: File, targetBytes: number) => {
+    // PDF.js touches browser rendering globals during module initialization. Load it only
+    // after a user explicitly chooses rasterized compression, never during SSR/prerender.
+    const [pdfjsLib, workerAsset] = await Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerAsset.default;
+    const sourceBytes = new Uint8Array(await file.arrayBuffer());
+    const loadingTask = pdfjsLib.getDocument({ data: sourceBytes });
+    const sourcePdf = await loadingTask.promise;
+    if (sourcePdf.numPages > 80) {
+      await sourcePdf.destroy();
+      throw new Error('For browser memory safety, rasterized target-size compression currently supports up to 80 pages per PDF. Use preserve-text mode for larger files.');
+    }
+
+    const attempts = [
+      { scale: 1, quality: 0.82 },
+      { scale: 0.85, quality: 0.72 },
+      { scale: 0.7, quality: 0.62 },
+      { scale: 0.55, quality: 0.52 },
+      { scale: 0.4, quality: 0.42 },
+      { scale: 0.3, quality: 0.32 },
+    ];
+    let bestBytes: Uint8Array | null = null;
+
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      for (const attempt of attempts) {
+        const outputPdf = await PDFDocument.create();
+        for (let pageNumber = 1; pageNumber <= sourcePdf.numPages; pageNumber += 1) {
+          const sourcePage = await sourcePdf.getPage(pageNumber);
+          const viewport = sourcePage.getViewport({ scale: attempt.scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.ceil(viewport.width));
+          canvas.height = Math.max(1, Math.ceil(viewport.height));
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Your browser could not create a canvas for PDF compression.');
+          await sourcePage.render({ canvasContext: context, viewport }).promise;
+          const jpegBlob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not encode a PDF page image.')), 'image/jpeg', attempt.quality);
+          });
+          const jpegBytes = await jpegBlob.arrayBuffer();
+          const embedded = await outputPdf.embedJpg(jpegBytes);
+          const page = outputPdf.addPage([viewport.width / attempt.scale, viewport.height / attempt.scale]);
+          page.drawImage(embedded, { x: 0, y: 0, width: viewport.width / attempt.scale, height: viewport.height / attempt.scale });
+          canvas.width = 0;
+          canvas.height = 0;
+          sourcePage.cleanup();
+        }
+
+        const bytes = await outputPdf.save({ useObjectStreams: true });
+        if (!bestBytes || bytes.byteLength < bestBytes.byteLength) bestBytes = bytes;
+        if (bytes.byteLength <= targetBytes) {
+          bestBytes = bytes;
+          break;
+        }
+      }
+    } finally {
+      await sourcePdf.destroy();
+    }
+
+    if (!bestBytes) throw new Error('Could not compress this PDF. Please try another file.');
+    return { bytes: bestBytes, targetReached: bestBytes.byteLength <= targetBytes };
   };
 
   const executePdfOperation = async () => {
     if (files.length === 0) return;
     setIsProcessing(true);
     setErrorMsg(null);
-    setOpProgress({ stage: 'Preparing PDF operation', percent: null, detail: files.length === 1 ? files[0].name : `${files.length} files selected` });
 
     try {
       const { PDFDocument, RotationTypes } = await import('pdf-lib');
@@ -215,48 +281,22 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
         if (files.length < 2) throw new Error('Select at least two PDF files to merge.');
         const mergedDoc = await PDFDocument.create();
         let mergedPages = 0;
-        for (let index = 0; index < files.length; index += 1) {
-          const file = files[index];
-          setOpProgress({
-            stage: 'Merging PDFs',
-            percent: Math.min(95, Math.round((index / files.length) * 90)),
-            detail: `Reading ${file.name}`,
-            fileName: file.name,
-            fileIndex: index + 1,
-            fileTotal: files.length,
-          });
+        for (const file of files) {
           const buffer = new Uint8Array(await file.arrayBuffer());
           const doc = await PDFDocument.load(buffer);
           if (doc.getPageCount() === 0) throw new Error(`${file.name} has no pages, so it cannot be merged.`);
-          setOpProgress({
-            stage: 'Merging PDFs',
-            percent: Math.min(95, Math.round(((index + 0.5) / files.length) * 90)),
-            detail: `Adding pages ${mergedPages + 1}–${mergedPages + doc.getPageCount()} from ${file.name}`,
-            fileName: file.name,
-            fileIndex: index + 1,
-            fileTotal: files.length,
-          });
+          setProgressMsg(`Adding ${file.name} (${mergedPages + 1}–${mergedPages + doc.getPageCount()} pages)…`);
           const pageIndices = doc.getPageIndices();
           const copiedPages = await mergedDoc.copyPages(doc, pageIndices);
           copiedPages.forEach((page) => mergedDoc.addPage(page));
           mergedPages += copiedPages.length;
         }
-        setOpProgress({ stage: 'Building merged PDF', percent: 96, detail: `${mergedPages} pages` });
         const pdfBytes = await mergedDoc.save();
         publishResult(pdfBytes, 'merged-document.pdf');
         setStatusMessage(`Merged ${files.length} files into one PDF with ${mergedPages} pages. Check the order in the preview, then download.`);
       } else if (toolSlug === 'jpg-to-pdf') {
         const pdfDoc = await PDFDocument.create();
-        for (let index = 0; index < files.length; index += 1) {
-          const file = files[index];
-          setOpProgress({
-            stage: 'Converting images to PDF',
-            percent: Math.min(95, Math.round((index / files.length) * 95)),
-            detail: `Adding ${file.name}`,
-            fileName: file.name,
-            fileIndex: index + 1,
-            fileTotal: files.length,
-          });
+        for (const file of files) {
           const buffer = await file.arrayBuffer();
           let img;
           // Extensions are case-insensitive; browsers may provide empty MIME types.
@@ -310,7 +350,6 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
         publishResult(bytes, 'converted-images.pdf');
         setStatusMessage(`Converted ${files.length} images into a ${pdfDoc.getPageCount()}-page PDF. Each page uses the image's own size and quality.`);
       } else if (toolSlug === 'pdf-page-rotator') {
-        setOpProgress({ stage: 'Rotating selected pages', percent: null, detail: files[0].name });
         const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
         const pages = doc.getPages();
@@ -323,7 +362,6 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
         publishResult(bytes, 'rotated-document.pdf');
         setStatusMessage(`Rotated ${selectedPages.length} of ${pages.length} page(s) by ${rotationAngle}°. Other pages are unchanged.`);
       } else if (toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') {
-        setOpProgress({ stage: 'Reading PDF pages', percent: null, detail: files[0].name });
         const buffer = new Uint8Array(await files[0].arrayBuffer());
         const sourceDoc = await PDFDocument.load(buffer);
         const separate = toolSlug === 'pdf-splitter' && splitSeparate;
@@ -334,16 +372,7 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
         clearSplitResults();
 
         const produced: { name: string; url: string; pages: number }[] = [];
-        for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
-          const group = groups[groupIndex];
-          setOpProgress({
-            stage: 'Building output PDFs',
-            percent: Math.min(95, Math.round((groupIndex / Math.max(1, groups.length)) * 95)),
-            detail: `Creating ${group.name} (${group.indices.length} page${group.indices.length === 1 ? '' : 's'})`,
-            fileName: group.name,
-            fileIndex: groupIndex + 1,
-            fileTotal: groups.length,
-          });
+        for (const group of groups) {
           const targetDoc = await PDFDocument.create();
           const copied = await targetDoc.copyPages(sourceDoc, group.indices);
           copied.forEach((page) => targetDoc.addPage(page));
@@ -365,8 +394,40 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
           setSplitResults([]);
           setStatusMessage(`${toolSlug === 'pdf-splitter' ? 'Split' : 'Extracted'} ${produced[0].pages} page(s) into one PDF. Check the preview, then download.`);
         }
+      } else if (toolSlug === 'pdf-compressor') {
+        const targetBytes = getPdfTargetBytes(targetSizeValue, targetSizeUnit);
+        if (targetBytes === null) throw new Error('Enter a valid target PDF size greater than zero.');
+        const originalBytes = new Uint8Array(await files[0].arrayBuffer());
+        let bytes: Uint8Array;
+        let targetReached = false;
+        let keptOriginal = false;
+        if (rasterizeForCompression) {
+          const compressed = await createRasterizedPdf(files[0], targetBytes);
+          const choice = chooseCompressedPdf(originalBytes, compressed.bytes, targetBytes);
+          bytes = choice.bytes;
+          targetReached = choice.targetReached;
+          keptOriginal = choice.keptOriginal;
+        } else {
+          const doc = await PDFDocument.load(originalBytes);
+          // Preserve selectable text and vector content in the default safe mode.
+          const candidate = await doc.save({ useObjectStreams: true });
+          // Never hand back a larger file and call it compression.
+          const choice = chooseCompressedPdf(originalBytes, candidate, targetBytes);
+          bytes = choice.bytes;
+          targetReached = choice.targetReached;
+          keptOriginal = choice.keptOriginal;
+        }
+        publishResult(bytes, 'compressed-document.pdf');
+        const reduction = files[0].size > 0 ? Math.round((1 - bytes.byteLength / files[0].size) * 100) : 0;
+        const sizeNote = `Original ${formatBytes(files[0].size)} → ${formatBytes(bytes.byteLength)} (${reduction >= 0 ? reduction + '% smaller' : Math.abs(reduction) + '% larger'}).`;
+        if (keptOriginal) {
+          setStatusMessage(`${sizeNote} This PDF is already well optimised, so NOVA kept your original file instead of making it bigger. ${rasterizeForCompression ? '' : 'Turn on rasterized compression to shrink scanned pages, but text will no longer be selectable.'}`);
+        } else if (targetReached) {
+          setStatusMessage(`Target reached. ${sizeNote} ${rasterizeForCompression ? 'Pages were rasterized, so text is no longer selectable.' : 'Text and vector content were preserved.'}`);
+        } else {
+          setStatusMessage(`Smallest result found. ${sizeNote} ${rasterizeForCompression ? 'Even the lowest tested page quality did not reach the target.' : 'Try rasterized compression for image-heavy PDFs; this turns each page into an image and removes selectable text.'}`);
+        }
       } else if (toolSlug === 'pdf-page-deleter') {
-        setOpProgress({ stage: 'Removing selected pages', percent: null, detail: files[0].name });
         const buffer = new Uint8Array(await files[0].arrayBuffer());
         const doc = await PDFDocument.load(buffer);
         const pageCount = doc.getPageCount();
@@ -386,7 +447,7 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
       setErrorMsg(err.message || 'Error processing document. Ensure file is not password-protected.');
     } finally {
       setIsProcessing(false);
-      setOpProgress(null);
+      setProgressMsg('');
     }
   };
 
@@ -397,6 +458,7 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
     'pdf-page-deleter': 'Remove selected pages',
     'pdf-page-rotator': 'Rotate pages',
     'jpg-to-pdf': 'Convert images to PDF',
+    'pdf-compressor': 'Compress PDF',
   };
 
   const formatBytes = (bytes: number) => {
@@ -409,38 +471,51 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
 
   return (
     <div className="space-y-6" aria-busy={isProcessing || undefined} data-pdf-workspace="true">
-      <FileDropzone
-        inputId="pdf-tool-file"
-        label={
-          toolSlug === 'pdf-merger'
-            ? (files.length > 0 ? 'Replace PDFs to merge' : 'Select multiple PDF documents to merge')
-            : toolSlug === 'jpg-to-pdf'
-            ? (files.length > 0 ? 'Replace images' : 'Select JPG/PNG images to convert to PDF')
-            : (files.length > 0 ? 'Replace file' : 'Choose a PDF or drop it here')
-        }
-        hint={
-          toolSlug === 'pdf-merger'
-            ? 'Select two or more PDF files. You can change their order below.'
-            : toolSlug === 'jpg-to-pdf'
-            ? 'JPG, PNG, WebP, GIF, BMP or AVIF. Animated GIFs use their first frame.'
-            : toolSlug.includes('file-')
-            ? 'Any file type up to 100 MB. The file stays on your device.'
-            : 'One PDF up to 100 MB. Processing happens locally in your browser.'
-        }
-        accept={
-          toolSlug.includes('jpg-to-pdf')
-            ? 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif'
-            : toolSlug.includes('file-')
-            ? '*/*'
-            : 'application/pdf,.pdf'
-        }
-        multiple={toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf'}
-        maxSizeBytes={100 * 1024 * 1024}
-        compact={files.length > 0}
-        disabled={isProcessing}
-        onFiles={(selected) => { void handleFileChange(selected); }}
-      />
-      {files.length > 0 && (
+      {/* Upload Zone */}
+      {files.length === 0 ? (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Choose a file or drop it here"
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className="nova-dropzone group relative flex flex-col items-center justify-center p-10 md:p-14 border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-rose-500 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 cursor-pointer transition-all duration-200"
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            aria-label="Choose file"
+            multiple={toolSlug === 'pdf-merger' || toolSlug === 'jpg-to-pdf'}
+            accept={
+              toolSlug.includes('jpg-to-pdf')
+                ? 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif'
+                : toolSlug.includes('file-')
+                ? '*/*'
+                : 'application/pdf'
+            }
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <div className="w-16 h-16 rounded-2xl bg-rose-500/10 dark:bg-rose-500/15 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4 group-hover:scale-110 transition-transform">
+            <Upload className="w-8 h-8" />
+          </div>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">
+            {toolSlug === 'pdf-merger'
+              ? 'Select multiple PDF documents to merge'
+              : toolSlug === 'jpg-to-pdf'
+              ? 'Select JPG/PNG images to convert to PDF'
+              : 'Choose a file to process'}
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center max-w-sm">
+            Zero upload delay. Everything processes locally in your browser memory.
+          </p>
+        </div>
+      ) : (
         <div className="space-y-6">
           {/* File Roster */}
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40">
@@ -452,6 +527,8 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
                 type="button"
                 onClick={() => {
                   setFiles([]);
+                  // Reset the native picker so the same image can be selected again.
+                  if (fileInputRef.current) fileInputRef.current.value = '';
                   setErrorMsg(null);
                   setStatusMessage('');
                   setResultUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return null; });
@@ -460,7 +537,7 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
                   setFileHashes(null);
                   setFileDetails(null);
                   setFilePageCounts([]);
-                  setOpProgress(null);
+                  setProgressMsg('');
                   clearSplitResults();
                 }}
                 className="text-xs text-rose-600 dark:text-rose-400 hover:underline"
@@ -543,6 +620,22 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
           )}
 
           {/* Operation Controls */}
+          {toolSlug === 'pdf-compressor' && (
+            <div className="p-5 rounded-xl border border-rose-500/20 bg-rose-500/5 space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Target PDF size</label>
+              <div className="flex flex-wrap items-center gap-2">
+                <input aria-label="Target PDF size" type="number" min="1" max={targetSizeUnit === 'MB' ? 500 : 512000} value={targetSizeValue} onChange={(e) => setTargetSizeValue(Math.max(1, Number(e.target.value) || 1))} className="w-28 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                <select aria-label="Target PDF size unit" value={targetSizeUnit} onChange={(e) => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  <option value="KB">KB</option><option value="MB">MB</option>
+                </select>
+              </div>
+              <label className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-200">
+                <input type="checkbox" checked={rasterizeForCompression} onChange={(e) => setRasterizeForCompression(e.target.checked)} className="mt-0.5 rounded accent-rose-500" />
+                <span><strong>Rasterize pages for stronger compression</strong><br /><span className="text-slate-500 dark:text-slate-400">Can reduce scanned/photo PDFs much more. It converts each page into an image, so text will no longer be selectable/searchable. Up to 80 pages per file.</span></span>
+              </label>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Preserve-text mode is safer but may not hit the target. Rasterized mode tries multiple image quality/resolution levels and reports the actual output size.</p>
+            </div>
+          )}
           {(toolSlug === 'pdf-splitter' || toolSlug === 'pdf-page-extractor') && (
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 space-y-3">
               <div className="flex justify-between items-center">
@@ -653,6 +746,10 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
                 )}
               </button>
 
+              {progressMsg && (
+                <span role="status" className="text-xs text-slate-600 dark:text-slate-300">{progressMsg}</span>
+              )}
+
               {resultUrl && (
                 <a
                   href={resultUrl}
@@ -664,15 +761,6 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
               )}
             </div>
           ) : null}
-
-          {isProcessing && (
-            <ProcessingProgress
-              data={opProgress || { stage: toolSlug.startsWith('file-') ? 'Inspecting file' : 'Working on PDF', percent: null }}
-              status="running"
-              title={toolSlug.startsWith('file-') ? 'Inspecting file' : 'Processing PDF'}
-              delayMs={200}
-            />
-          )}
 
           {resultUrl && (
             <section className="space-y-3" aria-label="Generated PDF preview">
@@ -793,5 +881,8 @@ const PdfToolsLegacy: React.FC<PdfProps> = ({ toolSlug }) => {
   );
 };
 
-export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) =>
-  toolSlug ==="pdf-compressor" ? <PdfCompressorTool /> : <PdfToolsLegacy toolSlug={toolSlug} />;
+/** PDF Compressor routes to the dedicated 2.0 workbench; every other PDF tool keeps its existing implementation. */
+export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
+  if (toolSlug === "pdf-compressor") return <PdfCompressorPro />;
+  return <LegacyPdfTools toolSlug={toolSlug} />;
+};

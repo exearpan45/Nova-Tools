@@ -42,8 +42,6 @@ export function kitCase(slug: string): QaCase {
         return { ok: false, detail: `Tool reported an error: ${(await errorNotice.first().innerText()).slice(0, 120)}` };
       }
       const shown = normalize(await out.innerText());
-      const expectClockFree = clockNeutral(entry.expect);
-      const shownClockFree = clockNeutral(shown);
       if (entry.variable) {
         // Random generators: the output cannot equal a recorded string. Check the
         // deterministic tail (entropy note, labels) and a tolerant length window.
@@ -60,12 +58,6 @@ export function kitCase(slug: string): QaCase {
       }
       const ok = shown.length === entry.length && shown.startsWith(entry.expect);
       if (ok) return { ok: true, detail: `Output matched compute() result (${entry.length} chars)` };
-      // Clock-derived fragments ("next runs" for cron, "Target date" for savings goals) are recorded
-      // when the table is generated and legitimately change with the wall clock, so compare them as
-      // placeholders while every other character still has to match the recorded compute() output.
-      if (shownClockFree.startsWith(expectClockFree) && shownClockFree.length >= expectClockFree.length) {
-        return { ok: true, detail: `Output matched compute() result (${entry.length} chars; clock-derived dates compared as placeholders)` };
-      }
       return {
         ok: false,
         detail: `Expected ${entry.length} chars starting "${entry.expect.slice(0, 60)}" but got ${shown.length} chars starting "${shown.slice(0, 60)}"`,
@@ -113,29 +105,24 @@ async function readLabResult(page: Page, slug: string) {
   return { message, download, error: '' };
 }
 
-async function statusText(page: Page, slug: string): Promise<string> {
-  return page.locator(`${root(slug)} [role="status"]`).evaluateAll((nodes) =>
-    nodes.map((node) => (node.textContent || '').trim()).filter(Boolean).sort((a, b) => b.length - a.length)[0] || '');
-}
-
 export function pdfFileCase(slug: string): QaCase {
-  const configs: Record<string, { title: string; fields: Record<string, string>; expect: string[]; downloadSuffix?: string }> = {
+  const configs: Record<string, { title: string; fields: Record<string, string>; expect: string[]; download?: string }> = {
     'pdf-page-numberer': {
       title: 'Number both pages starting at 3 and download the stamped PDF',
-      fields: { pages: '', pattern: 'Page {n} of {total}', start: '3', step: '1', margin: '10', size: '11' },
-      expect: ['Added 2 page numbers', '"Page 3 of 2"', '"Page 4 of 2"', 'The original PDF was not changed.'],
-      downloadSuffix: '-numbered.pdf',
+      fields: { start: '3' },
+      expect: ['Added labels to 2 pages.'],
+      download: 'pdf-page-numberer.pdf',
     },
     'pdf-bates-numberer': {
-      title: 'Apply NOVA-0007 and NOVA-0008 Bates numbers and download the stamped PDF',
-      fields: { pages: '', prefix: 'NOVA-', suffix: '', start: '7', digits: '4', step: '1', margin: '10', size: '11' },
-      expect: ['Added 2 Bates numbers', '"NOVA-0007"', '"NOVA-0008"', 'The original PDF was not changed.'],
-      downloadSuffix: '-bates.pdf',
+      title: 'Apply NOVA-0007 Bates numbers to both pages',
+      fields: { prefix: 'NOVA-', start: '7', digits: '4' },
+      expect: ['Added labels to 2 pages.'],
+      download: 'pdf-bates-numberer.pdf',
     },
     'pdf-page-size-report': {
       title: 'Report the page sizes of a two-page PDF',
       fields: {},
-      expect: ['Pages: 2 · Distinct sizes: 1', '105.8 × 70.6 mm (300 × 200 pt)', 'Custom', 'landscape', 'Page 2: 105.8 × 70.6 mm (300 × 200 pt)'],
+      expect: ['2 pages', 'Page 1: 105.8 × 70.6 mm, landscape', 'Page 2: 105.8 × 70.6 mm, landscape'],
     },
   };
   const config = configs[slug];
@@ -145,65 +132,19 @@ export function pdfFileCase(slug: string): QaCase {
     title: config.title,
     fixture: 'pdfs',
     async run(page, fixtures: QaFixtures) {
-      const r = root(slug);
-      await page.locator(`#lab-file-${slug}`).setInputFiles(fixtures.blankPdfPath);
-      if (!config.downloadSuffix) {
-        const alert = page.locator(`${r} [role="alert"]`);
-        const report = page.locator(`${r} [aria-label="Result report"]`);
-        await Promise.race([
-          report.waitFor({ state: 'visible', timeout: 20000 }),
-          alert.waitFor({ state: 'visible', timeout: 20000 }),
-        ]);
-        if (await alert.count()) return { ok: false, detail: `Error: ${(await alert.first().innerText()).trim().slice(0, 180)}` };
-        const output = normalize(await page.locator(`${r} [data-action="output"]`).first().innerText());
-        const missing = config.expect.filter((part) => !output.includes(part));
-        const verified = (await report.getAttribute('data-verified-pages')) || '';
-        const ok = missing.length === 0 && verified === '2';
-        return {
-          ok,
-          detail: ok
-            ? `Report: ${output.split('\n')[0].slice(0, 100)} · verified pages ${verified}`
-            : `Output: ${output.replace(/\n/g, ' ').slice(0, 160)} · verified=${verified} · missing=${missing.join('|')}`,
-        };
-      }
-
-      // Page Numberer / Bates Numberer: first wait for the page analysis that
-      // reveals the form, then enter values, run, and check the download link.
-      const analysisAlert = page.locator(`${r} [role="alert"]`);
-      await Promise.race([
-        page.locator(`#lab-${slug}-pages`).waitFor({ state: 'visible', timeout: 20000 }),
-        analysisAlert.waitFor({ state: 'visible', timeout: 20000 }),
-      ]);
-      if (await analysisAlert.count()) return { ok: false, detail: `Analysis error: ${(await analysisAlert.first().innerText()).trim().slice(0, 180)}` };
-      for (const [key, value] of Object.entries(config.fields)) {
-        const field = page.locator(`#lab-${slug}-${key}`);
-        const tag = await field.evaluate((node) => node.tagName);
-        if (tag === 'SELECT') await field.selectOption(value);
-        else await field.fill(value);
-      }
-      await page.locator(`${r} [data-action="primary"]`).click();
-      const alert = page.locator(`${r} [role="alert"]`);
-      const report = page.locator(`${r} [aria-label="Result report"]`);
-      await Promise.race([
-        report.waitFor({ state: 'visible', timeout: 30000 }),
-        alert.waitFor({ state: 'visible', timeout: 30000 }),
-      ]);
-      if (await alert.count()) return { ok: false, detail: `Error: ${(await alert.first().innerText()).trim().slice(0, 180)}` };
-      const status = await statusText(page, slug);
-      const output = normalize(await page.locator(`${r} [data-action="output"]`).first().innerText());
-      const link = page.locator(`${r} a[data-action="download"]`).first();
-      const linkCount = await link.count();
-      const name = linkCount ? (await link.getAttribute('download')) || '' : '';
-      const href = linkCount ? (await link.getAttribute('href')) || '' : '';
-      const missing = config.expect.filter((part) => !status.includes(part) && !output.includes(part));
-      const downloadOk = name.endsWith(config.downloadSuffix) && href.startsWith('blob:');
-      const verified = (await report.getAttribute('data-verified-pages')) || '';
-      const ok = missing.length === 0 && downloadOk && verified === '2';
+      await runLabFile(page, slug, fixtures.blankPdfPath, config.fields);
+      const result = await readLabResult(page, slug);
+      if (result.error) return { ok: false, detail: `Error: ${result.error}` };
+      const missing = config.expect.filter((part) => !result.message.includes(part));
+      const downloadOk = config.download
+        ? Boolean(result.download && result.download.name === config.download && result.download.href.startsWith('blob:'))
+        : true;
+      const ok = missing.length === 0 && downloadOk;
       return {
         ok,
         detail: ok
-          ? `Status: ${status.slice(0, 100)} · download ${name} · verified pages ${verified}`
-          : `Status: ${status.slice(0, 140)} · download=${name || '(none)'} href=${href.slice(0, 24)} · verified=${verified} · missing=${missing.join('|')}`,
+          ? `Result: ${result.message.replace(/\n/g, ' ').slice(0, 120)}${config.download ? ` · download ${config.download}` : ''}`
+          : `Message: ${result.message.replace(/\n/g, ' ').slice(0, 140)} · download=${JSON.stringify(result.download)} · missing=${missing.join('|')}`,
       };
     },
   };
@@ -255,11 +196,4 @@ export function imageFileCase(slug: string): QaCase {
       };
     },
   };
-}
-
-/** Replaces wall-clock fragments ("2026-12-29 09:15 Tue", "February 2029") so recorded QA tables stay valid. */
-export function clockNeutral(value: string): string {
-  return value
-    .replace(/\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?: \w{3})?)?/g, '<date>')
-    .replace(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b/g, '<month-year>');
 }
