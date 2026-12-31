@@ -6,6 +6,7 @@ import { useAuth } from './AuthContext';
 export const AuthButtons: React.FC = () => {
   const { user, loading, openAuth, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -23,6 +24,21 @@ export const AuthButtons: React.FC = () => {
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+
+  const handleSignOut = async () => {
+    setSignOutError('');
+    try {
+      await signOut();
+      setOpen(false);
+    } catch {
+      setSignOutError('Could not log out. Check your connection and try again.');
+    }
+  };
+
+  // Avoid briefly showing signed-out actions while Firebase restores a saved session.
+  if (loading) {
+    return <div className="nova-auth-session-loading" role="status" aria-label="Restoring account session"><span aria-hidden="true" /></div>;
+  }
 
   if (user) {
     const label = user.displayName || user.email || 'Account';
@@ -42,8 +58,10 @@ export const AuthButtons: React.FC = () => {
             <div className="nova-auth-menu-id">
               <strong>{user.displayName || 'NOVA user'}</strong>
               <small>{user.email}</small>
+              <small className="nova-auth-session-note"><span aria-hidden="true" /> Signed in · session saved in this browser</small>
             </div>
-            <button type="button" role="menuitem" className="atlas-menu-item" onClick={() => { setOpen(false); void signOut(); }}>
+            {signOutError && <p className="nova-auth-session-error" role="alert">{signOutError}</p>}
+            <button type="button" role="menuitem" className="atlas-menu-item" onClick={() => { void handleSignOut(); }}>
               <span><LogOut className="h-4 w-4" aria-hidden="true" /> Log out</span>
             </button>
           </div>
@@ -53,7 +71,7 @@ export const AuthButtons: React.FC = () => {
   }
 
   return (
-    <div className="nova-auth-actions" aria-busy={loading || undefined}>
+    <div className="nova-auth-actions">
       <button type="button" className="nova-auth-login" onClick={() => openAuth('login')}>
         <LogIn className="h-4 w-4" aria-hidden="true" />
         <span>Log in</span>

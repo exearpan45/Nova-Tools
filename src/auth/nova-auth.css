@@ -126,3 +126,18 @@ html body .nova-auth-backdrop .nova-auth-card .nova-auth-field > div > input:is(
   .nova-auth-field input { font-size: 16px !important; }
 }
 @keyframes nova-auth-sheet { from { transform: translateY(100%); } to { transform: none; } }
+
+
+/* Persistent account-session status and restoration state */
+.nova-auth-session-loading {
+  display: inline-grid; place-items: center; width: 76px; height: 36px;
+  border: 1px solid var(--atlas-line-strong, rgba(198,213,255,.22)); border-radius: 999px;
+}
+.nova-auth-session-loading span {
+  width: 15px; height: 15px; border: 2px solid var(--atlas-line-strong, rgba(198,213,255,.22));
+  border-top-color: var(--atlas-accent, #6079ff); border-radius: 50%; animation: nova-auth-rot .8s linear infinite;
+}
+.nova-auth-session-note { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.nova-auth-session-note span { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #2fb574; }
+.nova-auth-session-error { margin: 6px 12px; color: #ff8585; font-size: 12px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .nova-auth-session-loading span { animation: none; } }
