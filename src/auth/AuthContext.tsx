@@ -26,6 +26,16 @@ export interface AuthDeviceSession {
 }
 
 let fallbackSessionId = '';
+function rotateAuthSessionId(): string {
+  if (typeof window === 'undefined') return '';
+  const next = window.crypto.randomUUID();
+  try {
+    window.localStorage.setItem('nova.auth.session.v1', next);
+  } catch {
+    fallbackSessionId = next;
+  }
+  return next;
+}
 function getAuthSessionId(): string {
   if (typeof window === 'undefined') return '';
   try {
@@ -189,6 +199,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signUpWithEmail = useCallback(
     async (name: string, email: string, password: string) => {
       const { mod, auth } = await init();
+      rotateAuthSessionId();
       const cred = await mod.createUserWithEmailAndPassword(auth, email.trim(), password);
       const displayName = name.trim();
       if (displayName) await mod.updateProfile(cred.user, { displayName });
@@ -202,6 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
       const { mod, auth } = await init();
+      rotateAuthSessionId();
       await mod.signInWithEmailAndPassword(auth, email.trim(), password);
     },
     [init],
@@ -209,6 +221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInWithGoogle = useCallback(async () => {
     const { mod, auth } = await init();
+    rotateAuthSessionId();
     const provider = new mod.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await mod.signInWithPopup(auth, provider);
