@@ -99,12 +99,23 @@ function prefetchRouteForLink(anchor: HTMLAnchorElement): void {
 }
 
 const RouteLoadingFallback: React.FC = () => (
-  <div className="flex min-h-[42vh] items-center justify-center" role="status" aria-live="polite" data-route-loading="true">
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200/70 bg-white/80 px-6 py-7 text-center shadow-sm dark:border-slate-800/80 dark:bg-slate-900/60">
-      <span className="h-9 w-9 animate-spin rounded-full border-2 border-violet-500/20 border-t-violet-500" aria-hidden="true" />
-      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Opening NOVA workspace…</span>
+  <section className="nova-page-skeleton mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8" role="status" aria-live="polite" aria-label="Loading page" data-route-loading="true">
+    <div className="nova-skeleton-block mb-6 h-4 w-32 rounded-full" />
+    <div className="nova-skeleton-block mb-3 h-9 w-2/3 max-w-xl rounded-xl" />
+    <div className="nova-skeleton-block mb-8 h-4 w-full max-w-2xl rounded-lg" />
+    <div className="nova-skeleton-block mb-8 h-36 w-full rounded-3xl sm:h-44" />
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="rounded-2xl border border-slate-200/70 bg-white/70 p-4 dark:border-slate-800/80 dark:bg-slate-900/50">
+          <div className="nova-skeleton-block mb-4 h-10 w-10 rounded-xl" />
+          <div className="nova-skeleton-block mb-3 h-4 w-3/5 rounded-lg" />
+          <div className="nova-skeleton-block mb-2 h-3 w-full rounded-md" />
+          <div className="nova-skeleton-block h-3 w-4/5 rounded-md" />
+        </div>
+      ))}
     </div>
-  </div>
+    <span className="sr-only">Loading NOVA page content…</span>
+  </section>
 );
 
 const AppContent: React.FC = () => {

@@ -422,136 +422,82 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
 
   return (
     <div
-      className="nova-feedback-backdrop fixed inset-0 z-[200] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      className="nova-feedback-backdrop fixed inset-0 z-[200] flex items-end justify-center overflow-y-auto bg-slate-950/75 p-3 backdrop-blur-xl sm:items-center sm:p-5"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) close();
+        if (event.target === event.currentTarget && !busy) close();
       }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="nova-feedback-title"
-        className="nova-feedback-dialog w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#0D1322] text-slate-100 shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400">NOVA Feedback</p>
-            <h2 id="nova-feedback-title" className="mt-1 text-lg font-semibold leading-tight">{title}</h2>
-            <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="nova-feedback-title" className="nova-feedback-dialog relative my-auto w-full max-w-lg overflow-hidden rounded-[28px] border border-white/10 bg-[#0A1020] text-slate-100 shadow-[0_30px_100px_-30px_rgba(0,0,0,.85)]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-br from-violet-600/20 via-cyan-500/10 to-transparent" />
+        <div className="relative flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-5 sm:px-7">
+          <div className="min-w-0">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,.8)]" />
+              NOVA Experience
+            </div>
+            <h2 id="nova-feedback-title" className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h2>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-400">{subtitle}</p>
           </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={close}
-            aria-label="Close feedback"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-          >
+          <button ref={closeRef} type="button" onClick={close} disabled={busy} aria-label="Close feedback" className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] p-2 text-slate-400 transition hover:border-white/20 hover:bg-white/10 hover:text-white disabled:opacity-40">
             <X className="h-4 w-4" />
           </button>
         </div>
-
         {done ? (
-          <div className="px-5 py-10 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
-            <p className="mt-3 text-sm font-semibold">Thank you for your feedback.</p>
-            <p className="mt-1 text-xs text-slate-400">It is now in the NOVA review queue.</p>
+          <div className="relative px-6 py-12 text-center sm:px-8">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10"><CheckCircle2 className="h-8 w-8 text-emerald-300" /></div>
+            <p className="mt-5 text-lg font-bold text-white">Thanks for helping NOVA grow.</p>
+            <p className="mt-2 text-sm text-slate-400">Your feedback has been received successfully.</p>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-4 px-5 py-5">
-            <div>
-              <p className="mb-2 text-xs font-semibold text-slate-300">
-                {modal === 'tool' ? 'Your rating' : 'How helpful was this page?'}
-              </p>
-              {emptyStars(rating, setRating, modal === 'tool' ? 'Tool rating' : 'Website helpfulness')}
+          <form onSubmit={submit} className="relative space-y-5 px-5 py-5 sm:px-7 sm:py-6">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-slate-100">{modal === 'tool' ? 'Rate this tool' : 'How helpful was your visit?'}</p>
+                <span className="text-[11px] text-slate-500">Select 1–5 stars</span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-1">{emptyStars(rating, setRating, modal === 'tool' ? 'Tool rating' : 'Website helpfulness')}</div>
+              <p className="mt-2 text-[11px] text-slate-500" aria-live="polite">{rating ? ['','Not great','Could be better','It was okay','Really helpful','Excellent'][rating] : 'Your rating helps us prioritize improvements.'}</p>
             </div>
-
             {modal === 'website' && (
               <div>
-                <label htmlFor="nova-feedback-reason" className="mb-1 block text-xs font-semibold text-slate-300">
-                  Why are you leaving?
-                </label>
+                <label htmlFor="nova-feedback-reason" className="mb-2 block text-xs font-semibold text-slate-300">What best describes your visit?</label>
                 <div className="relative">
-                  <select
-                    id="nova-feedback-reason"
-                    value={reason}
-                    onChange={(event) => {
-                      setReason(event.target.value);
-                      setShowReasonDetails(true);
-                    }}
-                    className="w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
-                  >
-                    {WEBSITE_REASONS.map((item) => (
-                      <option key={item.value} value={item.value}>{item.label}</option>
-                    ))}
+                  <select id="nova-feedback-reason" value={reason} onChange={(event) => { setReason(event.target.value); setShowReasonDetails(true); }} className="w-full appearance-none rounded-xl border border-white/10 bg-[#111B30] px-4 py-3 pr-10 text-sm text-slate-100 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-400/15">
+                    {WEBSITE_REASONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 </div>
               </div>
             )}
-
             {modal === 'tool' && (
               <div>
-                <label htmlFor="nova-feedback-category" className="mb-1 block text-xs font-semibold text-slate-300">
-                  Feedback type
-                </label>
+                <label htmlFor="nova-feedback-category" className="mb-2 block text-xs font-semibold text-slate-300">Feedback type</label>
                 <div className="relative">
-                  <select
-                    id="nova-feedback-category"
-                    value={category}
-                    onChange={(event) => setCategory(event.target.value)}
-                    className="w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
-                  >
-                    {TOOL_CATEGORIES.map((item) => (
-                      <option key={item.value} value={item.value}>{item.label}</option>
-                    ))}
+                  <select id="nova-feedback-category" value={category} onChange={(event) => setCategory(event.target.value)} className="w-full appearance-none rounded-xl border border-white/10 bg-[#111B30] px-4 py-3 pr-10 text-sm text-slate-100 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-400/15">
+                    {TOOL_CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 </div>
               </div>
             )}
-
             {modal === 'tool' && !config.allowToolComments ? null : (
               <div>
-                <label htmlFor="nova-feedback-comment" className="mb-1 block text-xs font-semibold text-slate-300">
-                  Comment <span className="font-normal text-slate-500">(optional)</span>
-                </label>
-                <textarea
-                  id="nova-feedback-comment"
-                  rows={3}
-                  maxLength={2000}
-                  value={comment}
-                  onChange={(event) => setComment(event.target.value)}
-                  placeholder={modal === 'tool' ? 'What worked, or what should we fix?' : 'Tell us what would help you.'}
-                  className="w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"
-                />
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label htmlFor="nova-feedback-comment" className="text-xs font-semibold text-slate-300">Anything else? <span className="font-normal text-slate-500">(optional)</span></label>
+                  <span className="text-[10px] tabular-nums text-slate-500">{comment.length}/2000</span>
+                </div>
+                <textarea id="nova-feedback-comment" rows={3} maxLength={2000} value={comment} onChange={(event) => setComment(event.target.value)} placeholder={modal === 'tool' ? 'What worked well, or what should we improve?' : 'Share an idea that would make NOVA better…'} className="w-full resize-y rounded-xl border border-white/10 bg-[#111B30] px-4 py-3 text-sm leading-6 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-400/60 focus:ring-2 focus:ring-violet-400/15" />
               </div>
             )}
-
-            {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
-
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
-                onClick={close}
-                className="text-xs font-medium text-slate-400 underline-offset-2 hover:text-slate-200 hover:underline"
-              >
-                Not now
-              </button>
-              <button
-                type="submit"
-                disabled={busy || rating < 1}
-                className="inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
-              >
-                {busy ? 'Sending…' : 'Send feedback'}
+            {error && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-xs text-rose-200">{error}</p>}
+            <div className="flex flex-col-reverse gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <button type="button" onClick={close} disabled={busy} className="min-h-11 rounded-xl px-4 text-sm font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40">Maybe later</button>
+              <button type="submit" disabled={busy || rating < 1} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-sm font-bold text-white shadow-lg shadow-violet-950/30 transition hover:from-violet-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-45">
+                {busy ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />Sending…</> : 'Send feedback'}
               </button>
             </div>
-            <p className="text-[10px] leading-4 text-slate-500">
-              No account is needed. Only a random visitor ID, your rating, device type and the page are stored.
-            </p>
-            {showReasonDetails && modal === 'website' && (
-              <span className="sr-only" aria-live="polite">Reason updated.</span>
-            )}
+            <p className="text-[10px] leading-5 text-slate-500">No account needed. We store your rating, optional comment, device type and page using a random visitor ID.</p>
+            {showReasonDetails && modal === 'website' && <span className="sr-only" aria-live="polite">Reason updated.</span>}
           </form>
         )}
       </div>
