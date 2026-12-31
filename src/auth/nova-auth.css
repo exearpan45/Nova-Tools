@@ -159,3 +159,19 @@ html body .nova-auth-backdrop .nova-auth-card .nova-auth-field > div > input:is(
 @keyframes nova-auth-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 480px) { .nova-auth-toast { top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: calc(100vw - 20px); } }
 @media (prefers-reduced-motion: reduce) { .nova-auth-toast { animation: none; } }
+
+
+/* Smoother auth form feedback, keyboard access and pending states */
+.nova-auth-tabs button:disabled,
+.nova-auth-link:disabled { opacity: .55; cursor: not-allowed; }
+.nova-auth-card :is(button, input):focus-visible {
+  outline: 2px solid var(--atlas-accent-hi, #8297ff);
+  outline-offset: 3px;
+}
+.nova-auth-alert.is-error { flex-wrap: wrap; }
+.nova-auth-alert.is-error > span { flex: 1 1 180px; min-width: 0; }
+.nova-auth-alert.is-error .nova-auth-link { flex: none; margin-left: 24px; }
+.nova-auth-submit:disabled { transform: none; }
+@media (max-width: 700px) {
+  .nova-auth-alert.is-error .nova-auth-link { margin-left: 24px; }
+}
