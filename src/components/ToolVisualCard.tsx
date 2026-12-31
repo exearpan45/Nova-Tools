@@ -50,7 +50,21 @@ export const ToolVisualCard: React.FC<ToolVisualCardProps> = ({
     <article
       data-tool-card={tool.slug}
       data-category={categoryLabel}
-      className="atlas-vcard group"
+      className="atlas-vcard group cursor-pointer"
+      tabIndex={0}
+      aria-label={`Open ${tool.name} tool`}
+      onClick={(event) => {
+        const target = event.target as HTMLElement;
+        if (target.closest('a, button')) return;
+        onOpen(tool.slug);
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onOpen(tool.slug);
+        }
+      }}
     >
       <div className="atlas-vcard-plate" aria-hidden="true">
         <span className="atlas-vcard-dots" />
