@@ -1,10 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { FileDropzone } from '../components/FileDropzone';
-import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { copyToClipboard } from '../utils/clipboard';
 import { aspectRatio, readImageDpi } from '../utils/imageMeta';
-import { imageExtension, sniffImageKind, validateImageFile } from '../utils/imageFile';
 import { ToolField, ToolNotice, ToolPanel } from '../components/ToolUI';
 import {
   ToolResultActions, ToolResultContainer, ToolResultCopyButton, ToolResultDownloadButton,
@@ -89,31 +87,15 @@ export const Base64ToImageTool: React.FC = () => {
   const result = useMemo(() => {
     const value = raw.trim();
     if (!value) return null;
-    if (value.length > 28_000_000) {
-      return { error: 'This Base64 string is too long for the browser preview. Use an image smaller than about 20 MB.' };
-    }
     const match = value.match(/^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i);
     const source = match ? value : `data:${mime};base64,${value.replace(/\s+/g, '')}`;
-    const payload = source.slice(source.indexOf(',') + 1);
-    let binary: string;
+    const type = match ? match[1] : mime;
     try {
-      binary = atob(payload);
+      atob(source.split(',')[1]);
     } catch {
       return { error: 'The Base64 text is not valid. Remove line breaks or check the characters.' };
     }
-    // Decode the header only and confirm the bytes are a real PNG, JPEG, WebP or GIF.
-    const prefix = binary.slice(0, 64);
-    const bytes = new Uint8Array(prefix.length);
-    for (let index = 0; index < prefix.length; index += 1) bytes[index] = prefix.charCodeAt(index);
-    const kind = sniffImageKind(bytes);
-    if (!kind || !['png', 'jpeg', 'webp', 'gif'].includes(kind)) {
-      return { error: 'The decoded data is not a supported image. Use PNG, JPG, WebP or GIF.' };
-    }
-    return {
-      source,
-      type: `image/${kind}`,
-      extension: imageExtension(kind),
-    };
+    return { source, type: type || mime };
   }, [raw, mime]);
   return (
     <Panel>
@@ -130,7 +112,7 @@ export const Base64ToImageTool: React.FC = () => {
         <div className="space-y-3">
           <img src={result.source} alt="Decoded preview" className="mx-auto max-h-72 rounded-xl border border-slate-200 object-contain dark:border-white/10" />
           <div className="flex flex-wrap gap-2">
-            <a className={BTN2} href={result.source} download={`nova-image.${result.extension}`}><Download className="h-3.5 w-3.5" /> Download image</a>
+            <a className={BTN2} href={result.source} download={`nova-image.${(result.type || 'image/png').split('/')[1].replace('jpeg', 'jpg')}`}><Download className="h-3.5 w-3.5" /> Download image</a>
             <button type="button" className={BTN2} onClick={() => setRaw('')}>Clear</button>
           </div>
         </div>
@@ -145,7 +127,6 @@ export const FaviconGeneratorTool: React.FC = () => {
   const [name, setName] = useState('');
   const [icons, setIcons] = useState<{ size: number; url: string; label: string }[]>([]);
   const [error, setError] = useState('');
-  const fileSequence = useRef(0);
   const build = (dataUrl: string) => {
     const image = new Image();
     image.onload = () => {
@@ -167,30 +148,15 @@ export const FaviconGeneratorTool: React.FC = () => {
     image.onerror = () => setError('That file could not be read as an image.');
     image.src = dataUrl;
   };
-  const onFile = async (file: File | undefined) => {
+  const onFile = (file: File | undefined) => {
     if (!file) return;
-    const sequence = ++fileSequence.current;
-    setError('');
-    // SVG needs text-header sniffing, so check real bytes instead of the MIME type.
-    const checked = await validateImageFile(file, ['png', 'jpeg', 'webp', 'svg']);
-    if (sequence !== fileSequence.current) return;
-    if (!checked.ok) {
-      setError(checked.error);
-      setIcons([]);
-      setSource('');
-      return;
-    }
+    if (!file.type.startsWith('image/')) { setError('Choose a PNG, JPEG, WebP or SVG image.'); return; }
     setName(file.name.replace(/\.[^.]+$/, ''));
     const reader = new FileReader();
     reader.onload = () => {
-      if (sequence !== fileSequence.current) return;
       const dataUrl = String(reader.result || '');
       setSource(dataUrl);
       build(dataUrl);
-    };
-    reader.onerror = () => {
-      if (sequence !== fileSequence.current) return;
-      setError('That file could not be read. Try choosing it again.');
     };
     reader.readAsDataURL(file);
   };
@@ -383,25 +349,15 @@ export const PdfPageCountTool: React.FC = () => {
   const [result, setResult] = useState<{ pages: number; size: number; name: string } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
-  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true); setError(''); setResult(null);
-    setOpStatus('running');
-    setOpProgress({ stage: 'Opening PDF', percent: null, detail: file.name });
     try {
       const { PDFDocument } = await loadPdfLib();
-      setOpProgress({ stage: 'Counting pages', percent: 70, detail: file.name });
       const doc = await PDFDocument.load(await file.arrayBuffer());
-      const pages = doc.getPageCount();
-      setResult({ pages, size: file.size, name: file.name });
-      setOpStatus('success');
-      setOpProgress({ stage: 'Page count ready', percent: 100, detail: `${pages} page${pages === 1 ? '' : 's'}` });
+      setResult({ pages: doc.getPageCount(), size: file.size, name: file.name });
     } catch {
       setError('This PDF could not be opened. It may be encrypted, damaged, or not a PDF file.');
-      setOpStatus('error');
-      setOpProgress({ stage: 'Could not open PDF', percent: null, detail: file.name });
     } finally {
       setBusy(false);
     }
@@ -409,14 +365,7 @@ export const PdfPageCountTool: React.FC = () => {
   return (
     <Panel>
       <FileDropzone label="PDF file" accept="application/pdf,.pdf" maxSizeBytes={50 * 1024 * 1024} compact onFiles={([file]) => onFile(file)} />
-      {opProgress && (
-        <ProcessingProgress
-          data={opProgress}
-          status={opStatus}
-          title={opStatus === 'running' ? 'Reading PDF' : opStatus === 'success' ? 'PDF read' : 'Could not read PDF'}
-          delayMs={150}
-        />
-      )}
+      {busy && <p className="text-xs text-slate-500">Reading PDF pages…</p>}
       {error && <ErrorNote>{error}</ErrorNote>}
       {result && (
         <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
@@ -475,28 +424,16 @@ export const PdfWatermarkTool: React.FC = () => {
   const [diagonal, setDiagonal] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
-  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
   const apply = async () => {
     if (!file) { setError('Choose a PDF file first.'); return; }
     if (!text.trim()) { setError('Enter the watermark text.'); return; }
     setBusy(true); setError('');
-    setOpStatus('running');
-    setOpProgress({ stage: 'Loading PDF', percent: null, detail: file.name });
     try {
       const { PDFDocument, StandardFonts, degrees, rgb } = await loadPdfLib();
       const doc = await PDFDocument.load(await file.arrayBuffer());
       const font = await doc.embedFont(StandardFonts.HelveticaBold);
       const color = rgb(0.55, 0.55, 0.6);
-      const pages = doc.getPages();
-      pages.forEach((page, index) => {
-        setOpProgress({
-          stage: 'Adding watermark to pages',
-          percent: Math.min(95, Math.round((index / Math.max(1, pages.length)) * 90)),
-          page: index + 1,
-          pageTotal: pages.length,
-          detail: file.name,
-        });
+      doc.getPages().forEach((page) => {
         const { width, height } = page.getSize();
         const textWidth = font.widthOfTextAtSize(text, size);
         const textHeight = font.heightAtSize(size);
@@ -510,16 +447,11 @@ export const PdfWatermarkTool: React.FC = () => {
           rotate: diagonal ? degrees(45) : degrees(0),
         });
       });
-      setOpProgress({ stage: 'Building watermarked PDF', percent: 96, detail: `${pages.length} page(s)` });
       const bytes = await doc.save();
       const output = new Uint8Array(bytes);
       saveBlob(file.name.replace(/\.pdf$/i, '') + '-watermarked.pdf', output, 'application/pdf');
-      setOpStatus('success');
-      setOpProgress({ stage: 'Watermarked PDF ready', percent: 100, detail: `${pages.length} page(s) watermarked and downloaded` });
     } catch {
       setError('The watermark could not be added. The PDF may be encrypted or damaged.');
-      setOpStatus('error');
-      setOpProgress({ stage: 'Watermark failed', percent: null, detail: 'The PDF may be encrypted or damaged.' });
     } finally {
       setBusy(false);
     }
@@ -533,14 +465,6 @@ export const PdfWatermarkTool: React.FC = () => {
         <Field label="Opacity"><input type="range" min={0.05} max={0.8} step={0.05} className="w-full" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></Field>
       </div>
       <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"><input type="checkbox" checked={diagonal} onChange={(e) => setDiagonal(e.target.checked)} /> Diagonal placement</label>
-      {opProgress && (
-        <ProcessingProgress
-          data={opProgress}
-          status={opStatus}
-          title={opStatus === 'running' ? 'Adding watermark' : opStatus === 'success' ? 'Watermarked PDF ready' : 'Watermark failed'}
-          delayMs={150}
-        />
-      )}
       {error && <ErrorNote>{error}</ErrorNote>}
       <button type="button" className={BTN} onClick={apply} disabled={busy} data-action="primary">{busy ? 'Adding watermark…' : 'Add watermark and download'}</button>
       <p className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">Each page receives the same text, centred in the page. The result downloads as a new file; your original PDF is not changed.</p>

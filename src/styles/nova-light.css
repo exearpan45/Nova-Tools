@@ -1,0 +1,921 @@
+/* NOVA PURE LIGHT — 2026 flagship light layer.
+   Soft white + cool-gray canvas, indigo → violet → sky accents, restrained
+   Liquid Glass. Overrides the dark NOVA 2026 tokens and restyles every surface
+   that carried hard-coded dark values (hero glow, dock, sheet, ASTRA, footer).
+   Imported LAST so it wins over nova-2026.css. Presentation only. */
+
+/* ── 1. Tokens (pure light, applied to every theme class defensively) ── */
+:root,
+html.light,
+html.dark,
+html.amoled,
+html.dark:not(.amoled) {
+  --lt-bg: #f5f7fb;
+  --lt-bg-2: #eef1f8;
+  --lt-violet: #8b5cf6;
+  --lt-blue: #38a6e8;
+  --lt-indigo: #5b5fef;
+  --lt-ink: #171923;
+  --lt-ink-2: #12141f;
+  --lt-grad-accent: linear-gradient(120deg, #5b5fef 0%, #7a5cf3 52%, #3d8fe6 100%);
+  --lt-grad-soft: linear-gradient(160deg, #eef0ff 0%, #f3efff 55%, #e7f3fd 100%);
+
+  --atlas-bg: #f5f7fb;
+  --atlas-rail: #f0f3f9;
+  --atlas-panel: #ffffff;
+  --atlas-panel-2: #f0f3f9;
+  --atlas-panel-3: #e7ebf4;
+  --atlas-text: #171923;
+  --atlas-muted: #687083;
+  --atlas-faint: #8a92a6;
+  --atlas-line: rgba(23, 25, 35, 0.08);
+  --atlas-line-strong: rgba(23, 25, 35, 0.16);
+  --atlas-accent: #5b5fef;
+  --atlas-accent-hi: #4448d6;
+  --atlas-accent-soft: rgba(91, 95, 239, 0.1);
+  --atlas-accent-ink: #ffffff;
+  --atlas-paper: #eef0ff;
+  --atlas-paper-2: #e4e7ff;
+  --atlas-paper-ink: #1b1f4b;
+  --atlas-paper-muted: #5a6187;
+  --atlas-paper-line: rgba(27, 31, 75, 0.14);
+  --atlas-shadow: 0 30px 70px -40px rgba(30, 38, 90, 0.28);
+  --atlas-shadow-soft: 0 16px 36px -28px rgba(30, 38, 90, 0.22);
+
+  --n26-bg: #f5f7fb;
+  --n26-rail: #f0f3f9;
+  --n26-panel: #ffffff;
+  --n26-panel-2: #f0f3f9;
+  --n26-panel-3: #e7ebf4;
+  --n26-line: rgba(23, 25, 35, 0.08);
+  --n26-line-2: rgba(23, 25, 35, 0.15);
+  --n26-hi: rgba(23, 25, 35, 0.045);
+  --n26-glass: rgba(255, 255, 255, 0.72);
+  --n26-glass-2: rgba(255, 255, 255, 0.9);
+  --n26-accent: #5b5fef;
+  --n26-accent-hi: #4448d6;
+  --n26-accent-soft: rgba(91, 95, 239, 0.1);
+  --n26-text: #171923;
+  --n26-muted: #687083;
+  --n26-faint: #8a92a6;
+  --n26-on-accent: #ffffff;
+
+  --ed-bg: var(--atlas-bg);
+  --ed-sidebar: var(--atlas-bg);
+  --ed-surface: var(--atlas-panel);
+  --ed-surface-2: var(--atlas-panel-2);
+  --ed-surface-3: var(--atlas-panel-3);
+  --ed-text: var(--atlas-text);
+  --ed-muted: var(--atlas-muted);
+  --ed-faint: var(--atlas-faint);
+  --ed-line: var(--atlas-line);
+  --ed-line-strong: var(--atlas-line-strong);
+  --ed-accent: var(--atlas-accent);
+  --ed-accent-text: #ffffff;
+  --ed-focus: var(--atlas-accent);
+  --ed-selection: rgba(91, 95, 239, 0.18);
+}
+
+/* ── 2. Canvas, ambient light, selection and focus ──────────────────── */
+html {
+  color-scheme: light !important;
+  background-color: var(--lt-bg) !important;
+}
+html,
+body {
+  background-color: var(--lt-bg) !important;
+  color: var(--lt-ink);
+}
+html body {
+  color: var(--lt-ink) !important;
+}
+.ws-app {
+  background-color: var(--lt-bg) !important;
+  background-image:
+    radial-gradient(1100px 520px at 6% -8%, rgba(139, 92, 246, 0.13), transparent 62%),
+    radial-gradient(1000px 480px at 96% -2%, rgba(56, 166, 232, 0.14), transparent 60%),
+    radial-gradient(900px 640px at 50% 106%, rgba(91, 95, 239, 0.06), transparent 64%) !important;
+  background-repeat: no-repeat !important;
+}
+::selection {
+  background: rgba(91, 95, 239, 0.18);
+  color: inherit;
+}
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--n26-accent);
+  outline-offset: 2px;
+}
+
+/* ── 3. Shared primitives ───────────────────────────────────────────── */
+.atlas-btn {
+  border-radius: 999px;
+  font-weight: 620;
+}
+.atlas-btn--solid {
+  background: var(--lt-grad-accent);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 30px -14px rgba(91, 95, 239, 0.65);
+}
+.atlas-btn--solid:hover {
+  background: linear-gradient(120deg, #4f53ea 0%, #6f50ee 52%, #3284dd 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 18px 34px -14px rgba(91, 95, 239, 0.7);
+}
+.atlas-btn--line {
+  border-color: rgba(23, 25, 35, 0.1);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.05);
+  color: var(--n26-text);
+}
+.atlas-btn--line:hover {
+  border-color: rgba(91, 95, 239, 0.45);
+  background: #ffffff;
+  color: var(--n26-accent-hi);
+}
+.atlas-hero-actions .atlas-btn {
+  border-radius: 999px;
+}
+
+/* Menus, dialogs and popovers that float above the page */
+.atlas-menu {
+  border-color: rgba(23, 25, 35, 0.08) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    0 28px 60px -28px rgba(32, 40, 96, 0.35),
+    0 2px 8px rgba(32, 40, 96, 0.06),
+    inset 0 1px 0 #ffffff !important;
+}
+
+/* ── 4. Floating glass navigation ───────────────────────────────────── */
+.atlas-topbar-inner {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(23, 25, 35, 0.05),
+    0 18px 40px -26px rgba(32, 40, 96, 0.34),
+    0 2px 6px rgba(32, 40, 96, 0.05);
+}
+html.light .atlas-topbar-inner {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(23, 25, 35, 0.05),
+    0 18px 40px -26px rgba(32, 40, 96, 0.34),
+    0 2px 6px rgba(32, 40, 96, 0.05);
+}
+.atlas-brand span {
+  color: var(--n26-text);
+}
+.atlas-nav-link {
+  color: var(--n26-muted);
+  font-weight: 560;
+}
+.atlas-nav-link:hover {
+  color: var(--n26-text);
+}
+.atlas-nav-link.is-active {
+  background: var(--n26-accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(91, 95, 239, 0.28);
+  color: var(--n26-accent-hi);
+  font-weight: 640;
+}
+.atlas-search-trigger {
+  border: 1px solid rgba(23, 25, 35, 0.06);
+  background: rgba(240, 243, 249, 0.85);
+  color: var(--n26-muted);
+}
+.atlas-search-trigger:hover {
+  border-color: rgba(91, 95, 239, 0.3);
+  background: #ffffff;
+  color: var(--n26-text);
+}
+.atlas-search-trigger kbd {
+  border-color: rgba(23, 25, 35, 0.08);
+  background: #ffffff;
+  color: var(--n26-faint);
+  box-shadow: 0 1px 0 rgba(23, 25, 35, 0.06);
+}
+.atlas-icon-btn,
+.atlas-mini-btn {
+  border-color: rgba(23, 25, 35, 0.08);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--n26-muted);
+}
+.atlas-icon-btn:hover,
+.atlas-mini-btn:hover,
+.atlas-icon-btn.is-active {
+  border-color: rgba(91, 95, 239, 0.32);
+  background: #ffffff;
+  color: var(--n26-accent-hi);
+}
+.atlas-mini-btn.is-live {
+  border-color: rgba(91, 95, 239, 0.4);
+  background: var(--n26-accent-soft);
+  color: var(--n26-accent-hi);
+}
+
+/* ── 5. Hero ────────────────────────────────────────────────────────── */
+.atlas-hero::before {
+  top: -3rem;
+  right: -5rem;
+  width: 560px;
+  height: 460px;
+  background-image:
+    radial-gradient(closest-side, rgba(139, 92, 246, 0.26), rgba(139, 92, 246, 0) 72%),
+    radial-gradient(closest-side, rgba(56, 166, 232, 0.22), rgba(56, 166, 232, 0) 72%);
+  background-position: 18% 22%, 82% 68%;
+  background-size: 74% 74%, 66% 66%;
+  background-repeat: no-repeat;
+  color: transparent;
+  opacity: 0.95;
+  filter: blur(6px);
+  pointer-events: none;
+}
+.atlas-hero h1 {
+  color: var(--lt-ink-2);
+}
+.atlas-hero-solid {
+  background: linear-gradient(100deg, #474be4 0%, #7a4ff0 46%, #2a8de0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  font-weight: 640 !important;
+}
+.atlas-hero-solid::after {
+  height: 0.07em;
+  background: linear-gradient(90deg, #5b5fef 0%, #8b5cf6 52%, #38a6e8 100%);
+  opacity: 0.9;
+}
+.atlas-hero-lede {
+  color: var(--n26-muted);
+}
+.atlas-hero-badge {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 24px -18px rgba(32, 40, 96, 0.35);
+  color: var(--n26-muted);
+}
+.atlas-pulse {
+  background: var(--lt-grad-accent);
+  box-shadow: 0 0 0 4px rgba(91, 95, 239, 0.14);
+}
+.atlas-trust {
+  color: var(--n26-muted);
+}
+.atlas-trust svg {
+  color: var(--n26-accent);
+}
+
+/* Hero search */
+.atlas-home .nova-finder-bar {
+  border-color: rgba(23, 25, 35, 0.09);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 0 rgba(23, 25, 35, 0.03),
+    0 26px 54px -32px rgba(32, 40, 96, 0.38),
+    0 6px 16px -10px rgba(32, 40, 96, 0.12);
+}
+.atlas-home .nova-finder-bar:focus-within {
+  border-color: rgba(91, 95, 239, 0.6);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(91, 95, 239, 0.12),
+    0 26px 54px -32px rgba(32, 40, 96, 0.34);
+}
+.atlas-home .nova-finder-submit {
+  background: var(--lt-grad-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 12px 24px -10px rgba(91, 95, 239, 0.65);
+}
+.atlas-home .nova-finder-submit:hover {
+  background: linear-gradient(120deg, #4f53ea 0%, #6f50ee 52%, #3284dd 100%);
+}
+.atlas-home .nova-finder-prompt {
+  border-color: rgba(23, 25, 35, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--n26-muted);
+}
+.atlas-home .nova-finder-prompt:hover {
+  border-color: rgba(91, 95, 239, 0.4);
+  background: var(--n26-accent-soft);
+  color: var(--n26-accent-hi);
+}
+.atlas-home .nova-finder-results {
+  border-color: rgba(23, 25, 35, 0.08);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 30px 60px -30px rgba(32, 40, 96, 0.36);
+}
+
+/* ── 6. Hero product window ─────────────────────────────────────────── */
+.n26-window {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #ffffff 0%, #fcfcff 48%, #f5f6fd 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(23, 25, 35, 0.05),
+    0 44px 84px -46px rgba(34, 42, 104, 0.42),
+    0 16px 34px -22px rgba(34, 42, 104, 0.2),
+    0 2px 6px rgba(34, 42, 104, 0.05);
+}
+html.light .n26-window {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(23, 25, 35, 0.05),
+    0 44px 84px -46px rgba(34, 42, 104, 0.42),
+    0 16px 34px -22px rgba(34, 42, 104, 0.2),
+    0 2px 6px rgba(34, 42, 104, 0.05);
+}
+.n26-window-plate {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: var(--lt-grad-soft);
+  box-shadow: 0 24px 50px -34px rgba(34, 42, 104, 0.3);
+}
+.n26-window-chrome {
+  border-bottom-color: rgba(23, 25, 35, 0.06);
+  color: var(--n26-faint);
+}
+.n26-window-dots i {
+  background: #e3e7f1;
+  box-shadow: inset 0 0 0 1px rgba(23, 25, 35, 0.06);
+}
+.n26-window-dots i:first-child {
+  background: linear-gradient(135deg, #5b5fef, #8b5cf6);
+  box-shadow: none;
+}
+.n26-window-url {
+  color: var(--n26-muted);
+}
+.n26-rail {
+  border-color: rgba(23, 25, 35, 0.06);
+  background: linear-gradient(180deg, #f6f7fc 0%, #f1f3fa 100%);
+}
+.n26-rail-label {
+  color: var(--n26-faint);
+}
+.n26-rail-item {
+  color: #5d6579;
+}
+.n26-rail-item svg {
+  color: var(--n26-accent);
+}
+.n26-rail-item:hover {
+  background: #ffffff;
+  color: var(--n26-text);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.06);
+}
+.n26-rail-all {
+  border-top-color: rgba(23, 25, 35, 0.07);
+  color: var(--n26-accent-hi);
+}
+.n26-lead {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fe 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 30px -24px rgba(34, 42, 104, 0.32);
+}
+.n26-lead:hover {
+  border-color: rgba(91, 95, 239, 0.4);
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 20px 40px -24px rgba(34, 42, 104, 0.36);
+}
+.n26-lead-icon {
+  background: var(--lt-grad-accent);
+  box-shadow: 0 8px 18px -8px rgba(91, 95, 239, 0.6);
+}
+.n26-lead-drop {
+  border-color: rgba(91, 95, 239, 0.36);
+  background: linear-gradient(180deg, rgba(91, 95, 239, 0.05) 0%, rgba(139, 92, 246, 0.06) 100%);
+}
+.n26-lead-drop-icon {
+  background: #ffffff;
+  color: var(--n26-accent);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.08);
+}
+.n26-lead-drop-go {
+  background: var(--lt-grad-accent);
+  box-shadow: 0 8px 16px -8px rgba(91, 95, 239, 0.6);
+}
+.n26-lead-facts i {
+  background: #9aa1f5;
+}
+.n26-mini {
+  gap: 0.45rem;
+  padding: 0.58rem 0.6rem;
+  border-color: rgba(23, 25, 35, 0.07);
+  background: #f7f8fd;
+}
+.n26-mini-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+.n26-mini-copy strong {
+  font-size: 0.75rem;
+  letter-spacing: -0.025em;
+}
+.n26-mini-arrow {
+  display: none;
+}
+.n26-mini:hover {
+  border-color: rgba(91, 95, 239, 0.34);
+  background: #ffffff;
+  box-shadow: 0 12px 26px -20px rgba(34, 42, 104, 0.34);
+}
+.n26-mini-icon {
+  border-color: rgba(23, 25, 35, 0.06);
+  background: #ffffff;
+  color: var(--n26-accent);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.06);
+}
+.n26-window-foot {
+  border-top-color: rgba(23, 25, 35, 0.06);
+  color: var(--n26-faint);
+}
+.n26-window-foot button {
+  color: var(--n26-accent-hi);
+}
+.n26-window-foot button:hover {
+  color: var(--n26-text);
+}
+
+/* ── 7. Discovery rhythm and cards ──────────────────────────────────── */
+.atlas-jump {
+  border-top-color: rgba(23, 25, 35, 0.07);
+  border-bottom-color: rgba(23, 25, 35, 0.07);
+}
+.atlas-jump span {
+  color: var(--n26-faint);
+}
+.atlas-jump a {
+  border: 1px solid transparent;
+  color: var(--n26-muted);
+}
+.atlas-jump a:hover {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: #ffffff;
+  color: var(--n26-text);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.05);
+}
+.atlas-section-index {
+  color: var(--n26-muted);
+}
+.atlas-section-index span {
+  background: var(--n26-accent-soft);
+  color: var(--n26-accent-hi);
+}
+.atlas-section-head h2,
+.atlas-ledger-intro h2,
+.atlas-faq-intro h2 {
+  color: var(--lt-ink-2);
+}
+.atlas-tool {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 40px -32px rgba(34, 42, 104, 0.3);
+  transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease, background-color 170ms ease;
+}
+.atlas-tool:hover {
+  border-color: rgba(91, 95, 239, 0.36);
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 24px 46px -28px rgba(34, 42, 104, 0.34);
+  transform: translateY(-2px);
+}
+.atlas-category {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 40px -32px rgba(34, 42, 104, 0.28);
+  transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease, background-color 170ms ease;
+}
+.atlas-category:hover {
+  border-color: rgba(91, 95, 239, 0.36);
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 24px 46px -28px rgba(34, 42, 104, 0.32);
+  transform: translateY(-2px);
+}
+.atlas-spotlight {
+  border-color: transparent;
+  background: var(--lt-grad-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 26px 54px -26px rgba(91, 95, 239, 0.6);
+}
+.atlas-spotlight:hover {
+  background: linear-gradient(120deg, #4f53ea 0%, #6f50ee 52%, #3284dd 100%);
+}
+.atlas-all {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: linear-gradient(180deg, #ffffff 0%, #f3f5fc 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 22px 48px -34px rgba(34, 42, 104, 0.3);
+}
+.atlas-text-link {
+  border-bottom-color: rgba(23, 25, 35, 0.16);
+  color: var(--lt-ink);
+}
+.atlas-text-link:hover {
+  border-bottom-color: var(--n26-accent);
+  color: var(--n26-accent-hi);
+}
+.atlas-faq-item,
+.atlas-ledger-row {
+  border-color: rgba(23, 25, 35, 0.07);
+}
+
+/* ── 8. Spaces bento ────────────────────────────────────────────────── */
+.n26-space-grid .n26-space {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 22px 50px -36px rgba(34, 42, 104, 0.32);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.n26-space-grid .n26-space:hover {
+  border-color: rgba(91, 95, 239, 0.34);
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 30px 60px -34px rgba(34, 42, 104, 0.36);
+  transform: translateY(-4px);
+}
+.n26-space .atlas-space-kicker {
+  color: var(--n26-accent-hi);
+}
+.n26-space .atlas-space-name {
+  color: var(--lt-ink);
+}
+.n26-space .atlas-space-desc {
+  color: var(--n26-muted);
+}
+.n26-space .atlas-space-link {
+  color: var(--n26-accent-hi);
+}
+.n26-space-grid .n26-space--workspace .atlas-space-visual {
+  background: linear-gradient(150deg, #5b5fef 0%, #7a55f1 52%, #3f93e6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 18px 36px -20px rgba(91, 95, 239, 0.6);
+}
+.n26-space-grid .n26-space--flow .atlas-space-visual {
+  border-color: rgba(23, 25, 35, 0.06);
+  background: linear-gradient(160deg, #f4f6fc 0%, #edf0fa 100%);
+}
+.n26-space-grid .n26-space--guides .atlas-space-visual {
+  background: linear-gradient(160deg, #eef0ff 0%, #e6f2fd 100%);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.n26-space-grid .n26-space--astra {
+  border-color: transparent;
+  background: linear-gradient(135deg, #5559ea 0%, #7a52f1 50%, #3a90e4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 30px 64px -28px rgba(91, 95, 239, 0.68);
+}
+.n26-space-grid .n26-space--astra:hover {
+  border-color: transparent;
+  background: linear-gradient(135deg, #4d51e4 0%, #7149eb 50%, #3384d9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 34px 70px -28px rgba(91, 95, 239, 0.72);
+}
+.n26-space--astra .atlas-space-kicker,
+.n26-space--astra .atlas-space-name {
+  color: #ffffff;
+}
+.n26-space--astra .atlas-space-desc {
+  color: rgba(255, 255, 255, 0.86);
+}
+.n26-space--astra .atlas-space-link {
+  color: #ffffff;
+}
+.n26-viz-astra-q {
+  background: rgba(255, 255, 255, 0.2);
+}
+.n26-viz-astra-a {
+  color: #1a1d3a;
+  box-shadow: 0 8px 18px -10px rgba(20, 24, 70, 0.45);
+}
+.n26-viz-astra-dots i {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* ── 9. Footer ──────────────────────────────────────────────────────── */
+.atlas-footer {
+  border-top-color: rgba(23, 25, 35, 0.07);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, #ffffff 34%);
+}
+.atlas-footer-brand p {
+  color: var(--n26-muted);
+}
+.atlas-footer-brand span {
+  color: var(--lt-ink);
+}
+.atlas-social a {
+  border-color: rgba(23, 25, 35, 0.08);
+  background: #ffffff;
+  color: var(--n26-muted);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.05);
+}
+.atlas-social a:hover {
+  border-color: rgba(91, 95, 239, 0.4);
+  background: var(--n26-accent-soft);
+  color: var(--n26-accent-hi);
+}
+.atlas-footer-statement p {
+  color: var(--lt-ink-2);
+}
+.atlas-footer-statement a {
+  border-color: rgba(23, 25, 35, 0.1);
+  background: #ffffff;
+  color: var(--n26-text);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.05);
+}
+.atlas-footer-statement a:hover {
+  border-color: transparent;
+  background: var(--lt-grad-accent);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -12px rgba(91, 95, 239, 0.6);
+}
+.atlas-footer-col h2 {
+  color: var(--n26-faint);
+}
+.atlas-footer-col a {
+  color: var(--n26-muted);
+}
+.atlas-footer-col a:hover {
+  color: var(--lt-ink);
+  text-decoration-color: var(--n26-accent);
+}
+.atlas-footer-bottom {
+  border-top-color: rgba(23, 25, 35, 0.07);
+  color: var(--n26-faint);
+}
+
+/* ── 10. Mobile dock + More sheet (pure light rewrite) ──────────────── */
+.n26-dock-surface {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(23, 25, 35, 0.05),
+    0 24px 48px -20px rgba(32, 40, 96, 0.32),
+    0 4px 12px rgba(32, 40, 96, 0.08);
+}
+.n26-dock-item {
+  color: #7c8499;
+}
+.n26-dock-item:hover {
+  color: #2a2f45;
+}
+.n26-dock-item:active {
+  transform: scale(0.95);
+}
+.n26-dock-item::before {
+  background: linear-gradient(90deg, #5b5fef, #8b5cf6);
+}
+.n26-dock-item.is-active {
+  color: #171923;
+}
+.n26-dock-item.is-active .n26-dock-icon {
+  color: var(--n26-accent);
+}
+.n26-dock-badge {
+  background: var(--lt-grad-accent);
+  box-shadow: 0 0 0 2px #ffffff;
+  color: #ffffff;
+}
+.n26-dock-item.is-search {
+  color: #171923;
+}
+.n26-dock-item.is-search .n26-dock-icon {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: var(--lt-grad-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 24px -8px rgba(91, 95, 239, 0.62),
+    0 4px 10px -4px rgba(32, 40, 96, 0.18);
+  color: #ffffff;
+}
+.n26-dock-item.is-search:hover .n26-dock-icon {
+  background: linear-gradient(120deg, #4f53ea 0%, #6f50ee 52%, #3284dd 100%);
+}
+.n26-dock-item.is-search .n26-dock-label,
+.n26-dock-item.is-search:hover {
+  color: #4b5166;
+}
+.n26-dock-item.is-open {
+  color: #171923;
+}
+.n26-dock :focus-visible {
+  outline: 2px solid #5b5fef !important;
+  outline-offset: 2px !important;
+}
+.n26-dock-scrim {
+  background: rgba(23, 25, 45, 0.28);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.n26-dock-sheet {
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(23, 25, 35, 0.05),
+    0 34px 70px -26px rgba(32, 40, 96, 0.38),
+    0 6px 16px rgba(32, 40, 96, 0.08);
+  color: #171923;
+}
+.n26-dock-sheet-head p {
+  color: #7c8499;
+}
+.n26-dock-sheet-close {
+  border-color: rgba(23, 25, 35, 0.08);
+  background: #f3f5fa;
+  color: #3a4057;
+}
+.n26-dock-sheet-close:hover {
+  background: #e9ecf5;
+}
+.n26-dock-sheet-item {
+  border-color: rgba(23, 25, 35, 0.07);
+  background: #ffffff;
+  color: #171923;
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.04);
+}
+.n26-dock-sheet-item:hover,
+.n26-dock-sheet-item.is-active {
+  border-color: rgba(91, 95, 239, 0.4);
+  background: rgba(91, 95, 239, 0.07);
+}
+.n26-dock-sheet-icon {
+  background: var(--lt-grad-soft);
+  color: #4a4fe0;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.n26-dock-sheet-copy small {
+  color: #7c8499;
+}
+
+/* ── 11. ASTRA launchers ────────────────────────────────────────────── */
+.nova-astra-float {
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(23, 25, 35, 0.06),
+    0 18px 36px -14px rgba(32, 40, 96, 0.36),
+    0 4px 10px -4px rgba(32, 40, 96, 0.1) !important;
+  color: #171923 !important;
+}
+.nova-astra-float-core {
+  background: var(--lt-grad-accent) !important;
+  box-shadow: 0 6px 14px -6px rgba(91, 95, 239, 0.6);
+  color: #ffffff !important;
+}
+.nova-astra-float-status {
+  background: #22c58b !important;
+  box-shadow: 0 0 0 2px #ffffff !important;
+}
+button[aria-controls="nova-astra-panel"]:not(.nova-astra-float) {
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: #171923 !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(23, 25, 35, 0.06),
+    0 22px 44px -18px rgba(32, 40, 96, 0.36),
+    0 4px 10px -4px rgba(32, 40, 96, 0.1) !important;
+}
+button[aria-controls="nova-astra-panel"]:not(.nova-astra-float) > svg {
+  background: var(--lt-grad-accent);
+  box-shadow: 0 6px 14px -6px rgba(91, 95, 239, 0.6);
+  color: #ffffff;
+}
+button[aria-controls="nova-astra-panel"]:not(.nova-astra-float) > span:last-child {
+  background: #22c58b !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 139, 0.18) !important;
+}
+
+/* ── 12. Tool workspace surfaces (template frame, dropzones, panels) ── */
+main .nova-tool-page {
+  color: var(--lt-ink);
+}
+main .nova-tool-page .nova-dropzone {
+  border-color: rgba(91, 95, 239, 0.32);
+  background:
+    radial-gradient(520px 220px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f7f8fe 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 22px 46px -32px rgba(34, 42, 104, 0.3);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+main .nova-tool-page .nova-dropzone:hover,
+main .nova-tool-page .nova-dropzone:focus-visible,
+main .nova-tool-page .nova-dropzone.is-dragging {
+  border-color: rgba(91, 95, 239, 0.75);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 4px rgba(91, 95, 239, 0.1),
+    0 24px 48px -30px rgba(34, 42, 104, 0.34);
+}
+/* Rose-tinted upload tiles become accent tiles in the pure-light system */
+main .nova-tool-page .nova-dropzone [class*="bg-rose-500/10"] {
+  background: linear-gradient(150deg, #eef0ff 0%, #f3efff 60%, #e7f3fd 100%) !important;
+  color: #4a4fe0 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 10px 22px -14px rgba(91, 95, 239, 0.5) !important;
+}
+main .nova-tool-page .nova-dropzone [class*="text-rose-600"],
+main .nova-tool-page .nova-dropzone [class*="text-rose-500"],
+main .nova-tool-page .nova-dropzone [class*="text-rose-400"] {
+  color: #4a4fe0 !important;
+}
+/* Template header chips and kicker */
+main .nova-tool-page [class*="atlas-tpl"] {
+  color: inherit;
+}
+
+/* ── 13. Performance guards and reduced motion ──────────────────────── */
+html[data-perf="low"] .atlas-topbar-inner,
+html[data-perf="low"] .n26-dock-surface,
+html[data-perf="low"] .n26-dock-sheet,
+html[data-perf="low"] .nova-astra-float,
+html[data-perf="low"] button[aria-controls="nova-astra-panel"]:not(.nova-astra-float),
+html[data-perf="low"] .atlas-menu,
+html[data-perf="low"] .atlas-home .nova-finder-results {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf="low"] .atlas-hero::before {
+  display: none;
+}
+@media (max-width: 767px) {
+  .atlas-hero::before {
+    width: 340px;
+    height: 300px;
+    right: -6rem;
+    top: -2rem;
+    opacity: 0.8;
+  }
+  .atlas-footer {
+    background: #ffffff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-tool,
+  .atlas-category,
+  .n26-space-grid .n26-space {
+    transition-duration: 0.01ms !important;
+  }
+  .atlas-tool:hover,
+  .atlas-category:hover,
+  .n26-space-grid .n26-space:hover {
+    transform: none;
+  }
+}
+
+/* Directory head: stack the decorative index plate under the copy on narrow
+   screens so the title and kicker never collapse into a one-word column. */
+@media (max-width: 760px) {
+  .atlas-directory-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas-directory-plate {
+    min-height: 190px;
+  }
+}

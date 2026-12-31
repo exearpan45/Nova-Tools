@@ -222,3 +222,11 @@ The current product release is **NOVA Tools 3.0**. The public product and instal
 - **Adding an everyday tool:** add metadata to `src/data/everydayToolsData.ts` and a handler in `src/tools/everydayTools.tsx` (`src/tools/everydayMediaTools.tsx` for media/storage tools). The registry audit checks both files.
 - Verification details and remaining work: `docs/nova-3.0-status.md`.
 
+
+## Login and Sign up (Firebase Authentication)
+
+1. Firebase console: Project settings > Your apps > Web app. Copy the config values.
+2. Paste them into `src/auth/firebaseConfig.ts` (or set the `VITE_FIREBASE_*` variables from `.env.example` in Vercel).
+3. Authentication > Sign-in method: enable Email/Password and Google.
+4. Authentication > Settings > Authorized domains: add `nova-tools-dun.vercel.app`.
+5. Run `npm install`, then `npm run dev`, and open http://localhost:3000.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T05:37:52.864Z",
+  "generatedAt": "2026-12-27T08:15:09.891Z",
   "upgrade": "NOVA Tools — Premium Experience 2.0",
   "source": "public/registry/tools.json",
   "method": {
@@ -460,6 +460,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -480,8 +481,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -495,6 +495,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -515,8 +516,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -555,6 +555,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -575,8 +576,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -590,6 +590,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -610,8 +611,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -657,6 +657,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -677,8 +678,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -692,6 +692,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -726,6 +727,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -760,6 +762,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -791,6 +794,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -886,6 +890,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -906,8 +911,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -996,6 +1000,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1016,8 +1021,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1374,6 +1378,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1394,8 +1399,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1409,6 +1413,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1429,8 +1434,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1444,6 +1448,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1464,8 +1469,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1479,6 +1483,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1499,8 +1504,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1514,6 +1518,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1534,8 +1539,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1549,6 +1553,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1569,8 +1574,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1584,6 +1588,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1604,8 +1609,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1619,6 +1623,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1639,8 +1644,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1654,6 +1658,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1674,8 +1679,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1689,6 +1693,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1709,8 +1714,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1724,6 +1728,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1744,8 +1749,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1759,6 +1763,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -1779,8 +1784,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -1794,6 +1798,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -1825,6 +1830,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -1856,6 +1862,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -1887,6 +1894,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -1918,6 +1926,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -1949,6 +1958,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -1980,6 +1990,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -2484,6 +2495,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2518,6 +2530,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2552,6 +2565,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2586,6 +2600,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2620,6 +2635,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2654,6 +2670,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2688,6 +2705,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2722,6 +2740,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2756,6 +2775,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2790,6 +2810,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2824,6 +2845,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2858,6 +2880,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -2892,6 +2915,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -3039,6 +3063,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3059,8 +3084,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3074,6 +3098,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3094,8 +3119,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3109,6 +3133,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3129,8 +3154,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3144,6 +3168,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3164,8 +3189,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3279,6 +3303,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3299,8 +3324,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3314,6 +3338,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3334,8 +3359,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3631,6 +3655,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3651,8 +3676,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3666,6 +3690,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3686,8 +3711,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3701,6 +3725,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3721,8 +3746,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -3736,6 +3760,7 @@
       "implementationFile": "src/tools/developerTools.tsx",
       "recommendedLayout": "Monospaced code/output panel with copy actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -3756,8 +3781,7 @@
         "error-state"
       ],
       "statePatterns": [
-        "empty-guidance",
-        "loading-state"
+        "empty-guidance"
       ],
       "qaStatus": "PASS",
       "needsIndividualReview": false,
@@ -4313,6 +4337,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -4347,6 +4372,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -4381,6 +4407,7 @@
       "implementationFile": "src/tools/imageTools.tsx",
       "recommendedLayout": "Large image preview with dimensions and download actions",
       "inputPatterns": [
+        "file-picker",
         "textarea",
         "form-fields",
         "drag-and-drop"
@@ -4415,6 +4442,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -4446,6 +4474,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -4477,6 +4506,7 @@
       "implementationFile": "src/tools/pdfTools.tsx",
       "recommendedLayout": "Document preview or report with file details and download actions",
       "inputPatterns": [
+        "file-picker",
         "form-fields",
         "drag-and-drop"
       ],
@@ -10898,9 +10928,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -10938,9 +10968,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -10978,9 +11008,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11018,9 +11048,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11058,9 +11088,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11098,9 +11128,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11138,9 +11168,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11178,9 +11208,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11218,9 +11248,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11258,9 +11288,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",
@@ -11298,9 +11328,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
+        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner",
-        "prominent-result-value"
+        "guided-runner"
       ],
       "actionPatterns": [
         "copy",

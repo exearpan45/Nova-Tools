@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 160" width="620" height="160" fill="none" role="img" aria-labelledby="novaPrimaryTitle">
+  <title id="novaPrimaryTitle">NOVA Tools</title>
+  <defs>
+    <linearGradient id="novaTile" x1="56" y1="32" x2="456" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5B5FEF"/>
+      <stop offset=".58" stop-color="#7A5CF2"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <radialGradient id="novaGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(398 96) rotate(128) scale(248)">
+      <stop stop-color="#7DD3FC" stop-opacity=".62"/>
+      <stop offset=".55" stop-color="#38A6E8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#38A6E8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="novaTileClip"><rect x="8" y="8" width="496" height="496" rx="116"/></clipPath>
+  </defs>
+  <svg x="8" y="10" width="140" height="140" viewBox="0 0 512 512" fill="none">
+    <g clip-path="url(#novaTileClip)">
+      <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#novaTile)"/>
+      <rect x="8" y="8" width="496" height="496" fill="url(#novaGlow)"/>
+    </g>
+    <rect x="11" y="11" width="490" height="490" rx="113" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="6"/>
+    <path d="M138 362V174L306 362V174" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M392 80C397.5 109.5 407.5 121 437 126C407.5 131 397.5 142.5 392 172C386.5 142.5 376.5 131 347 126C376.5 121 386.5 109.5 392 80Z" fill="#FFFFFF"/>
+  </svg>
+  <text x="174" y="105" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="3" fill="#171923">NOVA</text>
+  <text x="430" y="105" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="6" fill="#687083">TOOLS</text>
+</svg>

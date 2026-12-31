@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-31",
+  "notes": "Only tools whose icon was actually observed rendered in the owner preview browser (screenshot reviewed in chat) are listed here. All other tools remain pending display verification.",
+  "toolCard": {
+    "pdf-compressor": {
+      "route": "/ (product window preview card) and /tools (PDF & Files suite card)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "image-compressor": {
+      "route": "/ (product window card) and /tools (Image Studio suite card) and / Ctrl+K search panel",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "image-resizer": {
+      "route": "/ (product window card) and /tools (Image Studio suite card)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "jpg-to-png": {
+      "route": "/tools (Image Studio suite card)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "jpg-to-pdf": {
+      "route": "/tools (PDF & Files suite card)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "pdf-page-extractor": {
+      "route": "/tools (PDF & Files suite card)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "word-counter": {
+      "route": "/tools (Text & Typography suite card) and / Ctrl+K search panel",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "unit-converter": {
+      "route": "/ Ctrl+K search panel (Popular & Featured Tools)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "password-generator": {
+      "route": "/ Ctrl+K search panel (Popular & Featured Tools)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "qr-generator": {
+      "route": "/ Ctrl+K search panel (Popular & Featured Tools)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "percentage-calculator": {
+      "route": "/ Ctrl+K search panel (Popular & Featured Tools)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "json-formatter": {
+      "route": "/ Ctrl+K search panel (Popular & Featured Tools)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "pdf-merger": {
+      "route": "/ Ctrl+K search panel (Popular & Featured Tools)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    }
+  },
+  "toolPage": {
+    "pdf-compressor": {
+      "route": "/tools/pdf-compressor (title badge and hero visual tile)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "image-compressor": {
+      "route": "/tools/image-compressor (title badge and hero visual tile)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    },
+    "json-formatter": {
+      "route": "/tools/json-formatter (title badge and hero visual tile)",
+      "viewport": "desktop 1365x860",
+      "observedAt": "2026-12-31"
+    }
+  }
+}

@@ -12,12 +12,15 @@ import {
   MiniAppId,
 } from '../types';
 import { DEFAULT_WORKFLOWS } from '../data/workflowsData';
+import { DEFAULT_SETTINGS } from '../config/settingsDefaults';
+import { normalizeSettings } from '../utils/settingsCenter';
 import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG } from '../data/toolCatalog.generated';
 import { playSound } from '../utils/soundEffects';
 import { trackFavoriteToggled } from '../utils/analytics';
 import { resolveTheme } from '../utils/theme';
 import { applyPerformanceMode, resolvePerformancePreference } from '../perf/performanceMode';
 import { recordToolOpen } from '../discovery/toolVisuals';
+import { normalizeCollections } from '../workspace/workspaceModel';
 
 export const DEFAULT_WIDGET_LAYOUT: WorkspaceWidgetConfig[] = [
   { id: 'welcome', label: 'Welcome Overview', visible: true },
@@ -84,17 +87,25 @@ interface NovaContextType {
   addCollection: (name: string, description: string, toolSlugs: string[]) => void;
   deleteCollection: (id: string) => void;
   toggleToolInCollection: (collectionId: string, slug: string) => void;
+  /** Patch one collection (name, description or ordered tool list). */
+  updateCollection: (id: string, patch: Partial<Pick<ToolCollection, 'name' | 'description' | 'toolSlugs'>>) => void;
+  /** Replace the whole collection list — used by Workspace undo/redo and imports. */
+  replaceCollections: (next: ToolCollection[]) => void;
   snippets: ClipboardSnippet[];
   addSnippet: (snippet: Omit<ClipboardSnippet, 'id' | 'createdAt' | 'updatedAt'>) => { added: boolean; duplicate: boolean };
   updateSnippet: (id: string, patch: Partial<ClipboardSnippet>) => void;
   deleteSnippet: (id: string) => void;
   clearSnippets: () => void;
   importSnippets: (list: ClipboardSnippet[]) => number;
+  /** Replace the whole snippet list — used by Workspace undo/redo. */
+  replaceSnippets: (next: ClipboardSnippet[]) => void;
   widgetLayout: WorkspaceWidgetConfig[];
   toggleWidgetVisibility: (id: WorkspaceWidgetConfig['id']) => void;
   moveWidget: (id: WorkspaceWidgetConfig['id'], direction: 'up' | 'down') => void;
   reorderWidgets: (sourceId: WorkspaceWidgetConfig['id'], targetId: WorkspaceWidgetConfig['id']) => void;
   resetWidgetLayout: () => void;
+  /** Replace the whole widget layout — used by Workspace undo/redo. */
+  replaceWidgetLayout: (next: WorkspaceWidgetConfig[]) => void;
   focusSessions: FocusSessionRecord[];
   addFocusSession: (session: Omit<FocusSessionRecord, 'id'>) => void;
   clearFocusSessions: () => void;
@@ -118,12 +129,8 @@ interface NovaContextType {
   setNotificationsOpen: (open: boolean) => void;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
-  /** First dropped file (kept for single-file consumers). */
   smartDropFile: File | null;
   setSmartDropFile: (file: File | null) => void;
-  /** Every file in the current drop, in order. */
-  smartDropFiles: File[];
-  setSmartDropFiles: (files: File[]) => void;
   pwaInstallPrompt: any;
   installPwa: () => void;
   currentPath: string;
@@ -137,23 +144,6 @@ interface NovaContextType {
   triggerSound: (type: 'click' | 'success' | 'delete' | 'chime' | 'beep') => void;
 }
 
-const DEFAULT_SETTINGS: UserSettings = {
-  theme: 'amoled',
-  accentColor: '#8b5cf6',
-  fontSize: 'md',
-  animations: true,
-  compactMode: false,
-  defaultSuite: 'all',
-  autoDownload: false,
-  keepHistory: true,
-  confirmBeforeClearing: true,
-  reducedMotion: false,
-  highContrast: false,
-  soundEffects: false,
-  ambientLighting: true,
-  performanceMode: 'auto',
-};
-
 const NovaContext = createContext<NovaContextType | undefined>(undefined);
 
 export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -165,19 +155,11 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [settings, setSettings] = useState<UserSettings>(() => {
     try {
       const stored = localStorage.getItem('nova_v2_settings');
-      const directTheme = localStorage.getItem('novatools_theme');
-      const parsed = stored ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) } : DEFAULT_SETTINGS;
-      if (!stored && (directTheme === 'light' || directTheme === 'dark')) {
-        parsed.theme = directTheme;
-      }
-      if (!['amoled', 'dark', 'light', 'system'].includes(parsed.theme)) parsed.theme = 'amoled';
-      if (!['sm', 'md', 'lg'].includes(parsed.fontSize)) parsed.fontSize = 'md';
-      if (typeof parsed.accentColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(parsed.accentColor)) {
-        parsed.accentColor = DEFAULT_SETTINGS.accentColor;
-      }
-      return parsed;
+      // Stored values are untrusted: normalizeSettings validates every field,
+      // fills new fields with defaults and resolves the theme to Pure Light.
+      return normalizeSettings(stored ? JSON.parse(stored) : null);
     } catch {
-      return DEFAULT_SETTINGS;
+      return { ...DEFAULT_SETTINGS };
     }
   });
 
@@ -222,7 +204,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [collections, setCollections] = useState<ToolCollection[]>(() => {
     try {
       const stored = localStorage.getItem('nova_v2_collections');
-      return stored ? JSON.parse(stored) : DEFAULT_COLLECTIONS;
+      return stored ? normalizeCollections(JSON.parse(stored)) : DEFAULT_COLLECTIONS;
     } catch {
       return DEFAULT_COLLECTIONS;
     }
@@ -288,9 +270,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tourOpen, setTourOpen] = useState<boolean>(false);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
   const [notificationsOpen, setNotificationsOpen] = useState<boolean>(false);
-  const [smartDropFiles, setSmartDropFiles] = useState<File[]>([]);
-  const smartDropFile = smartDropFiles[0] ?? null;
-  const setSmartDropFile = (file: File | null) => setSmartDropFiles(file ? [file] : []);
+  const [smartDropFile, setSmartDropFile] = useState<File | null>(null);
   const [pwaInstallPrompt, setPwaInstallPrompt] = useState<any>(null);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
@@ -340,23 +320,25 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const doc = document.documentElement;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = () => {
-      const themeMode = resolveTheme(settings.theme, media.matches);
-      const isAmoled = settings.theme === 'amoled';
-      doc.classList.toggle('dark', themeMode === 'dark');
+      // NOVA is a pure-light product. Stored preferences (amoled/dark/system)
+      // remain readable for backwards compatibility, but the resolved theme is
+      // always light and no dark class is ever applied.
+      const themeMode = resolveTheme('light', media.matches);
+      doc.classList.remove('dark', 'amoled');
       doc.classList.toggle('light', themeMode === 'light');
-      doc.classList.toggle('amoled', isAmoled);
       doc.dataset.fontSize = settings.fontSize;
-      doc.style.setProperty('background-color', themeMode === 'light' ? '#f8fafc' : isAmoled ? '#000000' : '#080D1C', 'important');
-      doc.style.setProperty('color-scheme', themeMode, 'important');
-      try { localStorage.setItem('novatools_theme', themeMode); } catch {}
+      doc.style.setProperty('background-color', '#F5F7FB', 'important');
+      doc.style.setProperty('color-scheme', 'light', 'important');
+      try { localStorage.setItem('novatools_theme', 'light'); } catch {}
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-      if (metaThemeColor) metaThemeColor.setAttribute('content', themeMode === 'light' ? '#f8fafc' : isAmoled ? '#000000' : '#080D1C');
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#F5F7FB');
     };
     applyTheme();
     if (settings.theme === 'system') media.addEventListener('change', applyTheme);
 
     doc.classList.toggle('compact-mode', !!settings.compactMode);
     doc.classList.toggle('reduced-motion', !!settings.reducedMotion);
+    doc.classList.toggle('animations-off', settings.animations === false);
     doc.classList.toggle('high-contrast', !!settings.highContrast);
     doc.classList.toggle('ambient-lighting', settings.ambientLighting !== false);
     doc.style.setProperty('--nova-accent', settings.accentColor);
@@ -488,6 +470,26 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const updateCollection = (
+    id: string,
+    patch: Partial<Pick<ToolCollection, 'name' | 'description' | 'toolSlugs'>>,
+  ) => {
+    setCollections((prev) => {
+      const next = prev.map((c) => (c.id === id ? { ...c, ...patch } : c));
+      try {
+        localStorage.setItem('nova_v2_collections', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const replaceCollections = (next: ToolCollection[]) => {
+    setCollections(next);
+    try {
+      localStorage.setItem('nova_v2_collections', JSON.stringify(next));
+    } catch {}
+  };
+
   const addSnippet = (
     snippet: Omit<ClipboardSnippet, 'id' | 'createdAt' | 'updatedAt'>
   ): { added: boolean; duplicate: boolean } => {
@@ -566,6 +568,13 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return sanitized.length;
   };
 
+  const replaceSnippets = (next: ClipboardSnippet[]) => {
+    setSnippets(next);
+    try {
+      localStorage.setItem('nova_v2_snippets', JSON.stringify(next));
+    } catch {}
+  };
+
   const persistWidgets = (next: WorkspaceWidgetConfig[]) => {
     try {
       localStorage.setItem('nova_v2_widgets', JSON.stringify(next));
@@ -613,6 +622,11 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     persistWidgets(DEFAULT_WIDGET_LAYOUT);
   };
 
+  const replaceWidgetLayout = (next: WorkspaceWidgetConfig[]) => {
+    setWidgetLayout(next);
+    persistWidgets(next);
+  };
+
   const addFocusSession = (session: Omit<FocusSessionRecord, 'id'>) => {
     const entry: FocusSessionRecord = {
       ...session,
@@ -637,6 +651,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const recordSearchQuery = (q: string) => {
     const cleaned = q.trim();
     if (cleaned.length < 2) return;
+    if (settings.keepSearchHistory === false) return;
     setRecentSearches((prev) => {
       const next = [cleaned, ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase())].slice(0, 8);
       try {
@@ -775,7 +790,7 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('nova_v2_recent', JSON.stringify(parsed.recentTools));
       }
       if (parsed.settings && typeof parsed.settings === 'object') {
-        const mergedSettings = { ...settings, ...parsed.settings };
+        const mergedSettings = normalizeSettings({ ...settings, ...parsed.settings });
         setSettings(mergedSettings);
         localStorage.setItem('nova_v2_settings', JSON.stringify(mergedSettings));
       }
@@ -784,8 +799,9 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('nova_v2_workflows', JSON.stringify(parsed.workflows));
       }
       if (Array.isArray(parsed.collections)) {
-        setCollections(parsed.collections);
-        localStorage.setItem('nova_v2_collections', JSON.stringify(parsed.collections));
+        const nextCollections = normalizeCollections(parsed.collections);
+        setCollections(nextCollections);
+        localStorage.setItem('nova_v2_collections', JSON.stringify(nextCollections));
       }
       if (Array.isArray(parsed.snippets)) {
         setSnippets(parsed.snippets);
@@ -854,17 +870,21 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addCollection,
         deleteCollection,
         toggleToolInCollection,
+        updateCollection,
+        replaceCollections,
         snippets,
         addSnippet,
         updateSnippet,
         deleteSnippet,
         clearSnippets,
         importSnippets,
+        replaceSnippets,
         widgetLayout,
         toggleWidgetVisibility,
         moveWidget,
         reorderWidgets,
         resetWidgetLayout,
+        replaceWidgetLayout,
         focusSessions,
         addFocusSession,
         clearFocusSessions,
@@ -890,8 +910,6 @@ export const NovaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSearchOpen,
         smartDropFile,
         setSmartDropFile,
-        smartDropFiles,
-        setSmartDropFiles,
         pwaInstallPrompt,
         installPwa,
         currentPath,

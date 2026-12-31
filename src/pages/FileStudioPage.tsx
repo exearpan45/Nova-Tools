@@ -1,14 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  FolderOpen, Play, Trash2, Download, RefreshCw, CheckCircle2,
+  FolderOpen, Upload, Play, Trash2, Download, RefreshCw, CheckCircle2,
   AlertCircle, FileArchive, ShieldCheck, X, Pause, Eye, ArrowRight
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
 import { inspectFileSignature, sanitizeSvgContent, SignatureInspection } from '../utils/fileSignatures';
 import { buildZipBlob } from '../utils/zipBuilder';
-import { FileDropzone } from '../components/FileDropzone';
-import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 
 interface StudioFileItem {
   id: string;
@@ -31,11 +29,10 @@ type BatchAction = 'compress-webp' | 'convert-png' | 'convert-jpeg' | 'resize-12
 export const FileStudioPage: React.FC = () => {
   const { navigate, triggerSound, pushNotification } = useNova();
   const { showToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cancelFlagRef = useRef<boolean>(false);
 
   const [items, setItems] = useState<StudioFileItem[]>([]);
-  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
-  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error' | 'cancelled'>('running');
   const [selectedAction, setSelectedAction] = useState<BatchAction>('compress-webp');
   const [quality, setQuality] = useState<number>(82);
   const [maxWidth, setMaxWidth] = useState<number>(1280);
@@ -94,16 +91,11 @@ export const FileStudioPage: React.FC = () => {
     triggerSound('click');
   };
 
-  const processSingleItem = async (
-    item: StudioFileItem,
-    onStage?: (stage: string, detail: string, percent: number | null) => void
-  ): Promise<Partial<StudioFileItem>> => {
+  const processSingleItem = async (item: StudioFileItem): Promise<Partial<StudioFileItem>> => {
     const isImage = item.inspection?.detectedMime.startsWith('image/') && item.inspection.detectedMime !== 'image/svg+xml';
 
     if (selectedAction === 'format-json') {
-      onStage?.('Reading JSON file', item.file.name, null);
       const text = await item.file.text();
-      onStage?.('Formatting JSON', item.file.name, 70);
       const parsed = JSON.parse(text);
       const formatted = JSON.stringify(parsed, null, 2);
       const blob = new Blob([formatted], { type: 'application/json' });
@@ -123,7 +115,6 @@ export const FileStudioPage: React.FC = () => {
       throw new Error(`Unsupported format (${item.inspection?.detectedFormat || item.file.type || 'unknown'}) for image batch operation.`);
     }
 
-    onStage?.('Decoding image', item.file.name, null);
     const objUrl = URL.createObjectURL(item.file);
     try {
       const img = new Image();
@@ -133,7 +124,6 @@ export const FileStudioPage: React.FC = () => {
         img.src = objUrl;
       });
 
-      onStage?.('Drawing image to canvas', item.file.name, 40);
       let w = img.naturalWidth || img.width;
       let h = img.naturalHeight || img.height;
 
@@ -156,7 +146,6 @@ export const FileStudioPage: React.FC = () => {
         ctx.fillRect(0, 0, w, h);
       }
       ctx.drawImage(img, 0, 0, w, h);
-      onStage?.('Encoding image', `${w}×${h}px → ${selectedAction === 'convert-png' ? 'PNG' : selectedAction === 'convert-jpeg' ? 'JPEG' : 'WebP'}`, 70);
 
       const targetMime =
         selectedAction === 'convert-png'
@@ -200,18 +189,8 @@ export const FileStudioPage: React.FC = () => {
 
     cancelFlagRef.current = false;
     setIsRunning(true);
-    setOpStatus('running');
-    setOpProgress({
-      stage: 'Preparing batch',
-      percent: 0,
-      detail: `${queue.length} file(s) queued`,
-      fileIndex: 1,
-      fileTotal: queue.length,
-      fileName: queue[0]?.file.name,
-    });
 
     let cursor = 0;
-    let settled = 0;
     let successCount = 0;
     let failCount = 0;
 
@@ -220,52 +199,22 @@ export const FileStudioPage: React.FC = () => {
         if (cancelFlagRef.current) break;
         const current = queue[cursor++];
         if (!current) break;
-        const position = Math.min(queue.length, settled + 1);
-        const report = (stage: string, detail: string, itemPercent: number | null) => {
-          if (cancelFlagRef.current) return;
-          setItems((prev) =>
-            prev.map((it) => (it.id === current.id && itemPercent !== null ? { ...it, progress: itemPercent } : it))
-          );
-          const overall = itemPercent === null
-            ? null
-            : Math.min(99, Math.round(((settled + itemPercent / 100) / queue.length) * 100));
-          setOpProgress({
-            stage,
-            percent: overall,
-            detail,
-            fileName: current.file.name,
-            fileIndex: position,
-            fileTotal: queue.length,
-          });
-        };
 
         setItems((prev) =>
-          prev.map((it) => (it.id === current.id ? { ...it, status: 'processing', progress: 0, errorMsg: undefined } : it))
+          prev.map((it) => (it.id === current.id ? { ...it, status: 'processing', progress: 45, errorMsg: undefined } : it))
         );
-        report('Starting file', current.file.name, 0);
 
         try {
-          const result = await processSingleItem(current, report);
+          const result = await processSingleItem(current);
           if (cancelFlagRef.current) {
             setItems((prev) =>
               prev.map((it) => (it.id === current.id ? { ...it, status: 'cancelled', progress: 0 } : it))
             );
             break;
           }
-          settled++;
           successCount++;
           setItems((prev) => prev.map((it) => (it.id === current.id ? { ...it, ...result } : it)));
-          if (!cancelFlagRef.current) {
-            setOpProgress({
-              stage: 'File finished',
-              percent: Math.min(99, Math.round((settled / queue.length) * 100)),
-              detail: current.file.name,
-              fileIndex: Math.min(queue.length, settled),
-              fileTotal: queue.length,
-            });
-          }
         } catch (err: any) {
-          settled++;
           failCount++;
           setItems((prev) =>
             prev.map((it) =>
@@ -283,30 +232,12 @@ export const FileStudioPage: React.FC = () => {
 
     setIsRunning(false);
     if (cancelFlagRef.current) {
-      setOpStatus('cancelled');
-      setOpProgress(null);
-      showToast('Batch queue cancelled. Unfinished files stay in the queue.', 'info');
+      showToast('Batch queue cancelled.', 'info');
     } else if (failCount === 0) {
-      setOpStatus('success');
-      setOpProgress({
-        stage: 'Batch complete',
-        percent: 100,
-        detail: `${successCount} file(s) processed and verified`,
-        fileIndex: queue.length,
-        fileTotal: queue.length,
-      });
       triggerSound('success');
       showToast(`Processed ${successCount} file(s) locally in browser.`, 'success');
       pushNotification('File Studio Batch Complete', `${successCount} file(s) processed locally.`, 'success');
     } else {
-      setOpStatus('error');
-      setOpProgress({
-        stage: 'Batch finished with errors',
-        percent: 100,
-        detail: `${successCount} succeeded, ${failCount} failed`,
-        fileIndex: queue.length,
-        fileTotal: queue.length,
-      });
       showToast(`Completed: ${successCount} succeeded, ${failCount} failed.`, 'error');
       pushNotification('File Studio Finished with Errors', `${successCount} succeeded, ${failCount} failed.`, 'error');
     }
@@ -315,28 +246,15 @@ export const FileStudioPage: React.FC = () => {
   const retrySingle = async (itemId: string) => {
     const target = items.find((i) => i.id === itemId);
     if (!target) return;
-    cancelFlagRef.current = false;
-    setIsRunning(true);
-    setOpStatus('running');
-    setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, status: 'processing', progress: 0, errorMsg: undefined } : it)));
-    setOpProgress({ stage: 'Retrying file', percent: 0, detail: target.file.name, fileName: target.file.name });
+    setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, status: 'processing', progress: 50, errorMsg: undefined } : it)));
     try {
-      const res = await processSingleItem(target, (stage, detail, percent) => {
-        setOpProgress({ stage, percent, detail, fileName: target.file.name });
-        setItems((prev) => prev.map((it) => (it.id === itemId && percent !== null ? { ...it, progress: percent } : it)));
-      });
+      const res = await processSingleItem(target);
       setItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, ...res } : it)));
-      setOpStatus('success');
-      setOpProgress({ stage: 'File complete', percent: 100, detail: target.file.name, fileName: target.file.name });
       triggerSound('success');
     } catch (err: any) {
-      setOpStatus('error');
-      setOpProgress({ stage: 'Retry failed', percent: null, detail: err?.message || 'Retry failed', fileName: target.file.name });
       setItems((prev) =>
         prev.map((it) => (it.id === itemId ? { ...it, status: 'error', progress: 0, errorMsg: err?.message || 'Retry failed' } : it))
       );
-    } finally {
-      setIsRunning(false);
     }
   };
 
@@ -347,8 +265,6 @@ export const FileStudioPage: React.FC = () => {
       return;
     }
 
-    setOpStatus('running');
-    setOpProgress({ stage: 'Building ZIP archive', percent: null, detail: `${ready.length} file(s)` });
     const zipInputs = await Promise.all(
       ready.map(async (it) => ({
         name: it.outputName!,
@@ -365,8 +281,6 @@ export const FileStudioPage: React.FC = () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    setOpStatus('success');
-    setOpProgress({ stage: 'ZIP ready', percent: 100, detail: `${ready.length} file(s) exported` });
     triggerSound('success');
     showToast(`Exported ${ready.length} file(s) as ZIP.`, 'success');
   };
@@ -433,16 +347,36 @@ export const FileStudioPage: React.FC = () => {
 
       {/* Dropzone & Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2">
-          <FileDropzone
-            inputId="file-studio-files"
-            label={items.length > 0 ? 'Add more files to the queue' : 'Drop files here or click to browse'}
-            hint="PNG, JPEG, WebP, GIF, sanitized SVG, PDF, CSV, JSON and Markdown. Processed locally in browser memory."
-            accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.pdf,.csv,.json,.md,.txt,.xml"
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
+          }}
+          onClick={() => fileInputRef.current?.click()}
+          className="lg:col-span-2 p-8 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500 bg-white dark:bg-slate-900/40 cursor-pointer flex flex-col items-center justify-center text-center space-y-3 transition-colors"
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
             multiple
-            maxSizeBytes={100 * 1024 * 1024}
-            onFiles={(files) => { void addFiles(files); }}
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files?.length) addFiles(e.target.files);
+              e.target.value = '';
+            }}
           />
+          <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center">
+            <Upload className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-900 dark:text-white">
+              Drop files here or click to browse
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Supports PNG, JPEG, WebP, GIF, sanitized SVG, PDF, CSV, JSON, and Markdown. Processed strictly in browser RAM.
+            </p>
+          </div>
         </div>
 
         {/* Batch Settings */}
@@ -554,26 +488,6 @@ export const FileStudioPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {opProgress && (
-        <ProcessingProgress
-          data={opProgress}
-          status={opStatus}
-          title={opStatus === 'running' ? 'Batch processing' : 'Batch result'}
-          onCancel={isRunning ? () => { cancelFlagRef.current = true; } : undefined}
-          cancelLabel="Cancel batch"
-          resultNote={
-            opStatus === 'error'
-              ? 'Some files failed. Review the error messages below, then retry those files.'
-              : opStatus === 'cancelled'
-              ? 'Unfinished files stay in the queue and can be processed again.'
-              : opStatus === 'success'
-              ? 'All queued files finished encoding. Download each file or export a ZIP.'
-              : undefined
-          }
-          delayMs={150}
-        />
-      )}
 
       {/* Queue + Preview Split */}
       {items.length > 0 ? (

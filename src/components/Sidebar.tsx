@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen, Calculator, ChevronLeft, ChevronRight, Code2, Database, Globe, GraduationCap,
-  Image, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench, X,
+  Image, Palette, PenTool, QrCode, ShieldCheck, Sparkles, Timer, Type, Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
@@ -9,7 +9,6 @@ import { SUITE_LIST } from '../data/suitesData';
 import { SUITE_ROUTE_BY_ID } from '../data/suiteLandingPages';
 import { TOOL_CATALOG_BY_SLUG as TOOLS_BY_SLUG } from '../data/toolCatalog.generated';
 import type { ToolSuite } from '../types';
-import { NovaLogo } from './NovaLogo';
 import {
   SIDEBAR_SECTIONS,
   type SidebarBadgeKey,
@@ -46,7 +45,7 @@ interface ResolvedNavSection extends Omit<SidebarNavSection, 'items'> {
 // dock, so it does not need a second entry inside the Explore sidebar/drawer.
 const NON_SIDEBAR_PATHS = new Set(['/settings']);
 
-function visibleSidebarSections(sections: ResolvedNavSection[]): ResolvedNavSection[] {
+export function visibleSidebarSections(sections: ResolvedNavSection[]): ResolvedNavSection[] {
   return sections
     .map((section) => ({
       ...section,
@@ -55,7 +54,7 @@ function visibleSidebarSections(sections: ResolvedNavSection[]): ResolvedNavSect
     .filter((section) => section.items.length > 0);
 }
 
-function useResolvedSections(): ResolvedNavSection[] {
+export function useResolvedSections(): ResolvedNavSection[] {
   const { favorites, recentTools, snippets } = useNova();
   return useMemo(() => {
     const counts: Record<SidebarBadgeKey, number> = {
@@ -93,7 +92,7 @@ function useResolvedSections(): ResolvedNavSection[] {
   }, [favorites.length, recentTools.length, snippets.length]);
 }
 
-function isSidebarItemActive(item: SidebarNavItem, currentPath: string): boolean {
+export function isSidebarItemActive(item: SidebarNavItem, currentPath: string): boolean {
   const cleanPath = currentPath.split('#')[0] || '/';
   const [pathname, rawQuery = ''] = cleanPath.split('?');
   const params = new URLSearchParams(rawQuery);
@@ -264,101 +263,3 @@ export const Sidebar: React.FC = () => {
   );
 };
 
-export const MobileSidebar: React.FC = () => {
-  const { mobileNavOpen, setMobileNavOpen, currentPath, navigate } = useNova();
-  const allSections = useResolvedSections();
-  const sections = useMemo(() => visibleSidebarSections(allSections), [allSections]);
-  const drawerRef = useRef<HTMLDivElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setMobileNavOpen(false);
-  }, [currentPath, setMobileNavOpen]);
-
-  useEffect(() => {
-    if (!mobileNavOpen) return;
-    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 40);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setMobileNavOpen(false);
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const container = drawerRef.current;
-      if (!container) return;
-      const focusable = Array.from(
-        container.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
-      ).filter((element) => element.getClientRects().length > 0);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-      const previous = previousFocusRef.current;
-      if (previous?.isConnected) window.setTimeout(() => previous.focus(), 0);
-    };
-  }, [mobileNavOpen, setMobileNavOpen]);
-
-  if (!mobileNavOpen) return null;
-
-  const close = () => setMobileNavOpen(false);
-  const handleNavigate = (path: string) => {
-    setMobileNavOpen(false);
-    navigate(path);
-  };
-
-  return (
-    <>
-      <div className="nova-drawer-overlay" aria-hidden="true" onClick={close} />
-      <div
-        ref={drawerRef}
-        id="nova-mobile-navigation"
-        className="nova-drawer md:hidden"
-        role="dialog"
-        aria-modal="true"
-        aria-label="NOVA navigation"
-      >
-        <div className="nova-drawer-header">
-          <div className="nova-sidebar-brand flex items-center">
-            <NovaLogo size="md" showText />
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            className="nova-drawer-close"
-            onClick={close}
-            aria-label="Close navigation menu"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="nova-sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
-          <SidebarNavList
-            sections={sections}
-            currentPath={currentPath}
-            onNavigate={handleNavigate}
-          />
-        </div>
-      </div>
-    </>
-  );
-};

@@ -1,14 +1,14 @@
 {
-  "name": "NOVA Tools",
+  "name": "NOVA Tools — Clear tools, calm workspace",
   "short_name": "NOVA",
-  "description": "A polished collection of fast, useful browser-based tools for everyday tasks.",
+  "description": "Focused browser tools, practical guides and a local-first workspace for images, PDFs, text, data and code.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#080D1C",
-  "theme_color": "#080D1C",
+  "background_color": "#F5F7FB",
+  "theme_color": "#5B5FEF",
   "categories": [
     "utilities",
     "productivity",
@@ -16,16 +16,28 @@
   ],
   "icons": [
     {
-      "src": "/pwa-192x192.png?v=nova-brand-20261210-v6",
+      "src": "/pwa-192x192.png?v=nova-experience-2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512.png?v=nova-brand-20261210-v6",
+      "src": "/pwa-512x512.png?v=nova-experience-2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png?v=nova-experience-2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg?v=nova-experience-2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

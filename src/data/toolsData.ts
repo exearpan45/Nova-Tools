@@ -638,7 +638,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       id: 'image-compressor',
     slug: 'image-compressor',
     name: 'Image Compressor',
-    description: 'Compress JPG, PNG, and WebP images in your browser, compare original and optimized file sizes, and download a smaller copy.',
+    description: 'Compress JPG, PNG and WebP images in your browser to a target size or quality, compare file sizes, and download a smaller copy.',
     category: 'Converters',
     keywords: ['image', 'compress', 'photo', 'jpg', 'png', 'webp', 'reduce image size'],
     icon: 'Image',
@@ -661,7 +661,7 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
       output: 'A smaller JPEG copy whose exact size depends on the image content and selected settings.',
       note: 'Compression is image-dependent; the tool does not promise a fixed percentage reduction or identical visual quality.'
     },
-    howItWorks: 'The browser decodes the selected image, draws it to an HTML canvas, and exports candidate blobs with the Canvas API. For target-size compression it tests several quality and scale settings, then keeps the best candidate produced by the browser.',
+    howItWorks: 'The browser decodes the selected image, draws it to an HTML canvas, and exports candidate blobs with the Canvas API. For target-size compression it tries up to five scales from full resolution downward. At the first scale that can fit the target, it binary-searches quality between 15% and your chosen quality with up to four refinement probes, then returns the highest quality that fits; if no candidate is smaller than the original, the original is kept.',
     privacyInfo: 'The selected image is processed in your browser using canvas operations. The image is not intentionally uploaded to a NOVA Tools application server.',
     relatedSlugs: ['image-resizer', 'image-base64']
   },

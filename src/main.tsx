@@ -12,7 +12,18 @@ import './styles/nova-foundation.css';
 import './styles/nova-astra.css';
 import './styles/performance-adaptive.css';
 import './styles/nova-reveal.css';
-import './styles/processing-progress.css';
+import './styles/nova-editorial.css';
+import './styles/nova-workspace.css';
+import './styles/nova-atlas.css';
+import './styles/nova-atlas-tools.css';
+import './styles/nova-2026.css';
+import './styles/nova-light.css';
+import './styles/nova-experience.css';
+import './styles/nova-motion.css';
+import './styles/nova-mobile.css';
+import './styles/nova-workspace-2.css';
+import './styles/nova-pdf-compressor.css';
+import './auth/nova-auth.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

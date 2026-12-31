@@ -10,8 +10,6 @@ import { useToast } from '../context/ToastContext';
 import { copyToClipboard } from '../utils/clipboard';
 import { generateCode128Svg } from '../utils/barcode';
 import { buildZipBlob } from '../utils/zipBuilder';
-import { FileDropzone } from '../components/FileDropzone';
-import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
 import { getCameraErrorMessage } from '../utils/cameraErrors';
 
 type QrMode = 'url' | 'text' | 'wifi' | 'email' | 'phone' | 'vcard' | 'geo';
@@ -57,8 +55,6 @@ export const QrStudioPage: React.FC = () => {
     'https://nova-tools-dun.vercel.app\nhttps://nova-tools-dun.vercel.app/workspace\nhttps://nova-tools-dun.vercel.app/file-studio'
   );
   const [batchItems, setBatchItems] = useState<{ text: string; dataUrl: string }[]>([]);
-  const [batchBusy, setBatchBusy] = useState(false);
-  const [batchProgress, setBatchProgress] = useState<ProcessingProgressData | null>(null);
 
   // Barcode State
   const [barcodeText, setBarcodeText] = useState<string>('NOVA-2026-8841');
@@ -171,47 +167,21 @@ export const QrStudioPage: React.FC = () => {
       .filter(Boolean)
       .slice(0, 24);
 
-    if (entries.length === 0) {
-      setBatchItems([]);
-      setBatchBusy(false);
-      setBatchProgress(null);
-      return undefined;
-    }
-
-    setBatchBusy(true);
-    setBatchProgress({ stage: 'Generating QR codes', percent: 0, fileIndex: 0, fileTotal: entries.length });
-
-    (async () => {
-      const result: { text: string; dataUrl: string }[] = [];
-      try {
-        for (let index = 0; index < entries.length; index += 1) {
-          if (cancelled) return;
-          const text = entries[index];
-          const dataUrl = await QRCode.toDataURL(text, {
-            width: 240,
-            margin: 2,
-            errorCorrectionLevel: 'M',
-            color: { dark: fgColor, light: bgColor },
-          });
-          if (cancelled) return;
-          result.push({ text, dataUrl });
-          setBatchItems([...result]);
-          setBatchProgress({
-            stage: 'Generating QR codes',
-            percent: Math.round(((index + 1) / entries.length) * 100),
-            detail: text.length > 48 ? `${text.slice(0, 48)}…` : text,
-            fileIndex: index + 1,
-            fileTotal: entries.length,
-          });
-        }
-        if (!cancelled) setBatchBusy(false);
-      } catch {
-        if (!cancelled) {
-          setBatchBusy(false);
-          setBatchProgress(null);
-        }
-      }
-    })();
+    Promise.all(
+      entries.map(async (text) => {
+        const dataUrl = await QRCode.toDataURL(text, {
+          width: 240,
+          margin: 2,
+          errorCorrectionLevel: 'M',
+          color: { dark: fgColor, light: bgColor },
+        });
+        return { text, dataUrl };
+      })
+    )
+      .then((res) => {
+        if (!cancelled) setBatchItems(res);
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;
@@ -524,22 +494,22 @@ export const QrStudioPage: React.FC = () => {
                     <Trash2 className="w-3.5 h-3.5" /> Remove
                   </button>
                 ) : (
-                  <div className="min-w-[180px] flex-1">
-                    <FileDropzone
-                      inputId="qr-logo-file"
-                      label="Upload logo"
-                      hint="Drawn in the centre of the QR code. The image stays on your device."
-                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                      maxSizeBytes={5 * 1024 * 1024}
-                      compact
-                      onFiles={([file]) => {
-                        if (!file) return;
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-teal-500/20 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" /> Upload Logo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
                         const r = new FileReader();
                         r.onload = (ev) => setLogoDataUrl(ev.target?.result as string);
-                        r.readAsDataURL(file);
+                        r.readAsDataURL(f);
+                        e.target.value = '';
                       }}
                     />
-                  </div>
+                  </label>
                 )}
               </div>
 
@@ -657,14 +627,6 @@ export const QrStudioPage: React.FC = () => {
               rows={4}
               className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono text-xs"
             />
-            {batchBusy && batchProgress && (
-              <ProcessingProgress
-                data={batchProgress}
-                status="running"
-                title="Generating batch QR codes"
-                delayMs={200}
-              />
-            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">

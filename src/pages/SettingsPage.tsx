@@ -1,15 +1,68 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Palette, Sliders, Shield, Eye, Trash2, Heart, Moon, Sun, Monitor, Smartphone,
-  Download, Share, Check, Keyboard, Compass, Database, Cpu, RotateCcw, Gauge, Zap, Leaf, Sparkles
+  Accessibility, ArrowRight, BookOpen, Check, CheckCircle2, ChevronRight, Compass, Cpu, Database,
+  Download, Eye, FileText, Gauge, Heart, Info, Keyboard, Leaf, Palette, RotateCcw,
+  Search, Share, ShieldCheck, Smartphone, Sparkles, Sliders, Trash2, Undo2, Upload, X, Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
-import { ThemeId } from '../types';
 import { SUITE_LIST } from '../data/suitesData';
+import type { FontSizeId, ToolSuite, UserSettings } from '../types';
 import { currentPerformanceMode, MODE_EVENT, type PerformanceMode } from '../perf/performanceMode';
+import {
+  ACCENT_PRESETS,
+  FONT_SIZE_OPTIONS,
+  PERFORMANCE_OPTIONS,
+  SETTINGS_CATEGORIES,
+  SETTING_DEFINITIONS,
+  categoryDefaults,
+  categoryMatchesQuery,
+  countPendingChanges,
+  inspectBackup,
+  normalizeSettings,
+  pickSettingsChanges,
+  resetCategoryInDraft,
+  resetDraftToDefaults,
+  searchSettings,
+  settingKeysForCategory,
+  type BackupInspection,
+  type SettingDefinition,
+  type SettingsCategoryId,
+} from '../utils/settingsCenter';
 
-export const SettingsPage: React.FC = () => {
+const CATEGORY_ICONS: Record<SettingsCategoryId, LucideIcon> = {
+  appearance: Palette,
+  navigation: Compass,
+  tools: Sliders,
+  search: Search,
+  privacy: ShieldCheck,
+  accessibility: Accessibility,
+  about: Info,
+};
+
+const PERF_ICONS: Record<(typeof PERFORMANCE_OPTIONS)[number]['id'], LucideIcon> = {
+  auto: Zap,
+  low: Leaf,
+  balanced: Gauge,
+  full: Sparkles,
+};
+
+const PREVIEW_FONT_PX: Record<FontSizeId, number> = { sm: 13, md: 14, lg: 16 };
+
+const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+const DATA_STORE_KEYS = ['favorites', 'recent', 'snippets', 'focus', 'searches'] as const;
+type DataStoreKey = (typeof DATA_STORE_KEYS)[number];
+
+function definitionFor(key: keyof UserSettings): SettingDefinition | undefined {
+  return SETTING_DEFINITIONS.find((def) => def.key === key);
+}
+
+function prefersReducedMotionNow(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+const SettingsPage: React.FC = () => {
   const {
     settings,
     updateSettings,
@@ -30,63 +83,128 @@ export const SettingsPage: React.FC = () => {
     installPwa,
     setTourOpen,
     setShortcutsOpen,
+    setMobileNavOpen,
     navigate,
   } = useNova();
   const { showToast } = useToast();
 
+  const [query, setQuery] = useState('');
+  const [draft, setDraft] = useState<UserSettings>(() => normalizeSettings(settings));
+  const [savedStamp, setSavedStamp] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
   const [pendingClear, setPendingClear] = useState<string | null>(null);
   const [resolvedPerf, setResolvedPerf] = useState<PerformanceMode>(currentPerformanceMode);
+  const [importPreview, setImportPreview] = useState<{ name: string; text: string; inspection: Extract<BackupInspection, { ok: true }> } | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const savedTimer = useRef<number | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Saved settings are the baseline. Applying, importing or resetting produces a
+  // new settings object, which re-syncs the draft to the persisted values.
+  useEffect(() => {
+    setDraft(normalizeSettings(settings));
+  }, [settings]);
 
   useEffect(() => {
-    const onChange = (event: Event) => {
+    const onMode = (event: Event) => {
       const detail = (event as CustomEvent<{ mode: PerformanceMode }>).detail;
       if (detail?.mode) setResolvedPerf(detail.mode);
     };
-    window.addEventListener(MODE_EVENT, onChange);
-    return () => window.removeEventListener(MODE_EVENT, onChange);
+    window.addEventListener(MODE_EVENT, onMode);
+    return () => window.removeEventListener(MODE_EVENT, onMode);
   }, []);
 
-  const performanceOptions: { id: 'auto' | PerformanceMode; name: string; desc: string; icon: React.ElementType }[] = [
-    { id: 'auto', name: 'Automatic', desc: 'NOVA picks a mode from safe browser hints', icon: Zap },
-    { id: 'low', name: 'Low resource', desc: 'Minimal effects, fastest tools', icon: Leaf },
-    { id: 'balanced', name: 'Balanced', desc: 'Normal animation and rendering', icon: Gauge },
-    { id: 'full', name: 'Full experience', desc: 'All visual effects and transitions', icon: Sparkles },
-  ];
+  useEffect(() => () => {
+    if (savedTimer.current) window.clearTimeout(savedTimer.current);
+  }, []);
 
-  const themes: { id: ThemeId; name: string; desc: string; icon: React.ElementType }[] = [
-    { id: 'amoled', name: 'AMOLED Dark', desc: 'True black surfaces, default', icon: Moon },
-    { id: 'dark', name: 'Standard Dark', desc: 'Midnight navy surfaces', icon: Moon },
-    { id: 'light', name: 'Light', desc: 'Clean, crisp daylight contrast', icon: Sun },
-    { id: 'system', name: 'System', desc: 'Follow your device appearance', icon: Monitor },
-  ];
+  // Keep the draft valid if another tab changed storage and the page regains focus.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== 'nova_v2_settings' || !event.newValue) return;
+      try {
+        setDraft(normalizeSettings(JSON.parse(event.newValue)));
+      } catch {
+        /* ignore malformed cross-tab writes */
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
-  const accentColors = [
-    { name: 'Blue', hex: '#3b82f6' },
-    { name: 'Indigo', hex: '#6366f1' },
-    { name: 'Purple', hex: '#8b5cf6' },
-    { name: 'Violet', hex: '#a855f7' },
-    { name: 'Cyan', hex: '#06b6d4' },
-    { name: 'Green', hex: '#22c55e' },
-    { name: 'Emerald', hex: '#10b981' },
-    { name: 'Orange', hex: '#f97316' },
-    { name: 'Red', hex: '#ef4444' },
-    { name: 'Pink', hex: '#ec4899' },
-  ];
+  const saved = useMemo(() => normalizeSettings(settings), [settings]);
+  const pendingCount = useMemo(() => countPendingChanges(saved, draft), [saved, draft]);
+  const dirty = pendingCount > 0;
 
-  const resetAppearance = () => {
-    updateSettings({
-      theme: 'amoled',
-      accentColor: '#8b5cf6',
-      fontSize: 'md',
-      compactMode: false,
-      animations: true,
-      reducedMotion: false,
-      highContrast: false,
-      ambientLighting: true,
-    });
-    showToast('Appearance reset to NOVA defaults.', 'success');
+  const search = useMemo(() => searchSettings(query), [query]);
+  const trimmedQuery = query.trim();
+  const searching = trimmedQuery.length > 0;
+
+  const patchDraft = (partial: Partial<UserSettings>) => {
+    setDraft((current) => normalizeSettings({ ...current, ...partial }));
+    setJustSaved(false);
   };
 
+  const applyChanges = () => {
+    const patch = pickSettingsChanges(saved, draft);
+    if (Object.keys(patch).length === 0) return;
+    updateSettings(patch);
+    const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setSavedStamp(stamp);
+    setJustSaved(true);
+    showToast('Settings saved on this device.', 'success');
+    if (savedTimer.current) window.clearTimeout(savedTimer.current);
+    savedTimer.current = window.setTimeout(() => setJustSaved(false), 4000);
+  };
+
+  const discardChanges = () => {
+    setDraft(normalizeSettings(saved));
+    setJustSaved(false);
+  };
+
+  const resetAllDrafts = () => {
+    setDraft(resetDraftToDefaults());
+    setJustSaved(false);
+  };
+
+  const resetCategory = (category: SettingsCategoryId, label: string) => {
+    setDraft((current) => resetCategoryInDraft(current, category));
+    setJustSaved(false);
+    showToast(`${label} set to NOVA defaults in the draft. Press Apply changes to save.`, 'info');
+  };
+
+  const jumpToCategory = (category: SettingsCategoryId) => {
+    const target = document.getElementById(`ns-cat-${category}`);
+    if (!target) return;
+    const reduce = Boolean(draft.reducedMotion) || prefersReducedMotionNow();
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    target.focus({ preventScroll: true });
+  };
+
+  const settingVisible = (key: keyof UserSettings, category: SettingsCategoryId): boolean => {
+    if (!search.categoryIds.includes(category)) return false;
+    if (!searching) return true;
+    const meta = SETTINGS_CATEGORIES.find((c) => c.id === category);
+    if (meta && categoryMatchesQuery(meta, trimmedQuery)) return true;
+    return search.settingKeys.includes(key);
+  };
+
+  const visibleCategories = SETTINGS_CATEGORIES.filter((meta) => search.categoryIds.includes(meta.id));
+  const visibleSettingCount = useMemo(() => {
+    if (!searching) return SETTING_DEFINITIONS.length;
+    let count = 0;
+    for (const category of search.categoryIds) {
+      const meta = SETTINGS_CATEGORIES.find((c) => c.id === category);
+      const wholeCategory = meta ? categoryMatchesQuery(meta, trimmedQuery) : false;
+      count += SETTING_DEFINITIONS.filter(
+        (def) => def.category === category && (wholeCategory || search.settingKeys.includes(def.key)),
+      ).length;
+    }
+    return count;
+  }, [search, searching, trimmedQuery]);
+
+  /* ── Local data clearing (existing behaviour preserved) ─────────────── */
   const executeClear = (key: string) => {
     switch (key) {
       case 'recent':
@@ -127,577 +245,727 @@ export const SettingsPage: React.FC = () => {
   };
 
   const requestClear = (key: string) => {
-    if (!settings.confirmBeforeClearing) {
+    if (!saved.confirmBeforeClearing) {
       executeClear(key);
       return;
     }
     setPendingClear(key);
   };
 
-  const dataStores = [
-    { key: 'favorites', label: 'Pinned Favorites', count: favorites.length },
-    { key: 'recent', label: 'Recent Tools', count: recentTools.length },
-    { key: 'snippets', label: 'Clipboard Snippets', count: snippets.length },
-    { key: 'focus', label: 'Focus Sessions', count: focusSessions.length },
-    { key: 'searches', label: 'Search History', count: recentSearches.length },
+  const dataStores: { key: DataStoreKey; label: string; count: number; hint: string }[] = [
+    { key: 'favorites', label: 'Pinned favorites', count: favorites.length, hint: 'Tools you starred' },
+    { key: 'recent', label: 'Recent tools', count: recentTools.length, hint: 'Tools you opened' },
+    { key: 'snippets', label: 'Clipboard snippets', count: snippets.length, hint: 'Snippets Vault entries' },
+    { key: 'focus', label: 'Focus sessions', count: focusSessions.length, hint: 'Focus Studio history' },
+    { key: 'searches', label: 'Search history', count: recentSearches.length, hint: 'Recent search queries' },
   ];
 
-  return (
-    <div className="space-y-6 sm:space-y-8 max-w-4xl mx-auto animate-page-enter">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-          Settings, Privacy & Preferences
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          Customize theme, accessibility, portable backups, and inspect 100% browser-local storage
-        </p>
-      </div>
+  /* ── Backup import: inspect first, then restore on confirmation ─────── */
+  const handleBackupFile = (file: File | undefined | null) => {
+    setImportError(null);
+    setImportStatus(null);
+    if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      setImportPreview(null);
+      setImportError('That backup is larger than 5 MB. Nothing was imported.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => {
+      setImportPreview(null);
+      setImportError('The file could not be read. Nothing was imported.');
+    };
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const inspection = inspectBackup(text, saved);
+      if (!inspection.ok) {
+        setImportPreview(null);
+        setImportError(inspection.error);
+        showToast(inspection.error, 'error');
+        return;
+      }
+      setImportPreview({ name: file.name, text, inspection });
+    };
+    reader.readAsText(file);
+  };
 
-      {/* Appearance Section */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4 sm:space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold shrink-0">
-            <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Appearance & Theme</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">Choose system, light or dark appearance and personalize your accent color</p>
-          </div>
+  const confirmImport = () => {
+    if (!importPreview) return;
+    const res = importUserData(importPreview.text);
+    setImportPreview(null);
+    setImportStatus(res.message);
+    showToast(res.message, res.success ? 'success' : 'error');
+  };
+
+  const dismissImport = () => {
+    setImportPreview(null);
+    setImportError(null);
+  };
+
+  /* ── Reusable control renderers ─────────────────────────────────────── */
+  const renderResetButton = (category: SettingsCategoryId, label: string) => {
+    if (settingKeysForCategory(category).length === 0) return null;
+    const defaults = categoryDefaults(category);
+    const atDefaults = settingKeysForCategory(category).every((key) => {
+      if (key === 'accentColor') return String(draft.accentColor).toLowerCase() === String(defaults.accentColor).toLowerCase();
+      return (draft[key] ?? null) === (defaults[key] ?? null);
+    });
+    return (
+      <button
+        type="button"
+        className="ns-btn ns-btn--ghost ns-btn--sm"
+        onClick={() => resetCategory(category, label)}
+        disabled={atDefaults}
+        title={atDefaults ? 'This section already uses NOVA defaults.' : `Reset ${label} to NOVA defaults`}
+      >
+        <RotateCcw size={14} aria-hidden="true" /> Reset section
+      </button>
+    );
+  };
+
+  const renderToggle = (key: keyof UserSettings, checked: boolean, onChange: (value: boolean) => void) => {
+    const def = definitionFor(key);
+    if (!def) return null;
+    const labelId = `ns-${key}-label`;
+    const descId = `ns-${key}-desc`;
+    return (
+      <div className="ns-row" key={key} data-setting={key}>
+        <div className="ns-row-copy">
+          <span className="ns-row-label" id={labelId}>{def.label}</span>
+          <p className="ns-row-desc" id={descId}>{def.description}</p>
         </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-labelledby={labelId}
+          aria-describedby={descId}
+          className={`ns-switch${checked ? ' is-on' : ''}`}
+          onClick={() => onChange(!checked)}
+        >
+          <span className="ns-switch-thumb" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  };
 
-        <div className="space-y-2.5">
-          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Theme Mode</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-            {themes.map((t) => {
-              const isSelected = settings.theme === t.id;
-              const Icon = t.icon;
+  const renderSettingBlock = (key: keyof UserSettings, category: SettingsCategoryId, content: React.ReactNode) => {
+    if (!settingVisible(key, category)) return null;
+    return <React.Fragment key={key}>{content}</React.Fragment>;
+  };
+
+  /* ── Category bodies ────────────────────────────────────────────────── */
+  const appearanceBody = (
+    <>
+      {renderSettingBlock('accentColor', 'appearance', (
+        <div className="ns-block" data-setting="accentColor">
+          <div className="ns-block-head">
+            <span className="ns-row-label" id="ns-accent-label">Accent colour</span>
+            <span className="ns-hex" aria-live="polite">{draft.accentColor.toUpperCase()}</span>
+          </div>
+          <p className="ns-row-desc">Used for buttons, active states, focus rings and highlights across Pure Light.</p>
+          <div className="ns-swatches" role="group" aria-labelledby="ns-accent-label">
+            {ACCENT_PRESETS.map((color) => {
+              const selected = draft.accentColor.toLowerCase() === color.hex.toLowerCase();
               return (
                 <button
-                  key={t.id}
+                  key={color.hex}
                   type="button"
-                  onClick={() => updateSettings({ theme: t.id })}
-                  className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left flex items-start justify-between gap-2 sm:gap-4 transition-all active:scale-[0.98] ${
-                    isSelected
-                      ? 'nova-accent-border nova-accent-soft ring-2 nova-accent-ring shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 hover:border-slate-300'
-                  }`}
+                  className={`ns-swatch${selected ? ' is-selected' : ''}`}
+                  aria-pressed={selected}
+                  aria-label={`${color.name} accent (${color.hex})`}
+                  title={`${color.name} · ${color.hex}`}
+                  onClick={() => patchDraft({ accentColor: color.hex })}
                 >
-                  <div className="flex items-start gap-2.5 sm:gap-3">
-                    <div className={`p-2 rounded-lg sm:rounded-xl shrink-0 ${isSelected ? 'nova-accent-bg' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
-                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <div>
-                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white block">{t.name}</span>
-                      <span className="text-[10px] sm:text-xs text-slate-400 block mt-0.5 line-clamp-1">{t.desc}</span>
-                    </div>
-                  </div>
-                  {isSelected && <Check className="nova-accent-text w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 mt-0.5" />}
+                  <span className="ns-swatch-dot" style={{ background: color.hex }} aria-hidden="true" />
+                  {selected && <Check size={13} aria-hidden="true" />}
+                </button>
+              );
+            })}
+            <label className="ns-swatch ns-swatch--custom" title="Custom accent colour">
+              <input
+                type="color"
+                value={draft.accentColor}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  if (/^#[0-9a-f]{6}$/i.test(next)) patchDraft({ accentColor: next });
+                }}
+                aria-label="Custom accent colour"
+              />
+              <span className="ns-swatch-custom-copy">Custom</span>
+            </label>
+          </div>
+          <p className="ns-hint">Custom colours must be a 6-digit hex value. If you paste an invalid value it is ignored.</p>
+        </div>
+      ))}
+
+      {renderSettingBlock('fontSize', 'appearance', (
+        <div className="ns-block" data-setting="fontSize">
+          <span className="ns-row-label" id="ns-fontsize-label">Text size</span>
+          <p className="ns-row-desc">Scales body text across every page and tool.</p>
+          <div className="ns-seg" role="group" aria-labelledby="ns-fontsize-label">
+            {FONT_SIZE_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={`ns-seg-btn${draft.fontSize === option.id ? ' is-selected' : ''}`}
+                aria-pressed={draft.fontSize === option.id}
+                title={option.hint}
+                onClick={() => patchDraft({ fontSize: option.id })}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {renderSettingBlock('compactMode', 'appearance', renderToggle('compactMode', Boolean(draft.compactMode), (value) => patchDraft({ compactMode: value })))}
+      {renderSettingBlock('ambientLighting', 'appearance', renderToggle('ambientLighting', Boolean(draft.ambientLighting), (value) => patchDraft({ ambientLighting: value })))}
+
+      {renderSettingBlock('performanceMode', 'appearance', (
+        <div className="ns-block" data-setting="performanceMode">
+          <span className="ns-row-label" id="ns-perf-label">Performance mode</span>
+          <p className="ns-row-desc">Controls animation and blur budgets. No tool is ever disabled by a mode.</p>
+          <div className="ns-option-grid" role="group" aria-labelledby="ns-perf-label">
+            {PERFORMANCE_OPTIONS.map((option) => {
+              const Icon = PERF_ICONS[option.id];
+              const selected = (draft.performanceMode ?? 'auto') === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`ns-option${selected ? ' is-selected' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => patchDraft({ performanceMode: option.id })}
+                >
+                  <span className="ns-option-icon" aria-hidden="true"><Icon size={16} /></span>
+                  <span className="ns-option-copy">
+                    <b>{option.name}</b>
+                    <small>{option.description}</small>
+                  </span>
+                  {selected && <Check size={15} aria-hidden="true" className="ns-option-check" />}
                 </button>
               );
             })}
           </div>
+          <p className="ns-hint" role="status">
+            Active right now: <b>{resolvedPerf.toUpperCase()}</b>
+            {(saved.performanceMode ?? 'auto') === 'auto' ? ' (chosen automatically)' : ' (chosen by you)'}.
+            Browsers do not report exact memory, so NOVA uses memory, CPU core and connection hints, plus one frame-rate sample.
+          </p>
         </div>
+      ))}
 
-        <div className="space-y-3 pt-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Accent Color</span>
-          <div className="flex flex-wrap items-center gap-2.5">
-            {accentColors.map((color) => (
-              <button
-                key={color.hex}
-                type="button"
-                onClick={() => updateSettings({ accentColor: color.hex })}
-                aria-pressed={settings.accentColor === color.hex}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium hover:scale-105 transition-transform ${
-                  settings.accentColor === color.hex
-                    ? 'border-[var(--nova-accent)] ring-1 ring-[var(--nova-accent)]/30'
-                    : 'border-slate-200 dark:border-slate-800'
-                } bg-slate-50 dark:bg-slate-950`}
-              >
-                <span className="w-3.5 h-3.5 rounded-full shadow" style={{ backgroundColor: color.hex }} />
-                <span>{color.name}</span>
-                {settings.accentColor === color.hex && <Check className="w-3 h-3 nova-accent-text" />}
-              </button>
+      {renderSettingBlock('animations', 'appearance', renderToggle('animations', Boolean(draft.animations), (value) => patchDraft({ animations: value })))}
+
+      {settingVisible('accentColor', 'appearance') && (
+        <div className="ns-preview" aria-label="Preview of appearance changes">
+          <div className="ns-preview-head">
+            <span className="ns-preview-title"><Eye size={14} aria-hidden="true" /> Live preview</span>
+            <span className="ns-preview-state">{dirty ? 'Showing your unsaved draft' : 'Showing your saved appearance'}</span>
+          </div>
+          <div
+            className="ns-preview-stage"
+            data-density={draft.compactMode ? 'compact' : 'comfortable'}
+            data-ambient={draft.ambientLighting ? 'on' : 'off'}
+            data-contrast={draft.highContrast ? 'high' : 'normal'}
+            style={{ '--ns-pv-accent': draft.accentColor, fontSize: `${PREVIEW_FONT_PX[draft.fontSize]}px` } as React.CSSProperties}
+          >
+            <div className="ns-preview-card">
+              <span className="ns-preview-chip"><Sparkles size={11} aria-hidden="true" /> {draft.reducedMotion ? 'Motion reduced' : 'Motion on'}</span>
+              <b className="ns-preview-h">Image Compressor</b>
+              <p className="ns-preview-p">Compress JPG, PNG and WebP images in your browser. This sample text scales with the Text size control.</p>
+              <div className="ns-preview-actions">
+                <span className="ns-preview-btn">Primary action</span>
+                <span className="ns-preview-btn ns-preview-btn--ghost">Secondary</span>
+                <span className="ns-preview-focus">Focus ring</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  const navigationBody = (
+    <>
+      {renderSettingBlock('bottomNav', 'navigation', renderToggle('bottomNav', draft.bottomNav !== false, (value) => patchDraft({ bottomNav: value })))}
+      {renderSettingBlock('dockBadges', 'navigation', renderToggle('dockBadges', draft.dockBadges !== false, (value) => patchDraft({ dockBadges: value })))}
+      <div className="ns-note">
+        <p>
+          <b>How phone navigation works.</b> The bottom dock always offers Home, Explore, Search, Workspace and More.
+          More opens the full list of destinations. The menu button in the top bar always opens the navigation drawer,
+          even when the dock is hidden.
+        </p>
+        <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm ns-mobile-only" onClick={() => setMobileNavOpen(true)}>
+          Open navigation drawer <ArrowRight size={14} aria-hidden="true" />
+        </button>
+      </div>
+    </>
+  );
+
+  const toolsBody = (
+    <>
+      {renderSettingBlock('defaultSuite', 'tools', (
+        <div className="ns-block" data-setting="defaultSuite">
+          <label className="ns-row-label" htmlFor="ns-default-suite">Default tool category on Explore</label>
+          <p className="ns-row-desc">The category preselected when you open Explore without a filter.</p>
+          <select
+            id="ns-default-suite"
+            className="ns-select"
+            value={draft.defaultSuite}
+            onChange={(event) => {
+              const value = event.target.value;
+              patchDraft({ defaultSuite: (value === 'all' ? 'all' : value) as ToolSuite | 'all' });
+            }}
+          >
+            <option value="all">All tools (default)</option>
+            {SUITE_LIST.map((suite) => (
+              <option key={suite.id} value={suite.id}>{suite.name}</option>
             ))}
-            <div className="flex items-center gap-2 ml-auto">
-              <span className="text-xs text-slate-400">Custom colour:</span>
-              <input
-                type="color"
-                value={settings.accentColor}
-                onChange={(e) => updateSettings({ accentColor: e.target.value })}
-                className="w-8 h-8 rounded-lg cursor-pointer"
-                aria-label="Custom accent color"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/60">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Text size</span>
-            <div className="flex flex-wrap gap-2">
-              {([{ id: 'sm', label: 'Small' }, { id: 'md', label: 'Default' }, { id: 'lg', label: 'Large' }] as const).map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => updateSettings({ fontSize: option.id })}
-                  aria-pressed={settings.fontSize === option.id}
-                  className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
-                    settings.fontSize === option.id
-                      ? 'nova-accent-border nova-accent-soft nova-accent-text'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={resetAppearance}
-                className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-slate-300"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset appearance
-              </button>
-            </div>
-          </div>
+          </select>
         </div>
+      ))}
+      {renderSettingBlock('autoDownload', 'tools', renderToggle('autoDownload', Boolean(draft.autoDownload), (value) => patchDraft({ autoDownload: value })))}
+      {renderSettingBlock('keepHistory', 'tools', renderToggle('keepHistory', Boolean(draft.keepHistory), (value) => patchDraft({ keepHistory: value })))}
+    </>
+  );
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/60 text-xs">
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Compact UI Mode</span>
-              <span className="text-[11px] text-slate-400">Tighter margins and padding for high density</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.compactMode}
-              onChange={(e) => updateSettings({ compactMode: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Smooth Animations</span>
-              <span className="text-[11px] text-slate-400">Page entrance and micro-interactions</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.animations}
-              onChange={(e) => updateSettings({ animations: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-4 p-3 rounded-xl border border-violet-300/40 dark:border-violet-400/20 bg-violet-50/60 dark:bg-violet-950/20 cursor-pointer sm:col-span-2">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Ambient Lighting</span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Soft violet, cyan and accent-color illumination across every workspace and tool</span>
-            </div>
-            <input type="checkbox" checked={settings.ambientLighting !== false} onChange={(e) => updateSettings({ ambientLighting: e.target.checked })} className="rounded text-violet-500 focus:ring-violet-500" />
-          </label>
-        </div>
-      </section>
-
-      {/* Performance Section */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold shrink-0">
-            <Gauge className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
+  const searchBody = (
+    <>
+      {renderSettingBlock('keepSearchHistory', 'search', renderToggle('keepSearchHistory', draft.keepSearchHistory !== false, (value) => patchDraft({ keepSearchHistory: value })))}
+      {settingVisible('keepSearchHistory', 'search') && (
+        <div className="ns-inline-action">
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Performance mode</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">
-              Controls animation and visual effects. No tool is ever disabled by a mode.
+            <b className="ns-row-label">Recent searches</b>
+            <p className="ns-row-desc">{recentSearches.length === 0 ? 'No search queries are stored on this device.' : `${recentSearches.length} ${recentSearches.length === 1 ? 'query is' : 'queries are'} stored on this device.`}</p>
+          </div>
+          <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => requestClear('searches')} disabled={recentSearches.length === 0}>
+            <Trash2 size={14} aria-hidden="true" /> Clear search history
+          </button>
+        </div>
+      )}
+      {settingVisible('keepSearchHistory', 'search') && (
+        <div className="ns-note">
+          <p>
+            <b>Local search only.</b> Search runs entirely in your browser against the NOVA tool registry, so
+            turning off recent searches does not affect what you can find. Open search anywhere with{' '}
+            <kbd className="ns-kbd">⌘K</kbd> / <kbd className="ns-kbd">Ctrl K</kbd>.
+          </p>
+        </div>
+      )}
+    </>
+  );
+
+  const privacyBody = (
+    <>
+      {renderSettingBlock('confirmBeforeClearing', 'privacy', renderToggle('confirmBeforeClearing', Boolean(draft.confirmBeforeClearing), (value) => patchDraft({ confirmBeforeClearing: value })))}
+
+      {settingVisible('confirmBeforeClearing', 'privacy') && (
+        <>
+          <div className="ns-block">
+            <div className="ns-block-head">
+              <span className="ns-row-label">Backup &amp; restore</span>
+              <span className="ns-badge"><Database size={12} aria-hidden="true" /> 100% browser-local</span>
+            </div>
+            <p className="ns-row-desc">
+              NOVA Tools does not upload files, favorites or workspace records to an external database. Export your
+              favorite tools, collections, snippets, workflows, notes and settings to one JSON file. Import inspects
+              the file first and shows what would change before anything is restored.
+            </p>
+            <div className="ns-actions">
+              <button type="button" className="ns-btn ns-btn--primary" onClick={() => { exportUserData(); setImportStatus('Backup downloaded.'); }}>
+                <Download size={15} aria-hidden="true" /> Export backup (.json)
+              </button>
+              <label className="ns-btn ns-btn--ghost ns-file-btn">
+                <Upload size={15} aria-hidden="true" /> <span>Choose backup to import</span>
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  className="sr-only"
+                  onChange={(event) => {
+                    handleBackupFile(event.target.files?.[0]);
+                    event.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+
+            {importError && (
+              <p className="ns-alert ns-alert--error" role="alert">{importError}</p>
+            )}
+            {importStatus && !importError && (
+              <p className="ns-alert ns-alert--ok" role="status">{importStatus}</p>
+            )}
+
+            {importPreview && (
+              <div className="ns-import" role="group" aria-label="Backup import preview">
+                <div className="ns-import-head">
+                  <div>
+                    <b>Ready to restore from {importPreview.name}</b>
+                    <small>
+                      {importPreview.inspection.summary.app} · v{importPreview.inspection.summary.version}
+                      {importPreview.inspection.summary.exportedAt ? ` · exported ${new Date(importPreview.inspection.summary.exportedAt).toLocaleString()}` : ''}
+                    </small>
+                  </div>
+                  <button type="button" className="ns-icon-btn" aria-label="Dismiss import preview" onClick={dismissImport}>
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                <ul className="ns-import-list">
+                  <li><b>{importPreview.inspection.summary.counts.favorites}</b> favorites</li>
+                  <li><b>{importPreview.inspection.summary.counts.recentTools}</b> recent tools</li>
+                  <li><b>{importPreview.inspection.summary.counts.collections}</b> collections</li>
+                  <li><b>{importPreview.inspection.summary.counts.snippets}</b> snippets</li>
+                  <li><b>{importPreview.inspection.summary.counts.workflows}</b> workflows</li>
+                  <li><b>{importPreview.inspection.summary.counts.focusSessions}</b> focus sessions</li>
+                  <li><b>{importPreview.inspection.summary.counts.workspaceTasks}</b> workspace tasks</li>
+                  <li><b>{Object.keys(importPreview.inspection.summary.settingsChanges).length}</b> settings changes</li>
+                </ul>
+                <p className="ns-hint">
+                  Restoring replaces the matching lists above on this device. Your unsaved draft in this Settings Center is discarded.
+                  {Object.keys(importPreview.inspection.summary.settingsChanges).length > 0 && (
+                    <> Settings that differ from yours: {Object.keys(importPreview.inspection.summary.settingsChanges).join(', ')}.</>
+                  )}
+                </p>
+                <div className="ns-actions">
+                  <button type="button" className="ns-btn ns-btn--primary" onClick={confirmImport}>
+                    <CheckCircle2 size={15} aria-hidden="true" /> Restore backup
+                  </button>
+                  <button type="button" className="ns-btn ns-btn--ghost" onClick={dismissImport}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="ns-block">
+            <span className="ns-row-label">Stored data on this device</span>
+            <p className="ns-row-desc">Clear one category at a time. {saved.confirmBeforeClearing ? 'You will be asked to confirm each clear.' : 'Confirmation is currently off, so clears happen immediately.'}</p>
+            <div className="ns-store-grid">
+              {dataStores.map((store) => (
+                <div key={store.key} className="ns-store">
+                  <div className="ns-store-top">
+                    <span className="ns-store-count">{store.count}</span>
+                    <span className="ns-store-label"><b>{store.label}</b><small>{store.hint}</small></span>
+                  </div>
+                  {pendingClear === store.key ? (
+                    <div className="ns-store-confirm" role="group" aria-label={`Confirm clearing ${store.label}`}>
+                      <span>Clear {store.label.toLowerCase()}?</span>
+                      <div className="ns-actions ns-actions--tight">
+                        <button type="button" className="ns-btn ns-btn--danger ns-btn--sm" onClick={() => executeClear(store.key)}>Confirm clear</button>
+                        <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => setPendingClear(null)}>Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="ns-btn ns-btn--ghost ns-btn--sm"
+                      disabled={store.count === 0}
+                      onClick={() => requestClear(store.key)}
+                      aria-label={`Clear ${store.label.toLowerCase()}${store.count === 0 ? ' (nothing stored)' : ''}`}
+                    >
+                      <Trash2 size={14} aria-hidden="true" /> Clear
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="ns-note ns-note--quiet">
+            <p>
+              <b>No accounts, no notifications.</b> NOVA has no sign-in, so there is no profile to edit here. It also
+              does not send push notifications or marketing email, so there are no notification preferences to set.
+              Collections ({collections.length}), snippets and workspace data stay in this browser only.
             </p>
           </div>
+        </>
+      )}
+    </>
+  );
+
+  const accessibilityBody = (
+    <>
+      {renderSettingBlock('reducedMotion', 'accessibility', renderToggle('reducedMotion', Boolean(draft.reducedMotion), (value) => patchDraft({ reducedMotion: value })))}
+      {renderSettingBlock('highContrast', 'accessibility', renderToggle('highContrast', Boolean(draft.highContrast), (value) => patchDraft({ highContrast: value })))}
+      {renderSettingBlock('soundEffects', 'accessibility', renderToggle('soundEffects', Boolean(draft.soundEffects), (value) => patchDraft({ soundEffects: value })))}
+      {settingVisible('reducedMotion', 'accessibility') && (
+        <div className="ns-note">
+          <p>
+            <b>System motion setting is always respected.</b> If your device asks for reduced motion, NOVA turns off
+            drawer slides, page entrances and large transforms even when the switch above is off. The page is also
+            usable at 200% zoom: content reflows in one column and nothing is pinned outside the viewport.
+          </p>
+        </div>
+      )}
+      {settingVisible('reducedMotion', 'accessibility') && (
+        <div className="ns-inline-action">
+          <div>
+            <b className="ns-row-label">Learn NOVA your way</b>
+            <p className="ns-row-desc">Replay the guided tour or review every keyboard shortcut.</p>
+          </div>
+          <div className="ns-actions">
+            <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => setTourOpen(true)}>
+              <Compass size={14} aria-hidden="true" /> Start guided tour
+            </button>
+            <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => setShortcutsOpen(true)}>
+              <Keyboard size={14} aria-hidden="true" /> Keyboard shortcuts
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  const aboutBody = (
+    <>
+      <div className="ns-about-grid">
+        <div className="ns-about-card">
+          <span className="ns-about-kicker"><Heart size={13} aria-hidden="true" /> About NOVA Tools</span>
+          <p className="ns-about-title">One Space. Infinite Possibilities.</p>
+          <p className="ns-row-desc">
+            NOVA Tools is an all-in-one workstation where every utility runs directly in your browser. Calculations,
+            image transformations and PDF edits happen in memory on your device without server latency.
+          </p>
+          <p className="ns-about-credit">Created and maintained by <b>ARPAN GOSWAMI</b></p>
+          <p className="ns-hint">Version 2.2.0 · © 2026 Arpan Goswami. All rights reserved.</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-          {performanceOptions.map((option) => {
-            const selected = (settings.performanceMode ?? 'auto') === option.id;
-            const Icon = option.icon;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => updateSettings({ performanceMode: option.id })}
-                aria-pressed={selected}
-                className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left flex items-start justify-between gap-3 transition-colors ${
-                  selected
-                    ? 'nova-accent-border nova-accent-soft ring-2 nova-accent-ring'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-start gap-2.5">
-                  <div className={`p-2 rounded-lg shrink-0 ${selected ? 'nova-accent-bg' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white block">{option.name}</span>
-                    <span className="text-[10px] sm:text-xs text-slate-400 block mt-0.5">{option.desc}</span>
-                  </div>
-                </div>
-                {selected && <Check className="nova-accent-text w-3.5 h-3.5 shrink-0 mt-0.5" />}
+        <div className="ns-about-card">
+          <span className="ns-about-kicker"><Smartphone size={13} aria-hidden="true" /> Install NOVA Tools</span>
+          {pwaInstallPrompt ? (
+            <>
+              <p className="ns-row-desc">Your browser supports one-click installation for offline-ready access.</p>
+              <div className="ns-actions">
+                <button type="button" className="ns-btn ns-btn--primary" onClick={installPwa}>
+                  <Download size={15} aria-hidden="true" /> Install NOVA Tools
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="ns-row-desc">
+                On iPhone or iPad Safari, tap <b>Share</b> and choose <b>Add to Home Screen</b>. On desktop Chrome or
+                Edge, use the install icon in the address bar.
+              </p>
+              <p className="ns-hint"><Share size={13} aria-hidden="true" /> The install prompt appears here only when your browser offers it.</p>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="ns-inline-action">
+        <div>
+          <b className="ns-row-label">Keep exploring</b>
+          <p className="ns-row-desc">Guides, release notes and the people behind NOVA.</p>
+        </div>
+        <div className="ns-actions">
+          <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => navigate('/guides')}>
+            <BookOpen size={14} aria-hidden="true" /> Guides
+          </button>
+          <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => navigate('/changelog')}>
+            <FileText size={14} aria-hidden="true" /> What’s New
+          </button>
+          <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => navigate('/about')}>
+            <Info size={14} aria-hidden="true" /> About page
+          </button>
+          <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={() => navigate('/browser-utilities')}>
+            <Cpu size={14} aria-hidden="true" /> Storage inspector
+          </button>
+        </div>
+      </div>
+
+      <div className="ns-danger">
+        <div>
+          <b className="ns-row-label">Reset all local preferences &amp; data</b>
+          <p className="ns-row-desc">Removes favorites, history, snippets, focus sessions, search history and every NOVA setting on this device, then reloads the page. Exported backups are not affected.</p>
+        </div>
+        {pendingClear === 'all' ? (
+          <div className="ns-actions" role="group" aria-label="Confirm full reset">
+            <button type="button" className="ns-btn ns-btn--danger" onClick={() => executeClear('all')}>
+              <Trash2 size={15} aria-hidden="true" /> Confirm full reset
+            </button>
+            <button type="button" className="ns-btn ns-btn--ghost" onClick={() => setPendingClear(null)}>Cancel</button>
+          </div>
+        ) : (
+          <button type="button" className="ns-btn ns-btn--danger-ghost" onClick={() => requestClear('all')}>
+            <Trash2 size={15} aria-hidden="true" /> Reset all local data
+          </button>
+        )}
+      </div>
+    </>
+  );
+
+  const CATEGORY_BODIES: Record<SettingsCategoryId, React.ReactNode> = {
+    appearance: appearanceBody,
+    navigation: navigationBody,
+    tools: toolsBody,
+    search: searchBody,
+    privacy: privacyBody,
+    accessibility: accessibilityBody,
+    about: aboutBody,
+  };
+
+  return (
+    <div className="ns-page nm-page-enter">
+      <header className="ns-hero">
+        <div className="ns-hero-main">
+          <span className="nx-eyebrow"><i className="nx-eyebrow-dot" aria-hidden="true" />Settings Center · Pure Light</span>
+          <h1 className="ns-title">Settings, made clear.</h1>
+          <p className="ns-lede">
+            Change how NOVA looks and behaves on this device. Nothing here is decorative: every control changes real
+            behaviour and is saved in your browser. Adjustments show as a draft first, so you can preview them and
+            apply when you are ready.
+          </p>
+        </div>
+
+        <div className="ns-hero-tools">
+          <div className="ns-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search settings — e.g. dock, motion, backup, text size"
+              aria-label="Search settings"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button type="button" className="ns-search-clear" aria-label="Clear settings search" onClick={() => { setQuery(''); searchInputRef.current?.focus(); }}>
+                <X size={15} aria-hidden="true" />
               </button>
+            )}
+          </div>
+          <p className="ns-search-count" role="status" aria-live="polite">
+            {searching
+              ? visibleSettingCount === 0
+                ? `No settings match “${trimmedQuery}”.`
+                : `${visibleSettingCount} ${visibleSettingCount === 1 ? 'setting' : 'settings'} match “${trimmedQuery}” in ${visibleCategories.length} ${visibleCategories.length === 1 ? 'category' : 'categories'}.`
+              : `${SETTING_DEFINITIONS.length} settings across ${SETTINGS_CATEGORIES.length} categories.`}
+          </p>
+          <p className="ns-save-status" role="status" aria-live="polite">
+            {dirty
+              ? `${pendingCount} unsaved ${pendingCount === 1 ? 'change' : 'changes'} — previewed below, not saved yet.`
+              : justSaved
+                ? `All changes saved${savedStamp ? ` at ${savedStamp}` : ''}.`
+                : 'All changes saved.'}
+          </p>
+        </div>
+      </header>
+
+      <div className="ns-layout">
+        <nav className="ns-rail" aria-label="Settings categories">
+          {visibleCategories.length === 0 ? (
+            <p className="ns-rail-empty">No categories match.</p>
+          ) : (
+            <ul className="ns-rail-list">
+              {visibleCategories.map((meta) => {
+                const Icon = CATEGORY_ICONS[meta.id];
+                const count = SETTING_DEFINITIONS.filter((def) => {
+                  if (def.category !== meta.id) return false;
+                  if (!searching) return true;
+                  return categoryMatchesQuery(meta, trimmedQuery) || search.settingKeys.includes(def.key);
+                }).length;
+                return (
+                  <li key={meta.id}>
+                    <button type="button" className="ns-rail-link" onClick={() => jumpToCategory(meta.id)}>
+                      <span className="ns-rail-icon" aria-hidden="true"><Icon size={16} /></span>
+                      <span className="ns-rail-label">{meta.label}</span>
+                      {searching && <span className="ns-rail-count">{count}</span>}
+                      <ChevronRight size={14} aria-hidden="true" className="ns-rail-chevron" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </nav>
+
+        <div className="ns-main">
+          {visibleCategories.length === 0 && (
+            <div className="ns-empty">
+              <span className="ns-empty-icon" aria-hidden="true"><Search size={22} /></span>
+              <h2>No settings match “{trimmedQuery}”</h2>
+              <p>Try a different word such as “dock”, “motion”, “accent”, “backup” or “text”. Or clear the search to see every category.</p>
+              <div className="ns-actions ns-actions--center">
+                <button type="button" className="ns-btn ns-btn--primary ns-btn--sm" onClick={() => { setQuery(''); searchInputRef.current?.focus(); }}>
+                  Clear search
+                </button>
+              </div>
+            </div>
+          )}
+
+          {visibleCategories.map((meta) => {
+            const Icon = CATEGORY_ICONS[meta.id];
+            const body = CATEGORY_BODIES[meta.id];
+            const showAllBody = !searching || categoryMatchesQuery(meta, trimmedQuery);
+            const hasVisibleSetting = showAllBody || SETTING_DEFINITIONS.some(
+              (def) => def.category === meta.id && search.settingKeys.includes(def.key),
+            );
+            return (
+              <section
+                key={meta.id}
+                id={`ns-cat-${meta.id}`}
+                className="ns-section"
+                aria-labelledby={`ns-cat-${meta.id}-title`}
+                tabIndex={-1}
+              >
+                <div className="ns-section-head">
+                  <div className="ns-section-title-wrap">
+                    <span className="ns-section-icon" aria-hidden="true"><Icon size={19} /></span>
+                    <div>
+                      <h2 className="ns-section-title" id={`ns-cat-${meta.id}-title`}>{meta.label}</h2>
+                      <p className="ns-section-sub">{meta.description}</p>
+                    </div>
+                  </div>
+                  {renderResetButton(meta.id, meta.label)}
+                </div>
+                <div className="ns-section-body">
+                  {hasVisibleSetting ? body : <p className="ns-hint">No settings in this category match your search.</p>}
+                </div>
+              </section>
             );
           })}
-        </div>
 
-        <p className="text-[11px] text-slate-500 dark:text-slate-400" role="status">
-          Active now: <strong className="text-slate-700 dark:text-slate-200">{resolvedPerf.toUpperCase()}</strong>
-          {settings.performanceMode === 'auto' || !settings.performanceMode ? ' (chosen automatically)' : ' (chosen by you)'}.
-          Browsers do not report exact memory, so NOVA uses memory, CPU core and connection hints, plus one frame-rate sample.
+          {searching && visibleCategories.length > 0 && visibleSettingCount === 0 && (
+            <p className="ns-hint ns-hint--center">
+              Categories above matched by name, but none of their individual settings match “{trimmedQuery}”.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className={`ns-savebar${dirty ? ' is-visible' : ''}`} aria-hidden={dirty ? undefined : true}>
+        <div className="ns-savebar-inner">
+          <p className="ns-savebar-copy">
+            <b>{pendingCount} unsaved {pendingCount === 1 ? 'change' : 'changes'}</b>
+            <span>Preview is shown in Appearance. Saved settings stay unchanged until you press Apply.</span>
+          </p>
+          <div className="ns-actions ns-actions--tight">
+            <button type="button" className="ns-btn ns-btn--ghost" onClick={discardChanges} disabled={!dirty}>
+              <Undo2 size={15} aria-hidden="true" /> Discard
+            </button>
+            <button type="button" className="ns-btn ns-btn--primary" onClick={applyChanges} disabled={!dirty}>
+              <Check size={15} aria-hidden="true" /> Apply changes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="ns-footer-actions">
+        <p className="ns-hint">
+          Pure Light is the only theme. Restoring defaults never touches your files, favorites or workspace data until you press Apply.
         </p>
-      </section>
-
-      {/* Experience & Shortcuts Section (Feature 16) */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold shrink-0">
-            <Compass className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Interactive Guide & Shortcuts</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">Launch the platform walkthrough or review keyboard shortcuts anytime</p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setTourOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold shadow-sm hover:opacity-95"
-          >
-            <Compass className="w-4 h-4" />
-            <span>Start Guided Tour</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShortcutsOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-500"
-          >
-            <Keyboard className="w-4 h-4 text-violet-500" />
-            <span>Keyboard Shortcuts (⌘/)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/browser-utilities')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-500"
-          >
-            <Cpu className="w-4 h-4 text-emerald-500" />
-            <span>Browser Storage Inspector</span>
-          </button>
-        </div>
-      </section>
-
-      {/* Behavior & Default Suite */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4 sm:space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-violet-500/10 text-violet-500 flex items-center justify-center font-bold shrink-0">
-            <Sliders className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Workspace Behavior</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">Configure default catalog views and session history</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
-          <div>
-            <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
-              Default Suite on Launch
-            </label>
-            <select
-              value={settings.defaultSuite}
-              onChange={(e) => updateSettings({ defaultSuite: e.target.value as any })}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
-            >
-              <option value="all">All Tools (Default)</option>
-              {SUITE_LIST.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Track Recently Used Tools</span>
-              <span className="text-[11px] text-slate-400">Keep private local history on this device</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.keepHistory}
-              onChange={(e) => updateSettings({ keepHistory: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer sm:col-span-2">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Confirm Before Clearing Data</span>
-              <span className="text-[11px] text-slate-400">Show an inline confirmation prompt before clearing stored history or favorites</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.confirmBeforeClearing}
-              onChange={(e) => updateSettings({ confirmBeforeClearing: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-        </div>
-      </section>
-
-      {/* Accessibility Section */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold shrink-0">
-            <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Accessibility & Motion</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">Respect vestibular comfort and visual contrast</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Reduced Motion Mode</span>
-              <span className="text-[11px] text-slate-400">Disables non-essential transitions and transforms</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.reducedMotion}
-              onChange={(e) => updateSettings({ reducedMotion: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">High Contrast Borders</span>
-              <span className="text-[11px] text-slate-400">Reinforces card boundaries and focus outlines</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.highContrast}
-              onChange={(e) => updateSettings({ highContrast: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 cursor-pointer sm:col-span-2">
-            <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block">Audio & Tactile Feedback</span>
-              <span className="text-[11px] text-slate-400">Zero-KB synthesized Web Audio click & chime feedback for buttons and timer alerts</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={!!settings.soundEffects}
-              onChange={(e) => updateSettings({ soundEffects: e.target.checked })}
-              className="rounded text-cyan-500 focus:ring-cyan-500"
-            />
-          </label>
-        </div>
-      </section>
-
-      {/* Feature 10: Privacy & Data Control Center */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold shrink-0">
-            <Shield className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Privacy Center & Local Data Backups</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">All user files and settings stay exclusively in your browser memory & LocalStorage</p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 space-y-3">
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            NOVA Tools never uploads files or personal workspace records to an external database. Export everything ({favorites.length} favorites, {collections.length} collections, {snippets.length} snippets, settings & notes) to JSON for cross-device migration.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={exportUserData}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-md shadow-violet-600/20 active:scale-95 transition-all"
-            >
-              <span>Export Complete Backup (.JSON)</span>
-            </button>
-
-            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-cyan-500 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer active:scale-95 transition-all">
-              <span>Import Backup</span>
-              <input
-                type="file"
-                accept=".json"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = (event) => {
-                    const text = event.target?.result as string;
-                    if (text) {
-                      const res = importUserData(text);
-                      showToast(res.message, res.success ? 'success' : 'error');
-                    }
-                  };
-                  reader.readAsText(file);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-          </div>
-        </div>
-
-        {/* Granular Clear Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-          {dataStores.map((store) => (
-            <div
-              key={store.key}
-              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{store.label}</span>
-                <span className="font-mono font-black text-sm text-slate-900 dark:text-white">{store.count}</span>
-              </div>
-
-              {pendingClear === store.key ? (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => executeClear(store.key)}
-                    className="flex-1 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold"
-                  >
-                    Confirm
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPendingClear(null)}
-                    className="flex-1 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px]"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={store.count === 0}
-                  onClick={() => requestClear(store.key)}
-                  className="text-left text-[11px] font-semibold text-rose-500 hover:underline disabled:opacity-40 disabled:no-underline inline-flex items-center gap-1"
-                >
-                  <Trash2 className="w-3 h-3" /> Clear {store.label}
-                </button>
-              )}
-            </div>
-          ))}
-
-          <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <Database className="w-3 h-3" /> Storage Architecture
-            </span>
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-1">100% Browser Local-Only</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Installable PWA App Section */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold shrink-0">
-            <Smartphone className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Install App (Offline PWA)</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">Run NOVA Tools as a standalone desktop or mobile app</p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 space-y-3 text-xs">
-          {pwaInstallPrompt ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-slate-600 dark:text-slate-300">
-                Your browser supports one-click installation for offline-ready access.
-              </p>
-              <button
-                type="button"
-                onClick={installPwa}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold shadow-sm shrink-0"
-              >
-                <Download className="w-4 h-4" />
-                <span>Install NOVA Tools</span>
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-1.5 text-slate-600 dark:text-slate-400 leading-relaxed">
-              <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <Share className="w-3.5 h-3.5 text-cyan-500" />
-                <span>How to install on your device:</span>
-              </p>
-              <p>
-                On iPhone or iPad Safari, tap the <strong className="text-slate-800 dark:text-slate-200">Share</strong> button and choose <strong className="text-slate-800 dark:text-slate-200">Add to Home Screen</strong>. On desktop Chrome or Edge, click the install icon in the address bar.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* About & Production Credits */}
-      <section className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-pink-500/10 text-pink-500 flex items-center justify-center font-bold shrink-0">
-            <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">About NOVA Tools</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400">One Space. Infinite Possibilities.</p>
-          </div>
-        </div>
-
-        <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-          <p className="font-semibold text-slate-800 dark:text-slate-200">
-            Created by <span className="text-cyan-500 font-bold">Arpan Goswami</span>
-          </p>
-          <p className="text-slate-500 leading-relaxed">
-            NOVA Tools is an all-in-one workstation where every utility runs directly in your browser. All calculations, image transformations, and PDF edits happen in memory on your device without server latency.
-          </p>
-          <div className="pt-2 text-[11px] text-slate-400">
-            © 2026 Copyright Arpan Goswami. All rights reserved.
-          </div>
-        </div>
-
-        <div className="flex justify-end pt-1">
-          {pendingClear === 'all' ? (
-            <div className="inline-flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-500">Reset all local data, favorites & history?</span>
-              <button
-                type="button"
-                onClick={() => executeClear('all')}
-                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold"
-              >
-                Confirm Full Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingClear(null)}
-                className="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => requestClear('all')}
-              className="text-xs text-rose-500 hover:underline flex items-center gap-1.5"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Reset All Local Preferences & Data
-            </button>
-          )}
-        </div>
-      </section>
+        <button type="button" className="ns-btn ns-btn--ghost ns-btn--sm" onClick={resetAllDrafts} disabled={!dirty && countPendingChanges(normalizeSettings({}), draft) === 0}>
+          <RotateCcw size={14} aria-hidden="true" /> Restore all defaults in draft
+        </button>
+      </div>
     </div>
   );
 };
+
+export { SettingsPage };
+export default SettingsPage;

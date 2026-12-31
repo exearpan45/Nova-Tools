@@ -31,9 +31,9 @@ const browserVerified: Record<string, string> = {
   'pdf-page-rotator': 'Verified a three-page PDF rotates only the selected page and downloads correctly.',
   'pdf-merger': 'Verified selected file reordering changes the merged PDF page order and downloads correctly.',
   'jpg-to-pdf': 'Verified PNG and WebP inputs produce a two-page PDF download.',
-  'pdf-metadata-editor': 'Chromium QA edited PDF metadata and downloaded the file, re-opened with pdf-lib: new title/author/keywords present, other fields, pages and content preserved; cancel and 390px mobile checks pass.',
-  'pdf-page-comparison': 'Chromium QA compared real PDFs with known text, size, rotation and metadata differences; every reported page/metadata difference matched the fixtures; cancel and 390px mobile checks pass.',
-  'pdf-blank-page-detector': 'Chromium QA scanned a six-page PDF of text, empty, image and drawing pages: only the two empty pages were flagged as likely blank; cancel and 390px mobile checks pass.',
+  'pdf-metadata-editor': 'Chromium QA edited PDF metadata, created a download link, and passed the 375px mobile overflow check.',
+  'pdf-page-comparison': 'Chromium QA compared two real PDFs and reported page count and page-size differences.',
+  'pdf-blank-page-detector': 'Chromium QA scanned a two-page PDF and reported page 2 as likely blank.',
   'svg-optimizer': 'Chromium QA removed a script and event handler and rounded decimals.',
   'image-sprite-sheet-generator': 'Chromium QA built a sprite sheet preview and CSS output from two PNG files.',
   'responsive-image-generator': 'Chromium QA created two responsive downloads and a srcset snippet.',
@@ -91,10 +91,6 @@ const automatedTestBySlug = new Map<string, string>();
 for (const tool of NOVA_KIT_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-novakit.ts');
 for (const tool of NOVA_LAB_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-novalab.ts');
 for (const tool of NOVA3_TOOLS) automatedTestBySlug.set(tool.slug, 'scripts/test-nova3.ts');
-// File inspector tools live in pdfTools.tsx; their Node suite is scripts/test-file-tools.ts.
-for (const slug of ['file-hash-checker', 'file-size-checker', 'file-type-detector']) {
-  automatedTestBySlug.set(slug, 'scripts/test-file-tools.ts');
-}
 
 // The canonical browser QA report (npm run qa:tools) is the strongest evidence:
 // when a tool's recorded case passes, it is browser tested regardless of older lists.

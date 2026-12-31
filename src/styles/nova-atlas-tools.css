@@ -1,0 +1,1310 @@
+/* NOVA Tools — ATLAS · Tool stage layer
+   ---------------------------------------------------------------------------
+   Presentation only. This layer styles everything INSIDE an individual tool
+   workspace (the `.nova-tool-stage` rendered by ToolDispatcher). It never
+   changes handlers, state, uploads, processing or downloads.
+
+   Cascade note: this file is imported after nova-atlas.css, nova-editorial.css
+   and nova-tool-studio.css. Selectors are scoped with
+   `main .nova-tool-page .nova-tool-stage.nova-tool-stage` (specificity 0,4,1+)
+   so they win over the older unscoped/editorial utility remaps deterministically.
+   --------------------------------------------------------------------------- */
+
+/* ── 1. Stage base ──────────────────────────────────────────────────── */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0;
+  color: var(--atlas-text);
+  font-family: var(--atlas-sans);
+  --atlas-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* Layered neutral surfaces: workbench → card → well → inset field. */
+  --tool-panel: var(--atlas-panel-2);
+  --tool-well: color-mix(in srgb, var(--atlas-panel-2) 55%, var(--atlas-panel-3));
+  --tool-inset: color-mix(in srgb, var(--atlas-bg) 55%, var(--atlas-panel-2));
+  --tool-danger-soft: rgba(244, 63, 94, 0.11);
+  --tool-danger-line: rgba(244, 63, 94, 0.34);
+  --tool-danger-text: #fda4af;
+  --tool-ok-text: #6ee7b7;
+  --tool-warn-text: #fcd34d;
+  /* The editorial layer reads these tokens for legacy utility remaps. */
+  --ed-surface: var(--tool-panel);
+  --ed-surface-2: var(--tool-well);
+  --ed-radius: 14px;
+  --ed-radius-lg: 20px;
+}
+html.light main .nova-tool-page .nova-tool-stage.nova-tool-stage {
+  --tool-danger-text: #be123c;
+  --tool-ok-text: #047857;
+  --tool-warn-text: #b45309;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage > * {
+  min-width: 0;
+  max-width: 100%;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(h2, h3, h4) {
+  color: var(--atlas-text);
+  font-family: var(--atlas-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(pre, code, kbd, samp, [class*="font-mono"]) {
+  font-family: var(--atlas-mono);
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(button, a, summary, [tabindex], input, select, textarea):focus-visible {
+  outline: 2px solid var(--atlas-accent-hi) !important;
+  outline-offset: 2px !important;
+}
+
+/* Separates the workspace header from the tool surface with a hairline. */
+main .nova-tool-page .nova-tool-workspace-head {
+  padding-bottom: 1rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--atlas-line);
+}
+
+/* ── 2. Brand palette → single cobalt accent ────────────────────────── */
+/* 2a. Brand-coloured text (violet, cyan, indigo… legacy families). */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class*="text-violet-"], [class*="text-purple-"], [class*="text-indigo-"],
+  [class*="text-blue-"], [class*="text-sky-"], [class*="text-cyan-"],
+  [class*="text-teal-"], [class*="text-fuchsia-"], [class*="text-pink-"],
+  [class*="text-[#7657FF]"], [class*="text-[#00D9FF]"], [class*="text-[#FF4FC8]"]
+) {
+  color: var(--atlas-accent-hi) !important;
+}
+
+/* 2b. Tinted brand backgrounds → accent-soft. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class*="bg-violet-300/"], [class*="bg-violet-400/"], [class*="bg-violet-500/"], [class*="bg-violet-600/"],
+  [class*="bg-purple-300/"], [class*="bg-purple-400/"], [class*="bg-purple-500/"], [class*="bg-purple-600/"],
+  [class*="bg-indigo-300/"], [class*="bg-indigo-400/"], [class*="bg-indigo-500/"], [class*="bg-indigo-600/"],
+  [class*="bg-blue-300/"], [class*="bg-blue-400/"], [class*="bg-blue-500/"], [class*="bg-blue-600/"],
+  [class*="bg-sky-300/"], [class*="bg-sky-400/"], [class*="bg-sky-500/"], [class*="bg-sky-600/"],
+  [class*="bg-cyan-300/"], [class*="bg-cyan-400/"], [class*="bg-cyan-500/"], [class*="bg-cyan-600/"],
+  [class*="bg-teal-300/"], [class*="bg-teal-400/"], [class*="bg-teal-500/"], [class*="bg-teal-600/"],
+  [class*="bg-fuchsia-300/"], [class*="bg-fuchsia-400/"], [class*="bg-fuchsia-500/"], [class*="bg-fuchsia-600/"],
+  [class*="bg-pink-300/"], [class*="bg-pink-400/"], [class*="bg-pink-500/"], [class*="bg-pink-600/"],
+  [class*="bg-[#7657FF]/"], [class*="bg-[#00D9FF]/"], [class*="bg-[#FF4FC8]/"]
+) {
+  background-color: var(--atlas-accent-soft) !important;
+}
+
+/* 2c. Gradient containers (editorial kills the gradient image) get a soft
+   accent wash, except buttons/links that are handled as solid fills. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class*="from-violet-"], [class*="from-purple-"], [class*="from-indigo-"],
+  [class*="from-blue-"], [class*="from-sky-"], [class*="from-cyan-"],
+  [class*="from-teal-"], [class*="from-fuchsia-"], [class*="from-pink-"],
+  [class*="from-[#7657FF]"], [class*="from-[#00D9FF]"], [class*="from-[#FF4FC8]"]
+):not(button):not(a):not([role="button"]) {
+  background-color: var(--atlas-accent-soft) !important;
+  background-image: none !important;
+}
+
+/* 2d. Tinted brand borders → accent hairline. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class*="border-violet-"], [class*="border-purple-"], [class*="border-indigo-"],
+  [class*="border-blue-"], [class*="border-sky-"], [class*="border-cyan-"],
+  [class*="border-teal-"], [class*="border-fuchsia-"], [class*="border-pink-"],
+  [class*="border-[#7657FF]"], [class*="border-[#00D9FF]"]
+) {
+  border-color: color-mix(in srgb, var(--atlas-accent) 45%, transparent) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class*="ring-violet-"], [class*="ring-purple-"], [class*="ring-indigo-"],
+  [class*="ring-blue-"], [class*="ring-sky-"], [class*="ring-cyan-"],
+  [class*="ring-teal-"], [class*="ring-fuchsia-"], [class*="ring-pink-"]
+) {
+  --tw-ring-color: var(--atlas-accent) !important;
+}
+
+/* 2e. Solid brand fills — exact class tokens only, so hover-only tokens and
+   tinted (opacity) variants are never turned into permanent primaries. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"],
+  [class~="bg-purple-500"], [class~="bg-purple-600"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"],
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"],
+  [class~="bg-sky-500"], [class~="bg-sky-600"],
+  [class~="bg-cyan-500"], [class~="bg-cyan-600"],
+  [class~="bg-teal-500"], [class~="bg-teal-600"],
+  [class~="bg-fuchsia-500"], [class~="bg-fuchsia-600"],
+  [class~="bg-pink-500"], [class~="bg-pink-600"],
+  [class~="bg-[#7657FF]"], [class~="bg-[#00D9FF]"], [class~="bg-[#FF4FC8]"]
+) {
+  background-color: var(--atlas-accent) !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"],
+  [class~="bg-purple-500"], [class~="bg-purple-600"],
+  [class~="bg-indigo-500"], [class~="bg-indigo-600"],
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"],
+  [class~="bg-sky-500"], [class~="bg-sky-600"],
+  [class~="bg-cyan-500"], [class~="bg-cyan-600"],
+  [class~="bg-teal-500"], [class~="bg-teal-600"],
+  [class~="bg-fuchsia-500"], [class~="bg-fuchsia-600"],
+  [class~="bg-pink-500"], [class~="bg-pink-600"],
+  [class~="bg-[#7657FF]"], [class~="bg-[#00D9FF]"], [class~="bg-[#FF4FC8]"]
+) :is(svg, span, p, strong, em, small, b, code) {
+  color: #ffffff !important;
+}
+
+/* 2f. Hover-only brand tokens (secondary buttons that lit up cyan/violet on
+   hover) settle on the accent instead of leaking a second palette. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class~="hover:bg-violet-400"], [class~="hover:bg-violet-500"], [class~="hover:bg-violet-600"], [class~="hover:bg-violet-700"],
+  [class~="hover:bg-purple-500"], [class~="hover:bg-purple-600"],
+  [class~="hover:bg-indigo-500"], [class~="hover:bg-indigo-600"],
+  [class~="hover:bg-blue-400"], [class~="hover:bg-blue-500"], [class~="hover:bg-blue-600"], [class~="hover:bg-blue-700"],
+  [class~="hover:bg-sky-500"], [class~="hover:bg-sky-600"],
+  [class~="hover:bg-cyan-400"], [class~="hover:bg-cyan-500"], [class~="hover:bg-cyan-600"],
+  [class~="hover:bg-teal-500"], [class~="hover:bg-teal-600"],
+  [class~="hover:bg-fuchsia-500"], [class~="hover:bg-fuchsia-600"],
+  [class~="hover:bg-pink-500"], [class~="hover:bg-pink-600"],
+  [class~="hover:bg-[#7657FF]"], [class~="hover:bg-[#00D9FF]"]
+):hover {
+  background-color: var(--atlas-accent-hi) !important;
+  color: #ffffff !important;
+}
+/* ── 3. Semantic colours (kept, but normalised) ─────────────────────── */
+/* Solid danger / warning / success buttons keep white labels on every theme. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(button, a):is(
+  [class~="bg-red-500"], [class~="bg-red-600"],
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"],
+  [class~="bg-rose-500"], [class~="bg-rose-600"]
+) {
+  color: #ffffff !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage button:is(
+  [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"]
+) {
+  background-color: var(--atlas-accent) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage button:is(
+  [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"]
+) :is(svg, span) {
+  color: #ffffff !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class~="hover:bg-amber-400"], [class~="hover:bg-amber-500"]
+):hover {
+  background-color: var(--atlas-accent-hi) !important;
+  color: #ffffff !important;
+}
+
+/* Export / download anchors: porcelain-on-ink contrast button instead of a
+   second loud accent. Hover lands back on the accent. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage a:is([class~="bg-emerald-600"], [class~="bg-rose-600"]) {
+  background-color: var(--atlas-text) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  color: var(--atlas-bg) !important;
+  font-weight: 650 !important;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage a:is([class~="bg-emerald-600"], [class~="bg-rose-600"]) :is(svg, span, strong) {
+  color: var(--atlas-bg) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage a:is([class~="bg-emerald-600"], [class~="bg-rose-600"]):hover {
+  background-color: var(--atlas-accent) !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage a:is([class~="bg-emerald-600"], [class~="bg-rose-600"]):hover :is(svg, span, strong) {
+  color: #ffffff !important;
+}
+
+/* Tinted error boxes keep reading as errors: soft danger wash, danger hairline,
+   readable danger text instead of the old solid accent block. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(div, p, section, li)[class*="bg-rose-"]:is(
+  [class*="bg-rose-50"], [class*="bg-rose-500/"], [class*="bg-rose-600/"], [class*="bg-rose-400/"], [class*="bg-rose-950/"]
+) {
+  background-color: var(--tool-danger-soft) !important;
+  border-color: var(--tool-danger-line) !important;
+  color: var(--atlas-text) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(div, p, section, li)[class*="bg-rose-"] :is([class*="text-rose-"], [class*="text-red-"]) {
+  color: var(--tool-danger-text) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is([class~="text-rose-700"], [class~="text-rose-600"]):not([class*="bg-rose-"]) {
+  color: var(--tool-danger-text) !important;
+}
+
+/* ── 4. Neutral surfaces, fields and outputs ────────────────────────── */
+/* Dark-theme legacy slate utilities resolve to the same layered surfaces. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is([class*="dark:bg-slate-95"], [class*="dark:bg-slate-90"], [class*="dark:bg-[#0"], [class*="dark:bg-[#1"]) {
+  background-color: var(--tool-panel) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is([class*="dark:bg-slate-8"], [class*="dark:bg-slate-70"]) {
+  background-color: var(--tool-well) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(
+  [class~="hover:bg-slate-50"], [class~="hover:bg-slate-100"], [class~="hover:bg-slate-200"],
+  [class~="hover:bg-slate-700"], [class~="hover:bg-slate-800"],
+  [class~="hover:bg-[#1c2a4a]"], [class~="hover:bg-[#1f2d4e]"]
+):hover {
+  background-color: var(--tool-well) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(div, section, label, li)[class*="border-slate-"],
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is([class*="dark:border-slate-"], [class*="dark:border-white/"]) {
+  border-color: var(--atlas-line) !important;
+}
+
+/* Fields sit one step below their card so inputs read as inset. */
+main .nova-tool-page .nova-tool-workbench .nova-tool-stage.nova-tool-stage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+main .nova-tool-page .nova-tool-workbench .nova-tool-stage.nova-tool-stage select,
+main .nova-tool-page .nova-tool-workbench .nova-tool-stage.nova-tool-stage textarea {
+  background-color: var(--tool-inset) !important;
+  border-color: var(--atlas-line-strong) !important;
+  color: var(--atlas-text) !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(input, textarea)::placeholder {
+  color: var(--atlas-faint) !important;
+  opacity: 1;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage textarea {
+  line-height: 1.6;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage select option {
+  background: var(--atlas-panel);
+  color: var(--atlas-text);
+}
+
+/* Secondary buttons and segmented controls. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(button, a)[class*="bg-slate-"] {
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 12px !important;
+  font-weight: 600;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(button, a)[class*="bg-slate-"]:hover:not(:disabled) {
+  border-color: var(--atlas-line-strong) !important;
+}
+
+/* Output blocks, previews and code panes. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(pre, [data-action="output"]) {
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 14px !important;
+  background: var(--tool-inset) !important;
+  background-image: none !important;
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-mono);
+  font-size: 0.79rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  box-shadow: none !important;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(iframe) {
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+/* Tables. */
+main .nova-tool-page .nova-tool-stage.nova-tool-stage table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage thead th {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--atlas-line-strong);
+  color: var(--atlas-muted);
+  font-family: var(--atlas-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage tbody td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--atlas-line);
+  color: var(--atlas-text);
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage tbody tr:last-child td {
+  border-bottom: 0;
+}
+main .nova-tool-page .nova-tool-stage.nova-tool-stage tbody tr:hover td {
+  background: color-mix(in srgb, var(--atlas-accent) 5%, transparent);
+}
+
+main .nova-tool-page .nova-tool-stage.nova-tool-stage summary {
+  cursor: pointer;
+  color: var(--atlas-text);
+}
+
+/* ── 5. Shared tool components ──────────────────────────────────────── */
+main .nova-tool-page .nova-tool-stage .nova-result {
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 18px !important;
+  background: var(--tool-panel) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-result-preview {
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 14px !important;
+  background: var(--tool-inset) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-result-title {
+  font-family: var(--atlas-display);
+  letter-spacing: -0.025em;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-panel {
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 18px !important;
+  background: var(--tool-panel) !important;
+  box-shadow: none !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-panel--input {
+  background: var(--tool-panel) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-panel--output {
+  border-color: color-mix(in srgb, var(--atlas-accent) 38%, transparent) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-panel-title {
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-display);
+  letter-spacing: -0.02em;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-panel-description,
+main .nova-tool-page .nova-tool-stage .nova-tool-field-hint {
+  color: var(--atlas-muted) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-field-label,
+main .nova-tool-page .nova-tool-stage label[class*="uppercase"] {
+  color: var(--atlas-muted) !important;
+  font-family: var(--atlas-sans);
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-notice {
+  border-radius: 14px !important;
+  background: var(--tool-well) !important;
+  border-color: var(--atlas-line) !important;
+  color: var(--atlas-text) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-tool-notice--error {
+  background: var(--tool-danger-soft) !important;
+  border-color: var(--tool-danger-line) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-kit-runner {
+  display: grid;
+  gap: 1rem;
+}
+main .nova-tool-page .nova-tool-stage .nova-kit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+main .nova-tool-page .nova-tool-stage .nova-kit-empty {
+  border-style: dashed;
+  background: var(--tool-inset) !important;
+  border-color: var(--atlas-line-strong) !important;
+  border-radius: 18px !important;
+  color: var(--atlas-muted);
+}
+main .nova-tool-page .nova-tool-stage .nova-dropzone {
+  border: 1.5px dashed var(--atlas-line-strong) !important;
+  border-radius: 18px !important;
+  background: var(--tool-inset) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+main .nova-tool-page .nova-tool-stage .nova-dropzone:hover,
+main .nova-tool-page .nova-tool-stage .nova-dropzone:focus-visible,
+main .nova-tool-page .nova-tool-stage .nova-dropzone.is-dragging {
+  border-color: var(--atlas-accent) !important;
+  background: color-mix(in srgb, var(--atlas-accent) 8%, var(--tool-inset)) !important;
+}
+main .nova-tool-page .nova-tool-stage .nova-dropzone :is(h3, .text-slate-900) {
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-display);
+  letter-spacing: -0.02em;
+}
+main .nova-tool-page .nova-tool-stage .nova-dropzone :is(p, .text-slate-500) {
+  color: var(--atlas-muted) !important;
+}
+
+/* ── 6. Workflow templates ──────────────────────────────────────────── */
+/* 6a. Image workspace: the canvas leads, controls stay compact. */
+main .nova-tool-page .atlas-stage--image .nova-dropzone {
+  min-height: 17rem;
+}
+main .nova-tool-page .atlas-stage--image :is(img, canvas, svg[role="img"]) {
+  max-width: 100%;
+  border-radius: 14px;
+}
+main .nova-tool-page .atlas-stage--image :is(input[type="range"]) {
+  height: 1.5rem;
+}
+
+/* 6b. PDF workspace: document rows and previews read like a file tray. */
+main .nova-tool-page .atlas-stage--pdf iframe {
+  border-radius: 14px;
+  background: #ffffff;
+}
+main .nova-tool-page .atlas-stage--pdf :is(h3, h4) {
+  letter-spacing: -0.02em;
+}
+
+/* 6c. Text workspace: comfortable reading measure in editors. */
+main .nova-tool-page .atlas-stage--text textarea {
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+
+/* 6d. Developer workspace: monospace everywhere it carries data. */
+main .nova-tool-page .atlas-stage--code :is(textarea, pre, [data-action="output"], input[class*="font-mono"]) {
+  font-family: var(--atlas-mono);
+  font-size: 0.79rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+main .nova-tool-page .atlas-stage--code textarea {
+  font-size: 0.8rem;
+}
+
+/* 6e. Converter workspace: numeric/tabular alignment. */
+main .nova-tool-page .atlas-stage--data :is(input[type="number"], [data-action="output"], output) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6f. Calculator workspace: big tabular results, confident keys. */
+main .nova-tool-page .atlas-stage--calc :is([data-action="output"], output) {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+main .nova-tool-page .atlas-stage--calc input[type="number"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+main .nova-tool-page .atlas-stage--calc :is(input[type="range"]) {
+  accent-color: var(--atlas-accent);
+}
+
+/* 6g. Generator workspace: previews are never clipped. */
+main .nova-tool-page .atlas-stage--generator :is(canvas, svg[role="img"], img, iframe, video) {
+  max-width: 100%;
+}
+main .nova-tool-page .atlas-stage--generator input[type="color"] {
+  min-height: 2.75rem;
+  border: 1px solid var(--atlas-line-strong) !important;
+  border-radius: 12px !important;
+  background: var(--tool-inset) !important;
+}
+
+/* ── 7. Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  main .nova-tool-page .nova-tool-stage.nova-tool-stage {
+    --ed-radius: 13px;
+    --ed-radius-lg: 18px;
+  }
+}
+@media (max-width: 640px) {
+  main .nova-tool-page .nova-tool-workspace-head {
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.95rem;
+  }
+  main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(pre, [data-action="output"]) {
+    font-size: 0.74rem;
+    border-radius: 12px !important;
+  }
+  /* 16px fields prevent iOS focus zoom. */
+  main .nova-tool-page .nova-tool-workbench .nova-tool-stage.nova-tool-stage :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    select,
+    textarea
+  ) {
+    font-size: 1rem !important;
+  }
+  main .nova-tool-page .nova-tool-stage.nova-tool-stage :is(button, a[download]) {
+    touch-action: manipulation;
+  }
+}
+
+/* ── 8. Reduced motion ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  main .nova-tool-page .nova-tool-stage.nova-tool-stage *,
+  main .nova-tool-page .nova-tool-stage.nova-tool-stage *::before,
+  main .nova-tool-page .nova-tool-stage.nova-tool-stage *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── 9. Image workspace composition (.atlas-img) ────────────────────── */
+main .nova-tool-page .atlas-img {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  --img-radius: 18px;
+}
+main .nova-tool-page .atlas-img :is(h3, p, figure, dl, dd) { margin: 0; }
+main .nova-tool-page .atlas-img-kicker {
+  margin: 0;
+  color: var(--atlas-accent-hi);
+  font-family: var(--atlas-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+main .nova-tool-page .atlas-img .atlas-img-card-title {
+  margin: 0.12rem 0 0;
+  color: var(--atlas-text);
+  font-family: var(--atlas-display);
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+/* Upload stage */
+main .nova-tool-page .atlas-img .atlas-img-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: clamp(19rem, 46vh, 29rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  text-align: center;
+  cursor: pointer;
+}
+main .nova-tool-page .atlas-img .atlas-img-drop:focus-visible {
+  outline: 2px solid var(--atlas-accent-hi);
+  outline-offset: 3px;
+}
+main .nova-tool-page .atlas-img-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 0.55rem;
+  border-radius: 18px;
+  background: var(--atlas-accent);
+  color: #ffffff;
+  box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--atlas-accent) 85%, transparent);
+  transition: transform 180ms ease;
+}
+main .nova-tool-page .atlas-img-drop:hover .atlas-img-drop-icon { transform: translateY(-3px); }
+main .nova-tool-page .atlas-img .atlas-img-drop-title {
+  margin: 0.2rem 0 0;
+  color: var(--atlas-text);
+  font-family: var(--atlas-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+main .nova-tool-page .atlas-img .atlas-img-drop-copy {
+  max-width: 42ch;
+  color: var(--atlas-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+main .nova-tool-page .atlas-img .atlas-img-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  margin-top: 1.05rem;
+  padding: 0 1.25rem;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: var(--atlas-accent) !important;
+  color: #ffffff !important;
+  font-family: var(--atlas-sans);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+main .nova-tool-page .atlas-img-drop:hover .atlas-img-drop-btn { background: var(--atlas-accent-hi) !important; }
+main .nova-tool-page .atlas-img .atlas-img-drop-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.4rem;
+  margin: 1.45rem 0 0;
+  padding: 1.05rem 0 0;
+  border-top: 1px solid var(--atlas-line);
+  list-style: none;
+  color: var(--atlas-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+main .nova-tool-page .atlas-img .atlas-img-drop-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-drop-facts svg { color: var(--atlas-accent-hi); }
+
+/* Loaded workspace */
+main .nova-tool-page .atlas-img .atlas-img-work {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.2rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--img-radius);
+  background: var(--tool-panel);
+}
+main .nova-tool-page .atlas-img .atlas-img-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.55rem 0;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  padding-right: 1.15rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-stat + .atlas-img-stat {
+  padding-left: 1.15rem;
+  border-left: 1px solid var(--atlas-line);
+}
+main .nova-tool-page .atlas-img .atlas-img-stat dt {
+  color: var(--atlas-muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+main .nova-tool-page .atlas-img .atlas-img-stat--out dt { color: var(--atlas-accent-hi); }
+main .nova-tool-page .atlas-img .atlas-img-stat dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-stat strong {
+  color: var(--atlas-text);
+  font-family: var(--atlas-display);
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+main .nova-tool-page .atlas-img .atlas-img-stat dd > span {
+  color: var(--atlas-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+main .nova-tool-page .atlas-img .atlas-img-delta {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+main .nova-tool-page .atlas-img .atlas-img-delta.is-down {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--tool-ok-text);
+}
+main .nova-tool-page .atlas-img .atlas-img-delta.is-up {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--tool-warn-text);
+}
+main .nova-tool-page .atlas-img .atlas-img-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-primary,
+main .nova-tool-page .atlas-img .atlas-img-export,
+main .nova-tool-page .atlas-img .atlas-img-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 12px !important;
+  font-family: var(--atlas-sans);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+main .nova-tool-page .atlas-img .atlas-img-primary {
+  border: 1px solid transparent !important;
+  background: var(--atlas-accent) !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .atlas-img .atlas-img-primary :is(svg, span) { color: #ffffff !important; }
+main .nova-tool-page .atlas-img .atlas-img-primary:hover:not(:disabled) { background: var(--atlas-accent-hi) !important; }
+main .nova-tool-page .atlas-img .atlas-img-primary:active:not(:disabled) { transform: translateY(1px); }
+main .nova-tool-page .atlas-img .atlas-img-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+main .nova-tool-page .atlas-img .atlas-img-primary--sm { min-height: 34px; padding: 0 0.7rem; font-size: 0.72rem; }
+main .nova-tool-page .atlas-img .atlas-img-export {
+  border: 1px solid transparent !important;
+  background: var(--atlas-text) !important;
+  color: var(--atlas-bg) !important;
+}
+main .nova-tool-page .atlas-img .atlas-img-export :is(svg, span) { color: var(--atlas-bg) !important; }
+main .nova-tool-page .atlas-img .atlas-img-export:hover {
+  background: var(--atlas-accent) !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .atlas-img .atlas-img-export:hover :is(svg, span) { color: #ffffff !important; }
+main .nova-tool-page .atlas-img .atlas-img-ghost {
+  border: 1px solid var(--atlas-line) !important;
+  background: transparent !important;
+  color: var(--atlas-muted) !important;
+  font-weight: 600;
+}
+main .nova-tool-page .atlas-img .atlas-img-ghost:hover {
+  border-color: var(--atlas-line-strong) !important;
+  background: var(--tool-well) !important;
+  color: var(--atlas-text) !important;
+}
+main .nova-tool-page .atlas-img .atlas-img-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+main .nova-tool-page .atlas-img .atlas-img-note svg { flex-shrink: 0; margin-top: 0.1rem; }
+main .nova-tool-page .atlas-img .atlas-img-note--info {
+  border-color: color-mix(in srgb, var(--atlas-accent) 34%, transparent);
+  background: var(--atlas-accent-soft);
+  color: var(--atlas-text);
+}
+main .nova-tool-page .atlas-img .atlas-img-note--info svg { color: var(--atlas-accent-hi); }
+main .nova-tool-page .atlas-img .atlas-img-note--error {
+  border-color: var(--tool-danger-line);
+  background: var(--tool-danger-soft);
+  color: var(--tool-danger-text);
+}
+
+/* Canvas + side panel */
+main .nova-tool-page .atlas-img .atlas-img-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.95rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 20px;
+  background: var(--tool-panel);
+}
+main .nova-tool-page .atlas-img .atlas-img-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0 0.15rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-stage-meta {
+  color: var(--atlas-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+main .nova-tool-page .atlas-img .atlas-img-frames {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--atlas-line);
+  border-radius: 16px;
+  background: var(--tool-inset);
+  overflow: hidden;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame--out {
+  border-color: color-mix(in srgb, var(--atlas-accent) 46%, transparent);
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+  padding: 0.62rem 0.9rem;
+  border-bottom: 1px solid var(--atlas-line);
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-label {
+  color: var(--atlas-text);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame--out .atlas-img-frame-label { color: var(--atlas-accent-hi); }
+main .nova-tool-page .atlas-img .atlas-img-frame-meta {
+  color: var(--atlas-muted);
+  font-family: var(--atlas-mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-meta--ok { color: var(--tool-ok-text); font-weight: 700; }
+main .nova-tool-page .atlas-img .atlas-img-frame-body {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: clamp(12.5rem, 30vh, 21rem);
+  padding: 0.9rem;
+  overflow: hidden;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-img {
+  display: block;
+  max-width: 100%;
+  max-height: min(60vh, 620px);
+  border-radius: 10px;
+  object-fit: contain;
+}
+main .nova-tool-page .atlas-img .atlas-img-picker-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(60vh, 620px);
+  border-radius: 10px;
+  cursor: crosshair;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-empty {
+  max-width: 30ch;
+  color: var(--atlas-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: center;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-foot {
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid var(--atlas-line);
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-foot a {
+  color: var(--atlas-accent-hi);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+main .nova-tool-page .atlas-img .atlas-img-frame-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+main .nova-tool-page .atlas-img .atlas-img-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 20px;
+  background: var(--tool-panel);
+  box-shadow: none;
+}
+main .nova-tool-page .atlas-img .atlas-img-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-badge {
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 9px;
+  background: var(--tool-well);
+  color: var(--atlas-text);
+  font-family: var(--atlas-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+main .nova-tool-page .atlas-img .atlas-img-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--atlas-muted);
+  font-family: var(--atlas-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+main .nova-tool-page .atlas-img .atlas-img-field-value {
+  color: var(--atlas-accent-hi);
+  font-family: var(--atlas-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-range {
+  width: 100%;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--atlas-accent);
+  cursor: pointer;
+}
+main .nova-tool-page .atlas-img .atlas-img-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--atlas-faint);
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+main .nova-tool-page .atlas-img .atlas-img-target {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-accent) 32%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--atlas-accent) 6%, transparent);
+}
+main .nova-tool-page .atlas-img .atlas-img-hint {
+  color: var(--atlas-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+main .nova-tool-page .atlas-img .atlas-img-warn {
+  padding: 0.35rem 0;
+  padding-left: 0.55rem;
+  border-left: 2px solid #f59e0b;
+  color: var(--tool-warn-text);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+main .nova-tool-page .atlas-img .atlas-img-target-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-target-input {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--atlas-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+main .nova-tool-page .atlas-img .atlas-img-target-unit {
+  width: 4.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+main .nova-tool-page .atlas-img .atlas-img-formats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 14px;
+  background: var(--tool-well);
+}
+main .nova-tool-page .atlas-img .atlas-img-seg-btn {
+  min-height: 36px;
+  padding: 0 0.4rem;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--atlas-muted) !important;
+  font-family: var(--atlas-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+main .nova-tool-page .atlas-img .atlas-img-seg-btn:hover { color: var(--atlas-text) !important; }
+main .nova-tool-page .atlas-img .atlas-img-seg-btn[aria-pressed="true"] {
+  background: var(--atlas-accent) !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .atlas-img .atlas-img-dims {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-input {
+  width: 100%;
+  font-family: var(--atlas-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+main .nova-tool-page .atlas-img .atlas-img-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+main .nova-tool-page .atlas-img .atlas-img-check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--atlas-accent);
+  cursor: pointer;
+}
+main .nova-tool-page .atlas-img .atlas-img-tile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 12px !important;
+  background: var(--tool-well) !important;
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+main .nova-tool-page .atlas-img .atlas-img-tile-btn:hover { border-color: var(--atlas-line-strong) !important; }
+main .nova-tool-page .atlas-img .atlas-img-tile-btn[aria-pressed="true"] {
+  border-color: transparent !important;
+  background: var(--atlas-accent) !important;
+  color: #ffffff !important;
+}
+main .nova-tool-page .atlas-img .atlas-img-tile-btn[aria-pressed="true"] svg { color: #ffffff; }
+
+/* Eyedropper + palette */
+main .nova-tool-page .atlas-img .atlas-img-picked {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 14px;
+  background: var(--tool-inset);
+}
+main .nova-tool-page .atlas-img .atlas-img-swatch {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), inset 0 0 0 3px rgba(255, 255, 255, 0.16);
+}
+main .nova-tool-page .atlas-img .atlas-img-picked-vals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+}
+main .nova-tool-page .atlas-img .atlas-img-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.55rem;
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 9px !important;
+  background: var(--tool-panel) !important;
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-mono);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+main .nova-tool-page .atlas-img .atlas-img-pick-btn:hover { border-color: var(--atlas-accent) !important; }
+main .nova-tool-page .atlas-img .atlas-img-pick-btn span {
+  color: var(--atlas-muted);
+  font-family: var(--atlas-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+main .nova-tool-page .atlas-img .atlas-img-empty {
+  color: var(--atlas-muted);
+  font-size: 0.78rem;
+  font-style: italic;
+}
+main .nova-tool-page .atlas-img .atlas-img-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
+  gap: 0.5rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-swatch-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 0.32rem;
+  border: 1px solid var(--atlas-line) !important;
+  border-radius: 12px !important;
+  background: var(--tool-well) !important;
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+main .nova-tool-page .atlas-img .atlas-img-swatch-btn:hover {
+  border-color: var(--atlas-accent) !important;
+  transform: translateY(-2px);
+}
+main .nova-tool-page .atlas-img .atlas-img-swatch-chip {
+  display: block;
+  height: 2.6rem;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+main .nova-tool-page .atlas-img .atlas-img-swatch-hex {
+  overflow: hidden;
+  color: var(--atlas-text);
+  font-family: var(--atlas-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* SVG previewer variant */
+main .nova-tool-page .atlas-img .atlas-img-svg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-code {
+  width: 100%;
+  min-height: 17rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--atlas-line-strong) !important;
+  border-radius: 14px !important;
+  background: var(--tool-inset) !important;
+  color: var(--atlas-text) !important;
+  font-family: var(--atlas-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+main .nova-tool-page .atlas-img .atlas-img-code--short {
+  min-height: 7rem;
+  height: 7rem;
+  resize: none;
+}
+main .nova-tool-page .atlas-img .atlas-img-svg-stage {
+  display: grid;
+  place-items: center;
+  min-height: 17rem;
+  padding: 1.2rem;
+  border: 1px dashed var(--atlas-line-strong);
+  border-radius: 14px;
+  background: var(--tool-inset);
+  overflow: hidden;
+}
+main .nova-tool-page .atlas-img .atlas-img-svg-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 19rem;
+}
+main .nova-tool-page .atlas-img .atlas-img-svg-canvas svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (min-width: 960px) {
+  main .nova-tool-page .atlas-img .atlas-img-svg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1180px) {
+  main .nova-tool-page .atlas-img .atlas-img-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 0.9fr);
+  }
+  main .nova-tool-page .atlas-img .atlas-img-side {
+    position: sticky;
+    top: 5.25rem;
+  }
+}
+@media (max-width: 640px) {
+  main .nova-tool-page .atlas-img .atlas-img-rail { padding: 0.75rem 0.8rem; }
+  main .nova-tool-page .atlas-img .atlas-img-stats {
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  main .nova-tool-page .atlas-img .atlas-img-stat { padding-right: 0; }
+  main .nova-tool-page .atlas-img .atlas-img-stat + .atlas-img-stat {
+    padding-top: 0.5rem;
+    padding-left: 0;
+    border-top: 1px solid var(--atlas-line);
+    border-left: 0;
+  }
+  main .nova-tool-page .atlas-img .atlas-img-actions { width: 100%; }
+  main .nova-tool-page .atlas-img .atlas-img-actions > * { flex: 1 1 auto; }
+  main .nova-tool-page .atlas-img .atlas-img-card,
+  main .nova-tool-page .atlas-img .atlas-img-stage { padding: 0.85rem; }
+  main .nova-tool-page .atlas-img .atlas-img-frame-body { padding: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main .nova-tool-page .atlas-img *,
+  main .nova-tool-page .atlas-img *::before,
+  main .nova-tool-page .atlas-img *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ToolDefinition, ToolSuite } from '../types';
 import { RefreshCw } from 'lucide-react';
 import { getToolUiProfile } from '../config/toolUiProfiles';
+import { getToolTemplate } from '../config/toolWorkflows';
 import { enhanceToolWorkspace } from './workspaceEnhancements';
 import {
   ToolResultContainer, ToolResultError, ToolResultHeader, ToolResultLoading,
@@ -129,6 +130,7 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   const [state, setState] = useState<LoaderState>({ status: 'loading' });
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const uiProfile = getToolUiProfile(tool);
+  const workflowTemplate = getToolTemplate(tool);
 
   // Complete missing accessible names on legacy controls after each tool
   // renders, including controls revealed by conditional UI state.
@@ -194,9 +196,10 @@ export const ToolDispatcher: React.FC<ToolDispatcherProps> = ({ tool }) => {
   return (
     <div
       ref={workspaceRef}
-      className={`nova-suite-workspace nova-tool-stage nova-suite-${suite}`}
+      className={`nova-suite-workspace nova-tool-stage nova-suite-${suite} atlas-stage--${workflowTemplate}`}
       data-tool-slug={slug}
       data-tool-profile={uiProfile}
+      data-tool-template={workflowTemplate}
     >
       {state.status === 'loading' && <ToolLoadingFallback slow={slow} toolName={tool.name} />}
 
