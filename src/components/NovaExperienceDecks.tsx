@@ -1,4 +1,5 @@
 import React from 'react';
+import '../styles/nova-experience-3.css';
 import {
   Sparkles, Calculator, FileText, Code2, Workflow, ArrowUpRight, CheckCircle2,
   StickyNote, ListTodo, FolderOpen, Clock3, WandSparkles, Play, Plus, Layers3,
