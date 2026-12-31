@@ -13,6 +13,8 @@ create index if not exists nova_auth_sessions_user_activity_idx
   on public.nova_auth_sessions (user_id, last_seen_at desc);
 
 alter table public.nova_auth_sessions enable row level security;
+revoke all on table public.nova_auth_sessions from anon, authenticated;
+grant select, insert, update, delete on table public.nova_auth_sessions to service_role;
 
 -- No anon/authenticated policies are intentionally created. The API uses the
 -- service-role key only after verifying a Firebase ID token and derives user_id
