@@ -104,6 +104,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ]);
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = authMod.getAuth(app);
+        // Keep browser sessions across refreshes and browser restarts. Firebase
+        // synchronizes this persisted auth state across tabs automatically.
+        await authMod.setPersistence(auth, authMod.browserLocalPersistence);
         authRef.current = { mod: authMod, auth };
         return authRef.current;
       })();
