@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, UserRound, Mail, Lock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { X, UserRound, Mail, Lock, CheckCircle2, AlertCircle, Loader2, MonitorSmartphone, RefreshCw, ShieldCheck } from 'lucide-react';
 import { friendlyAuthError, useAuth } from './AuthContext';
 
 export const AccountSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { user, updateDisplayName, requestEmailChange, changePassword } = useAuth();
+  const { user, updateDisplayName, requestEmailChange, changePassword, listSessions, revokeSession } = useAuth();
   const [name, setName] = useState(user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -12,12 +12,35 @@ export const AccountSettingsModal: React.FC<{ onClose: () => void }> = ({ onClos
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [sessions, setSessions] = useState<Awaited<ReturnType<typeof listSessions>>>([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [sessionsError, setSessionsError] = useState('');
+  const [revokingId, setRevokingId] = useState('');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !busy) onClose(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [busy, onClose]);
+
+  const loadSessions = async () => {
+    setSessionsLoading(true); setSessionsError('');
+    try { setSessions(await listSessions()); }
+    catch (reason) { setSessionsError(reason instanceof Error ? reason.message : 'Could not load device sessions.'); }
+    finally { setSessionsLoading(false); }
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadSessions(); }, 700);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleRevoke = async (sessionId: string) => {
+    setRevokingId(sessionId); setSessionsError('');
+    try { await revokeSession(sessionId); await loadSessions(); }
+    catch (reason) { setSessionsError(reason instanceof Error ? reason.message : 'Could not revoke this device session.'); }
+    finally { setRevokingId(''); }
+  };
 
   const run = async (action: () => Promise<void>, success: string) => {
     setBusy(true); setError(''); setNotice('');
@@ -61,6 +84,21 @@ export const AccountSettingsModal: React.FC<{ onClose: () => void }> = ({ onClos
           </form>
         )}
         {!hasPasswordProvider && <p className="nova-account-hint">This account uses Google sign-in. Password changes are managed by your Google account.</p>}
+
+        <section className="nova-account-section nova-account-devices">
+          <div className="nova-account-device-heading"><div><h3><ShieldCheck size={16} /> Device sessions</h3><p className="nova-account-hint">Devices recently signed in to your NOVA account. Revoked devices are signed out of NOVA at their next security check (within about one minute).</p></div><button type="button" className="nova-account-refresh" onClick={() => { void loadSessions(); }} disabled={sessionsLoading} aria-label="Refresh device sessions"><RefreshCw size={15} /></button></div>
+          {sessionsLoading && <p className="nova-account-busy"><Loader2 size={15} /> Loading devices…</p>}
+          {!sessionsLoading && sessions.length === 0 && !sessionsError && <p className="nova-account-hint">No device sessions are registered yet. This device will appear shortly.</p>}
+          {sessions.map((session) => {
+            const recent = Date.now() - new Date(session.last_seen_at).getTime() < 5 * 60 * 1000;
+            return <div className="nova-account-device" key={session.session_id}>
+              <span className="nova-account-device-icon"><MonitorSmartphone size={18} /></span>
+              <div className="nova-account-device-copy"><strong>{session.device_label}{session.isCurrent ? ' · This device' : ''}</strong><small>{recent ? 'Recently active' : 'Last active'} · {new Date(session.last_seen_at).toLocaleString()}</small></div>
+              {session.isCurrent ? <span className="nova-account-current">Current</span> : <button type="button" className="nova-account-revoke" disabled={Boolean(revokingId)} onClick={() => { void handleRevoke(session.session_id); }}>{revokingId === session.session_id ? 'Revoking…' : 'Sign out'}</button>}
+            </div>;
+          })}
+          {sessionsError && <p className="nova-account-message is-error" role="alert"><AlertCircle size={15} />{sessionsError}</p>}
+        </section>
 
         {error && <p className="nova-account-message is-error" role="alert"><AlertCircle size={16} />{error}</p>}
         {notice && <p className="nova-account-message is-ok" role="status"><CheckCircle2 size={16} />{notice}</p>}
