@@ -68,8 +68,15 @@ import { initScrollReveal, refreshScrollReveal } from './utils/scrollReveal';
 const prefetchedRoutes = new Set<string>();
 function canPrefetch(): boolean {
   if (typeof navigator === 'undefined') return false;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (connection?.saveData) return false;
+  const capabilities = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    deviceMemory?: number;
+  };
+  const connection = capabilities.connection;
+  // Avoid speculative route and tool-suite downloads on entry-level devices.
+  // The requested tool still loads normally after the visitor opens it.
+  if (connection?.saveData || document.documentElement.dataset.perf === 'low') return false;
+  if (typeof capabilities.deviceMemory === 'number' && capabilities.deviceMemory <= 4) return false;
   return !/2g/.test(connection?.effectiveType || '');
 }
 
