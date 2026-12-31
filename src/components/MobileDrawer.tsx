@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { NovaLogo } from './NovaLogo';
+import { AuthButtons } from '../auth/AuthButtons';
 import { SIDEBAR_SECTIONS, type SidebarBadgeKey, type SidebarNavItem } from '../config/navigation';
 
 type DrawerAction = 'astra' | 'feedback';
@@ -154,8 +155,8 @@ const DrawerGroup: React.FC<DrawerGroupProps> = ({ group, open, currentPath, onT
  * NOVA mobile navigation drawer (below md). Slides in from the left with a
  * translucent backdrop, NOVA branding, grouped destinations, expandable
  * studio/legal groups, active indicator, focus trap, Escape and backdrop
- * dismissal, focus restoration and scroll lock. No account section is shown
- * because NOVA has no sign-in — only a factual "on this device" summary.
+ * dismissal, focus restoration and scroll lock, with account controls
+ * available directly inside the mobile navigation.
  */
 export const MobileSidebar: React.FC = () => {
   const { mobileNavOpen, setMobileNavOpen, currentPath, navigate, favorites, recentTools, snippets } = useNova();
@@ -438,13 +439,17 @@ export const MobileSidebar: React.FC = () => {
             ))}
           </nav>
 
-          <div className="nm-drawer-device" aria-label="Data stored on this device">
+          <div className="nm-drawer-account" aria-label="NOVA account">
+          <AuthButtons />
+        </div>
+
+        <div className="nm-drawer-device" aria-label="Data stored on this device">
             <span className="nm-drawer-device-icon" aria-hidden="true"><ShieldCheck size={16} /></span>
             <div>
               <b>On this device only</b>
               <small>
                 {favorites.length} saved {favorites.length === 1 ? 'tool' : 'tools'} · {recentTools.length} recently used · {snippets.length} {snippets.length === 1 ? 'snippet' : 'snippets'}.
-                NOVA has no account or sign-in, and nothing here leaves your browser.
+                Your saved tools, recent activity and snippets on this device.
               </small>
             </div>
           </div>
