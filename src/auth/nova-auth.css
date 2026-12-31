@@ -141,3 +141,21 @@ html body .nova-auth-backdrop .nova-auth-card .nova-auth-field > div > input:is(
 .nova-auth-session-note span { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #2fb574; }
 .nova-auth-session-error { margin: 6px 12px; color: #ff8585; font-size: 12px; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .nova-auth-session-loading span { animation: none; } }
+
+/* Clear, non-blocking confirmation after login/logout */
+.nova-auth-toast {
+  position: fixed; z-index: 1200; top: max(18px, env(safe-area-inset-top, 0px)); right: 18px;
+  display: flex; align-items: center; gap: 11px; width: min( calc(100vw - 32px), 360px);
+  padding: 14px 13px; border: 1px solid rgba(47,181,116,.34); border-radius: 15px;
+  color: var(--atlas-text, #f2f4f7); background: var(--atlas-panel, #0d131e);
+  box-shadow: 0 16px 48px rgba(0,0,0,.32); animation: nova-auth-toast-in .22s ease-out;
+}
+.nova-auth-toast > svg { flex: none; color: #2fb574; }
+.nova-auth-toast > span { display: grid; gap: 3px; min-width: 0; }
+.nova-auth-toast strong { font-size: 13px; line-height: 1.3; }
+.nova-auth-toast small { color: var(--atlas-muted, #9ba6b8); font-size: 12px; line-height: 1.4; }
+.nova-auth-toast button { flex: none; margin-left: auto; padding: 2px 5px; border: 0; border-radius: 6px; color: var(--atlas-muted, #9ba6b8); background: transparent; cursor: pointer; font-size: 20px; line-height: 1; }
+.nova-auth-toast button:hover { color: var(--atlas-text, #f2f4f7); background: var(--atlas-panel-2, #121a28); }
+@keyframes nova-auth-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 480px) { .nova-auth-toast { top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: calc(100vw - 20px); } }
+@media (prefers-reduced-motion: reduce) { .nova-auth-toast { animation: none; } }
