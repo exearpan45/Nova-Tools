@@ -104,7 +104,7 @@ export const AuthModal: React.FC = () => {
       className="nova-auth-backdrop"
       role="presentation"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) closeAuth();
+        if (e.target === e.currentTarget && !busy) closeAuth();
       }}
     >
       <div ref={dialogRef} className="nova-auth-card" role="dialog" aria-modal="true" aria-labelledby="nova-auth-title">
@@ -119,7 +119,7 @@ export const AuthModal: React.FC = () => {
           </ul>
         </aside>
         <div className="nova-auth-main">
-        <button type="button" className="nova-auth-close" onClick={closeAuth} aria-label="Close">
+        <button type="button" className="nova-auth-close" onClick={() => { if (!busy) closeAuth(); }} disabled={busy} aria-label="Close">
           <X size={18} aria-hidden="true" />
         </button>
 
@@ -130,8 +130,8 @@ export const AuthModal: React.FC = () => {
 
         {mode !== 'reset' && (
           <div className={`nova-auth-tabs is-${mode}`}>
-            <button type="button" aria-pressed={mode === 'login'} onClick={() => setMode('login')}>Log in</button>
-            <button type="button" aria-pressed={mode === 'signup'} onClick={() => setMode('signup')}>Sign up</button>
+            <button type="button" aria-pressed={mode === 'login'} disabled={busy} onClick={() => setMode('login')}>Log in</button>
+            <button type="button" aria-pressed={mode === 'signup'} disabled={busy} onClick={() => setMode('signup')}>Sign up</button>
           </div>
         )}
 
