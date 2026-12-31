@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { WorkspaceFeatureDeck } from '../components/NovaExperienceDecks';
 import {
   Calculator, CheckSquare, Clipboard, Download, FileText, FolderOpen, LayoutDashboard, Redo2, Undo2,
 } from 'lucide-react';
@@ -510,6 +511,20 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ initialTab = 'over
           <span className="w2-saved-dot" aria-hidden="true" /> Saved on this device
         </span>
       </div>
+
+      {activeTab === 'overview' && (
+        <WorkspaceFeatureDeck
+          taskCount={counts.total}
+          completedCount={counts.completed}
+          noteCount={noteContent.trim() ? 1 : 0}
+          snippetCount={snippets.length}
+          collectionCount={collections.length}
+          workflowCount={workflows.length}
+          onOpenTab={setActiveTab}
+          navigate={navigate}
+          onExport={exportUserData}
+        />
+      )}
 
       <section
         id={`w2-panel-${activeTab}`}
