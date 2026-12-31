@@ -209,7 +209,7 @@ async function run() {
   assert.ok(guidesIndexResponse && guidesIndexResponse.ok(), 'Guides index failed to load.');
   const guidesHeading = page.locator('.nx-guides h1').first();
   await guidesHeading.waitFor({ state: 'visible', timeout: 10000 });
-  assert.match((await guidesHeading.innerText()).replace(/\\s+/g, ' ').trim(), /Learn the work, not just the button\\./,
+  assert.match((await guidesHeading.innerText()).replace(/\s+/g, ' ').trim(), /Learn the work, not just the button\./,
     'Guides index should show its current learning-hub hero heading.');
   assert.ok(await page.locator('a[href^="/guides/"]').count() >= GUIDES.length, 'Guides index is missing article links.');
   for (const guide of GUIDES) {
