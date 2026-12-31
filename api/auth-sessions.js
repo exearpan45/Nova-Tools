@@ -50,7 +50,7 @@ async function verifyFirebaseToken(token) {
   const verifier = createVerify("RSA-SHA256");
   verifier.update(parts[0] + "." + parts[1]);
   verifier.end();
-  if (!verifier.verify(cert, parts[2], "base64url")) throw new Error("Sign-in token signature is invalid.");
+  if (!verifier.verify(cert, Buffer.from(parts[2], "base64url"))) throw new Error("Sign-in token signature is invalid.");
   return { uid: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 }
 function databaseConfig() {
