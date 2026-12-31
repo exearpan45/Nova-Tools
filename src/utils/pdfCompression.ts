@@ -443,3 +443,27 @@ export function overallPercent(progress: PdfStageProgress, mode: PdfCompressionM
   if (progress.stage === 'verifying') return Math.min(99, Math.round(value));
   return Math.round(Math.min(99, value));
 }
+
+/** Backwards-compatible target parser used by the legacy PDF tools. */
+export function getPdfTargetBytes(value: number, unit: PdfTargetUnit): number | null {
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const bytes = Math.round(value * (unit === 'MB' ? 1024 * 1024 : 1024));
+  return Number.isFinite(bytes) && bytes > 0 ? bytes : null;
+}
+
+export interface CompressedPdfChoice {
+  bytes: Uint8Array;
+  targetReached: boolean;
+  keptOriginal: boolean;
+}
+
+/** Keep the original whenever a candidate is larger; never misreport a target. */
+export function chooseCompressedPdf(
+  original: Uint8Array,
+  candidate: Uint8Array,
+  targetBytes: number,
+): CompressedPdfChoice {
+  const keptOriginal = candidate.byteLength >= original.byteLength;
+  const bytes = keptOriginal ? original : candidate;
+  return { bytes, keptOriginal, targetReached: bytes.byteLength <= targetBytes };
+}
