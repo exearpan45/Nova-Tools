@@ -68,6 +68,14 @@ export const AuthButtons: React.FC = () => {
     const label = user.displayName || user.email || 'Account';
     const initial = label.trim().charAt(0).toUpperCase() || 'N';
     return (
+      <>
+      {authNotice && (
+        <div className="nova-auth-toast" role="status" aria-live="polite">
+          <CheckCircle2 size={20} aria-hidden="true" />
+          <span><strong>{authNotice.title}</strong><small>{authNotice.detail}</small></span>
+          <button type="button" aria-label="Dismiss notification" onClick={() => setAuthNotice(null)}>×</button>
+        </div>
+      )}
       <div className="nova-auth-user" ref={ref}>
         <button type="button" className="nova-auth-avatar-btn" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Account menu">
           {user.photoURL ? (
@@ -91,6 +99,7 @@ export const AuthButtons: React.FC = () => {
           </div>
         )}
       </div>
+      </>
     );
   }
 
