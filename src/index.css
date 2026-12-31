@@ -1063,3 +1063,25 @@ html[data-perf="low"] .mini-app-window {
 html.dark[data-perf="low"] .mini-app-window {
   box-shadow: 0 14px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.07);
 }
+
+
+/* Shared lightweight skeleton loading surfaces for route-level lazy content. */
+.nova-skeleton-block {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(100deg, rgba(148,163,184,.12) 20%, rgba(148,163,184,.24) 38%, rgba(148,163,184,.12) 56%);
+  background-size: 220% 100%;
+  animation: novaSkeletonShimmer 1.45s ease-in-out infinite;
+}
+html.dark .nova-skeleton-block {
+  background: linear-gradient(100deg, rgba(100,116,139,.12) 20%, rgba(148,163,184,.22) 38%, rgba(100,116,139,.12) 56%);
+  background-size: 220% 100%;
+}
+@keyframes novaSkeletonShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-skeleton-block { animation: none; }
+}
