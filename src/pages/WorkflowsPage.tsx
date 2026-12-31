@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { FlowFeatureDeck } from '../components/NovaExperienceDecks';
 import {
   Play, Plus, Trash2, Clock, Check, ChevronRight,
   Upload, Download, AlertCircle, RefreshCw, Copy, FileText, FileImage
@@ -454,6 +455,12 @@ export const WorkflowsPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      <FlowFeatureDeck
+        workflows={safeWorkflows}
+        onCreate={() => setIsCreating(true)}
+        onLaunch={handleStartWorkflow}
+      />
 
       {/* Active Pipeline Execution Workbench */}
       {activeWorkflow && (
