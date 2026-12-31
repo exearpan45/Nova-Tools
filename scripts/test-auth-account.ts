@@ -5,7 +5,7 @@ const context = readFileSync(new URL('../src/auth/AuthContext.tsx', import.meta.
 const account = readFileSync(new URL('../src/auth/AccountSettingsModal.tsx', import.meta.url), 'utf8');
 const buttons = readFileSync(new URL('../src/auth/AuthButtons.tsx', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../api/auth-sessions.js', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../supabase/migrations/20261231190000_create_nova_auth_sessions.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../supabase/migrations/20261231152327_create_nova_auth_sessions.sql', import.meta.url), 'utf8');
 
 assert.match(context, /browserLocalPersistence/, 'Existing persistent browser sessions must remain enabled.');
 assert.match(context, /sendEmailVerification/, 'Users must be able to send verification email.');
