@@ -254,3 +254,13 @@ html[data-perf="low"] button:active {
     transform: none !important;
   }
 }
+
+
+/* Defer off-screen catalogue card layout and paint during long-page scrolling.
+   Tool illustrations already use native loading="lazy" and async decoding. */
+.atlas-vcard,
+.nova-visual-card,
+.nova-suite-visual-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
