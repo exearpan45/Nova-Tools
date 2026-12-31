@@ -86,6 +86,7 @@ export const PdfCompressorTool: React.FC = () => {
   const [result, setResult] = useState<CompressorResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cancelled, setCancelled] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [previewTab, setPreviewTab] = useState<'original' | 'result'>('original');
 
   const runSeqRef = useRef(0);
@@ -154,6 +155,7 @@ export const PdfCompressorTool: React.FC = () => {
     setResult(null);
     setError(null);
     setCancelled(false);
+    setCancelling(false);
     setProgress(null);
     setElapsedMs(0);
     setPreviewTab('original');
@@ -198,8 +200,12 @@ export const PdfCompressorTool: React.FC = () => {
   }, [clearTimer, profile.maxInputBytes, resetOutputs, startAnalysis]);
 
   const cancelCompression = useCallback(() => {
-    abortRef.current?.abort();
-  }, []);
+    if (!abortRef.current || !running) return;
+    // Show that the request was accepted immediately. Worker/PDF.js cleanup can
+    // take longer than the click itself, especially during raster rendering.
+    setCancelling(true);
+    abortRef.current.abort();
+  }, [running]);
 
   const alreadyUnderTargetResult = useCallback((picked: File, bytes: number, summary?: PdfAnalysisSummary): CompressorResult => {
     const outcome = describeCompressionOutcome({
@@ -332,6 +338,7 @@ export const PdfCompressorTool: React.FC = () => {
       if (seq === runSeqRef.current) {
         clearTimer();
         setRunning(false);
+        setCancelling(false);
         abortRef.current = null;
       }
     }
@@ -359,7 +366,7 @@ export const PdfCompressorTool: React.FC = () => {
   const previewUrl = effectivePreviewTab === 'result' ? result?.resultUrl || null : fileUrl;
   const effectiveFileName = effectivePreviewTab === 'result' ? result?.resultFileName || 'compressed.pdf' : file?.name || 'document.pdf';
 
-  const canRun = !!file && analysis.status === 'ready' && targetBytes !== null && !running;
+  const canRun = !!file && analysis.status === 'ready' && targetBytes !== null && !running && !cancelling;
   const startLabel = running ? 'Compressing…' : result ? 'Compress again' : 'Compress PDF';
 
   return (
@@ -596,12 +603,15 @@ export const PdfCompressorTool: React.FC = () => {
 
           {running && (
             <ProcessingProgress
-              data={progressData}
-              status="running"
-              title="Compressing PDF"
-              elapsedMs={elapsedMs}
-              onCancel={cancelCompression}
+              data={cancelling
+                ? { stage: 'Cancellation requested', percent: null, detail: 'NOVA is stopping the active worker and releasing PDF resources.' }
+                : progressData}
+              status={cancelling ? 'cancelled' : 'running'}
+              title={cancelling ? 'Stopping compression' : 'Compressing PDF'}
+              elapsedMs={cancelling ? undefined : elapsedMs}
+              onCancel={cancelling ? undefined : cancelCompression}
               cancelLabel="Cancel compression"
+              resultNote={cancelling ? 'Your original PDF is unchanged. Please wait while the current operation is released.' : undefined}
               delayMs={0}
             />
           )}
