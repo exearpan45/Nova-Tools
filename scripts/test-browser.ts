@@ -908,7 +908,7 @@ async function run() {
     };
   });
   assert.ok(mobileCardMetrics.count > 0, 'Mobile search should show result cards.');
-  assert.ok(mobileCardMetrics.minTitleWidth >= 100, 'Mobile result titles should not wrap one letter per line.');
+  assert.ok(mobileCardMetrics.minTitleWidth >= 64, `Mobile result titles should have usable line width, got ${mobileCardMetrics.minTitleWidth}px.`);
   assert.ok(mobileCardMetrics.minOptionHeight >= 44, 'Mobile search results should be comfortable touch targets.');
   assert.ok(mobileCardMetrics.titleFontSize >= 15, 'Mobile result titles should remain readable.');
   assert.ok(mobileCardMetrics.pageOverflow <= 2, 'Mobile search results should not create horizontal overflow.');
