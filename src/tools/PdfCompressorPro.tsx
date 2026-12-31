@@ -895,16 +895,17 @@ export const PdfCompressorPro: React.FC = () => {
       {running && progress && (
         <ProcessingProgress
           title={entries[runningIndex]?.file.name ?? 'Compressing PDF'}
-          stages={COMPRESSION_STAGES}
-          currentStage={progress.stage}
-          ratio={progress.ratio}
-          detail={progress.detail}
-          pass={progress.pass}
-          fileIndex={runningIndex}
-          fileCount={runningCount}
-          batchRatio={runningCount > 0 ? Math.min(1, (runningIndex + (progress.stage === 'complete' ? 1 : 0)) / runningCount) : null}
+          data={{
+            stage: COMPRESSION_STAGES.find((stage) => stage.id === progress.stage)?.label ?? progress.stage,
+            percent: typeof progress.ratio === 'number' ? progress.ratio * 100 : null,
+            detail: [progress.detail, progress.pass].filter(Boolean).join(' · '),
+            fileIndex: runningIndex + 1,
+            fileTotal: runningCount,
+          }}
+          status="running"
           onCancel={cancelRun}
-          cancelling={cancelling}
+          cancelLabel={cancelling ? 'Cancelling…' : 'Cancel'}
+          delayMs={0}
         />
       )}
 
