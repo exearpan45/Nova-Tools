@@ -221,3 +221,7 @@ html body .nova-auth-backdrop .nova-auth-card .nova-auth-field > div > input:is(
 .nova-account-current { color:#7fe0b2; font-size:11px; font-weight:700; }
 .nova-account-revoke { min-height:30px; padding:0 9px; border:1px solid rgba(255,91,91,.35); border-radius:8px; color:#ff9a9a; background:rgba(255,91,91,.08); font:650 11px/1 var(--atlas-sans,system-ui); cursor:pointer; }
 .nova-account-revoke:disabled { opacity:.5; cursor:wait; }
+
+
+.nova-account-section .nova-account-refresh { width:32px; min-height:32px; padding:0; border:1px solid var(--atlas-line-strong,rgba(198,213,255,.22)); color:var(--atlas-muted,#9ba6b8); background:transparent; }
+.nova-account-section .nova-account-revoke { min-height:30px; padding:0 9px; border:1px solid rgba(255,91,91,.35); color:#ff9a9a; background:rgba(255,91,91,.08); }
