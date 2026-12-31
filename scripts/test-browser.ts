@@ -210,6 +210,7 @@ async function run() {
   const guidesHeading = page.locator('.nx-guides h1').first();
   await guidesHeading.waitFor({ state: 'visible', timeout: 10000 });
   assert.match((await guidesHeading.innerText()).replace(/\s+/g, ' ').trim(), /Learn the work, not just the button\./,
+    'Guides index should show its current learning-hub hero heading.');
   await page.getByRole('button', { name: /Show the full library/ }).click();
   await page.waitForFunction((expected) => document.querySelectorAll('a[href^="/guides/"]').length >= expected, GUIDES.length);
   assert.ok(await page.locator('a[href^="/guides/"]').count() >= GUIDES.length, 'Expanded guides index is missing article links.');
