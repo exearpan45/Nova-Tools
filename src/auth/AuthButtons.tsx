@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LogIn, LogOut, ChevronDown } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useAuth } from './AuthContext';
 
 /** Navbar control: Log in + Sign up when signed out, avatar menu when signed in. */
@@ -7,7 +7,31 @@ export const AuthButtons: React.FC = () => {
   const { user, loading, openAuth, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [signOutError, setSignOutError] = useState('');
+  const [authNotice, setAuthNotice] = useState<{ title: string; detail: string } | null>(null);
+  const previousUserId = useRef<string | null | undefined>(undefined);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (loading) return;
+    const nextUserId = user?.uid ?? null;
+    if (previousUserId.current === undefined) {
+      previousUserId.current = nextUserId;
+      return;
+    }
+    if (previousUserId.current !== nextUserId) {
+      previousUserId.current = nextUserId;
+      setAuthNotice(nextUserId
+        ? { title: 'You’re logged in', detail: `Welcome${user?.displayName ? `, ${user.displayName}` : ' to NOVA Tools'}!` }
+        : { title: 'You’re logged out', detail: 'Your NOVA account has been signed out on this browser.' });
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+      noticeTimer.current = setTimeout(() => setAuthNotice(null), 4200);
+    }
+  }, [loading, user?.uid, user?.displayName]);
+
+  useEffect(() => () => {
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +95,14 @@ export const AuthButtons: React.FC = () => {
   }
 
   return (
+    <>
+    {authNotice && (
+      <div className="nova-auth-toast" role="status" aria-live="polite">
+        <CheckCircle2 size={20} aria-hidden="true" />
+        <span><strong>{authNotice.title}</strong><small>{authNotice.detail}</small></span>
+        <button type="button" aria-label="Dismiss notification" onClick={() => setAuthNotice(null)}>×</button>
+      </div>
+    )}
     <div className="nova-auth-actions">
       <button type="button" className="nova-auth-login" onClick={() => openAuth('login')}>
         <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -80,5 +112,6 @@ export const AuthButtons: React.FC = () => {
         Sign up
       </button>
     </div>
+    </>
   );
 };
