@@ -837,25 +837,27 @@ async function run() {
   await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
   console.log('Search 2.0 browser checks passed: keyboard, scopes, fallback, destinations and directory coverage.');
 
-  // Mobile smoke: key workspaces must not create horizontal document overflow.
+  // Mobile smoke: the five-item dock opens the More sheet and reaches Favorites.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await installEvaluateNameShim(mobile);
   await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
-  const quickAccessLink = mobileNav.getByRole('button', { name: /Saved tools/i });
-  await quickAccessLink.waitFor({ state: 'visible' });
-  assert.equal(await mobileNav.getByRole('button').count(), 6,
-    'Mobile navigation should show six compact destinations including Quick Access.');
-  await quickAccessLink.click();
+  await mobileNav.waitFor({ state: 'visible' });
+  assert.equal(await mobileNav.locator('a, button').count(), 5,
+    'Mobile navigation should show five compact destinations.');
+  await mobileNav.getByRole('button', { name: 'More navigation' }).click();
+  const moreDialog = mobile.getByRole('dialog', { name: 'More navigation' });
+  await moreDialog.waitFor({ state: 'visible' });
+  await moreDialog.getByRole('link', { name: 'Favorites' }).click();
   await mobile.waitForURL('**/favorites');
-  await mobile.getByRole('heading', { name: 'Favorite Tools' }).waitFor({ state: 'visible' });
+  await mobile.locator('h1').first().waitFor({ state: 'visible' });
   const quickNavOverflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  assert.ok(quickNavOverflow <= 2, `Quick Access navigation caused horizontal overflow of ${quickNavOverflow}px.`);
-  console.log('Mobile Quick Access navigation passed at 390px width.');
+  assert.ok(quickNavOverflow <= 2, `Mobile Favorites navigation caused horizontal overflow of ${quickNavOverflow}px.`);
+  console.log('Mobile More navigation and Favorites route passed at 390px width.');
 
   // Mobile Search 2.0: full-width input, scrollable filters, readable cards and a safe close button.
-  const mobileSearchButton = mobile.locator('button[aria-label="Search tools"]:visible').first();
+  const mobileSearchButton = mobileNav.getByRole('button', { name: 'Search NOVA' });
   const mobileSearchButtonBox = await mobileSearchButton.boundingBox();
   assert.ok(mobileSearchButtonBox && mobileSearchButtonBox.width >= 40 && mobileSearchButtonBox.height >= 40,
     'The mobile search trigger should be a comfortable touch target.');
