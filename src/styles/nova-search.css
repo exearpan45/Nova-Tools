@@ -372,11 +372,26 @@ html .nova-finder .nova-finder-input:focus {
 }
 
 .nova-search-result-main {
-  flex: 1 1 auto;
+  /* Reserve the space left after the icon and arrow instead of sizing from
+     long badge/subtitle text. This prevents narrow mobile title columns. */
+  flex: 1 1 0%;
+  width: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.22rem;
+}
+
+.nova-search-result-head {
+  width: 100%;
+}
+
+.nova-search-result-title {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .nova-search-result-head {
