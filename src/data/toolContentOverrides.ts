@@ -575,7 +575,7 @@ export const TOOL_CONTENT_OVERRIDES: Record<string, Partial<ToolDefinition>> = {
     privacyInfo: 'Only file metadata is read in your browser; file contents are not uploaded.',
   },
   'base64': {
-    seoTitle: 'Base64 Encoder & Decoder – Text, URL-Safe & UTF-8 | NOVA Tools',
+    seoTitle: 'Base64 Encoder & Decoder | NOVA Tools',
     description: 'Encode UTF-8 text to Base64 or decode Base64 back to readable text directly in your browser.',
     seoDescription: 'Encode text to Base64 or decode Base64 back to UTF-8 text in your browser. Supports emojis, accents and URL-safe Base64 with clear error messages.',
     whatItDoes: [
@@ -973,14 +973,14 @@ Object.assign(PRIORITY_B_ENHANCEMENTS, {
   },
   'url-decoder': {
     useCases: [
-      'Reading percent-encoded URLs or query values copied from logs and analytics.',
-      'Decoding a redirect target or form value before checking where it goes.',
-      'Checking what text sits behind escapes such as %20, %2F and %C3%A9.',
+      'Read a percent-encoded URL copied from a log or query string.',
+      'Decode a form-encoded value where plus signs should become spaces.',
+      'Inspect an encoded path or query component while debugging a link.',
     ],
     limitations: [
-      'Does not split a URL into query parameters; use the URL Parser for that.',
-      'Plus signs stay as plus unless you enable “Treat + as a space”; that option suits form-encoded query strings.',
-      'Decodes the whole string with decodeURIComponent, so escaped separators such as %2F become /. Invalid % escapes stop with an error that shows the character position.',
+      'The tool decodes text; it does not fetch the destination URL or check whether that destination is safe.',
+      'Plus signs are treated as spaces only when the optional setting is enabled.',
+      'Malformed percent escapes are reported as errors instead of being silently repaired.',
     ],
     guideSlugs: ['encode-urls-and-html-entities'],
   },
