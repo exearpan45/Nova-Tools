@@ -14,6 +14,7 @@ export interface AuthUser {
   displayName: string | null;
   photoURL: string | null;
   emailVerified: boolean;
+  providerIds: string[];
 }
 
 export type AuthMode = 'login' | 'signup' | 'reset';
@@ -32,6 +33,11 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   sendResetEmail: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  updateDisplayName: (name: string) => Promise<void>;
+  requestEmailChange: (email: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -45,6 +51,7 @@ const toAuthUser = (u: import('firebase/auth').User | null): AuthUser | null =>
         displayName: u.displayName,
         photoURL: u.photoURL,
         emailVerified: u.emailVerified,
+        providerIds: u.providerData.map((provider) => provider.providerId),
       }
     : null;
 
@@ -52,6 +59,8 @@ const toAuthUser = (u: import('firebase/auth').User | null): AuthUser | null =>
 export function friendlyAuthError(error: unknown): string {
   const code = typeof error === 'object' && error && 'code' in error ? String((error as { code: unknown }).code) : '';
   switch (code) {
+    case 'auth/requires-recent-login':
+      return 'For security, log out and sign back in before making this account change.';
     case 'auth/invalid-email':
       return 'That email address does not look right.';
     case 'auth/missing-password':
@@ -188,6 +197,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [init],
   );
 
+
+  const refreshUser = useCallback(async () => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.reload(auth.currentUser);
+    setUser(toAuthUser(auth.currentUser));
+  }, [init]);
+
+  const resendVerificationEmail = useCallback(async () => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.sendEmailVerification(auth.currentUser);
+    await mod.reload(auth.currentUser);
+    setUser(toAuthUser(auth.currentUser));
+  }, [init]);
+
+  const updateDisplayName = useCallback(async (name: string) => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.updateProfile(auth.currentUser, { displayName: name.trim() });
+    setUser(toAuthUser(auth.currentUser));
+  }, [init]);
+
+  const requestEmailChange = useCallback(async (email: string) => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.verifyBeforeUpdateEmail(auth.currentUser, email.trim());
+  }, [init]);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const { mod, auth } = await init();
+    const current = auth.currentUser;
+    if (!current || !current.email) throw new Error('Please log in again to continue.');
+    const credential = mod.EmailAuthProvider.credential(current.email, currentPassword);
+    await mod.reauthenticateWithCredential(current, credential);
+    await mod.updatePassword(current, newPassword);
+    setUser(toAuthUser(current));
+  }, [init]);
+
   const signOut = useCallback(async () => {
     const ready = authRef.current ?? (await init());
     await ready.mod.signOut(ready.auth);
@@ -208,9 +256,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signInWithEmail,
       signInWithGoogle,
       sendResetEmail,
+      resendVerificationEmail,
+      refreshUser,
+      updateDisplayName,
+      requestEmailChange,
+      changePassword,
       signOut,
     }),
-    [user, loading, modalOpen, mode, openAuth, closeAuth, signUpWithEmail, signInWithEmail, signInWithGoogle, sendResetEmail, signOut],
+    [user, loading, modalOpen, mode, openAuth, closeAuth, signUpWithEmail, signInWithEmail, signInWithGoogle, sendResetEmail, resendVerificationEmail, refreshUser, updateDisplayName, requestEmailChange, changePassword, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
