@@ -13,7 +13,7 @@
 
 NOVA Tools is a clean, modern collection of browser-based utilities. All tools execute **100% client-side** in the user's browser:
 * Tool calculations and transformations run locally in the browser; the site also loads third-party analytics/advertising services.
-* No user accounts or mandatory sign-ins; Google Analytics and Google AdSense are loaded on the site.
+* NOVA tools remain usable without an account; optional Firebase sign-in enables account features.
 * User preferences (System/Light/Dark theme, accent color, Favorites, Recent tools and ratings) are saved solely in the browser's `localStorage`.
 
 ### Technology Stack
@@ -28,7 +28,7 @@ NOVA Tools is a clean, modern collection of browser-based utilities. All tools e
 ## 2. Project Setup & Local Development
 
 ### Prerequisites
-* Node.js 18+ or 20+
+* Node.js 22.x (see the engines field in package.json).
 * npm 9+
 
 ### Installation
