@@ -46,6 +46,7 @@ export const GuidesPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All topics');
   const [sort, setSort] = useState<GuideSort>('recommended');
+  const [showAllGuides, setShowAllGuides] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const deferredQuery = useDeferredValue(query);
 
@@ -70,8 +71,8 @@ export const GuidesPage: React.FC = () => {
     [deferredQuery, activeCategory, sort],
   );
   const searching = deferredQuery.trim().length > 0 || activeCategory !== 'All topics';
-  const visibleGuides = searching ? guideMatches : guideMatches.slice(0, 12);
-  const hiddenCount = searching ? 0 : Math.max(0, guideMatches.length - visibleGuides.length);
+  const visibleGuides = searching || showAllGuides ? guideMatches : guideMatches.slice(0, 12);
+  const hiddenCount = searching || showAllGuides ? 0 : Math.max(0, guideMatches.length - visibleGuides.length);
   const featuredPaths = useMemo(() => paths.slice(0, 3), [paths]);
 
   const resetFilters = () => {
@@ -276,7 +277,7 @@ export const GuidesPage: React.FC = () => {
 
         {hiddenCount > 0 && (
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 22 }}>
-            <button type="button" className="nx-btn nx-btn--ghost" onClick={() => setActiveCategory('All topics')}>
+            <button type="button" className="nx-btn nx-btn--ghost" onClick={() => setShowAllGuides(true)}>
               <Library size={16} aria-hidden="true" /> Show the full library ({GUIDES.length} guides)
             </button>
           </div>

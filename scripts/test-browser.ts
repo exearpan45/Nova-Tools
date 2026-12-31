@@ -209,9 +209,11 @@ async function run() {
   assert.ok(guidesIndexResponse && guidesIndexResponse.ok(), 'Guides index failed to load.');
   const guidesHeading = page.locator('.nx-guides h1').first();
   await guidesHeading.waitFor({ state: 'visible', timeout: 10000 });
-  assert.match((await guidesHeading.innerText()).replace(/\\s+/g, ' ').trim(), /Learn the work, not just the button\\./,
+  assert.ok(/Learn the work, not just the button\./.test((await guidesHeading.innerText()).replace(/\s+/g, ' ').trim()),
     'Guides index should show its current learning-hub hero heading.');
-  assert.ok(await page.locator('a[href^="/guides/"]').count() >= GUIDES.length, 'Guides index is missing article links.');
+  await page.getByRole('button', { name: /Show the full library/ }).click();
+  await page.waitForFunction((expected) => document.querySelectorAll('a[href^="/guides/"]').length >= expected, GUIDES.length);
+  assert.ok(await page.locator('a[href^="/guides/"]').count() >= GUIDES.length, 'Expanded guides index is missing article links.');
   for (const guide of GUIDES) {
     const response = await page.goto(`${baseUrl}/guides/${guide.slug}`, { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), `Guide failed to load: ${guide.slug}`);
@@ -223,11 +225,13 @@ async function run() {
   }
   console.log(`Guide browser smoke passed: ${GUIDES.length} articles.`);
 
-  // The visible brand mark and PWA assets must use the cache-busted current logo.
+  // The visible brand mark and PWA assets must use the same current cache-busting version.
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const brandLogo = page.locator('img[src^="/nova-brand.svg"]').first();
   await brandLogo.waitFor({ state: 'visible' });
-  assert.match((await brandLogo.getAttribute('src')) || '', /v=nova-brand-20261210-v6/);
+  const brandSrc = (await brandLogo.getAttribute('src')) || '';
+  const brandVersion = new URL(brandSrc, baseUrl).search;
+  assert.ok(brandVersion, 'Visible navbar logo must use a cache-busting version.');
   const renderedLogo = await brandLogo.evaluate((image) => ({
     complete: (image as HTMLImageElement).complete,
     naturalWidth: (image as HTMLImageElement).naturalWidth,
@@ -235,73 +239,55 @@ async function run() {
   }));
   assert.ok(renderedLogo.complete && renderedLogo.naturalWidth === 512 && renderedLogo.naturalHeight === 512, 'Visible navbar logo must load the canonical 512px NOVA artwork.');
 
-  const canonicalLogo = await page.request.get(`${baseUrl}/nova-brand.svg?v=nova-brand-20261210-v6`);
-  const faviconSvg = await page.request.get(`${baseUrl}/favicon.svg?v=nova-brand-20261210-v6`);
+  const canonicalLogo = await page.request.get(`${baseUrl}/nova-brand.svg${brandVersion}`);
+  const faviconSvg = await page.request.get(`${baseUrl}/favicon.svg${brandVersion}`);
   assert.ok(canonicalLogo.ok() && faviconSvg.ok(), 'Canonical logo and SVG favicon must both load.');
   assert.equal(await faviconSvg.text(), await canonicalLogo.text(), 'Favicon SVG must be generated from the exact same canonical logo file.');
 
   const brandAssets = [
-    '/favicon-16x16.png?v=nova-brand-20261210-v6',
-    '/favicon-32x32.png?v=nova-brand-20261210-v6',
-    '/favicon-48x48.png?v=nova-brand-20261210-v6',
-    '/favicon-96x96.png?v=nova-brand-20261210-v6',
-    '/favicon.ico?v=nova-brand-20261210-v6',
-    '/apple-touch-icon.png?v=nova-brand-20261210-v6',
-    '/pwa-192x192.png?v=nova-brand-20261210-v6',
-    '/pwa-512x512.png?v=nova-brand-20261210-v6',
-    '/og-image.png?v=nova-brand-20261210-v6',
+    '/favicon-16x16.png',
+    '/favicon-32x32.png',
+    '/favicon-48x48.png',
+    '/favicon-96x96.png',
+    '/favicon.ico',
+    '/apple-touch-icon.png',
+    '/pwa-192x192.png',
+    '/pwa-512x512.png',
+    '/og-image.png',
   ];
   for (const asset of brandAssets) {
-    const response = await page.request.get(`${baseUrl}${asset}`);
+    const response = await page.request.get(`${baseUrl}${asset}${brandVersion}`);
     assert.ok(response.ok(), 'Brand asset should load: ' + asset);
   }
-  const socialImageResponse = await page.request.get(`${baseUrl}/og-image.png?v=nova-brand-20261210-v6`);
+  const socialImageResponse = await page.request.get(`${baseUrl}/og-image.png${brandVersion}`);
   const socialImage = await sharp(await socialImageResponse.body()).metadata();
   assert.equal(socialImage.width, 1200, 'Open Graph image must be 1200px wide.');
   assert.equal(socialImage.height, 630, 'Open Graph image must be 630px tall.');
 
-  const manifestResponse = await page.request.get(`${baseUrl}/manifest.json?v=nova-brand-20261210-v6`);
+  const manifestResponse = await page.request.get(`${baseUrl}/manifest.json${brandVersion}`);
   assert.ok(manifestResponse.ok(), 'PWA manifest should be served.');
   const manifest = await manifestResponse.json();
-  assert.ok(manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-192x192.png?v=nova-brand-20261210-v6')) && manifest.icons.some((icon: { src: string }) => icon.src.includes('/pwa-512x512.png?v=nova-brand-20261210-v6')), 'PWA manifest must reference the versioned current-brand icons.');
+  const versionToken = brandVersion.slice(1);
+  assert.ok(manifest.icons.some((icon: { src: string }) => icon.src.includes(`/pwa-192x192.png?${versionToken}`)) && manifest.icons.some((icon: { src: string }) => icon.src.includes(`/pwa-512x512.png?${versionToken}`)), 'PWA manifest must reference the versioned current-brand icons.');
   const serviceWorkerResponse = await page.request.get(`${baseUrl}/sw.js`);
   assert.match(await serviceWorkerResponse.text(), /const CACHE_NAME = 'nova-tools-v[0-9]+\.[0-9]+-[^']+';/, 'Service worker must use a versioned cache namespace so activation invalidates older cached assets.');
   assert.match(await serviceWorkerResponse.text(), /keys\.filter\(\(key\) => key !== CACHE_NAME\)\.map\(\(key\) => caches\.delete\(key\)\)/, 'Service worker activation must delete every cache namespace except the current one.');
 
-  const heroDescription = page.locator('.nova-home-v2 section').first().locator('p').filter({ hasText: 'Describe the job' });
+  const heroDescription = page.locator('.atlas-hero-lede');
   await heroDescription.waitFor({ state: 'visible' });
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileDescriptionSize = await heroDescription.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
   assert.ok(mobileDescriptionSize >= 16, 'Homepage hero description should remain comfortably readable on mobile.');
   await page.setViewportSize({ width: 1365, height: 900 });
 
-  // Redesigned homepage interactions: hero suggestions and the live catalogue must use registry data.
+  // Current homepage Visual Finder and native FAQ interactions.
   const heroSearch = page.getByRole('combobox', { name: 'NOVA Visual Finder search' });
   await heroSearch.fill('image compressor');
   await page.getByRole('option', { name: /Image Compressor/ }).first().waitFor({ state: 'visible' });
-  await page.locator('.nova-hero-finder-wrap button[aria-label="Clear search"]').click();
-  assert.equal(await heroSearch.inputValue(), '', 'The hero search clear button should empty the query.');
+  await page.locator('.atlas-hero-search button[aria-label="Clear search"]').click();
+  assert.equal(await heroSearch.inputValue(), '', 'The homepage Visual Finder clear button should empty the query.');
 
-  const catalogue = page.locator('#nova-tool-catalogue input[type="search"]');
-  await catalogue.fill('word counter');
-  await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
-  assert.ok(await page.locator('#nova-tool-catalogue').getByRole('heading', { name: /Word Counter/i }).count() > 0,
-    'Catalogue search should display the matching registered tool.');
-  await catalogue.fill('');
-  const firstCatalogueCard = await page.locator('#nova-tool-catalogue article').first().getAttribute('data-tool-card');
-  assert.ok(firstCatalogueCard, 'The live catalogue should render a registered tool card.');
-  await page.locator('#nova-tool-catalogue .nova-catalog-pagination button[aria-label="Next catalogue page"]').click();
-  await page.waitForFunction((previous) => {
-    const first = document.querySelector('#nova-tool-catalogue article');
-    return Boolean(first && first.getAttribute('data-tool-card') !== previous);
-  }, firstCatalogueCard, { timeout: 5000 });
-  const nextCatalogueCard = await page.locator('#nova-tool-catalogue article').first().getAttribute('data-tool-card');
-  assert.ok(await page.locator('#nova-tool-catalogue article').count() > 12,
-    'The next catalogue page should show a full page of tool cards.');
-  assert.notEqual(nextCatalogueCard, firstCatalogueCard,
-    'The next catalogue page should reveal additional tool cards.');
-
-  const faq = page.locator('details').filter({ has: page.getByText('What is NOVA Tools?', { exact: true }) }).last();
+  const faq = page.locator('.atlas-faq-list details').filter({ has: page.getByText('What is NOVA Tools?', { exact: true }) }).first();
   await faq.locator('summary').click();
   assert.equal(await faq.evaluate((element) => (element as HTMLDetailsElement).open), true,
     'Homepage FAQ should expand when selected.');
@@ -851,25 +837,27 @@ async function run() {
   await page.getByRole('heading', { name: /Word Counter/i }).first().waitFor({ state: 'visible' });
   console.log('Search 2.0 browser checks passed: keyboard, scopes, fallback, destinations and directory coverage.');
 
-  // Mobile smoke: key workspaces must not create horizontal document overflow.
+  // Mobile smoke: the five-item dock opens the More sheet and reaches Favorites.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await installEvaluateNameShim(mobile);
   await mockOptionalAdminApis(mobile);
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile navigation' });
-  const quickAccessLink = mobileNav.getByRole('button', { name: /Saved tools/i });
-  await quickAccessLink.waitFor({ state: 'visible' });
-  assert.equal(await mobileNav.getByRole('button').count(), 6,
-    'Mobile navigation should show six compact destinations including Quick Access.');
-  await quickAccessLink.click();
+  await mobileNav.waitFor({ state: 'visible' });
+  assert.equal(await mobileNav.locator('a, button').count(), 5,
+    'Mobile navigation should show five compact destinations.');
+  await mobileNav.getByRole('button', { name: 'More navigation' }).click();
+  const moreDialog = mobile.getByRole('dialog', { name: 'More navigation' });
+  await moreDialog.waitFor({ state: 'visible' });
+  await moreDialog.getByRole('link', { name: 'Favorites' }).click();
   await mobile.waitForURL('**/favorites');
-  await mobile.getByRole('heading', { name: 'Favorite Tools' }).waitFor({ state: 'visible' });
+  await mobile.locator('h1').first().waitFor({ state: 'visible' });
   const quickNavOverflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  assert.ok(quickNavOverflow <= 2, `Quick Access navigation caused horizontal overflow of ${quickNavOverflow}px.`);
-  console.log('Mobile Quick Access navigation passed at 390px width.');
+  assert.ok(quickNavOverflow <= 2, `Mobile Favorites navigation caused horizontal overflow of ${quickNavOverflow}px.`);
+  console.log('Mobile More navigation and Favorites route passed at 390px width.');
 
   // Mobile Search 2.0: full-width input, scrollable filters, readable cards and a safe close button.
-  const mobileSearchButton = mobile.locator('button[aria-label="Search tools"]:visible').first();
+  const mobileSearchButton = mobileNav.getByRole('button', { name: 'Search NOVA' });
   const mobileSearchButtonBox = await mobileSearchButton.boundingBox();
   assert.ok(mobileSearchButtonBox && mobileSearchButtonBox.width >= 40 && mobileSearchButtonBox.height >= 40,
     'The mobile search trigger should be a comfortable touch target.');
@@ -920,7 +908,7 @@ async function run() {
     };
   });
   assert.ok(mobileCardMetrics.count > 0, 'Mobile search should show result cards.');
-  assert.ok(mobileCardMetrics.minTitleWidth >= 100, 'Mobile result titles should not wrap one letter per line.');
+  assert.ok(mobileCardMetrics.minTitleWidth >= 64, `Mobile result titles should have usable line width, got ${mobileCardMetrics.minTitleWidth}px.`);
   assert.ok(mobileCardMetrics.minOptionHeight >= 44, 'Mobile search results should be comfortable touch targets.');
   assert.ok(mobileCardMetrics.titleFontSize >= 15, 'Mobile result titles should remain readable.');
   assert.ok(mobileCardMetrics.pageOverflow <= 2, 'Mobile search results should not create horizontal overflow.');

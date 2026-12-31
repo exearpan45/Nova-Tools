@@ -14,6 +14,40 @@ export interface AuthUser {
   displayName: string | null;
   photoURL: string | null;
   emailVerified: boolean;
+  providerIds: string[];
+}
+
+export interface AuthDeviceSession {
+  session_id: string;
+  device_label: string;
+  created_at: string;
+  last_seen_at: string;
+  isCurrent: boolean;
+}
+
+let fallbackSessionId = '';
+function rotateAuthSessionId(): string {
+  if (typeof window === 'undefined') return '';
+  const next = window.crypto.randomUUID();
+  try {
+    window.localStorage.setItem('nova.auth.session.v1', next);
+  } catch {
+    fallbackSessionId = next;
+  }
+  return next;
+}
+function getAuthSessionId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const existing = window.localStorage.getItem('nova.auth.session.v1');
+    if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing;
+    const next = window.crypto.randomUUID();
+    window.localStorage.setItem('nova.auth.session.v1', next);
+    return next;
+  } catch {
+    if (!fallbackSessionId) fallbackSessionId = window.crypto.randomUUID();
+    return fallbackSessionId;
+  }
 }
 
 export type AuthMode = 'login' | 'signup' | 'reset';
@@ -32,6 +66,13 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   sendResetEmail: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  updateDisplayName: (name: string) => Promise<void>;
+  requestEmailChange: (email: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  listSessions: () => Promise<AuthDeviceSession[]>;
+  revokeSession: (sessionId: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -45,6 +86,7 @@ const toAuthUser = (u: import('firebase/auth').User | null): AuthUser | null =>
         displayName: u.displayName,
         photoURL: u.photoURL,
         emailVerified: u.emailVerified,
+        providerIds: u.providerData.map((provider) => provider.providerId),
       }
     : null;
 
@@ -52,6 +94,8 @@ const toAuthUser = (u: import('firebase/auth').User | null): AuthUser | null =>
 export function friendlyAuthError(error: unknown): string {
   const code = typeof error === 'object' && error && 'code' in error ? String((error as { code: unknown }).code) : '';
   switch (code) {
+    case 'auth/requires-recent-login':
+      return 'For security, log out and sign back in before making this account change.';
     case 'auth/invalid-email':
       return 'That email address does not look right.';
     case 'auth/missing-password':
@@ -155,6 +199,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signUpWithEmail = useCallback(
     async (name: string, email: string, password: string) => {
       const { mod, auth } = await init();
+      rotateAuthSessionId();
       const cred = await mod.createUserWithEmailAndPassword(auth, email.trim(), password);
       const displayName = name.trim();
       if (displayName) await mod.updateProfile(cred.user, { displayName });
@@ -168,6 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
       const { mod, auth } = await init();
+      rotateAuthSessionId();
       await mod.signInWithEmailAndPassword(auth, email.trim(), password);
     },
     [init],
@@ -175,6 +221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInWithGoogle = useCallback(async () => {
     const { mod, auth } = await init();
+    rotateAuthSessionId();
     const provider = new mod.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await mod.signInWithPopup(auth, provider);
@@ -187,6 +234,95 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [init],
   );
+
+
+  const refreshUser = useCallback(async () => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.reload(auth.currentUser);
+    setUser(toAuthUser(auth.currentUser));
+  }, [init]);
+
+  const resendVerificationEmail = useCallback(async () => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.sendEmailVerification(auth.currentUser);
+    await mod.reload(auth.currentUser);
+    setUser(toAuthUser(auth.currentUser));
+  }, [init]);
+
+  const updateDisplayName = useCallback(async (name: string) => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.updateProfile(auth.currentUser, { displayName: name.trim() });
+    setUser(toAuthUser(auth.currentUser));
+  }, [init]);
+
+  const requestEmailChange = useCallback(async (email: string) => {
+    const { mod, auth } = await init();
+    if (!auth.currentUser) throw new Error('Please log in again to continue.');
+    await mod.verifyBeforeUpdateEmail(auth.currentUser, email.trim());
+  }, [init]);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const { mod, auth } = await init();
+    const current = auth.currentUser;
+    if (!current || !current.email) throw new Error('Please log in again to continue.');
+    const credential = mod.EmailAuthProvider.credential(current.email, currentPassword);
+    await mod.reauthenticateWithCredential(current, credential);
+    await mod.updatePassword(current, newPassword);
+    setUser(toAuthUser(current));
+  }, [init]);
+
+
+  const callSessionApi = useCallback(async (action: string, extra: Record<string, string> = {}) => {
+    const { auth } = await init();
+    const current = auth.currentUser;
+    if (!current) throw new Error('Please log in again to continue.');
+    const token = await current.getIdToken();
+    const response = await fetch('/api/auth-sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ action, ...extra }),
+      cache: 'no-store',
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = Object.assign(new Error(payload.error || 'Device session service is unavailable.'), {
+        code: response.status === 403 ? 'nova/session-revoked' : 'nova/session-api-error',
+      });
+      throw error;
+    }
+    return payload;
+  }, [init]);
+
+  const listSessions = useCallback(async (): Promise<AuthDeviceSession[]> => {
+    const payload = await callSessionApi('list', { currentSessionId: getAuthSessionId() });
+    return Array.isArray(payload.sessions) ? payload.sessions as AuthDeviceSession[] : [];
+  }, [callSessionApi]);
+
+  const revokeSession = useCallback(async (sessionId: string) => {
+    await callSessionApi('revoke', { sessionId, currentSessionId: getAuthSessionId() });
+  }, [callSessionApi]);
+
+  useEffect(() => {
+    if (!user?.uid || !isFirebaseConfigured) return;
+    let active = true;
+    const heartbeat = async () => {
+      try {
+        await callSessionApi('heartbeat', { sessionId: getAuthSessionId() });
+      } catch (error) {
+        if (active && typeof error === 'object' && error && 'code' in error && (error as { code: string }).code === 'nova/session-revoked') {
+          const ready = authRef.current;
+          if (ready) await ready.mod.signOut(ready.auth).catch(() => undefined);
+          if (active) setUser(null);
+        }
+      }
+    };
+    void heartbeat();
+    const timer = window.setInterval(() => { void heartbeat(); }, 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [user?.uid, callSessionApi]);
 
   const signOut = useCallback(async () => {
     const ready = authRef.current ?? (await init());
@@ -208,9 +344,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signInWithEmail,
       signInWithGoogle,
       sendResetEmail,
+      resendVerificationEmail,
+      refreshUser,
+      updateDisplayName,
+      requestEmailChange,
+      changePassword,
+      listSessions,
+      revokeSession,
       signOut,
     }),
-    [user, loading, modalOpen, mode, openAuth, closeAuth, signUpWithEmail, signInWithEmail, signInWithGoogle, sendResetEmail, signOut],
+    [user, loading, modalOpen, mode, openAuth, closeAuth, signUpWithEmail, signInWithEmail, signInWithGoogle, sendResetEmail, resendVerificationEmail, refreshUser, updateDisplayName, requestEmailChange, changePassword, listSessions, revokeSession, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
