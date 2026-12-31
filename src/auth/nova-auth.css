@@ -207,3 +207,17 @@ html body .nova-auth-backdrop .nova-auth-card .nova-auth-field > div > input:is(
 .nova-account-busy { color:var(--atlas-muted,#9ba6b8); }
 @media(max-width:560px) { .nova-account-card { padding:22px 17px; border-radius:17px; } }
 @media(prefers-reduced-motion:reduce) { .nova-account-backdrop { backdrop-filter:none; } }
+
+
+.nova-account-device-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.nova-account-device-heading h3 { display:flex; align-items:center; gap:7px; }
+.nova-account-refresh { width:32px; height:32px; display:grid; place-items:center; flex:none; border:1px solid var(--atlas-line-strong,rgba(198,213,255,.22)); border-radius:9px; color:var(--atlas-muted,#9ba6b8); background:transparent; cursor:pointer; }
+.nova-account-refresh:disabled { opacity:.5; cursor:wait; }
+.nova-account-device { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--atlas-line,rgba(198,213,255,.11)); border-radius:11px; background:var(--atlas-panel-2,#121a28); }
+.nova-account-device-icon { display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:9px; color:var(--atlas-accent-hi,#9aaaff); background:var(--atlas-accent-soft,rgba(96,121,255,.14)); }
+.nova-account-device-copy { display:grid; gap:3px; min-width:0; flex:1; }
+.nova-account-device-copy strong { overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+.nova-account-device-copy small { color:var(--atlas-muted,#9ba6b8); font-size:10px; line-height:1.4; }
+.nova-account-current { color:#7fe0b2; font-size:11px; font-weight:700; }
+.nova-account-revoke { min-height:30px; padding:0 9px; border:1px solid rgba(255,91,91,.35); border-radius:8px; color:#ff9a9a; background:rgba(255,91,91,.08); font:650 11px/1 var(--atlas-sans,system-ui); cursor:pointer; }
+.nova-account-revoke:disabled { opacity:.5; cursor:wait; }
