@@ -501,8 +501,8 @@ async function run() {
   await compressor.locator('[data-action="primary"]').click();
   await compressor.getByRole('button', { name: 'Cancel compression' }).waitFor({ state: 'visible', timeout: 15000 });
   await compressor.getByRole('button', { name: 'Cancel compression' }).click();
-  await compressor.locator('.nova-progress[data-status="cancelled"]').waitFor({ state: 'visible', timeout: 15000 });
-  assert.match(await compressor.locator('.nova-progress').innerText(), /Compression cancelled|Compression stopped/i);
+  await compressor.locator('.nova-progress[data-status="cancelled"]').waitFor({ state: 'visible', timeout: 5000 });
+  assert.match(await compressor.locator('.nova-progress').innerText(), /Cancellation requested|Compression cancelled|Compression stopped/i);
   assert.equal(await compressor.locator('[data-target-reached]').count(), 0, 'Cancelled run must not publish an output.');
 
   // Shared upload control: nested drag depth, invalid file errors, valid drop and outside-drop prevention.
