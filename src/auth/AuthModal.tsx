@@ -28,6 +28,7 @@ export const AuthModal: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const firstField = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   // Reset transient state whenever the window opens or the mode changes.
   useEffect(() => {
@@ -43,7 +44,14 @@ export const AuthModal: React.FC = () => {
   useEffect(() => {
     if (!modalOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeAuth();
+      if (e.key === 'Escape' && !busy) closeAuth();
+      if (e.key === 'Tab') {
+        const items = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)');
+        if (!items?.length) return;
+        const first = items[0]; const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -73,12 +81,19 @@ export const AuthModal: React.FC = () => {
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (mode === 'login') return void run(() => signInWithEmail(email, password), closeAuth);
-    if (mode === 'signup') {
-      if (password.length < 6) return setError('Please choose a password with at least 6 characters.');
-      return void run(() => signUpWithEmail(name, email, password), closeAuth);
+    const cleanEmail = email.trim();
+    if (!cleanEmail) return setError('Enter your email address to continue.');
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(cleanEmail)) return setError('Check the email address and try again.');
+    if (mode === 'login') {
+      if (!password) return setError('Enter your password to log in.');
+      return void run(() => signInWithEmail(cleanEmail, password), closeAuth);
     }
-    return void run(() => sendResetEmail(email), () => setNotice('If that email has an account, a reset link is on its way.'));
+    if (mode === 'signup') {
+      if (!name.trim()) return setError('Add your name so we know what to call you.');
+      if (password.length < 6) return setError('Use at least 6 characters for your password.');
+      return void run(() => signUpWithEmail(name.trim(), cleanEmail, password), closeAuth);
+    }
+    return void run(() => sendResetEmail(cleanEmail), () => setNotice('If that email has an account, a reset link is on its way.'));
   };
 
   const head = TITLES[mode];
@@ -89,10 +104,10 @@ export const AuthModal: React.FC = () => {
       className="nova-auth-backdrop"
       role="presentation"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) closeAuth();
+        if (e.target === e.currentTarget && !busy) closeAuth();
       }}
     >
-      <div className="nova-auth-card" role="dialog" aria-modal="true" aria-labelledby="nova-auth-title">
+      <div ref={dialogRef} className="nova-auth-card" role="dialog" aria-modal="true" aria-labelledby="nova-auth-title">
         <aside className="nova-auth-side" aria-hidden="true">
           <i className="nova-auth-orb one" /><i className="nova-auth-orb two" />
           <strong>NOVA Tools</strong>
@@ -104,7 +119,7 @@ export const AuthModal: React.FC = () => {
           </ul>
         </aside>
         <div className="nova-auth-main">
-        <button type="button" className="nova-auth-close" onClick={closeAuth} aria-label="Close">
+        <button type="button" className="nova-auth-close" onClick={() => { if (!busy) closeAuth(); }} disabled={busy} aria-label="Close">
           <X size={18} aria-hidden="true" />
         </button>
 
@@ -115,8 +130,8 @@ export const AuthModal: React.FC = () => {
 
         {mode !== 'reset' && (
           <div className={`nova-auth-tabs is-${mode}`}>
-            <button type="button" aria-pressed={mode === 'login'} onClick={() => setMode('login')}>Log in</button>
-            <button type="button" aria-pressed={mode === 'signup'} onClick={() => setMode('signup')}>Sign up</button>
+            <button type="button" aria-pressed={mode === 'login'} disabled={busy} onClick={() => setMode('login')}>Log in</button>
+            <button type="button" aria-pressed={mode === 'signup'} disabled={busy} onClick={() => setMode('signup')}>Sign up</button>
           </div>
         )}
 
@@ -130,8 +145,8 @@ export const AuthModal: React.FC = () => {
         {mode !== 'reset' && (
           <>
             <button type="button" className="nova-auth-google" disabled={busy || !configured} onClick={() => run(signInWithGoogle, closeAuth)}>
-              <GoogleMark />
-              <span>Continue with Google</span>
+              {busy ? <Loader2 size={16} className="nova-auth-spin" aria-hidden="true" /> : <GoogleMark />}
+              <span>{busy ? "Connecting to Google…" : "Continue with Google"}</span>
             </button>
             <div className="nova-auth-or"><span>or use email</span></div>
           </>
@@ -143,7 +158,7 @@ export const AuthModal: React.FC = () => {
               <span>Name</span>
               <div>
                 <UserIcon size={16} aria-hidden="true" />
-                <input ref={firstField} type="text" autoComplete="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+                <input ref={firstField} type="text" autoComplete="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoCapitalize="words" />
               </div>
             </label>
           )}
@@ -160,6 +175,7 @@ export const AuthModal: React.FC = () => {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setEmail((value) => value.trim())}
                 required
               />
             </div>
@@ -188,7 +204,7 @@ export const AuthModal: React.FC = () => {
           {mode === 'signup' && password && (
             <div className={`nova-auth-meter s${score}`}>
               <i /><i /><i />
-              <span>{['Too short', 'Weak', 'Good', 'Strong'][score]}</span>
+              <span>{['Too short', 'Getting there', 'Good', 'Strong'][score]}</span>
             </div>
           )}
 
@@ -201,6 +217,8 @@ export const AuthModal: React.FC = () => {
           {error && (
             <div className="nova-auth-alert is-error" role="alert">
               <AlertCircle size={16} aria-hidden="true" /> <span>{error}</span>
+              {mode === "signup" && /already exists/i.test(error) && <button type="button" className="nova-auth-link" onClick={() => setMode("login")}>Log in instead</button>}
+              {mode === "login" && /Incorrect email or password/i.test(error) && <button type="button" className="nova-auth-link" onClick={() => setMode("reset")}>Reset password</button>}
             </div>
           )}
           {notice && (
