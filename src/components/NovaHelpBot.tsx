@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AstraFeatureDeck } from './NovaExperienceDecks';
 import {
   Bot, X, Send, Sparkles, MessageCircle, ChevronRight, RotateCcw, Plus, Copy, Check,
   FileText, Calculator, Code2, Workflow, Paperclip, Square, History, Trash2, Pencil, Search, Download, Upload,
@@ -613,6 +614,16 @@ export const NovaHelpBot: React.FC = () => {
                     {item.icon}{item.label}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {chatMode && messages.length <= 1 && !doc && (
+              <div className="shrink-0 border-b border-white/[0.06] bg-[#090e1c] px-3 pt-3">
+                <AstraFeatureDeck onSelect={(selectedMode, prompt) => {
+                  setMode(selectedMode);
+                  setInput(prompt);
+                  window.setTimeout(() => inputRef.current?.focus(), 50);
+                }} />
               </div>
             )}
 
