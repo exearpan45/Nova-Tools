@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LogIn, LogOut, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, CheckCircle2, UserRound } from 'lucide-react';
 import { useAuth } from './AuthContext';
+import { AccountSettingsModal } from './AccountSettingsModal';
 
 /** Navbar control: Log in + Sign up when signed out, avatar menu when signed in. */
 export const AuthButtons: React.FC = () => {
-  const { user, loading, openAuth, signOut } = useAuth();
+  const { user, loading, openAuth, signOut, resendVerificationEmail, refreshUser } = useAuth();
   const [open, setOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [verificationBusy, setVerificationBusy] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState('');
   const [signOutError, setSignOutError] = useState('');
   const [authNotice, setAuthNotice] = useState<{ title: string; detail: string } | null>(null);
   const previousUserId = useRef<string | null | undefined>(undefined);
@@ -91,14 +95,17 @@ export const AuthButtons: React.FC = () => {
               <strong>{user.displayName || 'NOVA user'}</strong>
               <small>{user.email}</small>
               <small className="nova-auth-session-note"><span aria-hidden="true" /> Signed in · session saved in this browser</small>
+            {!user.emailVerified && user.email && <div className="nova-auth-verify-box"><strong>Email not verified</strong><small>Verify your email to help protect your account.</small><button type="button" disabled={verificationBusy} onClick={async () => { setVerificationBusy(true); setVerificationMessage(''); try { await resendVerificationEmail(); setVerificationMessage('Verification email sent.'); } catch { setVerificationMessage('Could not send the email. Please try again shortly.'); } finally { setVerificationBusy(false); } }}> {verificationBusy ? 'Sending…' : 'Resend verification email'}</button><button type="button" onClick={async () => { setVerificationMessage(''); try { await refreshUser(); setVerificationMessage('Verification status refreshed.'); } catch { setVerificationMessage('Could not refresh account status.'); } }}>I’ve verified — refresh</button>{verificationMessage && <small role="status">{verificationMessage}</small>}</div>}
             </div>
             {signOutError && <p className="nova-auth-session-error" role="alert">{signOutError}</p>}
+            <button type="button" role="menuitem" className="atlas-menu-item" onClick={() => { setSettingsOpen(true); setOpen(false); }}><span><UserRound size={16} aria-hidden="true" /> Account settings</span></button>
             <button type="button" role="menuitem" className="atlas-menu-item" onClick={() => { void handleSignOut(); }}>
               <span><LogOut className="h-4 w-4" aria-hidden="true" /> Log out</span>
             </button>
           </div>
         )}
       </div>
+      {settingsOpen && <AccountSettingsModal onClose={() => setSettingsOpen(false)} />}
       </>
     );
   }
