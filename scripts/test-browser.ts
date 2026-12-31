@@ -207,7 +207,10 @@ async function run() {
   // The guide library and every original article must render as a real route.
   const guidesIndexResponse = await page.goto(`${baseUrl}/guides`, { waitUntil: 'domcontentloaded' });
   assert.ok(guidesIndexResponse && guidesIndexResponse.ok(), 'Guides index failed to load.');
-  await page.getByRole('heading', { name: 'Guides & tutorials', exact: true }).waitFor({ state: 'visible' });
+  const guidesHeading = page.locator('.nx-guides h1').first();
+  await guidesHeading.waitFor({ state: 'visible', timeout: 10000 });
+  assert.match((await guidesHeading.innerText()).replace(/\\s+/g, ' ').trim(), /Learn the work, not just the button\\./,
+    'Guides index should show its current learning-hub hero heading.');
   assert.ok(await page.locator('a[href^="/guides/"]').count() >= GUIDES.length, 'Guides index is missing article links.');
   for (const guide of GUIDES) {
     const response = await page.goto(`${baseUrl}/guides/${guide.slug}`, { waitUntil: 'domcontentloaded' });
