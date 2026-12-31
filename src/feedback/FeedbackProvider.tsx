@@ -403,7 +403,8 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
       if (!response.ok) throw new Error(data.error || 'Could not send feedback.');
       if (modal === 'tool') writeNumber(TOOL_SENT_PREFIX + toolSlug, Date.now());
       setDone(true);
-      window.setTimeout(() => setModal(null), 2200);
+      setModal(null);
+      window.setTimeout(() => setDone(false), 2600);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send feedback.');
     } finally {
@@ -411,7 +412,22 @@ export const FeedbackProvider: React.FC<FeedbackProviderProps> = ({ path, toolNa
     }
   };
 
-  if (!modal) return null;
+  if (!modal && !done) return null;
+
+  if (done) {
+    return (
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[220] flex justify-center px-4 sm:bottom-6" role="status" aria-live="polite">
+        <div className="nova-feedback-toast pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-emerald-400/25 bg-[var(--nova-surface)]/95 px-4 py-3 text-[var(--nova-text-primary)] shadow-2xl backdrop-blur-xl">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10"><CheckCircle2 className="h-5 w-5 text-emerald-400" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">Feedback submitted</span>
+            <span className="mt-0.5 block text-xs text-[var(--nova-text-secondary)]">Thanks for helping NOVA grow.</span>
+          </span>
+          <button type="button" onClick={() => setDone(false)} aria-label="Dismiss notification" className="shrink-0 rounded-lg p-1.5 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-surface-elevated)] hover:text-[var(--nova-text-primary)]"><X className="h-4 w-4" /></button>
+        </div>
+      </div>
+    );
+  }
 
   const title = modal === 'tool'
     ? `How was ${toolName || 'this tool'}?`
