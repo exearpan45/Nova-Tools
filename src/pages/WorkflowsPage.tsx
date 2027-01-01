@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { FlowFeatureDeck } from '../components/NovaExperienceDecks';
 import {
   Play, Plus, Trash2, Clock, Check, ChevronRight,
-  Upload, Download, AlertCircle, RefreshCw, Copy, FileText, FileImage
+  Upload, Download, AlertCircle, RefreshCw, Copy, FileImage,
+  ArrowUp, ArrowDown, X, Loader2
 } from 'lucide-react';
 import { useNova } from '../context/NovaContext';
 import { useToast } from '../context/ToastContext';
@@ -11,6 +12,12 @@ import { SUITES_DATA } from '../data/suitesData';
 import { TOOL_CATALOG as TOOLS_DATA } from '../data/toolCatalog.generated';
 import { copyToClipboard } from '../utils/clipboard';
 import { trackWorkflowExecuted } from '../utils/analytics';
+import { FileDropzone } from '../components/FileDropzone';
+import { ProcessingProgress, type ProcessingProgressData } from '../components/ProcessingProgress';
+import { formatFileSize } from '../utils/fileHandoff';
+import {
+  MAX_BUNDLE_FILES, appendPdfFiles, describeMergeReport, movePdfFile, normalisePdfOutputName, removePdfFile,
+} from '../utils/pdf/mergeOptions';
 
 export const WorkflowsPage: React.FC = () => {
   const { workflows, addWorkflow, deleteWorkflow, pushNotification, triggerSound, currentPath } = useNova();
@@ -29,11 +36,28 @@ export const WorkflowsPage: React.FC = () => {
     filename: string;
     originalSize?: number;
     finalSize?: number;
+    /** Extra verified details for the completion panel (PDF bundle report). */
+    detail?: string;
   } | null>(null);
   const [pipelineError, setPipelineError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const [opProgress, setOpProgress] = useState<ProcessingProgressData | null>(null);
+  const [opStatus, setOpStatus] = useState<'running' | 'success' | 'error'>('running');
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
+  const runStartedAtRef = useRef<number>(0);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (executingStep < 0) return undefined;
+    const timer = window.setInterval(() => {
+      setElapsedMs(Date.now() - runStartedAtRef.current);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [executingStep]);
+
+  // PDF Bundle workflow state
+  const [pdfOutputName, setPdfOutputName] = useState<string>('merged-documents');
+  const [pdfMergeProgress, setPdfMergeProgress] = useState<{ percent: number; message: string } | null>(null);
+  const pdfAbortRef = useRef<AbortController | null>(null);
 
   // Local storage may contain workflows created by older app versions. Keep the
   // route render-safe when those saved records are incomplete or have stale suites.
@@ -66,6 +90,12 @@ export const WorkflowsPage: React.FC = () => {
     setStepLogs([]);
     setPipelineResult(null);
     setPipelineError(null);
+    setOpProgress(null);
+    setOpStatus('running');
+    setElapsedMs(0);
+    setPdfOutputName('merged-documents');
+    setPdfMergeProgress(null);
+    pdfAbortRef.current?.abort();
   };
 
   // Search results open a specific workflow through the ?workflow= query parameter.
@@ -78,27 +108,62 @@ export const WorkflowsPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedWorkflowId, workflows]);
 
-  const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleImageFilesSelected = (files: File[]) => {
+    const file = files[0];
     if (!file) return;
     setWorkflowInputFile(file);
     setPipelineError(null);
+    setPipelineResult(null);
   };
 
-  const handlePdfFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const invalid = files.find((file) => file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'));
+  /** Validate and append PDFs to the merge list (keeps existing order, skips exact duplicates). */
+  const addPdfFiles = (incoming: File[]) => {
+    if (executingStep >= 0 || incoming.length === 0) return;
+    const invalid = incoming.find((file) => file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'));
     if (invalid) {
-      setPipelineError('Please select PDF files only.');
-      e.target.value = '';
+      setPipelineError(`“${invalid.name}” is not a PDF. Only PDF files can be merged.`);
       return;
     }
+    const { files, overflow } = appendPdfFiles(workflowPdfFiles, incoming);
     setWorkflowPdfFiles(files);
+    setPipelineResult(null);
+    setPdfMergeProgress(null);
+    if (overflow > 0) {
+      setPipelineError(`${overflow} file${overflow === 1 ? ' was' : 's were'} not added: this workflow merges up to ${MAX_BUNDLE_FILES} PDFs at a time.`);
+    } else if (files.length > 0) {
+      setPipelineError(null);
+    }
+  };
+
+  const movePdf = (index: number, direction: -1 | 1) => {
+    if (executingStep >= 0) return;
+    setWorkflowPdfFiles((files) => movePdfFile(files, index, direction));
+    setPipelineResult(null);
+    setPdfMergeProgress(null);
+  };
+
+  const removePdf = (index: number) => {
+    if (executingStep >= 0) return;
+    setWorkflowPdfFiles((files) => removePdfFile(files, index));
+    setPipelineResult(null);
+    setPdfMergeProgress(null);
     setPipelineError(null);
   };
 
+  const clearPdfs = () => {
+    if (executingStep >= 0) return;
+    setWorkflowPdfFiles([]);
+    setPipelineResult(null);
+    setPdfMergeProgress(null);
+    setPipelineError(null);
+  };
+
+  const cancelPdfMerge = () => {
+    pdfAbortRef.current?.abort();
+  };
+
   useEffect(() => () => {
+    pdfAbortRef.current?.abort();
     if (pipelineResult?.blobUrl) URL.revokeObjectURL(pipelineResult.blobUrl);
   }, [pipelineResult?.blobUrl]);
 
@@ -106,12 +171,17 @@ export const WorkflowsPage: React.FC = () => {
     if (!activeWorkflow) return;
     setPipelineError(null);
     setPipelineResult(null);
+    setOpStatus('running');
+    setElapsedMs(0);
+    runStartedAtRef.current = Date.now();
+    setOpProgress({ stage: 'Preparing pipeline', percent: null, detail: activeWorkflow.title });
 
     const builtInWorkflowIds = new Set(['wf-web-image-optimizer', 'wf-pdf-bundle', 'wf-developer-cleaner', 'wf-data-pipeline']);
     const effectiveCategory = activeWorkflow.category;
 
     if (!builtInWorkflowIds.has(activeWorkflow.id) && !['image', 'pdf', 'developer', 'data'].includes(effectiveCategory)) {
       setPipelineError('Automatic memory execution is supported for Image, PDF, Developer JSON, and Data CSV flows.');
+      setOpProgress(null);
       return;
     }
 
@@ -134,6 +204,7 @@ export const WorkflowsPage: React.FC = () => {
         const originalSize = workflowInputFile.size;
         currentStepIdx = 0;
         setExecutingStep(0);
+        setOpProgress({ stage: 'Decoding image', percent: null, detail: workflowInputFile.name });
         logs[0] = { stepIndex: 0, status: 'running', message: 'Scaling dimensions to max 1280px...' };
         setStepLogs([...logs]);
 
@@ -171,6 +242,7 @@ export const WorkflowsPage: React.FC = () => {
 
         currentStepIdx = Math.min(1, logs.length - 1);
         setExecutingStep(currentStepIdx);
+        setOpProgress({ stage: 'Encoding WebP', percent: 70, detail: `${w}×${h}px, quality 80%`, fileIndex: 1, fileTotal: 1, fileName: workflowInputFile.name });
         logs[currentStepIdx] = { stepIndex: currentStepIdx, status: 'running', message: 'Compressing & encoding WebP...' };
         setStepLogs([...logs]);
 
@@ -193,6 +265,8 @@ export const WorkflowsPage: React.FC = () => {
           originalSize,
           finalSize: blob.size,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `${Math.round(blob.size / 1024)} KB WebP ready to download` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         pushNotification('Flow Completed', `${activeWorkflow.title} succeeded.`, 'success');
@@ -200,45 +274,86 @@ export const WorkflowsPage: React.FC = () => {
       }
 
       if (effectiveCategory === 'pdf') {
-        if (workflowPdfFiles.length < 2) throw new Error('Please select at least two PDF files to merge.');
+        if (workflowPdfFiles.length < 2) {
+          throw new Error(workflowPdfFiles.length === 1
+            ? 'Add at least one more PDF: merging needs two or more files.'
+            : 'Add at least two PDF files to merge.');
+        }
         const totalInputSize = workflowPdfFiles.reduce((sum, file) => sum + file.size, 0);
         setExecutingStep(0);
-        logs[0] = { stepIndex: 0, status: 'running', message: `Merging ${workflowPdfFiles.length} PDF documents...` };
+        setPdfMergeProgress({ percent: 0, message: `Preparing ${workflowPdfFiles.length} PDF documents…` });
+        logs[0] = { stepIndex: 0, status: 'running', message: `Merging ${workflowPdfFiles.length} PDF documents…` };
         setStepLogs([...logs]);
 
-        // Load the PDF engine only when a PDF workflow is actually executed.
-        // This keeps the workflows route safe for static rendering and lighter to open.
-        const { PDFDocument } = await import('pdf-lib');
-        const merged = await PDFDocument.create();
-        for (const file of workflowPdfFiles) {
-          const sourcePdf = await PDFDocument.load(await file.arrayBuffer());
-          const pages = await merged.copyPages(sourcePdf, sourcePdf.getPageIndices());
-          pages.forEach((page) => merged.addPage(page));
-        }
-        const bytes = await merged.save();
-        const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
-        const blobUrl = URL.createObjectURL(blob);
+        // Cancelling aborts the signal; runPdfJob terminates the worker immediately.
+        pdfAbortRef.current?.abort();
+        const controller = new AbortController();
+        pdfAbortRef.current = controller;
+        const [{ runPdfJob }, { isAbortError }] = await Promise.all([
+          import('../utils/pdf/client'),
+          import('../utils/pdf/errors'),
+        ]);
+        try {
+          setOpProgress({ stage: 'Preparing PDF merge', percent: null, detail: `${workflowPdfFiles.length} PDF documents` });
+          // Fresh bytes are read for every run; the File objects in the list are never modified.
+          const inputs = await Promise.all(workflowPdfFiles.map(async (file) => ({
+            name: file.name,
+            bytes: await file.arrayBuffer(),
+          })));
+          const result = await runPdfJob('mergePdfs', { files: inputs }, {
+            signal: controller.signal,
+            onProgress: (progress) => {
+              const percent = typeof progress.percent === 'number' ? progress.percent : 0;
+              setPdfMergeProgress({ percent, message: progress.message });
+              setOpProgress({ stage: 'Merging PDF documents', percent, detail: progress.message });
+              logs[0] = { stepIndex: 0, status: 'running', message: progress.message };
+              setStepLogs([...logs]);
+            },
+          });
+          const filename = normalisePdfOutputName(pdfOutputName);
+          const blob = new Blob([result.bytes], { type: 'application/pdf' });
+          const blobUrl = URL.createObjectURL(blob);
 
-        logs[0] = { stepIndex: 0, status: 'done', message: `Merged ${workflowPdfFiles.length} PDFs (${merged.getPageCount()} pages)` };
-        setStepLogs([...logs]);
-        setExecutingStep(-1);
-        setPipelineResult({
-          blobUrl,
-          filename: 'merged-documents.pdf',
-          originalSize: totalInputSize,
-          finalSize: blob.size,
-        });
-        trackWorkflowExecuted(activeWorkflow.id, 'success');
-        triggerSound('success');
-        pushNotification('PDF Flow Complete', `Merged ${merged.getPageCount()} pages locally.`, 'success');
-        return;
-      }
+          setPdfMergeProgress(null);
+          setOpStatus('success');
+          setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `Merged ${result.fileCount} PDFs into ${result.pages} verified pages` });
+          logs[0] = { stepIndex: 0, status: 'done', message: `Merged ${result.fileCount} PDFs into ${result.pages} pages (verified ${result.verifiedPages}/${result.pages}) → ${filename}` };
+          setStepLogs([...logs]);
+          setExecutingStep(-1);
+          setPipelineResult({
+            blobUrl,
+            filename,
+            originalSize: totalInputSize,
+            finalSize: result.outputBytes,
+            detail: describeMergeReport(result),
+          });
+          trackWorkflowExecuted(activeWorkflow.id, 'success');
+          triggerSound('success');
+          pushNotification('PDF Flow Complete', `Merged ${result.fileCount} PDFs into ${result.pages} verified pages.`, 'success');
+          return;
+        } catch (mergeError) {
+          if (isAbortError(mergeError) || controller.signal.aborted) {
+            setPdfMergeProgress(null);
+            logs[0] = { stepIndex: 0, status: 'error', message: 'Merge cancelled — no output was created' };
+            setStepLogs([...logs]);
+            setExecutingStep(-1);
+            setPipelineError('Merge cancelled. No output file was created and your original PDFs are unchanged.');
+            setOpStatus('error');
+            setOpProgress({ stage: 'Merge cancelled', percent: null, detail: 'No output file was created. Your original PDFs are unchanged.' });
+            trackWorkflowExecuted(activeWorkflow.id, 'error');
+            return;
+          }
+          throw mergeError;
+        } finally {
+          if (pdfAbortRef.current === controller) pdfAbortRef.current = null;
+        }      }
 
       if (effectiveCategory === 'developer') {
         const raw = workflowInputText.trim();
         if (!raw) throw new Error('Please input JSON text to execute this pipeline.');
 
         setExecutingStep(0);
+        setOpProgress({ stage: 'Validating JSON syntax', percent: null, detail: `${raw.length} characters` });
         logs[0] = { stepIndex: 0, status: 'running', message: 'Validating JSON syntax...' };
         setStepLogs([...logs]);
 
@@ -268,6 +383,8 @@ export const WorkflowsPage: React.FC = () => {
           originalSize: raw.length,
           finalSize: minified.length,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `Minified JSON ready (${minified.length} characters)` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         return;
@@ -278,6 +395,7 @@ export const WorkflowsPage: React.FC = () => {
         if (!raw) throw new Error('Please enter CSV rows to execute this pipeline.');
 
         setExecutingStep(0);
+        setOpProgress({ stage: 'Cleaning CSV rows', percent: null, detail: `${raw.length} characters` });
         const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         if (lines.length < 2) throw new Error('CSV must contain a header row and at least one data row.');
 
@@ -311,13 +429,18 @@ export const WorkflowsPage: React.FC = () => {
           originalSize: raw.length,
           finalSize: jsonOut.length,
         });
+        setOpStatus('success');
+        setOpProgress({ stage: 'Pipeline complete', percent: 100, detail: `${records.length} JSON objects ready` });
         trackWorkflowExecuted(activeWorkflow.id, 'success');
         triggerSound('success');
         return;
       }
     } catch (err: any) {
       setExecutingStep(-1);
-      setPipelineError(err.message || 'An error occurred during pipeline execution.');
+      setPdfMergeProgress(null);
+      setPipelineError(err?.message || 'An error occurred during pipeline execution.');
+      setOpStatus('error');
+      setOpProgress({ stage: 'Pipeline failed', percent: null, detail: err?.message || 'An error occurred during pipeline execution.' });
       trackWorkflowExecuted(activeWorkflow.id, 'error');
       logs[currentStepIdx] = {
         stepIndex: currentStepIdx,
@@ -515,22 +638,144 @@ export const WorkflowsPage: React.FC = () => {
           {/* Pipeline Input */}
           <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
             {activeWorkflow.category === 'image' ? (
-              <div onClick={() => fileInputRef.current?.click()} className="p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500 rounded-xl cursor-pointer text-center">
-                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelected} className="hidden" />
-                <FileImage className="w-8 h-8 text-cyan-500 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                  {workflowInputFile ? workflowInputFile.name : 'Choose an image file to process'}
-                </p>
-              </div>
+              <FileDropzone
+                inputId="workflow-image-file"
+                label={workflowInputFile ? workflowInputFile.name : 'Choose an image file or drop it here'}
+                hint="PNG, JPG or WebP. Scaled to max 1280px and encoded to WebP locally."
+                accept="image/*"
+                maxSizeBytes={50 * 1024 * 1024}
+                compact={!!workflowInputFile}
+                onFiles={handleImageFilesSelected}
+              />
             ) : activeWorkflow.category === 'pdf' ? (
-              <div onClick={() => fileInputRef.current?.click()} className="p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500 rounded-xl cursor-pointer text-center">
-                <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" multiple onChange={handlePdfFilesSelected} className="hidden" />
-                <FileText className="w-8 h-8 text-rose-500 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                  {workflowPdfFiles.length ? `${workflowPdfFiles.length} PDF files selected` : 'Choose at least two PDF files to merge'}
-                </p>
-              </div>
-            ) : (
+              <div className="space-y-4" data-pdf-bundle>
+                <FileDropzone
+                  inputId="workflow-pdf-files"
+                  label={workflowPdfFiles.length
+                    ? `${workflowPdfFiles.length} PDF${workflowPdfFiles.length === 1 ? '' : 's'} in the merge list — choose or drop to add more`
+                    : 'Choose or drop at least two PDF files to merge'}
+                  hint={`PDFs only · up to ${MAX_BUNDLE_FILES} files · files stay in your browser`}
+                  accept="application/pdf,.pdf"
+                  multiple
+                  maxSizeBytes={100 * 1024 * 1024}
+                  compact={workflowPdfFiles.length > 0}
+                  disabled={executingStep >= 0}
+                  onFiles={addPdfFiles}
+                />
+
+                {workflowPdfFiles.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Merge order (top to bottom)</span>
+                      <button
+                        type="button"
+                        onClick={clearPdfs}
+                        disabled={executingStep >= 0}
+                        data-action="clear-pdfs"
+                        className="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-500/10 disabled:opacity-40"
+                      >
+                        Clear all
+                      </button>
+                    </div>
+                    <ol className="space-y-1.5" data-pdf-list>
+                      {workflowPdfFiles.map((file, index) => (
+                        <li
+                          key={`${file.name}-${file.size}-${file.lastModified}`}
+                          data-pdf-item={file.name}
+                          className="flex items-center gap-1.5 sm:gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60"
+                        >
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10 text-[11px] font-bold text-cyan-600 dark:text-cyan-400">{index + 1}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{file.name}</p>
+                            <p className="text-[10px] text-slate-400">{formatFileSize(file.size)}</p>
+                          </div>
+                          <button
+                            type="button"
+                            aria-label={`Move ${file.name} up`}
+                            onClick={() => movePdf(index, -1)}
+                            disabled={index === 0 || executingStep >= 0}
+                            className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-slate-800"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Move ${file.name} down`}
+                            onClick={() => movePdf(index, 1)}
+                            disabled={index === workflowPdfFiles.length - 1 || executingStep >= 0}
+                            className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-slate-800"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${file.name}`}
+                            onClick={() => removePdf(index)}
+                            disabled={executingStep >= 0}
+                            className="p-2 rounded-lg text-slate-400 hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-30"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <label htmlFor="pdf-output-name" className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Output file name
+                  </label>
+                  <div className="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 focus-within:border-cyan-500">
+                    <input
+                      id="pdf-output-name"
+                      type="text"
+                      value={pdfOutputName}
+                      onChange={(event) => setPdfOutputName(event.target.value)}
+                      disabled={executingStep >= 0}
+                      maxLength={80}
+                      placeholder="merged-documents"
+                      spellCheck={false}
+                      autoComplete="off"
+                      className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs font-mono text-slate-900 dark:text-white outline-none disabled:opacity-60"
+                    />
+                    <span className="shrink-0 pr-3 text-xs font-mono text-slate-400">.pdf</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400">
+                    Saved as <span className="font-mono">{normalisePdfOutputName(pdfOutputName)}</span>. Unsafe characters are replaced with “-”.
+                  </p>
+                </div>
+
+                {executingStep >= 0 && pdfMergeProgress && (
+                  <div className="space-y-2 p-3 rounded-xl border border-cyan-500/30 bg-cyan-500/5" data-pdf-progress>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="flex items-center gap-2 min-w-0 font-semibold text-cyan-700 dark:text-cyan-300">
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                        <span className="truncate">{pdfMergeProgress.message}</span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] text-cyan-700 dark:text-cyan-300">{Math.round(pdfMergeProgress.percent)}%</span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label="PDF merge progress"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(pdfMergeProgress.percent)}
+                      className="h-1.5 w-full overflow-hidden rounded-full bg-cyan-500/15"
+                    >
+                      <div className="h-full rounded-full bg-cyan-500 transition-[width] duration-200" style={{ width: `${Math.max(2, Math.min(100, pdfMergeProgress.percent))}%` }} />
+                    </div>
+                    <button
+                      type="button"
+                      data-action="cancel-pdf-merge"
+                      onClick={cancelPdfMerge}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
+                    >
+                      <X className="h-3 w-3" /> Cancel merge
+                    </button>
+                  </div>
+                )}
+              </div>            ) : (
               <textarea
                 value={workflowInputText}
                 onChange={(e) => setWorkflowInputText(e.target.value)}
@@ -552,6 +797,16 @@ export const WorkflowsPage: React.FC = () => {
               </div>
             )}
 
+            {opProgress && (
+              <ProcessingProgress
+                data={opProgress}
+                status={opStatus}
+                title={opStatus === 'running' ? 'Running pipeline' : opStatus === 'success' ? 'Pipeline complete' : 'Pipeline failed'}
+                elapsedMs={elapsedMs}
+                delayMs={200}
+              />
+            )}
+
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-slate-400">Runs sequentially in client memory.</span>
               <button
@@ -561,7 +816,7 @@ export const WorkflowsPage: React.FC = () => {
                 className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-2"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
-                <span>{executingStep >= 0 ? 'Executing...' : 'Run Pipeline'}</span>
+                <span>{executingStep >= 0 ? 'Executing...' : activeWorkflow.category === 'pdf' ? 'Merge PDFs' : 'Run Pipeline'}</span>
               </button>
             </div>
           </div>
@@ -578,6 +833,9 @@ export const WorkflowsPage: React.FC = () => {
                   </span>
                 )}
               </div>
+              {pipelineResult.detail && (
+                <p data-pipeline-detail className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">{pipelineResult.detail}</p>
+              )}
               <div className="flex flex-wrap gap-2">
                 {pipelineResult.blobUrl && (
                   <a href={pipelineResult.blobUrl} download={pipelineResult.filename} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">

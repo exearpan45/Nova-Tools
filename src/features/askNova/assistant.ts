@@ -20,6 +20,14 @@ export interface DocContext {
   kind: string;
   text: string;
   rows?: string[][];
+  /** Total pages in a PDF, when the uploaded document is a PDF. */
+  pages?: number;
+  /** Number of PDF pages whose text was actually indexed. */
+  indexedPages?: number;
+  /** True when only part of the uploaded document was indexed. */
+  truncated?: boolean;
+  /** User-facing explanation of what was omitted from a partial extraction. */
+  notice?: string | null;
 }
 
 export interface NovaResult {
@@ -1049,6 +1057,16 @@ async function hashText(text: string, algorithm = 'SHA-256'): Promise<string> {
 }
 
 export async function runNovaAssistant(input: string, options: AskOptions = {}): Promise<NovaResult> {
+  const result = await runNovaAssistantCore(input, options);
+  if (options.mode === 'docs' && options.doc && !result.error && !result.text.includes('This answer only covers the extracted text')) {
+    const { documentScopeNote } = await import('./documents');
+    const note = documentScopeNote(options.doc);
+    if (note) return { ...result, text: `${result.text}\n\n${note}` };
+  }
+  return result;
+}
+
+async function runNovaAssistantCore(input: string, options: AskOptions = {}): Promise<NovaResult> {
   const raw = input.trim();
   if (!raw) return fail('Type a question or paste content to work on.');
   const mode = options.mode || 'chat';

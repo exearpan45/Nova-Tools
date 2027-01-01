@@ -415,7 +415,7 @@ export const NovaHelpBot: React.FC = () => {
     setBusy(true);
     setNotice(null);
     try {
-      const { extractDocument } = await import('../features/askNova/documents');
+      const { extractDocument, documentScopeNote } = await import('../features/askNova/documents');
       const { doc: parsed, error } = await extractDocument(file);
       if (error || !parsed) {
         setNotice(error || 'The file could not be read.');
@@ -425,9 +425,13 @@ export const NovaHelpBot: React.FC = () => {
       setSourceFile(file);
       setMode('docs');
       setChatMode(true);
+      const kindLabel = parsed.kind === 'PDF' && parsed.pages
+        ? `PDF, ${parsed.pages} pages${parsed.indexedPages !== undefined && parsed.indexedPages < parsed.pages ? `, ${parsed.indexedPages} indexed` : ''}`
+        : parsed.kind;
+      const scopeNote = documentScopeNote(parsed);
       appendMessage({
         id: newId(), role: 'assistant',
-        text: 'Loaded **' + parsed.name + '** (' + parsed.kind + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, list key points, analyze a dataset, calculate a column statistic, or export the table as CSV. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.',
+        text: 'Loaded **' + parsed.name + '** (' + kindLabel + ', ' + parsed.text.length.toLocaleString() + ' extracted characters). You can ask questions, find names or phrases, extract contact details, summarize pages or a page range, compare two pages, count a keyword, list key points, analyze a dataset, calculate a column statistic, or export the table as CSV. For images, NOVA shows metadata and only the text this browser can detect. Spreadsheet files use the first worksheet.' + (scopeNote ? `\n\n${scopeNote}` : ''),
         meta: 'Document Assistant · processed in this browser',
         time: Date.now(),
       });

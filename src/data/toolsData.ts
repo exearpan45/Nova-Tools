@@ -5,6 +5,8 @@ import { NOVA_LAB_TOOLS } from './novaLabToolsData';
 import { NOVA3_TOOLS } from './nova3ToolsData';
 import { TOOL_CONTENT_OVERRIDES, TOOL_GUIDE_SLUGS, PRIORITY_B_ENHANCEMENTS } from './toolContentOverrides';
 import { TOOL_SEO_DEPTH, resolveToolPrivacyInfo } from './toolSeoDepth';
+import { TOOL_SEO_DEPTH_3 } from './toolSeoDepth3';
+import { fallbackGuideSlugs } from './toolGuideFallbacks';
 import { TOOL_FAQS } from './faqs';
 
 const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
@@ -3368,12 +3370,13 @@ export const ALL_TOOLS_DATA: ToolDefinition[] = [...MAPPED_CORE_TOOLS, ...EVERYD
       ...(TOOL_CONTENT_OVERRIDES[tool.slug] || {}),
       ...(PRIORITY_B_ENHANCEMENTS[tool.slug] || {}),
       ...(TOOL_SEO_DEPTH[tool.slug] || {}),
+      ...(TOOL_SEO_DEPTH_3[tool.slug] || {}),
       ...(ADMIN_TOOL_OVERRIDE_MANIFEST_TYPED.overrides[tool.id] || {}),
     };
     return {
       ...merged,
       faqs: TOOL_FAQS[tool.slug] ?? merged.faqs ?? [],
-      guideSlugs: merged.guideSlugs || TOOL_GUIDE_SLUGS[tool.slug],
+      guideSlugs: merged.guideSlugs || TOOL_GUIDE_SLUGS[tool.slug] || fallbackGuideSlugs(tool.slug, tool.suite),
       // Every tool needs a specific, unique social/search title and a real
       // description. Older records keep their authored copy.
       seoTitle: merged.seoTitle?.trim() || `${merged.name} — Free ${merged.category || 'Tool'} | NOVA Tools`,

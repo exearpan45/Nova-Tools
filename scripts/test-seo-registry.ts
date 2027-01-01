@@ -191,11 +191,69 @@ const thin = TOOLS_DATA.filter((tool) => {
   ].join(' ');
   return text.split(/\s+/).filter(Boolean).length < 55;
 });
-assert.ok(thin.length <= 140, `Too many thin tool pages (${thin.length}): ${thin.slice(0, 8).map((tool) => tool.slug).join(', ')}`);
+assert.equal(thin.length, 0, `Thin tool pages remain (${thin.length}): ${thin.slice(0, 12).map((tool) => tool.slug).join(', ')}`);
 
+// Every tool page must carry real use cases and limitations, and enough words
+// overall. These floors are enforced for the whole registry, not a sample.
 const withDepth = TOOLS_DATA.filter((tool) => (tool.useCases || []).length > 0 && (tool.limitations || []).length > 0);
-assert.ok(withDepth.length >= 100, `Expected at least 100 tool pages with use cases and limitations; found ${withDepth.length}.`);
-assert.ok(TOOLS_DATA.filter((tool) => tool.guideSlugs && tool.guideSlugs.length > 0).length >= 60, 'Too few tools link to a related guide.');
+assert.equal(withDepth.length, TOOLS_DATA.length, `Every tool needs use cases and limitations; ${TOOLS_DATA.length - withDepth.length} remain.`);
+
+const useCaseSeen = new Map<string, string>();
+const limitationSeen = new Map<string, string>();
+const bulletSeen = new Map<string, string>();
+for (const tool of TOOLS_DATA) {
+  assert.ok((tool.useCases || []).length >= 2, `Tool needs at least two use cases: ${tool.slug}`);
+  assert.ok((tool.limitations || []).length >= 2, `Tool needs at least two limitations: ${tool.slug}`);
+  const text = [
+    ...(tool.whatItDoes || []),
+    ...(tool.howToUse || []),
+    tool.howItWorks || '',
+    ...(tool.useCases || []),
+    ...(tool.limitations || []),
+    tool.privacyInfo || '',
+  ].join(' ');
+  const depthWords = text.split(/\s+/).filter(Boolean).length;
+  assert.ok(depthWords >= 100, `Tool page is below 100 words of page-specific content (${depthWords}): ${tool.slug}`);
+
+  const useKey = (tool.useCases || []).join(' | ');
+  const limitKey = (tool.limitations || []).join(' | ');
+  assert.ok(!useCaseSeen.has(useKey), `Duplicate use cases copy on ${tool.slug} and ${useCaseSeen.get(useKey)}`);
+  useCaseSeen.set(useKey, tool.slug);
+  assert.ok(!limitationSeen.has(limitKey), `Duplicate limitations copy on ${tool.slug} and ${limitationSeen.get(limitKey)}`);
+  limitationSeen.set(limitKey, tool.slug);
+  for (const bullet of [...(tool.useCases || []), ...(tool.limitations || [])]) {
+    assert.ok(bullet.trim().length >= 25, `Use case or limitation bullet is too short on ${tool.slug}: ${bullet}`);
+    assert.ok(!bulletSeen.has(bullet), `Duplicate use case or limitation bullet on ${tool.slug} and ${bulletSeen.get(bullet)}`);
+    bulletSeen.set(bullet, tool.slug);
+  }
+  pass();
+}
+
+// Every tool links to at least one existing guide, and every related tool
+// slug resolves. This is the tool-to-guide side of internal linking.
+const guideSlugSet = new Set(GUIDES.map((guide) => guide.slug));
+const toolSlugSet = new Set(TOOLS_DATA.map((tool) => tool.slug));
+for (const tool of TOOLS_DATA) {
+  assert.ok((tool.guideSlugs || []).length >= 1, `Tool has no guide link: ${tool.slug}`);
+  for (const slug of tool.guideSlugs || []) {
+    assert.ok(guideSlugSet.has(slug), `Tool links to a missing guide (${slug}): ${tool.slug}`);
+  }
+  for (const slug of tool.relatedSlugs || []) {
+    assert.ok(toolSlugSet.has(slug), `Tool links to a missing related tool (${slug}): ${tool.slug}`);
+  }
+  pass();
+}
+// Every guide must link back to at least one real tool page.
+for (const guide of GUIDES) {
+  const toolLinks = guide.relatedLinks.filter((link) => link.path.startsWith('/tools/'));
+  assert.ok(toolLinks.length >= 1, `Guide has no tool link: ${guide.slug}`);
+  for (const link of toolLinks) {
+    assert.ok(toolSlugSet.has(link.path.replace('/tools/', '')), `Guide links to a missing tool (${link.path}): ${guide.slug}`);
+  }
+  pass();
+}
+const linkedGuides = new Set(TOOLS_DATA.flatMap((tool) => tool.guideSlugs || []));
+assert.equal(linkedGuides.size, GUIDES.length, `Some guides are not linked from any tool: ${GUIDES.filter((guide) => !linkedGuides.has(guide.slug)).map((guide) => guide.slug).join(', ')}`);
 pass();
 
 // ---------------------------------------------------------------------------
