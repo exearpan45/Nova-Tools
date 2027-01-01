@@ -82,13 +82,15 @@ export const GUIDES: Guide[] = [
     sections: [
       { heading: 'Start with the display size', paragraphs: ['An image does not need to be several thousand pixels wide if it will only appear in a small card. Estimate the largest display size and export close to the pixel dimensions your layout actually needs.', 'Keep an untouched source copy. If you later change the page layout or need a larger image, the original gives you room to export again without repeatedly recompressing an already compressed file.'] },
       { heading: 'Choose a format and quality', paragraphs: ['JPEG is commonly useful for photographs, while PNG is useful when transparency or crisp flat graphics matter. WebP and AVIF can offer smaller files for supported browsers, but check the requirements of the site or publishing platform before choosing an output format.', 'For lossy formats, adjust quality gradually and compare the preview at the size visitors will see. A smaller file is not automatically better if text, edges or important details become difficult to read.'] },
-      { heading: 'Measure the result', paragraphs: ['Compare the source and exported file sizes and inspect the image at its intended display size. Check both desktop and mobile layouts because a responsive page may use different image dimensions at different breakpoints.', 'Use descriptive filenames and appropriate alternative text when publishing images. Compression improves file weight, but it does not replace accessible page content or good layout choices.'] }
+      { heading: 'Measure the result', paragraphs: ['Compare the source and exported file sizes and inspect the image at its intended display size. Check both desktop and mobile layouts because a responsive page may use different image dimensions at different breakpoints.', 'Use descriptive filenames and appropriate alternative text when publishing images. Compression improves file weight, but it does not replace accessible page content or good layout choices.'] },
+      { heading: 'Prepare responsive image sizes', paragraphs: ['If the same image appears in several layouts, create a small set of variants that match the largest display size needed at each breakpoint. Responsive image features such as srcset can let the browser choose an appropriate source instead of downloading the largest file for every screen.', 'Keep the original aspect ratio unless the design intentionally calls for a crop. Check each exported size at its intended display dimensions so that important details remain clear.'] },
+      { heading: 'Avoid common compression mistakes', paragraphs: ['Do not repeatedly recompress an already compressed image when the original is available. Create each final export from the source file to avoid accumulating quality loss.', 'Do not choose a very small target size without checking text, edges and transparency. Screenshots, diagrams and logos may need lossless output or a gentler quality setting to keep fine details readable.'] }
     ],
     relatedLinks: [{ label: 'Image compressor', path: '/tools/image-compressor' }, { label: 'Image resizer', path: '/tools/image-resizer' }, { label: 'Image tools', path: '/image-tools' }]
   },
   {
     slug: 'choose-jpeg-png-webp-avif',
-    title: 'JPEG vs PNG vs WebP vs AVIF: Which Format to Choose?',
+    title: 'JPEG vs PNG vs WebP vs AVIF Explained',
     description: 'Compare JPEG, PNG, WebP and AVIF by transparency, photographic detail, file size and browser or platform compatibility before exporting an image.',
     category: 'Image Tools',
     readingTime: '5 min read',
@@ -101,7 +103,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'resize-images-without-distortion',
-    title: 'Resize an Image Without Stretching or Distortion',
+    title: 'Resize Images Without Distortion',
     description: 'Use aspect ratios, proportional dimensions and careful previews to resize an image for the web or a document while preserving its original shape and detail.',
     category: 'Image Tools',
     readingTime: '4 min read',
@@ -127,7 +129,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'make-a-wifi-qr-code-safely',
-    title: 'How to Make a Wi-Fi QR Code and Share It Carefully',
+    title: 'Make a Wi-Fi QR Code Safely',
     description: 'Create a QR code for a wireless network, confirm the network name and security type, and understand when it is appropriate to share access.',
     category: 'Productivity',
     readingTime: '3 min read',
@@ -166,7 +168,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'base64-is-encoding-not-encryption',
-    title: 'Base64 Is Encoding, Not Encryption: How It Works',
+    title: 'Base64 Is Encoding, Not Encryption',
     description: 'Understand what Base64 changes, where it is useful, and why encoded text is not secret. Also see how it differs from encryption and compression.',
     category: 'Developer Tools',
     readingTime: '3 min read',
@@ -179,7 +181,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'check-file-integrity-with-sha256',
-    title: 'How to Check File Integrity with a SHA-256 Checksum',
+    title: 'Check File Integrity with SHA-256',
     description: 'Learn how to calculate a file hash and compare it with a trusted checksum without confusing integrity checks with malware detection.',
     category: 'Developer Tools',
     readingTime: '4 min read',
