@@ -11,7 +11,7 @@
     "audit:results": "node scripts/audit-tool-results.mjs",
     "audit:seo": "node scripts/audit-seo.mjs",
     "audit:ui": "node scripts/audit-tool-ui.mjs",
-    "build": "node scripts/generate-favicons.mjs && npm run generate:catalog && npm run audit:faqs && npm run lint && npm run audit:registry && npm run audit:results && npm run test:premium && npm run test:routing && npm run test:titles && npm run test:auth-session && npm run test:auth-account && npm run test:guides && npm run test:prerender && npm run test:files && npm run test:errors && npm run test:pdf-ops && npm run test:pdf-roundtrip && npm run test:image-meta && npm run test:image-regressions && npm run test:text-transforms && npm run test:markdown && npm run test:data-units && npm run test:dev-codecs && npm run test:converters && npm run test:security && npm run test:existing && npm run test:math && npm run test:theme && npm run test:reveal && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:nova3 && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:search && npm run test:search2 && npm run test:visuals:api && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs && npm run audit:seo",
+    "build": "node scripts/generate-favicons.mjs && npm run generate:catalog && npm run audit:faqs && npm run lint && npm run audit:registry && npm run audit:results && npm run test:premium && npm run test:routing && npm run test:titles && npm run test:seo && npm run test:auth-session && npm run test:auth-account && npm run test:guides && npm run test:prerender && npm run test:files && npm run test:errors && npm run test:pdf-ops && npm run test:pdf-roundtrip && npm run test:image-meta && npm run test:image-regressions && npm run test:text-transforms && npm run test:markdown && npm run test:data-units && npm run test:dev-codecs && npm run test:converters && npm run test:security && npm run test:existing && npm run test:math && npm run test:theme && npm run test:reveal && npm run test:everyday && npm run test:asknova && npm run test:kit && npm run test:lab && npm run test:nova3 && npm run test:feedback && npm run test:feedback:api && npm run test:activity:api && npm run test:discovery && npm run test:search && npm run test:search2 && npm run test:visuals:api && tsx generate-sitemap.ts && vite build && tsx scripts/prerender.ts && node scripts/verify-seo-build.mjs && npm run audit:seo",
     "clean": "rm -rf dist server.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "generate:catalog": "tsx scripts/generate-tool-catalog.ts",
@@ -70,7 +70,8 @@
     "test:visuals:api": "tsx scripts/test-tool-visuals-api.ts",
     "verify:seo": "node scripts/verify-seo-build.mjs",
     "test:auth-session": "tsx scripts/test-auth-session.ts",
-    "test:auth-account": "tsx scripts/test-auth-account.ts"
+    "test:auth-account": "tsx scripts/test-auth-account.ts",
+    "test:seo": "tsx scripts/test-seo-registry.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

@@ -2,11 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nova-tools-dun.vercel.app/</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/categories</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/calculators</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/converters</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/generators</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/text-tools</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/developer-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/file-studio</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/developer-lab</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/design-studio</loc></url>
@@ -17,8 +12,8 @@
   <url><loc>https://nova-tools-dun.vercel.app/browser-utilities</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/workflows</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/changelog</loc></url>
-  <url><loc>https://nova-tools-dun.vercel.app/tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/visual-finder</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/about</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/creator</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/contact</loc></url>
@@ -29,7 +24,9 @@
   <url><loc>https://nova-tools-dun.vercel.app/image-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/pdf-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/text-typography-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/developer-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/student-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/calculators</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/web-network-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/design-css-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/security-crypto-tools</loc></url>
@@ -37,6 +34,9 @@
   <url><loc>https://nova-tools-dun.vercel.app/writing-markdown-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/workshop-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/everyday-utility-tools</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/converters</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/generators</loc></url>
+  <url><loc>https://nova-tools-dun.vercel.app/text-tools</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/guides/convert-images-to-pdf</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/guides/merge-pdf-files-in-order</loc></url>
   <url><loc>https://nova-tools-dun.vercel.app/guides/extract-pages-from-pdf</loc></url>
