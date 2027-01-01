@@ -166,6 +166,15 @@ export default async function handler(req, res) {
     row = clientEvent(body);
     if (!row) return res.status(400).json({ error: "Unsupported activity event." });
   }
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    // Browser-side issue reporting is best-effort. Do not turn an optional,
+    // unconfigured Admin notification store into a production runtime error.
+    if (source === "github") {
+      return res.status(503).json({ error: "Activity notification storage is not configured." });
+    }
+    return res.status(202).json({ success: false, stored: false, reason: "storage_unconfigured" });
+  }
+
   try {
     if (await duplicateExists(row.related_type, row.related_id)) {
       return res.status(200).json({ success: true, duplicate: true });
