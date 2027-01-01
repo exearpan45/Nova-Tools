@@ -387,7 +387,7 @@ async function run() {
 
   const openTool = async (slug: string) => {
     await page.goto(`${baseUrl}/tools/${slug}`, { waitUntil: 'domcontentloaded' });
-    const workspace = page.locator(`[data-tool-slug="${slug}"]`);
+    const workspace = page.locator(`[data-tool-slug="${slug}"]:visible`).first();
     await workspace.waitFor({ state: 'visible' });
     return workspace;
   };
@@ -920,6 +920,8 @@ async function run() {
     'Closing mobile search should restore a layout without horizontal overflow.');
   console.log('Mobile Search 2.0 checks passed at 390px width.');
 
+  // Keep mobile overflow coverage for every registered tool route.
+  // This is intentionally exhaustive: desktop route success cannot prove mobile layout safety.
   for (const tool of TOOLS_DATA) {
     const route = `/tools/${tool.slug}`;
     await mobile.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
