@@ -441,6 +441,7 @@ export interface OutcomeInput {
   keptOriginal: boolean;
   textPreserved: boolean;
   attempts: number;
+  rasterizeAllowed?: boolean;
 }
 
 export interface CompressionOutcome {
@@ -461,7 +462,7 @@ export interface CompressionOutcome {
 }
 
 export function evaluateOutcome(input: OutcomeInput): CompressionOutcome {
-  const { originalBytes, outputBytes, targetBytes, keptOriginal, textPreserved, attempts } = input;
+  const { originalBytes, outputBytes, targetBytes, keptOriginal, textPreserved, attempts, rasterizeAllowed } = input;
   const savedBytes = originalBytes - outputBytes;
   const savedPercent = originalBytes > 0 ? Math.round((savedBytes / originalBytes) * 1000) / 10 : 0;
   const targetReached = targetBytes !== null && outputBytes <= targetBytes;
@@ -488,7 +489,7 @@ export function evaluateOutcome(input: OutcomeInput): CompressionOutcome {
     headline = targetBytes === null ? 'Compressed' : 'Partial success — target not reached';
     detail = targetBytes === null
       ? `Saved ${formatBytes(savedBytes)} (${savedPercent}% smaller).`
-      : `The smallest result the engine could reach within your quality settings is ${formatBytes(outputBytes)} — ${formatBytes(Math.abs(differenceBytes ?? 0))} over the ${formatBytes(targetBytes)} target (${percentOfTarget}% of target). Raise the target, pick a stronger mode, or enable rasterization to allow more compression.`;
+      : `The smallest result the engine could reach within your quality settings is ${formatBytes(outputBytes)} — ${formatBytes(Math.abs(differenceBytes ?? 0))} over the ${formatBytes(targetBytes)} target (${percentOfTarget}% of target). ${rasterizeAllowed === false ? 'Raise the target, pick a stronger mode, or enable rasterization to allow more compression.' : 'Raise the target or pick a stronger mode to allow more compression.'}`;
   } else if (status === 'already-small') {
     headline = targetBytes !== null && targetReached ? 'Already under target' : 'Already well optimized';
     detail = targetBytes !== null && targetReached

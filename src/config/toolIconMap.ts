@@ -67,6 +67,8 @@ export const TOOL_ICON_MAP: Record<string, string> = {
   'image-compressor': 'ImageDown',
   'image-resizer': 'Scaling',
   'pdf-merger': 'Combine',
+  'pdf-to-image': 'GalleryVerticalEnd',
+  'pdf-page-organizer': 'PanelsTopLeft',
   'pdf-splitter': 'Scissors',
   'text-diff': 'GitCompare',
   'lorem-ipsum-generator': 'Pilcrow',

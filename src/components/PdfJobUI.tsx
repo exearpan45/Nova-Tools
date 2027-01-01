@@ -23,6 +23,8 @@ export interface PdfJobReport {
   resultLabel?: string;
   /** Label for the page-count column (defaults to "Pages in result"). */
   pagesLabel?: string;
+  /** Optional note shown under the report details. */
+  footnote?: string;
 }
 
 /** Helpers handed to the task function of `usePdfJob().run`. */
@@ -240,6 +242,7 @@ export const PdfJobReportCard: React.FC<{ report: PdfJobReport | null; footnote?
           ))}
         </ul>
       )}
+      {report.footnote && <p className="text-[11px] text-slate-500 dark:text-slate-400">{report.footnote}</p>}
       {footnote && <p className="text-[11px] text-slate-500 dark:text-slate-400">{footnote}</p>}
     </section>
   );

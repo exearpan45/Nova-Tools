@@ -12,6 +12,8 @@ import type {
   ImagesToPdfRequest,
   ImagesToPdfResult,
   MergeResult,
+  OrganizePageSpec,
+  OrganizePagesResult,
   PageEditMode,
   PageEditResult,
   PdfFileInput,
@@ -581,6 +583,97 @@ export async function imagesToPdf(request: ImagesToPdfRequest, ctx: PdfJobContex
     pages: images.length,
     verifiedPages: verified.pages,
     reencoded,
+    durationMs: Date.now() - startedAt,
+  };
+}
+
+
+/* ----------------------------- Organise pages ----------------------------- */
+
+export const MAX_ORGANIZE_PAGES = 600;
+
+/**
+ * Rebuild a PDF from an explicit page plan: each output page points at a source
+ * page and can add a clockwise rotation. Pages may be reordered, repeated or
+ * left out. Nothing is rasterised, so text and vectors stay intact.
+ */
+export async function organizePdfPages(
+  original: Uint8Array,
+  specs: OrganizePageSpec[],
+  ctx: PdfJobContext = {},
+): Promise<OrganizePagesResult> {
+  const startedAt = Date.now();
+  const { signal, onProgress } = ctx;
+  throwIfCancelled(signal);
+  if (!Array.isArray(specs) || specs.length === 0) {
+    throw new PdfError('unsupported', 'Keep at least one page before exporting.');
+  }
+  if (specs.length > MAX_ORGANIZE_PAGES) {
+    throw new PdfError('too-many-pages', `This tool exports up to ${MAX_ORGANIZE_PAGES} pages at a time.`);
+  }
+  onProgress?.({ phase: 'analyze', message: 'Opening the PDF…', percent: 4 });
+  const source = await loadPdfDocument(original);
+  const pageCount = source.getPageCount();
+  if (pageCount < 1) throw new PdfError('damaged', 'This PDF has no pages.');
+  const { PDFDocument } = await import('pdf-lib');
+  const output = await PDFDocument.create();
+  const expectedRotations: number[] = [];
+  let rotatedOutputs = 0;
+
+  for (let position = 0; position < specs.length; position += 1) {
+    throwIfCancelled(signal);
+    const spec = specs[position];
+    if (!Number.isInteger(spec.index) || spec.index < 0 || spec.index >= pageCount) {
+      throw new PdfError('unsupported', `Page ${Number(spec.index) + 1} is outside the document (1-${pageCount}).`);
+    }
+    const extra = normaliseAngle(Number(spec.rotation ?? 0));
+    if (![0, 90, 180, 270].includes(extra)) {
+      throw new PdfError('unsupported', 'Choose a rotation of 0°, 90°, 180° or 270°.');
+    }
+    const [copied] = await output.copyPages(source, [spec.index]);
+    const base = normaliseAngle(copied.getRotation().angle);
+    const finalAngle = normaliseAngle(base + extra);
+    copied.setRotation((await import('pdf-lib')).degrees(finalAngle));
+    output.addPage(copied);
+    expectedRotations.push(finalAngle);
+    if (extra !== 0) rotatedOutputs += 1;
+    if (position % 10 === 0 || position === specs.length - 1) {
+      onProgress?.({
+        phase: 'pages',
+        message: `Copying page ${position + 1} of ${specs.length}…`,
+        percent: 8 + Math.round(((position + 1) / specs.length) * 60),
+        page: position + 1,
+        pages: specs.length,
+      });
+    }
+  }
+
+  throwIfCancelled(signal);
+  onProgress?.({ phase: 'write', message: 'Writing the new PDF…', percent: 76 });
+  const saved = await output.save({ useObjectStreams: true });
+  throwIfCancelled(signal);
+  onProgress?.({ phase: 'verify', message: 'Re-opening the result and checking every page…', percent: 90 });
+  const verified = await verifyPdfBytes(saved, { pages: specs.length });
+  // Rotation check: re-open once and confirm every page carries the planned angle.
+  const { PDFDocument: Reopen } = await import('pdf-lib');
+  const check = await Reopen.load(saved, { ignoreEncryption: false, updateMetadata: false });
+  const checkPages = check.getPages();
+  for (let index = 0; index < expectedRotations.length; index += 1) {
+    const angle = normaliseAngle(checkPages[index]?.getRotation().angle ?? 0);
+    if (angle !== expectedRotations[index]) {
+      throw new PdfError('verify-failed', `Page ${index + 1} did not keep its rotation in the saved file. Nothing was saved.`);
+    }
+  }
+  throwIfCancelled(signal);
+  onProgress?.({ phase: 'verify', message: 'All pages checked.', percent: 100 });
+  return {
+    bytes: toPlainBuffer(saved),
+    originalBytes: original.byteLength,
+    outputBytes: saved.byteLength,
+    inputPages: pageCount,
+    pages: specs.length,
+    verifiedPages: verified.pages,
+    rotatedOutputs,
     durationMs: Date.now() - startedAt,
   };
 }

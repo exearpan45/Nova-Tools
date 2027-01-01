@@ -586,6 +586,7 @@ export async function runPdfCompression(file: File, settingsInput: CompressionSe
     keptOriginal,
     textPreserved: bestTextPreserved,
     attempts,
+    rasterizeAllowed: settings.allowRasterize,
   });
 
   return {

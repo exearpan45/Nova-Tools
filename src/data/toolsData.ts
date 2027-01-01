@@ -1351,6 +1351,88 @@ const RAW_TOOLS_DATA: Omit<ToolDefinition, 'suite'>[] = [
     relatedSlugs: ['pdf-splitter', 'pdf-page-deleter', 'pdf-merger']
   },
   {
+    id: 'pdf-to-image',
+    slug: 'pdf-to-image',
+    name: 'PDF to Image Converter',
+    description: 'Convert PDF pages to PNG or JPEG images at a chosen resolution and download them one by one or as a ZIP.',
+    category: 'Converters',
+    keywords: ['pdf to image', 'pdf to png', 'pdf to jpg', 'export pdf pages', 'pdf page image'],
+    icon: 'GalleryHorizontal',
+    popular: true,
+    seoTitle: 'PDF to Image Converter — Export Pages as PNG or JPG',
+    seoDescription: 'Convert PDF pages to PNG or JPEG images in your browser. Choose page ranges and resolution, then download each image or a ZIP.',
+    whatItDoes: [
+      'PDF to Image Converter renders the pages of a PDF as PNG or JPEG pictures so you can use them in slides, documents, websites or chats without a PDF viewer. You choose which pages to export, the image format, the resolution in dots per inch, and the JPEG quality.',
+      'Every page is rendered one at a time with PDF.js and released before the next page starts. That keeps memory use low on phones and 4 GB laptops, and it means long documents do not freeze the tab.',
+      'You can download each page image separately, or save all exported pages as one ZIP archive. The original PDF is never modified and is not uploaded anywhere.'
+    ],
+    howToUse: [
+      'Choose a PDF file, up to 150 MB.',
+      'Optionally enter page numbers or ranges such as 1, 3, 5-8. Leave the field blank to export every page.',
+      'Pick PNG or JPEG, a resolution (72, 150, 300 or 600 DPI) and the JPEG quality.',
+      'Run the export, preview each rendered image with its pixel dimensions, then download individual pages or the ZIP.'
+    ],
+    useCases: [
+      'Turn presentation or report pages into images for a slide deck or a website.',
+      'Export a single page as a high-resolution image for printing or for a design mockup.',
+      'Save scanned pages as JPEG files to reduce size before sending them by email or chat.'
+    ],
+    limitations: [
+      'Pages are rendered as pictures, so the exported images contain no selectable text. Use the PDF itself when you need searchable text.',
+      'The tool exports up to 150 pages per run and caps the canvas size for very large pages to protect browser memory.',
+      'Password-protected PDFs must be unlocked before they can be rendered, and scanned PDFs keep their original scan quality without OCR.'
+    ],
+    example: {
+      input: 'A 4-page PDF with page range 1, 3-4 exported as PNG at 150 DPI.',
+      output: 'Three PNG images (page-1.png, page-3.png, page-4.png) plus a ZIP containing all three.',
+      note: 'The example assumes the PDF is not password-protected and each page renders within the canvas size limit.'
+    },
+    howItWorks: 'The PDF is parsed in the browser by PDF.js, which renders each selected page to a canvas at the requested DPI. The canvas is encoded as PNG or JPEG, checked for real pixel dimensions, released, and the process repeats for the next page.',
+    privacyInfo: 'Rendering happens entirely in your browser. The PDF and the resulting images stay on your device and are never uploaded.',
+    relatedSlugs: ['jpg-to-pdf', 'pdf-page-organizer', 'pdf-splitter']
+  },
+  {
+    id: 'pdf-page-organizer',
+    slug: 'pdf-page-organizer',
+    name: 'PDF Page Organizer',
+    description: 'Reorder, rotate, duplicate or remove PDF pages with visual thumbnails and export the organised PDF.',
+    category: 'Converters',
+    keywords: ['organize pdf pages', 'reorder pdf', 'rearrange pdf pages', 'rotate pdf pages', 'delete pdf pages'],
+    icon: 'FileStack',
+    popular: true,
+    seoTitle: 'PDF Page Organizer — Reorder, Rotate & Remove Pages',
+    seoDescription: 'Organize PDF pages visually: drag to reorder, rotate, duplicate or delete pages, then export a new PDF in your browser.',
+    whatItDoes: [
+      'PDF Page Organizer shows the pages of a PDF as thumbnails so you can arrange them visually. Move pages left or right, drag them into a new position, rotate them in 90° steps, duplicate a page, or remove pages you do not need.',
+      'When you export, the tool copies each page from the original document in the order you set, keeping the page size, vector graphics and selectable text intact. Pages are copied rather than rasterised, so nothing turns into a blurry picture.',
+      'The original PDF is never changed. The organised copy is saved as a new file in your browser.'
+    ],
+    howToUse: [
+      'Choose a PDF file, up to 150 MB, and wait for page thumbnails to appear.',
+      'Reorder pages by dragging a card or using its left and right arrows.',
+      'Rotate, duplicate or remove individual pages. Use Rotate all or Reset order when needed.',
+      'Select Export organized PDF, check the verified page count, then download organized-document.pdf.'
+    ],
+    useCases: [
+      'Put pages from a scanned bundle into the correct reading order before sharing.',
+      'Remove blank or duplicate pages and fix sideways pages in one pass.',
+      'Duplicate a cover page or a form page so a new packet starts with it.'
+    ],
+    limitations: [
+      'Thumbnails are rendered for the first 100 pages to keep low-memory devices responsive; every page is still listed and can be reordered, rotated, duplicated or removed.',
+      'Bookmarks, outlines, form field data and attachments are not carried into the new PDF, because pages are copied into a fresh document.',
+      'Password-protected PDFs must be unlocked first. The tool copies pages without OCR.'
+    ],
+    example: {
+      input: 'A 5-page PDF with page 2 rotated 90°, page 4 removed and page 1 duplicated at the start.',
+      output: 'A new 6-page PDF in the chosen order, with the rotation applied and the original file unchanged.',
+      note: 'The example assumes the PDF has selectable content that can be copied page by page.'
+    },
+    howItWorks: 'PDF.js renders small thumbnails in the browser for the visual list. On export, the shared PDF worker builds a new document with pdf-lib, copying each page from the source in the chosen order, applying the clockwise rotation, saving the result and re-opening it to verify every page count and rotation.',
+    privacyInfo: 'Thumbnails and the exported PDF are produced in your browser. Your document stays on your device and is never uploaded.',
+    relatedSlugs: ['pdf-to-image', 'pdf-page-rotator', 'pdf-page-extractor']
+  },
+  {
     id: 'pdf-page-deleter',
     slug: 'pdf-page-deleter',
     name: 'PDF Page Deleter',
@@ -3209,7 +3291,7 @@ const MAPPED_CORE_TOOLS: ToolDefinition[] = RAW_TOOLS_DATA.map((tool) => ({
   ...tool,
   suite: (({
     'image-compressor': 'image', 'image-resizer': 'image',
-    'pdf-merger': 'pdf', 'pdf-splitter': 'pdf', 'jpg-to-pdf': 'pdf', 'pdf-page-rotator': 'pdf', 'pdf-page-extractor': 'pdf', 'pdf-page-deleter': 'pdf', 'file-hash-checker': 'pdf', 'file-size-checker': 'pdf', 'file-type-detector': 'pdf',
+    'pdf-merger': 'pdf', 'pdf-splitter': 'pdf', 'jpg-to-pdf': 'pdf', 'pdf-to-image': 'pdf', 'pdf-page-organizer': 'pdf', 'pdf-page-rotator': 'pdf', 'pdf-page-extractor': 'pdf', 'pdf-page-deleter': 'pdf', 'file-hash-checker': 'pdf', 'file-size-checker': 'pdf', 'file-type-detector': 'pdf',
     'text-diff': 'text', 'word-counter': 'text', 'character-counter': 'text',
     'lorem-ipsum-generator': 'text', 'readability-checker': 'writing',
     'regex-tester': 'developer', 'hash-generator': 'developer', 'base64': 'developer',

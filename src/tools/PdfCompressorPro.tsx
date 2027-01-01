@@ -186,8 +186,14 @@ export const PdfCompressorPro: React.FC = () => {
       const result = await analyzePdfBytes(bytes, entry.file.name, { detectText: true });
       setAnalyses((prev) => ({ ...prev, [entry.id]: result }));
     } catch (error) {
-      const message = (error as Error)?.message ?? 'This file could not be analyzed.';
-      setAnalyses((prev) => ({ ...prev, [entry.id]: { error: /encrypt|password/i.test(message) ? 'This PDF is password-protected. Remove its password first — encrypted PDFs cannot be rewritten.' : message } }));
+      const raw = (error as Error)?.message ?? '';
+      let message = 'This file could not be read as a PDF. It may be damaged or incomplete.';
+      if (/encrypt|password/i.test(raw)) message = 'This PDF is password-protected. Remove its password first — encrypted PDFs cannot be rewritten.';
+      else if (/not a PDF|%PDF-|no pdf header/i.test(raw)) message = 'This file is not a PDF (it has no %PDF- header).';
+      else if (/empty/i.test(raw)) message = 'This file is empty.';
+      else if (/Cannot read|undefined|PDFDict|Expected instance|TypeError|is not a function/i.test(raw)) message = 'This file could not be read as a PDF. It may be damaged or incomplete.';
+      else if (raw) message = raw;
+      setAnalyses((prev) => ({ ...prev, [entry.id]: { error: message } }));
     }
   }, []);
 
@@ -350,7 +356,11 @@ export const PdfCompressorPro: React.FC = () => {
       if (error instanceof CompressionCancelledError) {
         setFileNotice('Compression was cancelled. Files already finished stay available.');
       } else {
-        setRunError((error as Error)?.message ?? 'Compression failed unexpectedly. No files were uploaded anywhere.');
+        const raw = (error as Error)?.message ?? '';
+        const safe = !raw || /Cannot read|undefined|PDFDict|Expected instance|TypeError|is not a function/i.test(raw)
+          ? 'Compression failed unexpectedly. No files were changed and nothing was uploaded. Try again, or use a smaller batch.'
+          : raw;
+        setRunError(safe);
       }
     } finally {
       abortRef.current = null;
@@ -881,6 +891,7 @@ export const PdfCompressorPro: React.FC = () => {
             disabled={running || targetInvalid || entries.length === 0}
             aria-busy={running || undefined}
             data-pdf-run="true"
+            data-action="primary"
           >
             {running ? <RefreshCw className="pc2-spin" /> : <Minimize2 />}
             {running ? 'Compressing in this tab…' : entries.length > 1 ? `Compress ${entries.length} PDFs` : 'Compress PDF'}

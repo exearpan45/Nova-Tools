@@ -152,6 +152,35 @@ export interface SplitResult {
   durationMs: number;
 }
 
+/* ---------------------------- Organise pages ------------------------------ */
+
+export interface OrganizePageSpec {
+  /** Zero-based index of the source page. The same page may appear more than once. */
+  index: number;
+  /** Clockwise rotation added on top of the source page rotation (0, 90, 180 or 270). */
+  rotation?: 0 | 90 | 180 | 270;
+}
+
+export interface OrganizePagesRequest {
+  bytes: ArrayBuffer;
+  /** Output pages in their final order. */
+  pages: OrganizePageSpec[];
+}
+
+export interface OrganizePagesResult {
+  bytes: ArrayBuffer;
+  originalBytes: number;
+  outputBytes: number;
+  /** Pages in the source document. */
+  inputPages: number;
+  pages: number;
+  /** Page count re-read from the saved bytes. */
+  verifiedPages: number;
+  /** Output pages rotated relative to their source page. */
+  rotatedOutputs: number;
+  durationMs: number;
+}
+
 /* ------------------------------ Images to PDF ----------------------------- */
 
 export interface ImageInput {
@@ -495,6 +524,7 @@ export interface PdfOpMap {
   editPdfPages: { request: PageEditRequest; result: PageEditResult };
   splitPdf: { request: SplitRequest; result: SplitResult };
   imagesToPdf: { request: ImagesToPdfRequest; result: ImagesToPdfResult };
+  organizePdfPages: { request: OrganizePagesRequest; result: OrganizePagesResult };
   inspectPdf: { request: InspectPdfRequest; result: InspectPdfResult };
   watermarkPdf: { request: WatermarkRequest; result: WatermarkResult };
   editPdfMetadata: { request: EditMetadataRequest; result: EditMetadataResult };

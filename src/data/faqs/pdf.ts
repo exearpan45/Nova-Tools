@@ -95,6 +95,42 @@ export const PDF_FAQS = defineFaqs({
       'No. The file is loaded and copied with pdf-lib inside your browser, so the document stays on your device.',
     ],
   ],
+  'pdf-to-image': [
+    [
+      'Which image formats and resolutions can I export?',
+      'You can export PNG or JPEG images at 72, 150, 300 or 600 DPI. PNG output is lossless, while JPEG lets you pick a quality level for smaller files. Very large pages are capped in pixel size to protect browser memory.',
+    ],
+    [
+      'Does PDF to Image upload my document?',
+      'No. PDF.js runs in your browser, parses the file locally and renders each page to an image on your device. The PDF and the resulting images are never sent to a server.',
+    ],
+    [
+      'Can I export only some pages or download everything at once?',
+      'Yes. Leave the page field blank to export every page, or enter page numbers and ranges such as 1, 3, 5-8. Each image can be downloaded on its own, or you can save all exported pages as a single ZIP archive.',
+    ],
+    [
+      'Why is the exported image larger than the PDF page?',
+      'Higher DPI settings produce more pixels, so a 300 DPI image is much larger than the page viewed at screen size. Choose 150 DPI for normal use or 72 DPI for quick previews when file size matters.',
+    ],
+  ],
+  'pdf-page-organizer': [
+    [
+      'How do I reorder pages in the PDF?',
+      'Drag a page card to a new position, or use the left and right arrow buttons on each card. The page numbers on the cards show the final order, while the source number shows which page of your original file it came from.',
+    ],
+    [
+      'Does organizing a PDF reduce quality or remove text?',
+      'No. Pages are copied from the original document without rasterising them, so page sizes, vectors and selectable text stay intact. Only the order, rotation, duplication and removal you choose are applied.',
+    ],
+    [
+      'Why do only the first 100 pages show thumbnails?',
+      'To keep the tab responsive on phones and 4 GB laptops, thumbnails are rendered for the first 100 pages. Every page still appears in the list and can be moved, rotated, duplicated or removed before export.',
+    ],
+    [
+      'Are bookmarks and form fields kept after export?',
+      'Pages are copied into a new PDF, so bookmarks, outlines, attachments and interactive form data are not carried over. The visual page content is preserved. Password-protected PDFs must be unlocked first.',
+    ],
+  ],
   'pdf-page-deleter': [
     [
       'Can I delete several pages at once?',

@@ -4,6 +4,7 @@ import { FileDropzone } from '../components/FileDropzone';
 import { copyToClipboard } from '../utils/clipboard';
 import { withPngDpi } from '../utils/imageMeta';
 import { KitRunner, type KitSpec, type Values } from './novaKitTools';
+import { LabPdfTool } from './novaLabPdfTools';
 import {
   csvColumnPicker, csvToFixedWidth, csvToHtmlTable, csvToSql, csvToXml, fixedWidthToCsv, htmlTableToCsv,
   jsonSchemaGenerator, jsonToJsonl, jsonToSql, jsonToTsv, jsonToTypescript, jsonToYaml, jsonlToJson,
@@ -1475,6 +1476,8 @@ export async function readPdfPageSizes(bytes: ArrayBuffer): Promise<{ width: num
 
 /* -------------------------------- file tools -------------------------------- */
 
+const LAB_PDF_SLUGS = new Set(['pdf-page-numberer', 'pdf-bates-numberer', 'pdf-page-size-report']);
+
 export const FILE_SLUGS = new Set([
   'pdf-page-numberer', 'pdf-bates-numberer', 'pdf-page-size-report',
   'image-crop-tool', 'image-dpi-resizer', 'image-format-converter',
@@ -1741,6 +1744,7 @@ const LabFileTool: React.FC<{ slug: string }> = ({ slug }) => {
 };
 
 export const NovaLabTools: React.FC<{ toolSlug: string }> = ({ toolSlug }) => {
+  if (LAB_PDF_SLUGS.has(toolSlug)) return <LabPdfTool slug={toolSlug} />;
   if (FILE_SLUGS.has(toolSlug)) return <LabFileTool slug={toolSlug} />;
   const spec = LAB_SPECS[toolSlug];
   if (!spec) {

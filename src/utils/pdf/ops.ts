@@ -7,7 +7,7 @@ import { compressPdf } from './engine';
 import { PdfError } from './errors';
 import { inspectPdf, watermarkPdf } from './inspect';
 import { batesNumberPdf, numberPdfPages, reportPdfPageSizes } from './lab';
-import { editPdfPages, imagesToPdf, mergePdfs, splitPdf } from './transform';
+import { editPdfPages, imagesToPdf, mergePdfs, organizePdfPages, splitPdf } from './transform';
 import type { PdfJobContext, PdfOp, PdfOpMap } from './types';
 
 export async function runPdfOp<K extends PdfOp>(
@@ -45,6 +45,10 @@ export async function runPdfOp<K extends PdfOp>(
     case 'imagesToPdf': {
       const request = payload as PdfOpMap['imagesToPdf']['request'];
       return (await imagesToPdf(request, ctx)) as PdfOpMap[K]['result'];
+    }
+    case 'organizePdfPages': {
+      const request = payload as PdfOpMap['organizePdfPages']['request'];
+      return (await organizePdfPages(new Uint8Array(request.bytes), request.pages, ctx)) as PdfOpMap[K]['result'];
     }
     case 'inspectPdf': {
       const request = payload as PdfOpMap['inspectPdf']['request'];

@@ -9,6 +9,10 @@ import { buildSplitGroups } from '../utils/pdfSplitPlan';
 import { moveArrayItem } from '../utils/moveArrayItem';
 import { chooseCompressedPdf, getPdfTargetBytes } from '../utils/pdfCompression';
 import { PdfCompressorPro } from './PdfCompressorPro';
+import {
+  JpgToPdfTool, PdfDeleterTool, PdfExtractorTool, PdfMergerTool, PdfRotatorTool, PdfSplitterTool,
+} from './pdfStudioTools';
+import { PdfPageOrganizerTool, PdfToImageTool } from './pdfExtraTools';
 
 interface PdfProps {
   toolSlug: string;
@@ -883,6 +887,16 @@ const LegacyPdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
 
 /** PDF Compressor routes to the dedicated 2.0 workbench; every other PDF tool keeps its existing implementation. */
 export const PdfTools: React.FC<PdfProps> = ({ toolSlug }) => {
-  if (toolSlug === "pdf-compressor") return <PdfCompressorPro />;
-  return <LegacyPdfTools toolSlug={toolSlug} />;
+  if (toolSlug === 'pdf-compressor') return <PdfCompressorPro />;
+  switch (toolSlug) {
+    case 'pdf-merger': return <PdfMergerTool />;
+    case 'pdf-splitter': return <PdfSplitterTool />;
+    case 'pdf-page-extractor': return <PdfExtractorTool />;
+    case 'pdf-page-deleter': return <PdfDeleterTool />;
+    case 'pdf-page-rotator': return <PdfRotatorTool />;
+    case 'jpg-to-pdf': return <JpgToPdfTool />;
+    case 'pdf-to-image': return <PdfToImageTool />;
+    case 'pdf-page-organizer': return <PdfPageOrganizerTool />;
+    default: return <LegacyPdfTools toolSlug={toolSlug} />;
+  }
 };

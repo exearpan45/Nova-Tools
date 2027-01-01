@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T08:15:09.891Z",
+  "generatedAt": "2027-01-01T10:28:58.398Z",
   "upgrade": "NOVA Tools — Premium Experience 2.0",
   "source": "public/registry/tools.json",
   "method": {
@@ -9,10 +9,10 @@
     "qaSource": "qa/tool-qa-report.json"
   },
   "totals": {
-    "toolsAudited": 331,
+    "toolsAudited": 333,
     "suites": 13,
-    "toolsWithDetectedInput": 331,
-    "toolsWithDetectedOutput": 331,
+    "toolsWithDetectedInput": 333,
+    "toolsWithDetectedOutput": 333,
     "toolsWhoseImplementationFileUsesSharedResultComponents": 11,
     "confirmedFixes": 0,
     "needsIndividualReview": 0
@@ -25,7 +25,7 @@
     "text": 42,
     "developer": 77,
     "image": 30,
-    "pdf-document": 25,
+    "pdf-document": 27,
     "file-utility": 2,
     "productivity": 5
   },
@@ -37,7 +37,7 @@
     "text": 27,
     "developer": 41,
     "image": 30,
-    "pdf": 25,
+    "pdf": 27,
     "student": 34,
     "design": 5,
     "data": 17,
@@ -1883,6 +1883,70 @@
         "loading-state"
       ],
       "qaStatus": "PASS",
+      "needsIndividualReview": false,
+      "reviewReasons": []
+    },
+    {
+      "slug": "pdf-to-image",
+      "name": "PDF to Image Converter",
+      "suite": "pdf",
+      "category": "pdf-document",
+      "implementationFile": "src/tools/pdfTools.tsx",
+      "recommendedLayout": "Document preview or report with file details and download actions",
+      "inputPatterns": [
+        "file-picker",
+        "form-fields",
+        "drag-and-drop"
+      ],
+      "outputPatterns": [
+        "image-or-canvas-preview"
+      ],
+      "actionPatterns": [
+        "copy",
+        "download",
+        "reset-or-clear",
+        "regenerate-or-refresh"
+      ],
+      "errorPatterns": [
+        "error-state"
+      ],
+      "statePatterns": [
+        "empty-guidance",
+        "loading-state"
+      ],
+      "qaStatus": "NOT_TESTED",
+      "needsIndividualReview": false,
+      "reviewReasons": []
+    },
+    {
+      "slug": "pdf-page-organizer",
+      "name": "PDF Page Organizer",
+      "suite": "pdf",
+      "category": "pdf-document",
+      "implementationFile": "src/tools/pdfTools.tsx",
+      "recommendedLayout": "Document preview or report with file details and download actions",
+      "inputPatterns": [
+        "file-picker",
+        "form-fields",
+        "drag-and-drop"
+      ],
+      "outputPatterns": [
+        "image-or-canvas-preview"
+      ],
+      "actionPatterns": [
+        "copy",
+        "download",
+        "reset-or-clear",
+        "regenerate-or-refresh"
+      ],
+      "errorPatterns": [
+        "error-state"
+      ],
+      "statePatterns": [
+        "empty-guidance",
+        "loading-state"
+      ],
+      "qaStatus": "NOT_TESTED",
       "needsIndividualReview": false,
       "reviewReasons": []
     },
@@ -10928,9 +10992,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -10968,9 +11032,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11008,9 +11072,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11048,9 +11112,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11088,9 +11152,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11128,9 +11192,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11168,9 +11232,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11208,9 +11272,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11248,9 +11312,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11288,9 +11352,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
@@ -11328,9 +11392,9 @@
       ],
       "outputPatterns": [
         "shared-result-preview",
-        "pre-or-result-panel",
         "image-or-canvas-preview",
-        "guided-runner"
+        "guided-runner",
+        "prominent-result-value"
       ],
       "actionPatterns": [
         "copy",
