@@ -39,7 +39,16 @@ export default async function handler(req, res) {
         headers: { apikey: key, Authorization: "Bearer " + key, "Cache-Control": "no-store" },
       },
     );
-    if (!response.ok) { storeStatus = response.status; throw new Error("Visual store responded HTTP " + response.status); }
+    if (!response.ok) {
+      storeStatus = response.status;
+      // The custom visual library is optional. A missing table means the
+      // feature has not been provisioned yet; keep deterministic local artwork
+      // available without generating a production error or admin alert.
+      if (response.status === 404) {
+        return res.status(200).json({ visuals: [], configured: false, fetchedAt: new Date().toISOString() });
+      }
+      throw new Error("Visual store responded HTTP " + response.status);
+    }
     const rows = await response.json();
     const visuals = (Array.isArray(rows) ? rows : [])
       .filter((row) => row && typeof row.slug === "string")

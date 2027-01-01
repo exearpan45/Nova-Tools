@@ -629,6 +629,10 @@ async function run() {
   assert.match(randomStringValue, /[A-Z]/, 'Random string should include uppercase characters by default.');
   assert.match(randomStringValue, /[a-z]/, 'Random string should include lowercase characters by default.');
   assert.match(randomStringValue, /[0-9]/, 'Random string should include numeric characters by default.');
+  assert.ok(
+    [...'!@#$%^&*()_+-=[]{}|;:,.<>?'].some((character) => randomStringValue.includes(character)),
+    'Random string should include symbols by default.',
+  );
 
   const regexTester = await openTool('regex-tester');
   await regexTester.locator('input[placeholder="Enter regex pattern..."]').fill('\\d+');

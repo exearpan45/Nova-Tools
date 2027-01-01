@@ -454,14 +454,26 @@ export const DeveloperTools: React.FC<DevProps> = ({ toolSlug }) => {
           return { outputText: doc.documentElement.textContent || '', error: null };
         }
         case 'random-string-generator': {
-          let pool = '';
-          if (charSet.upper) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-          if (charSet.lower) pool += 'abcdefghijklmnopqrstuvwxyz';
-          if (charSet.numbers) pool += '0123456789';
-          if (charSet.symbols) pool += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+          const requiredPools = [
+            charSet.upper ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '',
+            charSet.lower ? 'abcdefghijklmnopqrstuvwxyz' : '',
+            charSet.numbers ? '0123456789' : '',
+            charSet.symbols ? '!@#$%^&*()_+-=[]{}|;:,.<>?' : '',
+          ].filter(Boolean);
+          const pool = requiredPools.join('');
           if (!pool) return { outputText: '', error: 'Select at least one character set.' };
-          const res = Array.from({ length: strLength }, () => pool[secureRandomIndex(pool.length)]).join('');
-          return { outputText: res, error: null };
+          if (strLength < requiredPools.length) {
+            return { outputText: '', error: 'Length must be at least the number of selected character sets.' };
+          }
+          // Guarantee one character from each selected set, then fill and
+          // securely shuffle so enabled options are represented in every result.
+          const chars = requiredPools.map((set) => set[secureRandomIndex(set.length)]);
+          while (chars.length < strLength) chars.push(pool[secureRandomIndex(pool.length)]);
+          for (let i = chars.length - 1; i > 0; i--) {
+            const j = secureRandomIndex(i + 1);
+            [chars[i], chars[j]] = [chars[j], chars[i]];
+          }
+          return { outputText: chars.join(''), error: null };
         }
         case 'user-agent-parser': {
           const ua = inputVal.trim() || navigator.userAgent;
