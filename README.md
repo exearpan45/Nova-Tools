@@ -74,7 +74,7 @@ Vercel handles the public static deployment. The build creates prerendered route
 
 ## 4. Centralized Tool Registry & Adding a Tool
 
-NOVA Tools uses **ONE centralized registry** in `src/data/toolsData.ts`. Adding a new utility requires just two clear steps:
+NOVA Tools combines five authoritative source registries: the core entries in `src/data/toolsData.ts`, plus `src/data/everydayToolsData.ts`, `src/data/novaKitToolsData.ts`, `src/data/novaLabToolsData.ts`, and `src/data/nova3ToolsData.ts`. `toolsData.ts` imports and combines the four suite registries into the application-wide `TOOLS_DATA` and `TOOLS_BY_SLUG` indexes. Add a tool to the appropriate source registry, implement its suite handler, and add functional coverage.
 
 ### Step 1: Create the Tool Component
 Create your tool component in `src/tools/` (e.g. `src/tools/DiscountCalculatorTool.tsx`). Ensure it uses clean state, clear user feedback, and safe evaluation (no `eval()` or `new Function()`).
@@ -216,7 +216,7 @@ The current product release is **NOVA Tools 3.0**. The public product and instal
 
 ### 3.0 summary
 
-- **331 working tools** across 14 suites. NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools. NOVA Lab adds 96 PDF page-numbering and page-maths tools, image DPI and crop tools, file converters, education utilities and business utilities. The NOVA 3.0 expansion adds 11 tools: PDF metadata editing, PDF page comparison, PDF blank-page detection, SVG optimization, sprite sheets, responsive image sets, TOML formatting, Open Graph previews, HTTP header analysis, meeting notes formatting and text templates.
+- **333 registered tools** across 13 implementation suites (331 have recorded browser QA passes; the two PDF Studio 2.0 additions currently have route/mobile smoke coverage and still need individual input/output functional QA). NOVA Workshop adds 66 text, developer, encoding, colour, time, money and security tools. NOVA Lab adds 96 PDF page-numbering and page-maths tools, image DPI and crop tools, file converters, education utilities and business utilities. The NOVA 3.0 expansion adds 11 tools: PDF metadata editing, PDF page comparison, PDF blank-page detection, SVG optimization, sprite sheets, responsive image sets, TOML formatting, Open Graph previews, HTTP header analysis, meeting notes formatting and text templates.
 - **AMOLED is the default theme** (`amoled`, `dark`, `light`, `system`). Accent colour, text size and appearance defaults are stored in `nova_v2_settings`.
 - **New logo:** `public/nova-brand.svg`. The build regenerates the favicon, Apple touch icon, PWA icons and social preview from it.
 - **Adding an everyday tool:** add metadata to `src/data/everydayToolsData.ts` and a handler in `src/tools/everydayTools.tsx` (`src/tools/everydayMediaTools.tsx` for media/storage tools). The registry audit checks both files.

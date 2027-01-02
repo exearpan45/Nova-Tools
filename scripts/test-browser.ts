@@ -78,7 +78,8 @@ async function createPdf(rotations: number[]) {
 
 async function saveDownloadedPdf(page: Page, buttonName: string) {
   await page.getByRole('button', { name: buttonName }).click();
-  const downloadLink = page.getByRole('link', { name: 'Download Result PDF' });
+  // PDF tools expose their actual output filename (for example, "Download rotated-document.pdf") rather than a shared generic label.
+  const downloadLink = page.locator('[data-tool-slug] a[download]').filter({ hasText: /^Download\s/ }).last();
   try {
     await downloadLink.waitFor({ state: 'visible', timeout: 30000 });
   } catch {

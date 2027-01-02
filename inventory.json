@@ -799,6 +799,34 @@
   },
   {
     "id": 58,
+    "slug": "pdf-to-image",
+    "name": "PDF to Image Converter",
+    "category": "Converters",
+    "suite": "pdf",
+    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "implementationFile": "src/tools/pdfTools.tsx",
+    "functionalTestLocation": null,
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
+    "action": "AUDIT",
+    "actualFunctionality": "Convert PDF pages to PNG or JPEG images at a chosen resolution and download them one by one or as a ZIP.",
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+  },
+  {
+    "id": 59,
+    "slug": "pdf-page-organizer",
+    "name": "PDF Page Organizer",
+    "category": "Converters",
+    "suite": "pdf",
+    "status": "NEEDS_TESTING — ROUTE VERIFIED",
+    "implementationFile": "src/tools/pdfTools.tsx",
+    "functionalTestLocation": null,
+    "lastValidationResult": "Desktop route smoke and 390px mobile layout smoke passed. Individual input/output workflow still needs functional auditing.",
+    "action": "AUDIT",
+    "actualFunctionality": "Reorder, rotate, duplicate or remove PDF pages with visual thumbnails and export the organised PDF.",
+    "detectedBugs": "Route rendering is verified on desktop and mobile; functional edge cases have not yet been audited."
+  },
+  {
+    "id": 60,
     "slug": "pdf-page-deleter",
     "name": "PDF Page Deleter",
     "category": "Converters",
@@ -812,7 +840,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 59,
+    "id": 61,
     "slug": "file-hash-checker",
     "name": "File Hash Checker",
     "category": "Developer Tools",
@@ -826,7 +854,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 60,
+    "id": 62,
     "slug": "file-size-checker",
     "name": "File Size Inspector",
     "category": "Developer Tools",
@@ -840,7 +868,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 61,
+    "id": 63,
     "slug": "file-type-detector",
     "name": "File Type Inspector",
     "category": "Developer Tools",
@@ -854,7 +882,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 62,
+    "id": 64,
     "slug": "password-strength-checker",
     "name": "Password Strength Checker",
     "category": "Generators",
@@ -868,7 +896,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 63,
+    "id": 65,
     "slug": "checksum-generator",
     "name": "Checksum Generator & Validator",
     "category": "Generators",
@@ -882,7 +910,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 64,
+    "id": 66,
     "slug": "random-password",
     "name": "Memorable Passphrase Generator",
     "category": "Generators",
@@ -896,7 +924,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 65,
+    "id": 67,
     "slug": "text-encrypt-decrypt",
     "name": "Text Encrypt & Decrypt",
     "category": "Generators",
@@ -910,7 +938,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 66,
+    "id": 68,
     "slug": "box-shadow-generator",
     "name": "CSS Box Shadow Generator",
     "category": "Developer Tools",
@@ -924,7 +952,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 67,
+    "id": 69,
     "slug": "border-radius-generator",
     "name": "CSS Border Radius Generator",
     "category": "Developer Tools",
@@ -938,7 +966,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 68,
+    "id": 70,
     "slug": "glassmorphism-generator",
     "name": "CSS Glassmorphism Generator",
     "category": "Developer Tools",
@@ -952,7 +980,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 69,
+    "id": 71,
     "slug": "css-button-generator",
     "name": "CSS Button Generator",
     "category": "Developer Tools",
@@ -966,7 +994,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 70,
+    "id": 72,
     "slug": "gpa-calculator",
     "name": "GPA & CGPA Calculator",
     "category": "Calculators",
@@ -980,7 +1008,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 71,
+    "id": 73,
     "slug": "pomodoro-timer",
     "name": "Pomodoro Focus Timer",
     "category": "Calculators",
@@ -994,7 +1022,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 72,
+    "id": 74,
     "slug": "stopwatch",
     "name": "Stopwatch & Lap Timer",
     "category": "Calculators",
@@ -1008,7 +1036,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 73,
+    "id": 75,
     "slug": "fraction-calculator",
     "name": "Fraction Calculator",
     "category": "Calculators",
@@ -1022,7 +1050,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 74,
+    "id": 76,
     "slug": "random-question-picker",
     "name": "Random Question & Decision Picker",
     "category": "Generators",
@@ -1036,7 +1064,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 75,
+    "id": 77,
     "slug": "url-parser",
     "name": "URL Parser & Inspector",
     "category": "Developer Tools",
@@ -1050,7 +1078,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 76,
+    "id": 78,
     "slug": "meta-tag-generator",
     "name": "HTML Meta Tags Generator",
     "category": "Developer Tools",
@@ -1064,7 +1092,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 77,
+    "id": 79,
     "slug": "hex-color-tools",
     "name": "Live Contrast Checker",
     "category": "Developer Tools",
@@ -1078,7 +1106,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 78,
+    "id": 80,
     "slug": "robots-txt-generator",
     "name": "Robots.txt Generator",
     "category": "Developer Tools",
@@ -1092,7 +1120,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 79,
+    "id": 81,
     "slug": "jpg-to-png",
     "name": "JPG to PNG Converter",
     "category": "Converters",
@@ -1106,7 +1134,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 80,
+    "id": 82,
     "slug": "png-to-jpg",
     "name": "PNG to JPG Converter",
     "category": "Converters",
@@ -1120,7 +1148,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 81,
+    "id": 83,
     "slug": "webp-to-png",
     "name": "WebP to PNG Converter",
     "category": "Converters",
@@ -1134,7 +1162,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 82,
+    "id": 84,
     "slug": "webp-to-jpg",
     "name": "WebP to JPG Converter",
     "category": "Converters",
@@ -1148,7 +1176,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 83,
+    "id": 85,
     "slug": "image-grayscale",
     "name": "Image Grayscale Filter",
     "category": "Converters",
@@ -1162,7 +1190,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 84,
+    "id": 86,
     "slug": "image-blur",
     "name": "Image Blur Tool",
     "category": "Converters",
@@ -1176,7 +1204,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 85,
+    "id": 87,
     "slug": "image-rotate",
     "name": "Image Rotator",
     "category": "Converters",
@@ -1190,7 +1218,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 86,
+    "id": 88,
     "slug": "image-flip",
     "name": "Image Flipper",
     "category": "Converters",
@@ -1204,7 +1232,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 87,
+    "id": 89,
     "slug": "color-picker-image",
     "name": "Image Color Eyedropper",
     "category": "Developer Tools",
@@ -1218,7 +1246,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 88,
+    "id": 90,
     "slug": "color-palette-generator",
     "name": "Image Color Palette Extractor",
     "category": "Developer Tools",
@@ -1232,7 +1260,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 89,
+    "id": 91,
     "slug": "image-base64",
     "name": "Image to Base64 Data URL",
     "category": "Developer Tools",
@@ -1246,7 +1274,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 90,
+    "id": 92,
     "slug": "svg-previewer",
     "name": "SVG Viewer & Code Tester",
     "category": "Developer Tools",
@@ -1260,7 +1288,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 91,
+    "id": 93,
     "slug": "pdf-compressor",
     "name": "PDF Compressor",
     "category": "Converters",
@@ -1274,7 +1302,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 92,
+    "id": 94,
     "slug": "random-choice",
     "name": "Random Choice Picker",
     "category": "Generators",
@@ -1288,7 +1316,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 93,
+    "id": 95,
     "slug": "number-base-converter",
     "name": "Number Base Converter",
     "category": "Converters",
@@ -1302,7 +1330,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 94,
+    "id": 96,
     "slug": "markdown-editor",
     "name": "Markdown Editor & Live Previewer",
     "category": "Text Tools",
@@ -1316,7 +1344,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 95,
+    "id": 97,
     "slug": "text-to-slug",
     "name": "Text to URL Slug Converter",
     "category": "Text Tools",
@@ -1330,7 +1358,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 96,
+    "id": 98,
     "slug": "html-formatter",
     "name": "HTML Formatter & Beautifier",
     "category": "Developer Tools",
@@ -1344,7 +1372,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 97,
+    "id": 99,
     "slug": "css-formatter",
     "name": "CSS Formatter & Beautifier",
     "category": "Developer Tools",
@@ -1358,7 +1386,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 98,
+    "id": 100,
     "slug": "sql-formatter",
     "name": "SQL Query Formatter",
     "category": "Developer Tools",
@@ -1372,7 +1400,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 99,
+    "id": 101,
     "slug": "http-status-codes",
     "name": "HTTP Status Code Reference",
     "category": "Developer Tools",
@@ -1386,7 +1414,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 100,
+    "id": 102,
     "slug": "gst-calculator",
     "name": "Goods & Services Tax (GST) Calculator",
     "category": "Calculators",
@@ -1400,7 +1428,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 101,
+    "id": 103,
     "slug": "emi-calculator",
     "name": "Loan EMI Calculator",
     "category": "Calculators",
@@ -1414,7 +1442,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 102,
+    "id": 104,
     "slug": "date-difference-calculator",
     "name": "Date Difference Calculator",
     "category": "Calculators",
@@ -1428,7 +1456,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 103,
+    "id": 105,
     "slug": "roman-numeral-converter",
     "name": "Roman Numeral Converter",
     "category": "Converters",
@@ -1442,7 +1470,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 104,
+    "id": 106,
     "slug": "code-playground",
     "name": "Live Code Playground",
     "category": "Developer Tools",
@@ -1456,7 +1484,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 105,
+    "id": 107,
     "slug": "file-inspector",
     "name": "File Inspector & Hex Viewer",
     "category": "Developer Tools",
@@ -1470,7 +1498,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 106,
+    "id": 108,
     "slug": "chart-generator",
     "name": "CSV-to-Chart Generator",
     "category": "Converters",
@@ -1484,7 +1512,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 107,
+    "id": 109,
     "slug": "periodic-table",
     "name": "Interactive Periodic Table",
     "category": "Converters",
@@ -1498,7 +1526,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 108,
+    "id": 110,
     "slug": "sentence-case-converter",
     "name": "Sentence Case Converter",
     "category": "Text Tools",
@@ -1512,7 +1540,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 109,
+    "id": 111,
     "slug": "text-repeater",
     "name": "Text Repeater",
     "category": "Text Tools",
@@ -1526,7 +1554,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 110,
+    "id": 112,
     "slug": "word-frequency-counter",
     "name": "Word Frequency Counter",
     "category": "Text Tools",
@@ -1540,7 +1568,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 111,
+    "id": 113,
     "slug": "line-numbering-tool",
     "name": "Line Numbering Tool",
     "category": "Text Tools",
@@ -1554,7 +1582,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 112,
+    "id": 114,
     "slug": "email-extractor",
     "name": "Email Extractor",
     "category": "Text Tools",
@@ -1568,7 +1596,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 113,
+    "id": 115,
     "slug": "url-extractor",
     "name": "URL Extractor",
     "category": "Text Tools",
@@ -1582,7 +1610,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 114,
+    "id": 116,
     "slug": "remove-punctuation",
     "name": "Remove Punctuation",
     "category": "Text Tools",
@@ -1596,7 +1624,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 115,
+    "id": 117,
     "slug": "css-minifier",
     "name": "CSS Minifier",
     "category": "Developer Tools",
@@ -1610,7 +1638,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 116,
+    "id": 118,
     "slug": "javascript-minifier",
     "name": "JavaScript Minifier",
     "category": "Developer Tools",
@@ -1624,7 +1652,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 117,
+    "id": 119,
     "slug": "xml-formatter",
     "name": "XML Formatter",
     "category": "Developer Tools",
@@ -1638,7 +1666,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 118,
+    "id": 120,
     "slug": "html-to-text",
     "name": "HTML to Text",
     "category": "Developer Tools",
@@ -1652,7 +1680,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 119,
+    "id": 121,
     "slug": "simple-interest-calculator",
     "name": "Simple Interest Calculator",
     "category": "Calculators",
@@ -1666,7 +1694,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 120,
+    "id": 122,
     "slug": "compound-interest-calculator",
     "name": "Compound Interest Calculator",
     "category": "Calculators",
@@ -1680,7 +1708,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 121,
+    "id": 123,
     "slug": "profit-loss-calculator",
     "name": "Profit and Loss Calculator",
     "category": "Calculators",
@@ -1694,7 +1722,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 122,
+    "id": 124,
     "slug": "average-calculator",
     "name": "Average Calculator",
     "category": "Calculators",
@@ -1708,7 +1736,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 123,
+    "id": 125,
     "slug": "ratio-calculator",
     "name": "Ratio Calculator",
     "category": "Calculators",
@@ -1722,7 +1750,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 124,
+    "id": 126,
     "slug": "percentage-change-calculator",
     "name": "Percentage Change Calculator",
     "category": "Calculators",
@@ -1736,7 +1764,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 125,
+    "id": 127,
     "slug": "prime-number-checker",
     "name": "Prime Number Checker",
     "category": "Calculators",
@@ -1750,7 +1778,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 126,
+    "id": 128,
     "slug": "factorial-calculator",
     "name": "Factorial Calculator",
     "category": "Calculators",
@@ -1764,7 +1792,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 127,
+    "id": 129,
     "slug": "gcd-lcm-calculator",
     "name": "GCD and LCM Calculator",
     "category": "Calculators",
@@ -1778,7 +1806,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 128,
+    "id": 130,
     "slug": "number-to-words",
     "name": "Number to Words",
     "category": "Converters",
@@ -1792,7 +1820,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 129,
+    "id": 131,
     "slug": "scientific-notation-converter",
     "name": "Scientific Notation Converter",
     "category": "Converters",
@@ -1806,7 +1834,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 130,
+    "id": 132,
     "slug": "working-days-calculator",
     "name": "Working Days Calculator",
     "category": "Calculators",
@@ -1820,7 +1848,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 131,
+    "id": 133,
     "slug": "pressure-converter",
     "name": "Pressure Converter",
     "category": "Converters",
@@ -1834,7 +1862,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 132,
+    "id": 134,
     "slug": "energy-converter",
     "name": "Energy Converter",
     "category": "Converters",
@@ -1848,7 +1876,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 133,
+    "id": 135,
     "slug": "power-converter",
     "name": "Power Converter",
     "category": "Converters",
@@ -1862,7 +1890,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 134,
+    "id": 136,
     "slug": "angle-converter",
     "name": "Angle Converter",
     "category": "Converters",
@@ -1876,7 +1904,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 135,
+    "id": 137,
     "slug": "frequency-converter",
     "name": "Frequency Converter",
     "category": "Converters",
@@ -1890,7 +1918,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 136,
+    "id": 138,
     "slug": "fuel-economy-converter",
     "name": "Fuel Economy Converter",
     "category": "Converters",
@@ -1904,7 +1932,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 137,
+    "id": 139,
     "slug": "word-density-checker",
     "name": "Word Density Checker",
     "category": "Text Tools",
@@ -1918,7 +1946,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 138,
+    "id": 140,
     "slug": "unit-price-calculator",
     "name": "Unit Price Calculator",
     "category": "Calculators",
@@ -1932,7 +1960,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 139,
+    "id": 141,
     "slug": "base64-to-image",
     "name": "Base64 to Image",
     "category": "Converters",
@@ -1946,7 +1974,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 140,
+    "id": 142,
     "slug": "favicon-generator",
     "name": "Favicon Generator",
     "category": "Converters",
@@ -1960,7 +1988,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 141,
+    "id": 143,
     "slug": "image-metadata-viewer",
     "name": "Image Metadata Viewer",
     "category": "Converters",
@@ -1974,7 +2002,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 142,
+    "id": 144,
     "slug": "pdf-page-counter",
     "name": "PDF Page Counter",
     "category": "Converters",
@@ -1988,7 +2016,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 143,
+    "id": 145,
     "slug": "pdf-metadata-viewer",
     "name": "PDF Metadata Viewer",
     "category": "Converters",
@@ -2002,7 +2030,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 144,
+    "id": 146,
     "slug": "pdf-watermark",
     "name": "PDF Watermark Tool",
     "category": "Converters",
@@ -2016,7 +2044,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 145,
+    "id": 147,
     "slug": "world-clock",
     "name": "World Clock",
     "category": "Calculators",
@@ -2030,7 +2058,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 146,
+    "id": 148,
     "slug": "countdown-timer",
     "name": "Countdown Timer",
     "category": "Calculators",
@@ -2044,7 +2072,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 147,
+    "id": 149,
     "slug": "pin-generator",
     "name": "PIN Generator",
     "category": "Generators",
@@ -2058,7 +2086,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 148,
+    "id": 150,
     "slug": "username-generator",
     "name": "Username Generator",
     "category": "Generators",
@@ -2072,7 +2100,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 149,
+    "id": 151,
     "slug": "random-date-generator",
     "name": "Random Date Generator",
     "category": "Generators",
@@ -2086,7 +2114,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 150,
+    "id": 152,
     "slug": "sitemap-xml-generator",
     "name": "Sitemap XML Generator",
     "category": "Developer Tools",
@@ -2100,7 +2128,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 151,
+    "id": 153,
     "slug": "utm-builder",
     "name": "UTM Builder",
     "category": "Developer Tools",
@@ -2114,7 +2142,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 152,
+    "id": 154,
     "slug": "rot13-converter",
     "name": "ROT13 Converter",
     "category": "Developer Tools",
@@ -2128,7 +2156,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 153,
+    "id": 155,
     "slug": "morse-code-converter",
     "name": "Morse Code Converter",
     "category": "Developer Tools",
@@ -2142,7 +2170,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 154,
+    "id": 156,
     "slug": "binary-text-converter",
     "name": "Binary to Text Converter",
     "category": "Developer Tools",
@@ -2156,7 +2184,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 155,
+    "id": 157,
     "slug": "hmac-generator",
     "name": "HMAC Generator",
     "category": "Developer Tools",
@@ -2170,7 +2198,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 156,
+    "id": 158,
     "slug": "crc32-checksum",
     "name": "CRC32 Checksum",
     "category": "Developer Tools",
@@ -2184,7 +2212,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 157,
+    "id": 159,
     "slug": "checklist-maker",
     "name": "Checklist Maker",
     "category": "Text Tools",
@@ -2198,7 +2226,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 158,
+    "id": 160,
     "slug": "daily-task-planner",
     "name": "Daily Task Planner",
     "category": "Text Tools",
@@ -2212,7 +2240,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 159,
+    "id": 161,
     "slug": "remove-line-breaks",
     "name": "Remove Line Breaks",
     "category": "Text Tools",
@@ -2226,7 +2254,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 160,
+    "id": 162,
     "slug": "reverse-lines",
     "name": "Reverse Lines",
     "category": "Text Tools",
@@ -2240,7 +2268,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 161,
+    "id": 163,
     "slug": "sort-lines-by-length",
     "name": "Sort Lines by Length",
     "category": "Text Tools",
@@ -2254,7 +2282,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 162,
+    "id": 164,
     "slug": "extract-numbers",
     "name": "Extract Numbers",
     "category": "Text Tools",
@@ -2268,7 +2296,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 163,
+    "id": 165,
     "slug": "extract-hashtags",
     "name": "Extract Hashtags",
     "category": "Text Tools",
@@ -2282,7 +2310,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 164,
+    "id": 166,
     "slug": "duplicate-word-remover",
     "name": "Duplicate Word Remover",
     "category": "Text Tools",
@@ -2296,7 +2324,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 165,
+    "id": 167,
     "slug": "vowel-consonant-counter",
     "name": "Vowel and Consonant Counter",
     "category": "Text Tools",
@@ -2310,7 +2338,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 166,
+    "id": 168,
     "slug": "palindrome-checker",
     "name": "Palindrome Checker",
     "category": "Text Tools",
@@ -2324,7 +2352,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 167,
+    "id": 169,
     "slug": "leetspeak-converter",
     "name": "Leetspeak Converter",
     "category": "Text Tools",
@@ -2338,7 +2366,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 168,
+    "id": 170,
     "slug": "nato-alphabet-converter",
     "name": "NATO Alphabet Converter",
     "category": "Text Tools",
@@ -2352,7 +2380,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 169,
+    "id": 171,
     "slug": "tabs-to-spaces",
     "name": "Tabs to Spaces",
     "category": "Text Tools",
@@ -2366,7 +2394,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 170,
+    "id": 172,
     "slug": "text-to-json-array",
     "name": "Text to JSON Array",
     "category": "Text Tools",
@@ -2380,7 +2408,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 171,
+    "id": 173,
     "slug": "emoji-remover",
     "name": "Emoji Remover",
     "category": "Text Tools",
@@ -2394,7 +2422,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 172,
+    "id": 174,
     "slug": "camel-case-converter",
     "name": "Camel Case Converter",
     "category": "Developer Tools",
@@ -2408,7 +2436,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 173,
+    "id": 175,
     "slug": "snake-case-converter",
     "name": "Snake Case Converter",
     "category": "Developer Tools",
@@ -2422,7 +2450,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 174,
+    "id": 176,
     "slug": "kebab-case-converter",
     "name": "Kebab Case Converter",
     "category": "Developer Tools",
@@ -2436,7 +2464,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 175,
+    "id": 177,
     "slug": "pascal-case-converter",
     "name": "Pascal Case Converter",
     "category": "Developer Tools",
@@ -2450,7 +2478,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 176,
+    "id": 178,
     "slug": "constant-case-converter",
     "name": "Constant Case Converter",
     "category": "Developer Tools",
@@ -2464,7 +2492,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 177,
+    "id": 179,
     "slug": "html-minifier",
     "name": "HTML Minifier",
     "category": "Developer Tools",
@@ -2478,7 +2506,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 178,
+    "id": 180,
     "slug": "xml-to-json",
     "name": "XML to JSON",
     "category": "Developer Tools",
@@ -2492,7 +2520,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 179,
+    "id": 181,
     "slug": "json-to-xml",
     "name": "JSON to XML",
     "category": "Developer Tools",
@@ -2506,7 +2534,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 180,
+    "id": 182,
     "slug": "json-escape-unescape",
     "name": "JSON Escape and Unescape",
     "category": "Developer Tools",
@@ -2520,7 +2548,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 181,
+    "id": 183,
     "slug": "query-string-to-json",
     "name": "Query String to JSON",
     "category": "Developer Tools",
@@ -2534,7 +2562,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 182,
+    "id": 184,
     "slug": "json-to-query-string",
     "name": "JSON to Query String",
     "category": "Developer Tools",
@@ -2548,7 +2576,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 183,
+    "id": 185,
     "slug": "cron-expression-helper",
     "name": "Cron Expression Helper",
     "category": "Developer Tools",
@@ -2562,7 +2590,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 184,
+    "id": 186,
     "slug": "css-specificity-calculator",
     "name": "CSS Specificity Calculator",
     "category": "Developer Tools",
@@ -2576,7 +2604,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 185,
+    "id": 187,
     "slug": "mime-type-lookup",
     "name": "MIME Type Lookup",
     "category": "Developer Tools",
@@ -2590,7 +2618,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 186,
+    "id": 188,
     "slug": "regex-escape",
     "name": "Regex Escape",
     "category": "Developer Tools",
@@ -2604,7 +2632,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 187,
+    "id": 189,
     "slug": "json-to-markdown-table",
     "name": "JSON to Markdown Table",
     "category": "Developer Tools",
@@ -2618,7 +2646,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 188,
+    "id": 190,
     "slug": "wcag-contrast-checker",
     "name": "WCAG Contrast Checker",
     "category": "Developer Tools",
@@ -2632,7 +2660,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 189,
+    "id": 191,
     "slug": "seo-meta-length-checker",
     "name": "SEO Meta Length Checker",
     "category": "Developer Tools",
@@ -2646,7 +2674,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 190,
+    "id": 192,
     "slug": "heading-structure-checker",
     "name": "Heading Structure Checker",
     "category": "Developer Tools",
@@ -2660,7 +2688,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 191,
+    "id": 193,
     "slug": "hreflang-generator",
     "name": "Hreflang Tag Generator",
     "category": "Developer Tools",
@@ -2674,7 +2702,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 192,
+    "id": 194,
     "slug": "svg-to-data-uri",
     "name": "SVG to Data URI",
     "category": "Developer Tools",
@@ -2688,7 +2716,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 193,
+    "id": 195,
     "slug": "base32-encoder",
     "name": "Base32 Encoder",
     "category": "Converters",
@@ -2702,7 +2730,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 194,
+    "id": 196,
     "slug": "base32-decoder",
     "name": "Base32 Decoder",
     "category": "Converters",
@@ -2716,7 +2744,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 195,
+    "id": 197,
     "slug": "base58-encoder",
     "name": "Base58 Encoder",
     "category": "Converters",
@@ -2730,7 +2758,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 196,
+    "id": 198,
     "slug": "base58-decoder",
     "name": "Base58 Decoder",
     "category": "Converters",
@@ -2744,7 +2772,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 197,
+    "id": 199,
     "slug": "unicode-escape-converter",
     "name": "Unicode Escape Converter",
     "category": "Converters",
@@ -2758,7 +2786,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 198,
+    "id": 200,
     "slug": "tsv-to-csv",
     "name": "TSV to CSV",
     "category": "Converters",
@@ -2772,7 +2800,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 199,
+    "id": 201,
     "slug": "csv-to-markdown-table",
     "name": "CSV to Markdown Table",
     "category": "Converters",
@@ -2786,7 +2814,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 200,
+    "id": 202,
     "slug": "rgb-to-hex",
     "name": "RGB to HEX Converter",
     "category": "Converters",
@@ -2800,7 +2828,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 201,
+    "id": 203,
     "slug": "hex-to-hsl",
     "name": "HEX to HSL Converter",
     "category": "Converters",
@@ -2814,7 +2842,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 202,
+    "id": 204,
     "slug": "color-shades-generator",
     "name": "Colour Shades Generator",
     "category": "Generators",
@@ -2828,7 +2856,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 203,
+    "id": 205,
     "slug": "px-to-rem-converter",
     "name": "PX to REM Converter",
     "category": "Converters",
@@ -2842,7 +2870,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 204,
+    "id": 206,
     "slug": "aspect-ratio-calculator",
     "name": "Aspect Ratio Calculator",
     "category": "Calculators",
@@ -2856,7 +2884,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 205,
+    "id": 207,
     "slug": "date-add-days",
     "name": "Date Add or Subtract Days",
     "category": "Calculators",
@@ -2870,7 +2898,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 206,
+    "id": 208,
     "slug": "week-number-calculator",
     "name": "Week Number Calculator",
     "category": "Calculators",
@@ -2884,7 +2912,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 207,
+    "id": 209,
     "slug": "leap-year-checker",
     "name": "Leap Year Checker",
     "category": "Calculators",
@@ -2898,7 +2926,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 208,
+    "id": 210,
     "slug": "day-of-week-finder",
     "name": "Day of Week Finder",
     "category": "Calculators",
@@ -2912,7 +2940,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 209,
+    "id": 211,
     "slug": "timezone-converter",
     "name": "Time Zone Converter",
     "category": "Calculators",
@@ -2926,7 +2954,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 210,
+    "id": 212,
     "slug": "tip-calculator",
     "name": "Tip Calculator",
     "category": "Calculators",
@@ -2940,7 +2968,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 211,
+    "id": 213,
     "slug": "cagr-calculator",
     "name": "CAGR Calculator",
     "category": "Calculators",
@@ -2954,7 +2982,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 212,
+    "id": 214,
     "slug": "roi-calculator",
     "name": "ROI Calculator",
     "category": "Calculators",
@@ -2968,7 +2996,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 213,
+    "id": 215,
     "slug": "break-even-calculator",
     "name": "Break-Even Calculator",
     "category": "Calculators",
@@ -2982,7 +3010,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 214,
+    "id": 216,
     "slug": "inflation-calculator",
     "name": "Inflation Calculator",
     "category": "Calculators",
@@ -2996,7 +3024,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 215,
+    "id": 217,
     "slug": "overtime-pay-calculator",
     "name": "Overtime Pay Calculator",
     "category": "Calculators",
@@ -3010,7 +3038,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 216,
+    "id": 218,
     "slug": "salary-to-hourly-calculator",
     "name": "Salary to Hourly Calculator",
     "category": "Calculators",
@@ -3024,7 +3052,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 217,
+    "id": 219,
     "slug": "savings-goal-calculator",
     "name": "Savings Goal Calculator",
     "category": "Calculators",
@@ -3038,7 +3066,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 218,
+    "id": 220,
     "slug": "standard-deviation-calculator",
     "name": "Standard Deviation Calculator",
     "category": "Calculators",
@@ -3052,7 +3080,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 219,
+    "id": 221,
     "slug": "pace-calculator",
     "name": "Running Pace Calculator",
     "category": "Calculators",
@@ -3066,7 +3094,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 220,
+    "id": 222,
     "slug": "electricity-cost-calculator",
     "name": "Electricity Cost Calculator",
     "category": "Calculators",
@@ -3080,7 +3108,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 221,
+    "id": 223,
     "slug": "passphrase-generator",
     "name": "Passphrase Generator",
     "category": "Generators",
@@ -3094,7 +3122,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 222,
+    "id": 224,
     "slug": "card-number-validator",
     "name": "Card Number Validator",
     "category": "Generators",
@@ -3108,7 +3136,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 223,
+    "id": 225,
     "slug": "iban-validator",
     "name": "IBAN Validator",
     "category": "Generators",
@@ -3122,7 +3150,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 224,
+    "id": 226,
     "slug": "email-validator",
     "name": "Email Address Validator",
     "category": "Generators",
@@ -3136,7 +3164,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 225,
+    "id": 227,
     "slug": "pdf-page-numberer",
     "name": "PDF Page Numberer",
     "category": "PDF Tools",
@@ -3150,7 +3178,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 226,
+    "id": 228,
     "slug": "pdf-bates-numberer",
     "name": "PDF Bates Numberer",
     "category": "PDF Tools",
@@ -3164,7 +3192,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 227,
+    "id": 229,
     "slug": "pdf-page-size-report",
     "name": "PDF Page Size Report",
     "category": "PDF Tools",
@@ -3178,7 +3206,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 228,
+    "id": 230,
     "slug": "pdf-page-number-preview",
     "name": "PDF Page Number Preview",
     "category": "PDF Tools",
@@ -3192,7 +3220,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 229,
+    "id": 231,
     "slug": "pdf-print-margin-calculator",
     "name": "PDF Print Margin Calculator",
     "category": "PDF Tools",
@@ -3206,7 +3234,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 230,
+    "id": 232,
     "slug": "pdf-booklet-page-order",
     "name": "PDF Booklet Page Order",
     "category": "PDF Tools",
@@ -3220,7 +3248,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 231,
+    "id": 233,
     "slug": "pdf-page-scale-calculator",
     "name": "PDF Page Scale Calculator",
     "category": "PDF Tools",
@@ -3234,7 +3262,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 232,
+    "id": 234,
     "slug": "pdf-pages-per-sheet-calculator",
     "name": "Pages Per Sheet Calculator",
     "category": "PDF Tools",
@@ -3248,7 +3276,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 233,
+    "id": 235,
     "slug": "pdf-print-bleed-calculator",
     "name": "PDF Bleed Size Calculator",
     "category": "PDF Tools",
@@ -3262,7 +3290,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 234,
+    "id": 236,
     "slug": "image-crop-tool",
     "name": "Image Cropper",
     "category": "Image Tools",
@@ -3276,7 +3304,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 235,
+    "id": 237,
     "slug": "image-dpi-resizer",
     "name": "Image DPI Resizer",
     "category": "Image Tools",
@@ -3290,7 +3318,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 236,
+    "id": 238,
     "slug": "image-format-converter",
     "name": "Image Format Converter",
     "category": "Image Tools",
@@ -3304,7 +3332,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 237,
+    "id": 239,
     "slug": "image-dpi-calculator",
     "name": "Image DPI Calculator",
     "category": "Image Tools",
@@ -3318,7 +3346,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 238,
+    "id": 240,
     "slug": "image-print-size-calculator",
     "name": "Image Print Size Calculator",
     "category": "Image Tools",
@@ -3332,7 +3360,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 239,
+    "id": 241,
     "slug": "image-megapixel-calculator",
     "name": "Megapixel Calculator",
     "category": "Image Tools",
@@ -3346,7 +3374,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 240,
+    "id": 242,
     "slug": "image-crop-ratio-calculator",
     "name": "Crop Ratio Calculator",
     "category": "Image Tools",
@@ -3360,7 +3388,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 241,
+    "id": 243,
     "slug": "image-pixel-density-calculator",
     "name": "Screen Pixel Density Calculator",
     "category": "Image Tools",
@@ -3374,7 +3402,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 242,
+    "id": 244,
     "slug": "image-fit-calculator",
     "name": "Image Fit Calculator",
     "category": "Image Tools",
@@ -3388,7 +3416,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 243,
+    "id": 245,
     "slug": "image-batch-size-planner",
     "name": "Image Batch Size Planner",
     "category": "Image Tools",
@@ -3402,7 +3430,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 244,
+    "id": 246,
     "slug": "yaml-to-json",
     "name": "YAML to JSON",
     "category": "Converters",
@@ -3416,7 +3444,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 245,
+    "id": 247,
     "slug": "json-to-yaml",
     "name": "JSON to YAML",
     "category": "Converters",
@@ -3430,7 +3458,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 246,
+    "id": 248,
     "slug": "csv-to-xml",
     "name": "CSV to XML",
     "category": "Converters",
@@ -3444,7 +3472,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 247,
+    "id": 249,
     "slug": "xml-to-csv",
     "name": "XML to CSV",
     "category": "Converters",
@@ -3458,7 +3486,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 248,
+    "id": 250,
     "slug": "csv-to-sql",
     "name": "CSV to SQL Insert",
     "category": "Converters",
@@ -3472,7 +3500,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 249,
+    "id": 251,
     "slug": "json-to-sql",
     "name": "JSON to SQL Insert",
     "category": "Converters",
@@ -3486,7 +3514,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 250,
+    "id": 252,
     "slug": "markdown-to-html",
     "name": "Markdown to HTML",
     "category": "Converters",
@@ -3500,7 +3528,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 251,
+    "id": 253,
     "slug": "html-to-markdown",
     "name": "HTML to Markdown",
     "category": "Converters",
@@ -3514,7 +3542,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 252,
+    "id": 254,
     "slug": "ini-to-json",
     "name": "INI to JSON",
     "category": "Converters",
@@ -3528,7 +3556,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 253,
+    "id": 255,
     "slug": "json-to-ini",
     "name": "JSON to INI",
     "category": "Converters",
@@ -3542,7 +3570,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 254,
+    "id": 256,
     "slug": "properties-to-json",
     "name": "Properties to JSON",
     "category": "Converters",
@@ -3556,7 +3584,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 255,
+    "id": 257,
     "slug": "json-to-properties",
     "name": "JSON to Properties",
     "category": "Converters",
@@ -3570,7 +3598,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 256,
+    "id": 258,
     "slug": "csv-to-html-table",
     "name": "CSV to HTML Table",
     "category": "Converters",
@@ -3584,7 +3612,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 257,
+    "id": 259,
     "slug": "html-table-to-csv",
     "name": "HTML Table to CSV",
     "category": "Converters",
@@ -3598,7 +3626,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 258,
+    "id": 260,
     "slug": "jsonl-to-json",
     "name": "JSON Lines to JSON",
     "category": "Converters",
@@ -3612,7 +3640,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 259,
+    "id": 261,
     "slug": "json-to-jsonl",
     "name": "JSON to JSON Lines",
     "category": "Converters",
@@ -3626,7 +3654,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 260,
+    "id": 262,
     "slug": "json-schema-generator",
     "name": "JSON Schema Generator",
     "category": "Converters",
@@ -3640,7 +3668,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 261,
+    "id": 263,
     "slug": "json-to-typescript",
     "name": "JSON to TypeScript",
     "category": "Converters",
@@ -3654,7 +3682,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 262,
+    "id": 264,
     "slug": "fixed-width-to-csv",
     "name": "Fixed Width to CSV",
     "category": "Converters",
@@ -3668,7 +3696,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 263,
+    "id": 265,
     "slug": "csv-to-fixed-width",
     "name": "CSV to Fixed Width",
     "category": "Converters",
@@ -3682,7 +3710,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 264,
+    "id": 266,
     "slug": "tsv-to-json",
     "name": "TSV to JSON",
     "category": "Converters",
@@ -3696,7 +3724,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 265,
+    "id": 267,
     "slug": "json-to-tsv",
     "name": "JSON to TSV",
     "category": "Converters",
@@ -3710,7 +3738,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 266,
+    "id": 268,
     "slug": "html-to-plain-text",
     "name": "HTML to Plain Text",
     "category": "Converters",
@@ -3724,7 +3752,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 267,
+    "id": 269,
     "slug": "csv-column-picker",
     "name": "CSV Column Picker",
     "category": "Converters",
@@ -3738,7 +3766,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 268,
+    "id": 270,
     "slug": "gpa-from-credits",
     "name": "GPA from Credits",
     "category": "Calculators",
@@ -3752,7 +3780,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 269,
+    "id": 271,
     "slug": "grade-scale-converter",
     "name": "Grade Scale Converter",
     "category": "Calculators",
@@ -3766,7 +3794,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 270,
+    "id": 272,
     "slug": "cgpa-to-percentage",
     "name": "CGPA to Percentage",
     "category": "Calculators",
@@ -3780,7 +3808,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 271,
+    "id": 273,
     "slug": "percentage-to-cgpa",
     "name": "Percentage to CGPA",
     "category": "Calculators",
@@ -3794,7 +3822,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 272,
+    "id": 274,
     "slug": "attendance-percentage",
     "name": "Attendance Percentage",
     "category": "Calculators",
@@ -3808,7 +3836,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 273,
+    "id": 275,
     "slug": "classes-to-reach-attendance",
     "name": "Classes to Reach Attendance",
     "category": "Calculators",
@@ -3822,7 +3850,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 274,
+    "id": 276,
     "slug": "marks-needed-to-pass",
     "name": "Marks Needed to Pass",
     "category": "Calculators",
@@ -3836,7 +3864,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 275,
+    "id": 277,
     "slug": "final-score-needed",
     "name": "Final Score Needed",
     "category": "Calculators",
@@ -3850,7 +3878,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 276,
+    "id": 278,
     "slug": "exam-percentage",
     "name": "Exam Percentage",
     "category": "Calculators",
@@ -3864,7 +3892,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 277,
+    "id": 279,
     "slug": "percentile-calculator",
     "name": "Percentile Calculator",
     "category": "Calculators",
@@ -3878,7 +3906,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 278,
+    "id": 280,
     "slug": "z-score-calculator",
     "name": "Z-Score Calculator",
     "category": "Calculators",
@@ -3892,7 +3920,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 279,
+    "id": 281,
     "slug": "study-hours-planner",
     "name": "Study Hours Planner",
     "category": "Calculators",
@@ -3906,7 +3934,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 280,
+    "id": 282,
     "slug": "reading-time-calculator",
     "name": "Reading Time Calculator",
     "category": "Calculators",
@@ -3920,7 +3948,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 281,
+    "id": 283,
     "slug": "semester-gpa-projection",
     "name": "Semester GPA Projection",
     "category": "Calculators",
@@ -3934,7 +3962,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 282,
+    "id": 284,
     "slug": "quiz-average-calculator",
     "name": "Quiz Average Calculator",
     "category": "Calculators",
@@ -3948,7 +3976,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 283,
+    "id": 285,
     "slug": "time-per-question-planner",
     "name": "Time Per Question Planner",
     "category": "Calculators",
@@ -3962,7 +3990,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 284,
+    "id": 286,
     "slug": "grade-curve-calculator",
     "name": "Grade Curve Calculator",
     "category": "Calculators",
@@ -3976,7 +4004,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 285,
+    "id": 287,
     "slug": "weighted-average-marks",
     "name": "Weighted Average Marks",
     "category": "Calculators",
@@ -3990,7 +4018,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 286,
+    "id": 288,
     "slug": "marks-improvement-needed",
     "name": "Marks Improvement Needed",
     "category": "Calculators",
@@ -4004,7 +4032,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 287,
+    "id": 289,
     "slug": "attendance-bunk-budget",
     "name": "Attendance Bunk Budget",
     "category": "Calculators",
@@ -4018,7 +4046,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 288,
+    "id": 290,
     "slug": "exam-countdown-days",
     "name": "Exam Countdown",
     "category": "Calculators",
@@ -4032,7 +4060,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 289,
+    "id": 291,
     "slug": "credits-to-graduation",
     "name": "Credits to Graduation",
     "category": "Calculators",
@@ -4046,7 +4074,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 290,
+    "id": 292,
     "slug": "subject-grade-averager",
     "name": "Subject Grade Averager",
     "category": "Calculators",
@@ -4060,7 +4088,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 291,
+    "id": 293,
     "slug": "test-score-calculator",
     "name": "Test Score Calculator",
     "category": "Calculators",
@@ -4074,7 +4102,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 292,
+    "id": 294,
     "slug": "profit-margin-calculator",
     "name": "Profit Margin Calculator",
     "category": "Calculators",
@@ -4088,7 +4116,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 293,
+    "id": 295,
     "slug": "markup-calculator",
     "name": "Markup Calculator",
     "category": "Calculators",
@@ -4102,7 +4130,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 294,
+    "id": 296,
     "slug": "target-selling-price",
     "name": "Target Selling Price",
     "category": "Calculators",
@@ -4116,7 +4144,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 295,
+    "id": 297,
     "slug": "sales-tax-calculator",
     "name": "Sales Tax Calculator",
     "category": "Calculators",
@@ -4130,7 +4158,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 296,
+    "id": 298,
     "slug": "reverse-tax-calculator",
     "name": "Reverse Tax Calculator",
     "category": "Calculators",
@@ -4144,7 +4172,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 297,
+    "id": 299,
     "slug": "discount-stack-calculator",
     "name": "Discount Stack Calculator",
     "category": "Calculators",
@@ -4158,7 +4186,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 298,
+    "id": 300,
     "slug": "invoice-total-calculator",
     "name": "Invoice Total Calculator",
     "category": "Calculators",
@@ -4172,7 +4200,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 299,
+    "id": 301,
     "slug": "invoice-due-date-calculator",
     "name": "Invoice Due Date Calculator",
     "category": "Calculators",
@@ -4186,7 +4214,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 300,
+    "id": 302,
     "slug": "late-fee-calculator",
     "name": "Late Fee Calculator",
     "category": "Calculators",
@@ -4200,7 +4228,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 301,
+    "id": 303,
     "slug": "commission-calculator",
     "name": "Commission Calculator",
     "category": "Calculators",
@@ -4214,7 +4242,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 302,
+    "id": 304,
     "slug": "salary-hike-calculator",
     "name": "Salary Hike Calculator",
     "category": "Calculators",
@@ -4228,7 +4256,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 303,
+    "id": 305,
     "slug": "payroll-deduction-calculator",
     "name": "Payroll Deduction Calculator",
     "category": "Calculators",
@@ -4242,7 +4270,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 304,
+    "id": 306,
     "slug": "straight-line-depreciation",
     "name": "Straight Line Depreciation",
     "category": "Calculators",
@@ -4256,7 +4284,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 305,
+    "id": 307,
     "slug": "declining-balance-depreciation",
     "name": "Declining Balance Depreciation",
     "category": "Calculators",
@@ -4270,7 +4298,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 306,
+    "id": 308,
     "slug": "loan-payment-summary",
     "name": "Loan Payment Summary",
     "category": "Calculators",
@@ -4284,7 +4312,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 307,
+    "id": 309,
     "slug": "npv-calculator",
     "name": "NPV Calculator",
     "category": "Calculators",
@@ -4298,7 +4326,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 308,
+    "id": 310,
     "slug": "future-value-calculator",
     "name": "Future Value Calculator",
     "category": "Calculators",
@@ -4312,7 +4340,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 309,
+    "id": 311,
     "slug": "present-value-calculator",
     "name": "Present Value Calculator",
     "category": "Calculators",
@@ -4326,7 +4354,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 310,
+    "id": 312,
     "slug": "rental-yield-calculator",
     "name": "Rental Yield Calculator",
     "category": "Calculators",
@@ -4340,7 +4368,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 311,
+    "id": 313,
     "slug": "cac-calculator",
     "name": "Customer Acquisition Cost",
     "category": "Calculators",
@@ -4354,7 +4382,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 312,
+    "id": 314,
     "slug": "ltv-calculator",
     "name": "Customer Lifetime Value",
     "category": "Calculators",
@@ -4368,7 +4396,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 313,
+    "id": 315,
     "slug": "churn-rate-calculator",
     "name": "Churn Rate Calculator",
     "category": "Calculators",
@@ -4382,7 +4410,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 314,
+    "id": 316,
     "slug": "conversion-rate-calculator",
     "name": "Conversion Rate Calculator",
     "category": "Calculators",
@@ -4396,7 +4424,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 315,
+    "id": 317,
     "slug": "roas-calculator",
     "name": "ROAS Calculator",
     "category": "Calculators",
@@ -4410,7 +4438,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 316,
+    "id": 318,
     "slug": "eoq-calculator",
     "name": "EOQ Calculator",
     "category": "Calculators",
@@ -4424,7 +4452,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 317,
+    "id": 319,
     "slug": "reorder-point-calculator",
     "name": "Reorder Point Calculator",
     "category": "Calculators",
@@ -4438,7 +4466,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 318,
+    "id": 320,
     "slug": "inventory-turnover-calculator",
     "name": "Inventory Turnover Calculator",
     "category": "Calculators",
@@ -4452,7 +4480,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 319,
+    "id": 321,
     "slug": "cash-runway-calculator",
     "name": "Cash Runway Calculator",
     "category": "Calculators",
@@ -4466,7 +4494,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 320,
+    "id": 322,
     "slug": "price-per-unit-comparator",
     "name": "Price Per Unit Comparator",
     "category": "Calculators",
@@ -4480,7 +4508,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 321,
+    "id": 323,
     "slug": "pdf-metadata-editor",
     "name": "PDF Metadata Editor",
     "category": "PDF Tools",
@@ -4494,7 +4522,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 322,
+    "id": 324,
     "slug": "pdf-page-comparison",
     "name": "PDF Page Comparison",
     "category": "PDF Tools",
@@ -4508,7 +4536,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 323,
+    "id": 325,
     "slug": "pdf-blank-page-detector",
     "name": "PDF Blank Page Detector",
     "category": "PDF Tools",
@@ -4522,7 +4550,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 324,
+    "id": 326,
     "slug": "svg-optimizer",
     "name": "SVG Optimizer",
     "category": "Image Tools",
@@ -4536,7 +4564,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 325,
+    "id": 327,
     "slug": "image-sprite-sheet-generator",
     "name": "Image Sprite Sheet Generator",
     "category": "Image Tools",
@@ -4550,7 +4578,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 326,
+    "id": 328,
     "slug": "responsive-image-generator",
     "name": "Responsive Image Generator",
     "category": "Image Tools",
@@ -4564,7 +4592,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 327,
+    "id": 329,
     "slug": "toml-formatter",
     "name": "TOML Formatter & Validator",
     "category": "Developer Tools",
@@ -4578,7 +4606,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 328,
+    "id": 330,
     "slug": "open-graph-preview",
     "name": "Open Graph Preview Generator",
     "category": "Developer Tools",
@@ -4592,7 +4620,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 329,
+    "id": 331,
     "slug": "http-header-analyzer",
     "name": "HTTP Header Analyzer",
     "category": "Developer Tools",
@@ -4606,7 +4634,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 330,
+    "id": 332,
     "slug": "meeting-notes-formatter",
     "name": "Meeting Notes Formatter",
     "category": "Writing Tools",
@@ -4620,7 +4648,7 @@
     "detectedBugs": "No failure in the recorded browser QA case. Edge cases beyond that specific case are not individually scripted."
   },
   {
-    "id": 331,
+    "id": 333,
     "slug": "text-template-generator",
     "name": "Text Template Generator",
     "category": "Text Tools",
