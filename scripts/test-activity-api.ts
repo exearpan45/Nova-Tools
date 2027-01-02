@@ -51,6 +51,22 @@ async function main() {
     assert.equal(res.statusCode, 403, 'untrusted browser origins must be rejected');
   }
 
+  {
+    const configuredUrl = process.env.SUPABASE_URL;
+    const configuredKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      const res = makeRes();
+      await handler(makeReq({ kind: 'tool_error', slug: 'json-formatter' }) as never, res as never);
+      assert.equal(res.statusCode, 202);
+      assert.deepEqual(res.body, { success: false, stored: false, reason: 'storage_unconfigured' });
+    } finally {
+      process.env.SUPABASE_URL = configuredUrl;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = configuredKey;
+    }
+  }
+
   await withFetch(false, async (calls) => {
     const res = makeRes();
     await handler(makeReq({ source: 'browser', kind: 'tool_error', slug: 'json-formatter', toolName: 'JSON Formatter', errorName: 'TypeError' }) as never, res as never);
