@@ -51,6 +51,40 @@ async function main() {
     assert.equal(res.statusCode, 403, 'untrusted browser origins must be rejected');
   }
 
+  {
+    const configuredUrl = process.env.SUPABASE_URL;
+    const configuredKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      const res = makeRes();
+      await handler(makeReq({ kind: 'tool_error', slug: 'json-formatter' }) as never, res as never);
+      assert.equal(res.statusCode, 202);
+      assert.deepEqual(res.body, { success: false, stored: false, reason: 'storage_unconfigured' });
+    } finally {
+      process.env.SUPABASE_URL = configuredUrl;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = configuredKey;
+    }
+  }
+
+  {
+    const configuredUrl = process.env.SUPABASE_URL;
+    const configuredKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const payload = { source: 'github', category: 'tools', addedTools: ['JSON Formatter'], commit: 'abc123def456' };
+    const signature = 'sha256=' + createHmac('sha256', 'test-webhook-secret').update(stable(payload)).digest('hex');
+    try {
+      const res = makeRes();
+      await handler(makeReq(payload, { origin: undefined as unknown as string, 'x-nova-signature': signature }) as never, res as never);
+      assert.equal(res.statusCode, 503);
+      assert.deepEqual(res.body, { error: 'Activity notification storage is not configured.' });
+    } finally {
+      process.env.SUPABASE_URL = configuredUrl;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = configuredKey;
+    }
+  }
+
   await withFetch(false, async (calls) => {
     const res = makeRes();
     await handler(makeReq({ source: 'browser', kind: 'tool_error', slug: 'json-formatter', toolName: 'JSON Formatter', errorName: 'TypeError' }) as never, res as never);
