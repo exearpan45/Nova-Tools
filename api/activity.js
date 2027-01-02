@@ -68,6 +68,7 @@ async function insertNotification(row) {
 }
 async function duplicateExists(relatedType, relatedId) {
   const url = env.SUPABASE_URL, key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Activity notification storage is not configured.");
   const params = new URLSearchParams({
     select: "id",
     related_type: "eq." + relatedType,
@@ -165,6 +166,14 @@ export default async function handler(req, res) {
     row = clientEvent(body);
     if (!row) return res.status(400).json({ error: "Unsupported activity event." });
   }
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    // Browser error reports are best-effort when optional Admin storage is not configured.
+    if (source === "github") {
+      return res.status(503).json({ error: "Activity notification storage is not configured." });
+    }
+    return res.status(202).json({ success: false, stored: false, reason: "storage_unconfigured" });
+  }
+
   try {
     if (await duplicateExists(row.related_type, row.related_id)) {
       return res.status(200).json({ success: true, duplicate: true });
