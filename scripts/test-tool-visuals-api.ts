@@ -81,6 +81,27 @@ async function main() {
     }
   });
 
+  await check('treats a missing optional visual table as unconfigured without logging an error', async () => {
+    process.env.SUPABASE_URL = 'https://test.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role';
+    globalThis.fetch = (async () => new Response('relation not found', { status: 404 })) as typeof fetch;
+    const originalError = console.error;
+    let logged = false;
+    console.error = () => { logged = true; };
+    try {
+      const res = makeRes();
+      await handler(req(), res as never);
+      assert.equal(res.statusCode, 200);
+      const payload = res.body as { visuals: unknown[]; configured: boolean };
+      assert.deepEqual(payload.visuals, []);
+      assert.equal(payload.configured, false);
+      assert.equal(logged, false);
+    } finally {
+      console.error = originalError;
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   await check('fails open to an empty list when the visual store errors', async () => {
     process.env.SUPABASE_URL = 'https://test.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role';
